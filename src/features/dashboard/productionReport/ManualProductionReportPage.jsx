@@ -16,7 +16,16 @@ import { S90D_PROCESSES } from "../s90d/lib/s90dDefectColumns";
 import { formatS90dMonthDisplayLabel } from "../s90d/lib/s90dDateUtils";
 import { useReportT } from "./useReportTranslation";
 import { useProductionReportContext } from "./ProductionReportContext";
-import { buildVisibleProductSummarySections } from "./productionSummarySections";
+import {
+  buildExportSummarySections,
+  buildVisibleProductSummarySections,
+  resolveSummarySpecInputs,
+} from "./productionSummarySections";
+import {
+  buildDaysFileSuffix,
+  formatDateSelectionLabel,
+  resolveEffectiveSelection,
+} from "../s90d/lib/s90dDaySelection";
 import { listMissingProductionProcessEntries } from "./listMissingProductionProcessEntries";
 import ProductionMissingEntryNotify from "./ProductionMissingEntryNotify";
 import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
@@ -53,7 +62,7 @@ export default function ManualProductionReportPage({
   const { t } = useTranslation();
   const rt = useReportT();
   const todayKey = useTodayDateKeyLocal();
-  const { id: reportId } = useProductionReportContext();
+  const { id: reportId, excelFilePrefix } = useProductionReportContext();
   const excelInputRef = useRef(null);
   const headerRef = useRef(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -65,6 +74,9 @@ export default function ManualProductionReportPage({
     message: "",
   });
   const [chartModalOpen, setChartModalOpen] = useState(false);
+  const [exportingSummary, setExportingSummary] = useState(false);
+  // null = tất cả ngày có số liệu; mảng = các ngày người dùng chọn trên lịch.
+  const [selectedDateKeys, setSelectedDateKeys] = useState(null);
   const [summaryViewGroup, setSummaryViewGroup] = useState("");
   const [processDirty, setProcessDirty] = useState(false);
   const processSaveRef = useRef(null);
@@ -108,47 +120,20 @@ export default function ManualProductionReportPage({
     pendingSyncCount > 0 && !syncError ? "s90d-pending-sync" : "",
   );
 
-  const productBoardSpecs = useMemo(() => {
-    if (manualEntryConfig?.summaryBoardSpecs?.length) {
-      return manualEntryConfig.summaryBoardSpecs;
-    }
-    if (
-      !manualEntryConfig?.fixedBoardSpecsAllProcesses ||
-      !manualEntryConfig?.fixedBoardSpecs?.length
-    ) {
-      return [];
-    }
-    return manualEntryConfig.fixedBoardSpecs;
-  }, [manualEntryConfig]);
-
-  const typeSlotSpecs = useMemo(() => {
-    const slots = manualEntryConfig?.codeSlots;
-    if (
-      !manualEntryConfig?.usesProductSubCodes ||
-      manualEntryConfig?.codeSlotLabelPrefix !== "" ||
-      !Array.isArray(slots) ||
-      slots.length < 2
-    ) {
-      return [];
-    }
-    return slots.map((codeSlot) => {
-      const slot = String(codeSlot);
-      const productCode = `${String(
-        manualEntryConfig.defaultProductCode ?? "",
-      ).replace(/\s+/g, "")}${slot}`;
-      return {
-        productCode,
-        label: productCode,
-        codeSlot: slot,
-      };
-    });
-  }, [manualEntryConfig]);
-
-  const summaryViewGroups = useMemo(
+  // Các ngày đang chọn trên tab "Theo ngày" (mặc định: tất cả ngày có số liệu).
+  const effectiveSelectedDateKeys = useMemo(
     () =>
-      Array.isArray(manualEntryConfig?.summaryViewGroups)
-        ? manualEntryConfig.summaryViewGroups
-        : [],
+      resolveEffectiveSelection(
+        selectedDateKeys,
+        monthDailySummaries
+          .filter((daily) => daily.hasData)
+          .map((daily) => daily.dateKey),
+      ),
+    [monthDailySummaries, selectedDateKeys],
+  );
+
+  const { productBoardSpecs, typeSlotSpecs, summaryViewGroups } = useMemo(
+    () => resolveSummarySpecInputs(manualEntryConfig),
     [manualEntryConfig],
   );
 
@@ -281,6 +266,107 @@ export default function ManualProductionReportPage({
     }
   }, [activeTab, exportMonthToExcel, isProcessTab, rt]);
 
+  const handleExportSummaryExcel = useCallback(async () => {
+    const isDailyTab = activeTab === BASE_TABS.DAILY;
+    setExportingSummary(true);
+    try {
+      // Tab Tổng → chỉ bảng tổng tháng. Tab Theo ngày → đúng các ngày đang chọn
+      // + bảng tổng của các ngày đó.
+      const sections = buildExportSummarySections({
+        monthDailySummaries,
+        grandTotalSummary,
+        manualEntryConfig,
+        dateKeys: isDailyTab ? effectiveSelectedDateKeys : null,
+      });
+      const { exportS90dSummaryToExcel } = await import(
+        "../s90d/lib/s90dSummaryExcel"
+      );
+      const dayCount = effectiveSelectedDateKeys.length;
+      const selectedLabel = formatDateSelectionLabel(effectiveSelectedDateKeys);
+
+      await exportS90dSummaryToExcel({
+        sections,
+        processes,
+        monthKey: selectedMonthKey,
+        monthDisplayLabel,
+        filePrefix: excelFilePrefix,
+        includeDays: isDailyTab,
+        daysSuffix: isDailyTab
+          ? buildDaysFileSuffix(effectiveSelectedDateKeys)
+          : "",
+        totalDateLabel: isDailyTab
+          ? rt("dailyRangeShort", "{{count}} ngày", { count: dayCount })
+          : "",
+        selectedDaysLabel: isDailyTab ? selectedLabel : "",
+        showTargetCols: reportId === "s95h",
+        keepCodeSlots:
+          Boolean(manualEntryConfig?.usesProductSubCodes) &&
+          manualEntryConfig?.codeSlotLabelPrefix === "",
+        processLabel: (process) =>
+          t(`areas.${process}`, { defaultValue: process }),
+        labels: {
+          boardTitle: rt("boardTitle", "BẢNG SẢN LƯỢNG"),
+          allDaysBadge: isDailyTab
+            ? rt("dailyBoardTitle", "Bảng sản lượng theo ngày")
+            : rt("totalBoardTitle", "Bảng tổng hợp tháng"),
+          monthTotalBanner: rt(
+            "dailyRangeTotalBanner",
+            "TỔNG {{count}} NGÀY ĐÃ CHỌN",
+            { count: dayCount },
+          ),
+          metaMonthYear: rt("metaMonthYear", "Tháng/Năm"),
+          metaProductCode: rt("metaProductCode", "Mã hàng"),
+          metaDays: rt("metaDays", "Các ngày"),
+          activeDays: rt("summaryExcelActiveDays", "Số ngày có dữ liệu"),
+          totalLabel: rt("totalLabel", "TOTAL"),
+          defectRateRowLabel: rt(
+            "defectRateRowLabel",
+            "Tỷ lệ theo tổng SL →",
+          ),
+          groupProductInfo: rt("groupProductInfo", "Thông tin mã hàng"),
+          groupQtyYield: rt("groupQtyYield", "Số lượng & hiệu suất"),
+          groupDefects: rt("groupDefects", "Chi tiết lỗi"),
+          kpiTotalQty: rt("kpiTotalQty", "Tổng số lượng"),
+          kpiOkQty: rt("kpiOkQty", "Số lượng đạt"),
+          kpiNgQty: rt("kpiNgQty", "Số lượng NG"),
+          kpiNgRate: rt("kpiNgRate", "Tỷ lệ NG"),
+        },
+      });
+      setSaveAlert({
+        show: true,
+        type: "success",
+        message: rt("exportSummarySuccess", "✅ Đã xuất bảng tổng hợp Excel"),
+      });
+    } catch (error) {
+      const noData = String(error?.message) === "NO_SUMMARY_DATA";
+      setSaveAlert({
+        show: true,
+        type: "error",
+        message: noData
+          ? rt(
+              "exportSummaryEmpty",
+              "❌ Chưa có số liệu để xuất bảng tổng hợp",
+            )
+          : rt("exportFailed", "❌ Không xuất được file Excel"),
+      });
+    } finally {
+      setExportingSummary(false);
+    }
+  }, [
+    activeTab,
+    effectiveSelectedDateKeys,
+    excelFilePrefix,
+    grandTotalSummary,
+    manualEntryConfig,
+    monthDailySummaries,
+    monthDisplayLabel,
+    processes,
+    reportId,
+    rt,
+    selectedMonthKey,
+    t,
+  ]);
+
   const handleExcelFileChange = useCallback(
     async (event) => {
       const file = event.target.files?.[0];
@@ -353,17 +439,32 @@ export default function ManualProductionReportPage({
 
   const pageSubtitle = rt("pageSubtitle", "");
 
+  useEffect(() => {
+    setSelectedDateKeys(null);
+  }, [selectedMonthKey]);
+
   const summaryPanelProps = useMemo(
     () => ({
       monthDailySummaries,
       grandTotalSummary,
       monthDisplayLabel,
       productSections: visibleProductSummarySections,
+      monthKey: selectedMonthKey,
+      selectedDateKeys,
+      onSelectedDateKeysChange: setSelectedDateKeys,
+      manualEntryConfig,
+      onExportExcel: handleExportSummaryExcel,
+      exportingExcel: exportingSummary,
     }),
     [
+      exportingSummary,
       grandTotalSummary,
+      handleExportSummaryExcel,
+      manualEntryConfig,
       monthDailySummaries,
       monthDisplayLabel,
+      selectedDateKeys,
+      selectedMonthKey,
       visibleProductSummarySections,
     ],
   );
@@ -526,6 +627,21 @@ export default function ManualProductionReportPage({
                     ? rt("importingExcel", "Đang nhập…")
                     : rt("importExcel", "Nhập Excel")}
                 </button>
+
+                {activeTab === BASE_TABS.TOTAL ? (
+                  <button
+                    type="button"
+                    className="s90d-excel-btn s90d-excel-btn--summary"
+                    disabled={
+                      loading || excelBusy || exportingSummary || !hasAnyData
+                    }
+                    onClick={handleExportSummaryExcel}
+                  >
+                    {exportingSummary
+                      ? rt("exportingSummaryExcel", "Đang xuất…")
+                      : rt("exportSummaryExcel", "Xuất bảng tổng hợp")}
+                  </button>
+                ) : null}
 
                 {isSummaryTab ? (
                   <button
