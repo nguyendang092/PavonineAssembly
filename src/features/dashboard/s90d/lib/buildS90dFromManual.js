@@ -541,21 +541,108 @@ export function buildDailySummaryFromManual({
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Cache theo NỘI DUNG từng ngày                                        */
+/*                                                                      */
+/* Tính một tháng đầy đủ tốn ~0,4 s (máy tính) và chạy lại mỗi lần store  */
+/* đổi, dù chỉ sửa một ô. `normalizeManualStore` lại tạo object mới cho    */
+/* mọi ngày nên không thể cache theo tham chiếu → khóa theo nội dung      */
+/* (JSON của ngày) + nội dung config. Ngày không đổi trả về CÙNG object    */
+/* nên các `memo` phía UI bỏ qua được việc render lại.                    */
+/* LƯU Ý: kết quả được dùng chung giữa các lần gọi → coi là BẤT BIẾN.      */
+/* ------------------------------------------------------------------ */
+const MAX_CACHED_CONFIGS = 8;
+const MAX_CACHED_DAYS_PER_CONFIG = 100;
+const dailySummaryCaches = new Map(); // configKey -> Map(dateKey -> {signature, summary})
+const configKeyByObject = new WeakMap();
+const configKeyByCode = new Map();
+
+function getConfigCacheKey(input, config) {
+  if (input && typeof input === "object") {
+    let key = configKeyByObject.get(input);
+    if (key === undefined) {
+      key = JSON.stringify(config);
+      configKeyByObject.set(input, key);
+    }
+    return key;
+  }
+  const code = String(input ?? config.defaultProductCode);
+  let key = configKeyByCode.get(code);
+  if (key === undefined) {
+    key = JSON.stringify(config);
+    configKeyByCode.set(code, key);
+  }
+  return key;
+}
+
+function getDailySummaryCache(configKey) {
+  let cache = dailySummaryCaches.get(configKey);
+  if (cache) {
+    // LRU: đưa lên cuối
+    dailySummaryCaches.delete(configKey);
+    dailySummaryCaches.set(configKey, cache);
+    return cache;
+  }
+  cache = new Map();
+  dailySummaryCaches.set(configKey, cache);
+  while (dailySummaryCaches.size > MAX_CACHED_CONFIGS) {
+    dailySummaryCaches.delete(dailySummaryCaches.keys().next().value);
+  }
+  return cache;
+}
+
+/** Chỉ dùng cho test / khi cần ép tính lại toàn bộ. */
+export function clearDailySummaryCache() {
+  dailySummaryCaches.clear();
+}
+
 export function buildMonthDailySummariesFromManual({
   store,
   dateKeys,
   defaultProductCode = DEFAULT_PRODUCT_CODE,
   manualEntryConfig,
 }) {
-  const config = resolveManualEntryConfig(manualEntryConfig ?? defaultProductCode);
-  return dateKeys.map((dateKey) =>
-    buildDailySummaryFromManual({
-      dayEntry: store[dateKey],
+  const input = manualEntryConfig ?? defaultProductCode;
+  const config = resolveManualEntryConfig(input);
+  const cache = getDailySummaryCache(getConfigCacheKey(input, config));
+
+  const summaries = dateKeys.map((dateKey) => {
+    const dayEntry = store[dateKey];
+    const signature = dayEntry ? JSON.stringify(dayEntry) : "";
+    const hit = cache.get(dateKey);
+    if (hit && hit.signature === signature) return hit.summary;
+
+    const summary = buildDailySummaryFromManual({
+      dayEntry,
       dateKey,
       defaultProductCode: config.defaultProductCode,
       manualEntryConfig: config,
-    }),
-  );
+    });
+    cache.delete(dateKey);
+    cache.set(dateKey, { signature, summary });
+    return summary;
+  });
+
+  while (cache.size > MAX_CACHED_DAYS_PER_CONFIG) {
+    cache.delete(cache.keys().next().value);
+  }
+  return summaries;
+}
+
+/* Cache bản tóm tắt đã lọc theo mã/loại: gắn vào chính object tóm tắt ngày
+ * (WeakMap) nên tự giải phóng khi ngày đó được tính lại. */
+const scopedSummaryCache = new WeakMap(); // dailySummary -> Map(scopeKey -> result)
+
+function memoizeScopedDaily(dailySummary, scopeKey, compute) {
+  let byScope = scopedSummaryCache.get(dailySummary);
+  if (!byScope) {
+    byScope = new Map();
+    scopedSummaryCache.set(dailySummary, byScope);
+  }
+  if (byScope.has(scopeKey)) return byScope.get(scopeKey);
+  const value = compute();
+  byScope.set(scopeKey, value);
+  return value;
 }
 
 function boardRowToProcessRow(process, boardRow) {
@@ -581,7 +668,7 @@ function boardRowToProcessRow(process, boardRow) {
 }
 
 /** Lọc báo cáo ngày theo một mã AP5 (AP5FF / AP5FZ / AP5FL). */
-export function buildProductScopedDailySummary(
+function buildProductScopedDailySummaryUncached(
   dailySummary,
   productCode,
   manualEntryConfig,
@@ -645,6 +732,52 @@ export function buildProductScopedDailySummary(
   };
 }
 
+/** Lọc báo cáo ngày theo một mã (có cache theo từng ngày). */
+export function buildProductScopedDailySummary(
+  dailySummary,
+  productCode,
+  manualEntryConfig,
+) {
+  if (!dailySummary || !productCode) return dailySummary;
+  const input = manualEntryConfig;
+  const config = resolveManualEntryConfig(input);
+  return memoizeScopedDaily(
+    dailySummary,
+    `product|${normalizeProductCode(productCode)}|${getConfigCacheKey(input, config)}`,
+    () => buildProductScopedDailySummaryUncached(dailySummary, productCode, config),
+  );
+}
+
+export function buildViewGroupScopedDailySummary(
+  dailySummary,
+  viewGroup,
+  manualEntryConfig,
+) {
+  if (!dailySummary || !viewGroup) return dailySummary;
+  const input = manualEntryConfig;
+  const config = resolveManualEntryConfig(input);
+  return memoizeScopedDaily(
+    dailySummary,
+    `group|${String(viewGroup).trim().toLowerCase()}|${getConfigCacheKey(input, config)}`,
+    () => buildViewGroupScopedDailySummaryUncached(dailySummary, viewGroup, config),
+  );
+}
+
+export function buildCodeSlotScopedDailySummary(
+  dailySummary,
+  codeSlot,
+  manualEntryConfig,
+) {
+  if (!dailySummary || !codeSlot) return dailySummary;
+  const input = manualEntryConfig;
+  const config = resolveManualEntryConfig(input);
+  return memoizeScopedDaily(
+    dailySummary,
+    `slot|${String(codeSlot).trim()}|${getConfigCacheKey(input, config)}`,
+    () => buildCodeSlotScopedDailySummaryUncached(dailySummary, codeSlot, config),
+  );
+}
+
 export function buildProductScopedMonthDailySummaries(
   monthDailySummaries,
   productCode,
@@ -675,7 +808,7 @@ export function buildProductScopedGrandTotalSummary(
   );
 }
 
-export function buildViewGroupScopedDailySummary(
+function buildViewGroupScopedDailySummaryUncached(
   dailySummary,
   viewGroup,
   manualEntryConfig,
@@ -694,9 +827,12 @@ export function buildViewGroupScopedDailySummary(
     const detail = dailySummary.processDetails?.find(
       (item) => item.process === process,
     );
-    const boardRows = (detail?.boardRows ?? []).filter(
-      (row) => resolveSpecSummaryViewGroup(row) === group,
-    );
+    // Sao chép nông từng dòng board: bước tính hiệu suất bên dưới ghi đè
+    // stepYieldPct/yieldPct… lên chính các dòng này, không được đụng vào bản gốc
+    // (bản gốc được cache và dùng chung giữa các lần tính).
+    const boardRows = (detail?.boardRows ?? [])
+      .filter((row) => resolveSpecSummaryViewGroup(row) === group)
+      .map((row) => ({ ...row }));
     const processRow = {
       ...mergeBoardRowsToProcessRow(process, boardRows),
       productCode: displayProductCode,
@@ -765,7 +901,7 @@ function findBoardRowForCodeSlot(detail, codeSlot) {
 }
 
 /** Lọc báo cáo ngày theo một type (vd. R95D 65 / 75 / 85). */
-export function buildCodeSlotScopedDailySummary(
+function buildCodeSlotScopedDailySummaryUncached(
   dailySummary,
   codeSlot,
   manualEntryConfig,

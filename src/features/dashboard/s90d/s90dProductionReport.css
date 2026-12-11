@@ -2328,6 +2328,714 @@ body.s90d-chart-modal-open {
   white-space: nowrap;
 }
 
+/* ---------- Bộ lọc ngày (tab Theo ngày) ---------- */
+.s90d-dayfilter {
+  --s90d-ctl-h: 2.25rem;
+  --s90d-accent: #0d9488;
+  --s90d-accent-strong: #0f766e;
+  padding: 0.5rem 0.75rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.s90d-dayfilter-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.s90d-dayfilter-label {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.s90d-dayfilter-picker {
+  position: relative;
+  flex: 0 1 17rem;
+  min-width: 0;
+}
+
+/* --- nút mở lịch: 1 dòng --- */
+.s90d-dayfilter-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: var(--s90d-ctl-h);
+  padding: 0 0.6rem 0 0.7rem;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.s90d-dayfilter-trigger:hover:not(:disabled),
+.s90d-dayfilter-trigger.is-open {
+  border-color: var(--s90d-accent);
+}
+
+.s90d-dayfilter-trigger.is-open {
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+}
+
+.s90d-dayfilter-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.s90d-dayfilter-icon {
+  flex: none;
+  font-size: 1rem;
+  color: var(--s90d-accent);
+}
+
+.s90d-dayfilter-trigger-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s90d-dayfilter-badge {
+  flex: none;
+  min-width: 1.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--s90d-accent);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.s90d-dayfilter-caret {
+  flex: none;
+  color: #64748b;
+  transition: transform 0.15s;
+}
+
+.s90d-dayfilter-trigger.is-open .s90d-dayfilter-caret {
+  transform: rotate(180deg);
+}
+
+.s90d-dayfilter-trigger:focus-visible,
+.s90d-dayfilter-preset:focus-visible,
+.s90d-dayfilter-mode:focus-visible,
+.s90d-dayfilter-done:focus-visible,
+.s90d-dayfilter-link:focus-visible,
+.s90d-dayfilter-export:focus-visible,
+.s90d-dayfilter-icon-btn:focus-visible,
+.s90d-dayfilter-chip-x:focus-visible,
+.s90d-daycal-cell:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+/* --- nút chọn nhanh dạng segmented --- */
+.s90d-dayfilter-modes,
+.s90d-dayfilter-presets {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: #eef2f6;
+  border-radius: 0.65rem;
+}
+
+.s90d-dayfilter-presets {
+  height: var(--s90d-ctl-h);
+  align-items: stretch;
+}
+
+.s90d-dayfilter-mode,
+.s90d-dayfilter-preset {
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.s90d-dayfilter-mode {
+  padding: 0.25rem 0.6rem;
+}
+
+.s90d-dayfilter-mode:hover,
+.s90d-dayfilter-preset:hover:not(:disabled) {
+  color: var(--s90d-accent-strong);
+}
+
+.s90d-dayfilter-mode.is-active,
+.s90d-dayfilter-preset.is-active {
+  background: #fff;
+  color: var(--s90d-accent-strong);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+}
+
+.s90d-dayfilter-preset:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* --- hành động bên phải --- */
+.s90d-dayfilter-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.s90d-dayfilter-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: var(--s90d-ctl-h);
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: linear-gradient(180deg, #10b981, #059669);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  box-shadow: 0 1px 2px rgba(5, 150, 105, 0.35);
+  cursor: pointer;
+}
+
+.s90d-dayfilter-export:hover:not(:disabled) {
+  background: linear-gradient(180deg, #059669, #047857);
+}
+
+.s90d-dayfilter-icon-btn {
+  display: grid;
+  place-items: center;
+  width: var(--s90d-ctl-h);
+  height: var(--s90d-ctl-h);
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: var(--s90d-accent-strong);
+  cursor: pointer;
+}
+
+.s90d-dayfilter-icon-btn:hover:not(:disabled) {
+  border-color: var(--s90d-accent);
+  background: #f0fdfa;
+}
+
+.s90d-dayfilter-export:disabled,
+.s90d-dayfilter-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* --- popover lịch --- */
+.s90d-dayfilter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: transparent;
+}
+
+.s90d-dayfilter-pop {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 50;
+  width: 19.5rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+}
+
+.s90d-dayfilter-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.s90d-dayfilter-pop-month {
+  font-size: 0.875rem;
+  color: #1e1b4b;
+}
+
+.s90d-daycal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  user-select: none;
+}
+
+.s90d-daycal-weekday {
+  padding-bottom: 0.1rem;
+  text-align: center;
+  font-size: 0.625rem;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.s90d-daycal-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 2.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.12s;
+}
+
+.s90d-daycal-cell:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+.s90d-daycal-cell-day {
+  font-size: 0.78125rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.s90d-daycal-cell-rate {
+  font-size: 0.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  opacity: 0.85;
+}
+
+.s90d-daycal-cell--good {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.s90d-daycal-cell--warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.s90d-daycal-cell--bad {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.s90d-daycal-cell--empty {
+  background: transparent;
+  color: #cbd5e1;
+}
+
+.s90d-daycal-cell:disabled {
+  cursor: not-allowed;
+}
+
+.s90d-daycal-cell--today::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6366f1;
+}
+
+.s90d-daycal-cell--preview {
+  background: #ccfbf1;
+  border: 1px dashed var(--s90d-accent);
+  color: var(--s90d-accent-strong);
+}
+
+.s90d-daycal-cell--anchor {
+  box-shadow: 0 0 0 2px #f59e0b;
+}
+
+.s90d-daycal-cell--selected,
+.s90d-daycal-cell--selected:hover:not(:disabled) {
+  background: linear-gradient(180deg, #14b8a6, #0d9488);
+  border-color: #0f766e;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.4);
+}
+
+.s90d-daycal-cell--selected .s90d-daycal-cell-rate {
+  opacity: 1;
+}
+
+.s90d-daycal-cell--selected.s90d-daycal-cell--today::before {
+  background: #fff;
+}
+
+/* --- chú thích + gợi ý trên một dòng --- */
+.s90d-dayfilter-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.55rem;
+  font-size: 0.65625rem;
+  color: #64748b;
+}
+
+.s90d-dayfilter-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.s90d-dayfilter-legend-title {
+  font-weight: 800;
+  color: #475569;
+}
+
+.s90d-dayfilter-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-left: 0.2rem;
+  border-radius: 50%;
+}
+
+.s90d-dayfilter-dot--good {
+  background: #34d399;
+}
+
+.s90d-dayfilter-dot--warn {
+  background: #fbbf24;
+}
+
+.s90d-dayfilter-dot--bad {
+  background: #f87171;
+}
+
+.s90d-dayfilter-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.s90d-dayfilter-pop-count {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #1e1b4b;
+}
+
+.s90d-dayfilter-pop-note {
+  font-weight: 600;
+  color: #64748b;
+}
+
+.s90d-dayfilter-pop-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.s90d-dayfilter-link {
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.s90d-dayfilter-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.s90d-dayfilter-done {
+  padding: 0.35rem 1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: var(--s90d-accent);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.s90d-dayfilter-done:hover {
+  background: var(--s90d-accent-strong);
+}
+
+/* --- chip (chỉ hiện khi chọn từ 2 đoạn rời nhau trở lên) --- */
+.s90d-dayfilter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s90d-dayfilter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.1rem 0.2rem 0.1rem 0.6rem;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  background: #f0fdfa;
+  color: var(--s90d-accent-strong);
+  font-size: 0.71875rem;
+  font-weight: 700;
+}
+
+.s90d-dayfilter-chip--more {
+  padding-right: 0.6rem;
+}
+
+.s90d-dayfilter-chip-x {
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.s90d-dayfilter-chip-x:hover {
+  background: #ccfbf1;
+}
+
+/* --- khung giữ chỗ khi dựng bảng theo lô --- */
+.s90d-lazy-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 1rem;
+  background: #f8fafc;
+}
+
+.s90d-lazy-placeholder-bar {
+  display: block;
+  width: 45%;
+  height: 0.9rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, #e2e8f0, #f1f5f9, #e2e8f0);
+  background-size: 200% 100%;
+  animation: s90d-shimmer 1.4s linear infinite;
+}
+
+.s90d-lazy-placeholder-bar--short {
+  width: 25%;
+}
+
+@keyframes s90d-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.s90d-daily-all-days-stack.is-stale {
+  opacity: 0.65;
+  transition: opacity 0.15s;
+}
+
+/* --- điện thoại: gọn 2 hàng, popover thành bottom-sheet --- */
+@media (max-width: 640px) {
+  .s90d-dayfilter {
+    padding: 0.5rem;
+  }
+
+  .s90d-dayfilter-label {
+    display: none;
+  }
+
+  .s90d-dayfilter-picker {
+    flex: 1 1 100%;
+  }
+
+  .s90d-dayfilter-presets {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .s90d-dayfilter-preset {
+    flex: 1;
+    padding: 0 0.3rem;
+  }
+
+  .s90d-dayfilter-actions {
+    margin-left: 0;
+  }
+
+  .s90d-dayfilter-backdrop {
+    background: rgba(15, 23, 42, 0.45);
+  }
+
+  .s90d-dayfilter-pop {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-width: none;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 1.1rem 1.1rem 0 0;
+  }
+
+  .s90d-daycal-cell {
+    height: 2.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s90d-dayfilter-trigger,
+  .s90d-dayfilter-caret,
+  .s90d-daycal-cell,
+  .s90d-daily-all-days-stack.is-stale {
+    transition: none;
+  }
+
+  .s90d-lazy-placeholder-bar {
+    animation: none;
+  }
+}
+
+/* --- chế độ tối --- */
+html.dark .s90d-dayfilter {
+  background: linear-gradient(180deg, #0f172a 0%, #111c33 100%);
+  border-color: #334155;
+}
+
+html.dark .s90d-dayfilter-pop,
+html.dark .s90d-dayfilter-trigger,
+html.dark .s90d-dayfilter-icon-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+html.dark .s90d-dayfilter-modes,
+html.dark .s90d-dayfilter-presets {
+  background: #1e293b;
+}
+
+html.dark .s90d-dayfilter-mode,
+html.dark .s90d-dayfilter-preset {
+  color: #cbd5e1;
+}
+
+html.dark .s90d-dayfilter-mode.is-active,
+html.dark .s90d-dayfilter-preset.is-active {
+  background: #0f172a;
+  color: #5eead4;
+}
+
+html.dark .s90d-dayfilter-pop-month,
+html.dark .s90d-dayfilter-pop-count,
+html.dark .s90d-dayfilter-legend-title {
+  color: #e2e8f0;
+}
+
+html.dark .s90d-dayfilter-label,
+html.dark .s90d-dayfilter-info,
+html.dark .s90d-dayfilter-pop-note,
+html.dark .s90d-daycal-weekday {
+  color: #94a3b8;
+}
+
+html.dark .s90d-dayfilter-pop-foot {
+  border-top-color: #334155;
+}
+
+html.dark .s90d-dayfilter-link {
+  color: #cbd5e1;
+}
+
+html.dark .s90d-daycal-cell {
+  background: #1e293b;
+}
+
+html.dark .s90d-daycal-cell--good {
+  background: #064e3b;
+  border-color: #047857;
+  color: #a7f3d0;
+}
+
+html.dark .s90d-daycal-cell--warn {
+  background: #78350f;
+  border-color: #b45309;
+  color: #fde68a;
+}
+
+html.dark .s90d-daycal-cell--bad {
+  background: #7f1d1d;
+  border-color: #b91c1c;
+  color: #fecaca;
+}
+
+html.dark .s90d-daycal-cell--empty {
+  background: transparent;
+  color: #475569;
+}
+
+html.dark .s90d-daycal-cell--selected {
+  background: linear-gradient(180deg, #14b8a6, #0d9488);
+  border-color: #5eead4;
+  color: #fff;
+}
+
+html.dark .s90d-dayfilter-chip {
+  background: #134e4a;
+  border-color: #2dd4bf;
+  color: #99f6e4;
+}
+
+html.dark .s90d-lazy-placeholder {
+  background: #0f172a;
+  border-color: #334155;
+}
+
 .s90d-daily-detail-card {
   margin-top: 0.25rem;
 }
