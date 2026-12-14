@@ -44,19 +44,19 @@ export const NAVIGATION_BOARD_TOOLS = [
     status: "new",
   },
   {
-    id: "APP-22",
-    path: "/ap5-production-report",
-    category: "operations",
-    titleKey: "navbar.ap5ProductionReport",
-    descriptionKey: "navigationBoard.descAp5ProductionReport",
-    status: "new",
-  },
-  {
     id: "APP-23",
     path: "/s95h-production-report",
     category: "operations",
     titleKey: "navbar.s95hProductionReport",
     descriptionKey: "navigationBoard.descS95hProductionReport",
+    status: "new",
+  },
+  {
+    id: "APP-24",
+    path: "/r9j-production-report",
+    category: "operations",
+    titleKey: "navbar.r9jProductionReport",
+    descriptionKey: "navigationBoard.descR9jProductionReport",
     status: "new",
   },
   {

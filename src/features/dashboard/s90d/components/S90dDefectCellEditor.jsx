@@ -11,7 +11,7 @@ export default function S90dDefectCellEditor({
         type="number"
         min="0"
         step="1"
-        className="s90d-cell-input s90d-cell-input--defect"
+        className="s90d-cell-input"
         value={qty || ""}
         onChange={(e) => onQtyChange?.(e.target.value)}
       />

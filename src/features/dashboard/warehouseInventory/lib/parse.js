@@ -299,15 +299,6 @@ export function computeWarehouseInventoryStats(rows) {
   return { periodLabel };
 }
 
-export function formatKRW(n) {
-  if (n == null || !Number.isFinite(n)) return "—";
-  return new Intl.NumberFormat("ko-KR", {
-    style: "currency",
-    currency: "KRW",
-    maximumFractionDigits: 0,
-  }).format(Math.round(n));
-}
-
 /**
  * Chuẩn hóa nhãn tháng (vd. 03-2026, 2026-03) → sortKey YYYY-MM + hiển thị.
  * @param {unknown} raw

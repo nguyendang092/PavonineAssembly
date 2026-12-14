@@ -7,11 +7,6 @@ export function signedDeltaClass(n) {
     : "wah-inv-delta wah-inv-delta--down";
 }
 
-export function formatPlainQty(n) {
-  if (n == null || !Number.isFinite(n)) return "—";
-  return n.toLocaleString("vi-VN", { maximumFractionDigits: 4 });
-}
-
 export function formatSignedQty(n) {
   if (n == null || !Number.isFinite(n)) return "—";
   if (Math.abs(n) < 1e-9) return "0";

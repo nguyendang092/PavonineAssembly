@@ -39,10 +39,7 @@ import {
 } from "../attendanceGender";
 import { payrollDash } from "./payrollDash";
 import { PAYROLL_EMPTY_CELL, ATTENDANCE_EMPTY_CELL } from "./constants";
-import {
-  getAttendanceGridColumnStart,
-  cellClsForAttendanceTable,
-} from "./gridLayout";
+import { cellClsForAttendanceTable } from "./gridLayout";
 import { propsAreEqual } from "./propsAreEqual";
 import "../attendanceRowCheckHighlight.css";
 
@@ -90,8 +87,6 @@ function AttendanceTableRow({
     effectiveIsOffDay ||
     isHolidayDay ||
     (isCompensatoryDay && !isKoreanAttendance);
-  const strictOffDay =
-    effectiveIsOffDay || (isCompensatoryDay && !isKoreanAttendance);
   const payrollDayCtx = {
     isOffDay,
     isHolidayDay,
@@ -132,14 +127,6 @@ function AttendanceTableRow({
     </span>
   ) : null;
   const deptLabel = String(payrollDash(emp.boPhan, isPayroll) ?? "").trim();
-
-  const gcs = (key) =>
-    getAttendanceGridColumnStart(
-      key,
-      columnPlan,
-      showRowModalActions,
-      tableVariant,
-    );
 
   const dayFields = isPayroll
     ? pickPayrollEmployeeDayFields(emp)

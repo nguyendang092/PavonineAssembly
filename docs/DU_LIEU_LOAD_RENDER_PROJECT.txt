@@ -187,7 +187,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
     annualLeave/{year}/emp_{mnv}          Phép năm (stored)
     userDepartments                       Email → phòng ban, role
     bar/, ng/                             Sản lượng workplace
-    s90dManualEntries/, ap5ManualEntries/ Báo cáo S90D/AP5
+    s90dManualEntries/           Báo cáo S90D
     mcDefectReport/byDate/…               Hàng lỗi MC
     performanceData/                      Cải tiến
     molds/                                Khuôn
@@ -207,7 +207,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   │                 │ annualLeaveLiveStore.js — dedupe listener             │
   ├─────────────────┼──────────────────────────────────────────────────────┤
   │ Repository      │ Firebase + localStorage + pending queue             │
-  │                 │ manualEntriesRepository.js (S90D/AP5)                 │
+  │                 │ manualEntriesRepository.js (S90D/S95H/R9J)                 │
   └─────────────────┴──────────────────────────────────────────────────────┘
 
   Cleanup bắt buộc:
@@ -353,7 +353,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
     src/features/attendance/attendanceListBranchContexts.js
     Toolbar / Search / Content / FilteredData / ComboChart
 
-  Production report S90D/AP5:
+  Production report S90D/S95H/R9J:
     ProductionReportContext.jsx — i18nPrefix, product config
 
 6.4 Mutation (ghi Firebase)
@@ -388,7 +388,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   /login                      LoginRoute                     Fullscreen      Auth
   /normal                     WorkplaceDashboardNormal       Prod sidebar    bar/, ng/
   /s90d-production-report     S90DProductionReportPage       Prod sidebar    s90dManualEntries/
-  /ap5-production-report      AP5ProductionReportPage        Prod sidebar    ap5/manualEntries/
+  /r9j-production-report      R9JProductionReportPage        Prod sidebar    r9j/manualEntries/
   /s95h-production-report     S95HProductionReportPage       Prod sidebar    s95h/manualEntries/
   /r95h-production-report     R95HProductionReportPage       Prod sidebar    r95h/manualEntries/
   /performance                PerformanceChart               Prod sidebar    performanceData/
@@ -554,16 +554,16 @@ Tài liệu HR chi tiết (đã gộp trong file này):
     → NG upload: ngWorkplaceUpload.js
 
 ────────────────────────────────────────────────────────────────────────────────
-8.8 BÁO CÁO S90D & AP5 (MANUAL PRODUCTION REPORT)
+8.8 BÁO CÁO S90D, S95H & R9J (MANUAL PRODUCTION REPORT)
 ────────────────────────────────────────────────────────────────────────────────
   Routes:
     /s90d-production-report  → S90DProductionReportPage.jsx
-    /ap5-production-report   → AP5ProductionReportPage.jsx
+    /r9j-production-report   → R9JProductionReportPage.jsx
     /s95h-production-report  → S95HProductionReportPage.jsx
     /r95h-production-report  → R95HProductionReportPage.jsx
 
   Kiến trúc dùng chung:
-    productionReportConfigs.js — S90D_PRODUCTION_REPORT_CONFIG / AP5_…
+    productionReportConfigs.js — S90D_PRODUCTION_REPORT_CONFIG / S95H_… / R9J_…
     ProductionReportContext.jsx
     useProductionManualEntries.js
     manualEntriesRepository.js
@@ -580,7 +580,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
     → useMemo summaries: buildS90dFromManual.js, s90dDefectColumns.js
 
   S90D-specific: src/features/dashboard/s90d/
-  AP5: cùng pattern, config khác (firebaseRoot, i18n)
+  S95H / R9J: cùng pattern, config khác (firebaseRoot, i18n)
 
 ────────────────────────────────────────────────────────────────────────────────
 8.9 BÁO CÁO CẢI TIẾN (PERFORMANCE)
@@ -799,9 +799,9 @@ Tài liệu HR chi tiết (đã gộp trong file này):
            │
            └── Excel upload (@e965/xlsx) / ngWorkplaceUpload
 
-9.8 S90D & AP5
+9.8 S90D, S95H & R9J
 ──────────────
-  S90DProductionReportPage / AP5ProductionReportPage / S95HProductionReportPage / R95HProductionReportPage
+  S90DProductionReportPage / R9JProductionReportPage / S95HProductionReportPage / R95HProductionReportPage
            │
            ▼
   ProductionReportProvider(config)
@@ -947,7 +947,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 
   Production report:
     ProductionReportContext + useReportTranslation.js
-    i18nPrefix theo S90D / AP5 config
+    i18nPrefix theo S90D / S95H / R9J config
 
   Navbar: toggle vi/ko → i18n.changeLanguage(lang)
 

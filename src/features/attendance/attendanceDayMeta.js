@@ -188,14 +188,6 @@ function hasAttendanceLeaveTypeSelected(leaveType) {
   return Boolean(String(leaveType ?? "").trim());
 }
 
-function payrollStrictOffFromDayCtx(dayCtx = {}) {
-  const isCompensatoryDay = Boolean(dayCtx.isCompensatoryDay);
-  const koreanTimesheetRules = dayCtx.koreanTimesheetRules === true;
-  const compensatoryUsesOffSplit =
-    isCompensatoryDay && !koreanTimesheetRules;
-  return Boolean(dayCtx.isOffDay) || compensatoryUsesOffSplit;
-}
-
 function payrollDayOvertimeOptionsFromDayCtx(dayCtx = {}) {
   return {
     koreanTimesheetRules: dayCtx.koreanTimesheetRules === true,
@@ -349,14 +341,6 @@ function attendanceLeaveShortBlocksCompensatoryNb(emp) {
   if (!leaveRaw) return false;
   const leaveShort = formatAttendanceLeaveTypeColumnDisplay(leaveRaw);
   return COMPENSATORY_NB_BLOCKED_LEAVE_CODES.has(leaveShort);
-}
-
-/** Loại phép NV — không hiển thị / không đếm NB nghỉ bù lịch. */
-function isAttendanceLeaveTypeNv(emp) {
-  if (!emp || typeof emp !== "object") return false;
-  const leaveRaw = getAttendanceLeaveTypeRaw(emp);
-  if (!leaveRaw) return false;
-  return formatAttendanceLeaveTypeColumnDisplay(leaveRaw) === "NV";
 }
 
 /**

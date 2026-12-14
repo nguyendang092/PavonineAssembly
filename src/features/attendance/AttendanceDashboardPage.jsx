@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   Bar,
   BarChart,
-  CartesianGrid,
   Cell,
   LabelList,
   Legend,

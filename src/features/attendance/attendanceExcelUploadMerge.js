@@ -165,7 +165,7 @@ export function mergeAttendanceExcelUploadIntoDaySnapshot(
   });
 
   if (seasonal) {
-    for (const [key, rec] of Object.entries(mergedData)) {
+    for (const rec of Object.values(mergedData)) {
       if (!rec || typeof rec !== "object") continue;
       if (
         !hasAttendanceExcelCellValue(rec.sttThoiVu) &&

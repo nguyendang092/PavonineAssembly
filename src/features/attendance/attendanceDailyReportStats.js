@@ -320,15 +320,3 @@ export function formatDailyReportAbsentRate(rate) {
   return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`;
 }
 
-function formatDailyReportHeaderDate(dateKey, locale = "ko-KR") {
-  if (!dateKey) return "";
-  const [y, m, d] = String(dateKey).split("-").map(Number);
-  if (!y || !m || !d) return dateKey;
-  if (locale.startsWith("ko")) {
-    return `${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")}`;
-  }
-  return new Date(y, m - 1, d).toLocaleDateString(locale, {
-    day: "2-digit",
-    month: "2-digit",
-  });
-}

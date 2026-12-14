@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  AP5_BOARD_SPECS,
-  AP5_SUMMARY_VIEW_GROUPS,
+  R9J_BOARD_SPECS,
+  R9J_SUMMARY_VIEW_GROUPS,
   S90D_SIZE_BOARD_SPECS,
   S90D_SUMMARY_VIEW_GROUPS,
   S95H_BOARD_SPECS,
@@ -20,13 +20,13 @@ describe("pickVisibleSummarySpecs", () => {
     expect(visible.map((spec) => spec.viewGroup)).toEqual(["55"]);
   });
 
-  it("AP5 chỉ giữ một mã hàng theo loại xem", () => {
+  it("R9J chỉ giữ một mã hàng theo loại xem", () => {
     const visible = pickVisibleSummarySpecs({
-      productBoardSpecs: AP5_BOARD_SPECS,
-      summaryViewGroups: AP5_SUMMARY_VIEW_GROUPS,
-      activeSummaryViewGroup: "ap5fz",
+      productBoardSpecs: R9J_BOARD_SPECS,
+      summaryViewGroups: R9J_SUMMARY_VIEW_GROUPS,
+      activeSummaryViewGroup: "75",
     });
-    expect(visible.map((spec) => spec.productCode)).toEqual(["AP5FZ"]);
+    expect(visible.map((spec) => spec.productCode)).toEqual(["R9J75"]);
   });
 
   it("S95H chỉ giữ board Deco khi chọn deco", () => {

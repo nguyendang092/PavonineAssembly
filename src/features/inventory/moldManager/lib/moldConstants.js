@@ -72,8 +72,3 @@ export const MOLD_STATUS_OPTIONS = [
 
 export const MOLD_STATUS_VALUES = new Set(Object.values(MOLD_STATUS));
 
-export const MOLD_TYPE_STYLES = {
-  PRESS: "press",
-  "SMALL PRESS": "small-press",
-  MOLD: "mold",
-};

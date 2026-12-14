@@ -59,11 +59,6 @@ function excelHoursOrEmpty(n) {
   return roundHoursToTenths(n);
 }
 
-function excelHoursOrEmptyHundredths(n) {
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return roundHoursToHundredths(n);
-}
-
 function excelLeaveCountOrEmpty(n) {
   if (!Number.isFinite(n) || n <= 0) return null;
   if (Math.abs(n - Math.round(n)) < 1e-9) return Math.round(n);

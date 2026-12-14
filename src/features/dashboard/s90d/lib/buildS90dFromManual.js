@@ -1,6 +1,5 @@
 import {
   S90D_DEFECT_COLUMNS,
-  S90D_PROCESSES,
   createEmptyDefectCounts,
   normalizeDefectCounts,
   sumDefectCounts,
@@ -30,7 +29,6 @@ import {
 import {
   applyBrokenChainBoardYieldInvalidation,
   applyBrokenChainYieldInvalidation,
-  findBoardRowForProduct,
   findMergedBoardRowForProduct,
   isS90dProcessChainComplete,
   normalizeProductCode,
@@ -184,31 +182,6 @@ function buildShiftPercentRow(totalRow) {
     defects,
     defectTotal: pctOrZero(totalRow.defectTotal, totalRow.totalQty),
   };
-}
-
-function sumShiftEntries(entries) {
-  const merged = {
-    okQty: 0,
-    ngQty: 0,
-    defects: createEmptyDefectCounts(),
-    defectImages: createEmptyDefectImageUrls(),
-  };
-
-  entries.forEach((entry) => {
-    merged.okQty += entry.okQty ?? 0;
-    S90D_DEFECT_COLUMNS.forEach(({ key }) => {
-      merged.defects[key] += entry.defects?.[key] ?? 0;
-    });
-  });
-
-  merged.ngQty = sumDefectCounts(merged.defects);
-
-  const imageLists = collectDefectImageLists(entries);
-  S90D_DEFECT_COLUMNS.forEach(({ key }) => {
-    merged.defectImages[key] = imageLists[key][0] ?? "";
-  });
-
-  return merged;
 }
 
 export function buildProcessShiftSummaryFromManual({
@@ -512,6 +485,7 @@ export function buildDailySummaryFromManual({
       fixedBoardSpecsAllProcesses: config.fixedBoardSpecsAllProcesses,
       fixedBoardSpecs: config.fixedBoardSpecs,
       codeSlots: config.codeSlots,
+      yieldChainProcesses: config.yieldChainProcesses,
     },
     { emptyAsNull: true },
   );
@@ -667,7 +641,7 @@ function boardRowToProcessRow(process, boardRow) {
   };
 }
 
-/** Lọc báo cáo ngày theo một mã AP5 (AP5FF / AP5FZ / AP5FL). */
+/** Lọc báo cáo ngày theo một mã hàng (vd. R9J65 / R9J75 / R9J85). */
 function buildProductScopedDailySummaryUncached(
   dailySummary,
   productCode,
@@ -704,6 +678,7 @@ function buildProductScopedDailySummaryUncached(
       fixedBoardSpecsAllProcesses: config.fixedBoardSpecsAllProcesses,
       fixedBoardSpecs: config.fixedBoardSpecs,
       codeSlots: config.codeSlots,
+      yieldChainProcesses: config.yieldChainProcesses,
     },
     { emptyAsNull: true },
   );
@@ -857,6 +832,7 @@ function buildViewGroupScopedDailySummaryUncached(
       fixedBoardSpecsAllProcesses: config.fixedBoardSpecsAllProcesses,
       fixedBoardSpecs: config.fixedBoardSpecs,
       codeSlots: config.codeSlots,
+      yieldChainProcesses: config.yieldChainProcesses,
     },
     { emptyAsNull: true },
   );
@@ -1179,7 +1155,7 @@ export function buildGrandTotalSummaryFromManual(
     config,
   );
 
-  // Tab Tổng: tỷ lệ đạt / tỷ lệ đạt thẳng tính từ SL gom theo công đoạn (không trung bình Code D/E hay mã AP5).
+  // Tab Tổng: tỷ lệ đạt / tỷ lệ đạt thẳng tính từ SL gom theo công đoạn (không trung bình Code D/E hay mã hàng).
   applyS90dProcessYieldMetrics(processRows, { emptyAsNull: true });
 
   if (config.fixedBoardSpecsAllProcesses) {

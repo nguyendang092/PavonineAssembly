@@ -5,17 +5,21 @@ import { LoadingProvider } from "./contexts/LoadingContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import ToastViewport from "./components/ui/ToastViewport";
 import { initThemeFromStorage } from "./utils/theme";
+import { i18nReady } from "./config/i18n";
 import "./styles/index.css";
 
 initThemeFromStorage();
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <ThemeProvider>
-      <LoadingProvider>
-        <App />
-        <ToastViewport />
-      </LoadingProvider>
-    </ThemeProvider>
-  </React.StrictMode>,
-);
+// Chờ bản dịch của ngôn ngữ đang dùng (chunk nhỏ, tải song song với App).
+i18nReady.finally(() => {
+  ReactDOM.createRoot(document.getElementById("root")).render(
+    <React.StrictMode>
+      <ThemeProvider>
+        <LoadingProvider>
+          <App />
+          <ToastViewport />
+        </LoadingProvider>
+      </ThemeProvider>
+    </React.StrictMode>,
+  );
+});

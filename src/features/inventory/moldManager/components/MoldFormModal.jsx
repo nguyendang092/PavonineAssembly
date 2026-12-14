@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { createPortal } from "react-dom";
 import { FiCheck, FiFolder, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
-import { MOLD_IMAGE_COLUMNS, MOLD_STATUS_OPTIONS } from "../lib/moldConstants";
+import { MOLD_STATUS_OPTIONS } from "../lib/moldConstants";
 
 const MOLD_FORM_ID = "mold-form-modal";
 
@@ -363,5 +363,3 @@ export default function MoldFormModal({
   );
 }
 
-/** Exported for tests — columns that use file picker UI */
-export const MOLD_FORM_FILE_COLUMNS = MOLD_IMAGE_COLUMNS;

@@ -1,15 +1,5 @@
 import { format, getDaysInMonth, parseISO } from "date-fns";
 
-export function normalizeDateKey(raw) {
-  const text = String(raw ?? "").trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
-  try {
-    return format(parseISO(text), "yyyy-MM-dd");
-  } catch {
-    return text;
-  }
-}
-
 export function formatS90dDailyDateLabel(dateKey) {
   try {
     return format(parseISO(dateKey), "MM월 dd일");
@@ -78,12 +68,4 @@ export function clampDateKeyToMonth(dateKey, monthDayKeys) {
   if (!monthDayKeys?.length) return dateKey;
   if (monthDayKeys.includes(dateKey)) return dateKey;
   return pickDefaultDateKey(monthDayKeys);
-}
-
-export function formatS90dPickerDateLabel(dateKey) {
-  try {
-    return format(parseISO(dateKey), "dd/MM/yyyy");
-  } catch {
-    return dateKey;
-  }
 }

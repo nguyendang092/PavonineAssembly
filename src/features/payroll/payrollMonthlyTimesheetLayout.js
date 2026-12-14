@@ -125,9 +125,6 @@ export function assignMonthlyDetailFlatToExportRow(row, layout, detailFlat) {
   }
 }
 
-/** Nhãn nhóm SAT.S — lưới / in A3. */
-const PAYROLL_MONTHLY_DETAIL_GROUP_SATS_LABEL = "SAT.S";
-
 /** `si` dòng con → chỉ số cột TC (0..5) trong khối chi tiết. */
 export const MONTHLY_TIMESHEET_COEFF_COL_BY_SUBROW = {
   1: 0,

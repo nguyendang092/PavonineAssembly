@@ -1,5 +1,5 @@
 import { S90D_CODE_SLOTS } from "./s90dEntryBoardSpecs";
-import { findBoardRowForProduct, findMergedBoardRowForProduct } from "./s90dProcessChain";
+import { findMergedBoardRowForProduct } from "./s90dProcessChain";
 
 function isTrackedCodeSlotForYield(codeSlot, codeSlots) {
   const slot = String(codeSlot ?? "").trim();
@@ -16,6 +16,29 @@ export const S90D_CHAIN_DISPLAY_YIELD_PROCESSES = new Set([
   "ASSEMBLY",
 ]);
 
+/**
+ * Báo cáo khai báo `chainProcesses` (vd. R9J: HAIRLINE → PRESS → CNC → …) thì
+ * công đoạn đầu là gốc, mọi công đoạn sau nối chuỗi theo đúng thứ tự đó.
+ * Không khai báo → giữ quy tắc cũ (gốc = PRESS, danh sách cố định).
+ */
+function isChainDisplayProcess(process, options) {
+  if (options?.chainProcesses?.length) {
+    return options.chainProcesses.indexOf(process) > 0;
+  }
+  return S90D_CHAIN_DISPLAY_YIELD_PROCESSES.has(process);
+}
+
+function isStraightYieldStart(process, options) {
+  return process === (options?.chainProcesses?.[0] ?? "PRESS");
+}
+
+function isStraightYieldProcess(process, options) {
+  if (options?.chainProcesses?.length) {
+    return options.chainProcesses.includes(process);
+  }
+  return S90D_STRAIGHT_YIELD_PROCESSES.includes(process);
+}
+
 export function roundYieldPct(value) {
   if (value == null || Number.isNaN(value)) return null;
   const rounded = Math.round(Number(value) * 10) / 10;
@@ -27,7 +50,8 @@ function computeStepYieldPct(row) {
   return roundYieldPct((row.okQty / row.totalQty) * 100);
 }
 
-function applyRowDisplayYield(row, process, previousDisplayYield, { emptyAsNull = false } = {}) {
+function applyRowDisplayYield(row, process, previousDisplayYield, options = {}) {
+  const { emptyAsNull = false } = options;
   const stepYield = computeStepYieldPct(row);
   row.stepYieldPct = stepYield;
 
@@ -41,10 +65,7 @@ function applyRowDisplayYield(row, process, previousDisplayYield, { emptyAsNull 
     return null;
   }
 
-  if (
-    S90D_CHAIN_DISPLAY_YIELD_PROCESSES.has(process) &&
-    previousDisplayYield
-  ) {
+  if (isChainDisplayProcess(process, options) && previousDisplayYield) {
     row.yieldPct = roundYieldPct((stepYield / previousDisplayYield) * 100);
   } else {
     row.yieldPct = stepYield;
@@ -108,7 +129,7 @@ export function applyS90dCodeSlotYieldMetrics(
       isTrackedCodeSlotForYield(board.codeSlot, options.codeSlots),
     );
 
-    if (!S90D_CHAIN_DISPLAY_YIELD_PROCESSES.has(process)) {
+    if (!isChainDisplayProcess(process, options)) {
       row.yieldPct = row.stepYieldPct;
       continue;
     }
@@ -131,7 +152,7 @@ export function applyS90dCodeSlotYieldMetrics(
 }
 
 /**
- * Hiệu suất theo từng mã hàng (AP5FF / AP5FZ / AP5FL) xuyên suốt chuỗi công đoạn.
+ * Hiệu suất theo từng mã hàng (vd. S95H65 Deco / R9J65) xuyên suốt chuỗi công đoạn.
  * PRESS, MC = SL đạt/Tổng SL; HAIRLINE+ = bước hiện tại / hiệu suất công đoạn trước (cùng mã).
  */
 export function applyS90dProductBoardYieldMetrics(
@@ -178,7 +199,7 @@ export function applyS90dProductBoardYieldMetrics(
 
     const productBoards = detail?.boardRows ?? [];
 
-    if (!S90D_CHAIN_DISPLAY_YIELD_PROCESSES.has(process)) {
+    if (!isChainDisplayProcess(process, options)) {
       row.yieldPct = row.stepYieldPct;
       continue;
     }
@@ -208,10 +229,8 @@ export function applyS90dProductBoardYieldMetrics(
  * - ANODIZING = … / hiệu suất HAIRLINE * 100
  * - ASSEMBLY = … / hiệu suất ANODIZING * 100
  */
-export function applyS90dDisplayYieldPct(
-  processRows,
-  { emptyAsNull = false } = {},
-) {
+export function applyS90dDisplayYieldPct(processRows, options = {}) {
+  const { emptyAsNull = false } = options;
   let previousDisplayYield = null;
 
   (processRows ?? []).forEach((row) => {
@@ -219,7 +238,7 @@ export function applyS90dDisplayYieldPct(
       row,
       row.process,
       previousDisplayYield,
-      { emptyAsNull },
+      options,
     );
 
     if (displayYield != null && row.totalQty > 0) {
@@ -233,7 +252,7 @@ export function applyS90dDisplayYieldPct(
 /**
  * Tỷ lệ đạt thẳng (직진율) — nhân chuỗi theo cột Tỷ lệ đạt:
  * - PRESS = tỷ lệ đạt PRESS
- * - MC = tỷ lệ đạt MC × tỷ lệ đạt PRESS (AP5)
+ * - MC = tỷ lệ đạt MC × tỷ lệ đạt PRESS
  * - HAIRLINE = tỷ lệ đạt HAIRLINE × tỷ lệ đạt thẳng công đoạn trước (MC hoặc PRESS)
  * - ANODIZING = tỷ lệ đạt ANODIZING × tỷ lệ đạt thẳng HAIRLINE
  * - ASSEMBLY = tỷ lệ đạt ASSEMBLY × tỷ lệ đạt thẳng ANODIZING
@@ -275,10 +294,8 @@ function resolveRowChainYield(row, { emptyAsNull = false } = {}) {
   return row.yieldPct ?? row.stepYieldPct ?? computeStepYieldPct(row);
 }
 
-export function applyS90dCumulativeYieldPct(
-  processRows,
-  { emptyAsNull = false } = {},
-) {
+export function applyS90dCumulativeYieldPct(processRows, options = {}) {
+  const { emptyAsNull = false } = options;
   let previousStraight = null;
 
   for (const row of processRows ?? []) {
@@ -289,14 +306,14 @@ export function applyS90dCumulativeYieldPct(
 
     const chainYield = resolveRowChainYield(row, { emptyAsNull });
 
-    if (row.process === "PRESS") {
+    if (isStraightYieldStart(row.process, options)) {
       row.cumulativeYieldPct =
         chainYield != null ? roundYieldPct(chainYield) : null;
       previousStraight = row.cumulativeYieldPct;
       continue;
     }
 
-    if (!S90D_STRAIGHT_YIELD_PROCESSES.includes(row.process)) {
+    if (!isStraightYieldProcess(row.process, options)) {
       row.cumulativeYieldPct = null;
       continue;
     }
@@ -326,9 +343,13 @@ export function applyS90dReportYieldMetrics(
     fixedBoardSpecsAllProcesses = false,
     fixedBoardSpecs = [],
     codeSlots,
+    yieldChainProcesses = null,
   },
-  options = {},
+  baseOptions = {},
 ) {
+  const options = yieldChainProcesses?.length
+    ? { ...baseOptions, chainProcesses: yieldChainProcesses }
+    : baseOptions;
   if (usesProductSubCodes) {
     applyS90dCodeSlotYieldMetrics(
       processDetails,

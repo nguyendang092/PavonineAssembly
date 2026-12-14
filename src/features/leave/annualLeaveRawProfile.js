@@ -11,16 +11,6 @@ function pickNonEmpty(...values) {
   return "";
 }
 
-/** Các trường hồ sơ hiển thị trên lưới quản lý phép năm. */
-export const ANNUAL_LEAVE_PROFILE_FIELD_KEYS = [
-  ANNUAL_LEAVE_EMP.MNV_PREFIX,
-  ANNUAL_LEAVE_EMP.MNV_SUFFIX,
-  ANNUAL_LEAVE_EMP.FULL_NAME,
-  ANNUAL_LEAVE_EMP.DATE_OF_BIRTH,
-  ANNUAL_LEAVE_EMP.SUB_DEPARTMENT,
-  ANNUAL_LEAVE_EMP.START_WORKING_DATE,
-];
-
 /** Gộp hồ sơ — ưu tiên giá trị đã có, bổ sung từ bản ghi khác / điểm danh. */
 export function mergeAnnualLeaveProfileFields(primary = {}, secondary = {}) {
   const left = primary && typeof primary === "object" ? primary : {};

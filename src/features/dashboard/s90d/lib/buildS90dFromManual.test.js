@@ -8,8 +8,9 @@ import {
   buildCodeSlotScopedDailySummary,
 } from "./buildS90dFromManual";
 import {
-  AP5_MANUAL_ENTRY_CONFIG,
   R95D_MANUAL_ENTRY_CONFIG,
+  R9J_MANUAL_ENTRY_CONFIG,
+  R9J_PROCESSES,
   S95H_MANUAL_ENTRY_CONFIG,
 } from "./s90dManualEntryReportConfig";
 import { createEmptyDayEntry } from "./s90dManualEntries";
@@ -257,11 +258,10 @@ describe("buildS90dFromManual", () => {
     expect(summary.totalRow.totalQty).toBe(56);
   });
 
-  it("sums all process quantities for AP5 total row like S90D", () => {
-    const dayEntry = createEmptyDayEntry(AP5_MANUAL_ENTRY_CONFIG);
-    const processes = ["PRESS", "MC", "HAIRLINE", "ANODIZING", "ASSEMBLY"];
+  it("sums all process quantities for R9J total row like S90D", () => {
+    const dayEntry = createEmptyDayEntry(R9J_MANUAL_ENTRY_CONFIG);
 
-    processes.forEach((process) => {
+    R9J_PROCESSES.forEach((process) => {
       dayEntry[process].boards[0].shifts["08~10"] = {
         okQty: process === "ASSEMBLY" ? 95 : 100,
         ngQty: process === "ASSEMBLY" ? 5 : 0,
@@ -272,7 +272,7 @@ describe("buildS90dFromManual", () => {
     const daily = buildDailySummaryFromManual({
       dayEntry,
       dateKey: "2026-07-01",
-      manualEntryConfig: AP5_MANUAL_ENTRY_CONFIG,
+      manualEntryConfig: R9J_MANUAL_ENTRY_CONFIG,
     });
 
     const assemblyRow = daily.processRows.find(
@@ -312,34 +312,34 @@ describe("buildS90dFromManual", () => {
     expect(daily.totalRow.yieldPct).toBe(95);
   });
 
-  it("chains AP5 board yields separately per product code", () => {
-    const dayEntry = createEmptyDayEntry(AP5_MANUAL_ENTRY_CONFIG);
-    dayEntry.PRESS.boards[0].shifts["08~10"] = {
+  it("chains R9J board yields separately per product code", () => {
+    const dayEntry = createEmptyDayEntry(R9J_MANUAL_ENTRY_CONFIG);
+    dayEntry.HAIRLINE.boards[0].shifts["08~10"] = {
       okQty: 100,
       ngQty: 0,
       defects: {},
     };
-    dayEntry.PRESS.boards[1].shifts["08~10"] = {
+    dayEntry.HAIRLINE.boards[1].shifts["08~10"] = {
       okQty: 80,
       ngQty: 20,
       defects: { scratch: 20 },
     };
-    dayEntry.MC.boards[0].shifts["08~10"] = {
+    dayEntry.PRESS.boards[0].shifts["08~10"] = {
       okQty: 95,
       ngQty: 5,
       defects: { scratch: 5 },
     };
-    dayEntry.MC.boards[1].shifts["08~10"] = {
+    dayEntry.PRESS.boards[1].shifts["08~10"] = {
       okQty: 72,
       ngQty: 8,
       defects: { scratch: 8 },
     };
-    dayEntry.HAIRLINE.boards[0].shifts["08~10"] = {
+    dayEntry.CNC.boards[0].shifts["08~10"] = {
       okQty: 90,
       ngQty: 10,
       defects: { scratch: 10 },
     };
-    dayEntry.HAIRLINE.boards[1].shifts["08~10"] = {
+    dayEntry.CNC.boards[1].shifts["08~10"] = {
       okQty: 60,
       ngQty: 20,
       defects: { scratch: 20 },
@@ -348,37 +348,37 @@ describe("buildS90dFromManual", () => {
     const daily = buildDailySummaryFromManual({
       dayEntry,
       dateKey: "2026-07-01",
-      manualEntryConfig: AP5_MANUAL_ENTRY_CONFIG,
+      manualEntryConfig: R9J_MANUAL_ENTRY_CONFIG,
     });
 
-    const pressDetail = daily.processDetails.find(
-      (detail) => detail.process === "PRESS",
-    );
     const hairlineDetail = daily.processDetails.find(
       (detail) => detail.process === "HAIRLINE",
     );
-    const pressFf = pressDetail?.boardRows.find(
-      (row) => row.productCode === "AP5FF",
+    const cncDetail = daily.processDetails.find(
+      (detail) => detail.process === "CNC",
     );
-    const pressFz = pressDetail?.boardRows.find(
-      (row) => row.productCode === "AP5FZ",
+    const hairline65 = hairlineDetail?.boardRows.find(
+      (row) => row.productCode === "R9J65",
     );
-    const hairlineFf = hairlineDetail?.boardRows.find(
-      (row) => row.productCode === "AP5FF",
+    const hairline75 = hairlineDetail?.boardRows.find(
+      (row) => row.productCode === "R9J75",
     );
-    const hairlineFz = hairlineDetail?.boardRows.find(
-      (row) => row.productCode === "AP5FZ",
+    const cnc65 = cncDetail?.boardRows.find(
+      (row) => row.productCode === "R9J65",
+    );
+    const cnc75 = cncDetail?.boardRows.find(
+      (row) => row.productCode === "R9J75",
     );
 
-    expect(pressFf?.yieldPct).toBe(100);
-    expect(pressFz?.yieldPct).toBe(80);
-    expect(hairlineFf?.yieldPct).toBeCloseTo(94.7, 1);
-    expect(hairlineFz?.yieldPct).toBeCloseTo(75, 1);
+    expect(hairline65?.yieldPct).toBe(100);
+    expect(hairline75?.yieldPct).toBe(80);
+    expect(cnc65?.yieldPct).toBeCloseTo(94.7, 1);
+    expect(cnc75?.yieldPct).toBeCloseTo(75, 1);
   });
 
-  it("invalidates AP5 yield when MC has no quantity", () => {
-    const dayEntry = createEmptyDayEntry(AP5_MANUAL_ENTRY_CONFIG);
-    dayEntry.PRESS.boards[0].shifts["08~10"] = {
+  it("invalidates R9J yield when PRESS has no quantity", () => {
+    const dayEntry = createEmptyDayEntry(R9J_MANUAL_ENTRY_CONFIG);
+    dayEntry.HAIRLINE.boards[0].shifts["08~10"] = {
       okQty: 100,
       ngQty: 0,
       defects: {},
@@ -392,16 +392,16 @@ describe("buildS90dFromManual", () => {
     const daily = buildDailySummaryFromManual({
       dayEntry,
       dateKey: "2026-07-01",
-      manualEntryConfig: AP5_MANUAL_ENTRY_CONFIG,
+      manualEntryConfig: R9J_MANUAL_ENTRY_CONFIG,
     });
 
-    const mcRow = daily.processRows.find((row) => row.process === "MC");
+    const pressRow = daily.processRows.find((row) => row.process === "PRESS");
     const assemblyRow = daily.processRows.find(
       (row) => row.process === "ASSEMBLY",
     );
 
-    expect(mcRow?.totalQty).toBe(0);
-    expect(mcRow?.yieldPct).toBeNull();
+    expect(pressRow?.totalQty).toBe(0);
+    expect(pressRow?.yieldPct).toBeNull();
     expect(assemblyRow?.yieldPct).toBeNull();
     expect(daily.totalRow.totalQty).toBe(200);
     expect(daily.totalRow.okQty).toBe(195);
@@ -442,14 +442,14 @@ describe("buildS90dFromManual", () => {
     ]);
   });
 
-  it("scopes AP5 daily summary to a single product code", () => {
-    const dayEntry = createEmptyDayEntry(AP5_MANUAL_ENTRY_CONFIG);
-    dayEntry.PRESS.boards[0].shifts["08~10"] = {
+  it("scopes R9J daily summary to a single product code", () => {
+    const dayEntry = createEmptyDayEntry(R9J_MANUAL_ENTRY_CONFIG);
+    dayEntry.HAIRLINE.boards[0].shifts["08~10"] = {
       okQty: 100,
       ngQty: 0,
       defects: {},
     };
-    dayEntry.PRESS.boards[1].shifts["08~10"] = {
+    dayEntry.HAIRLINE.boards[1].shifts["08~10"] = {
       okQty: 80,
       ngQty: 20,
       defects: { scratch: 20 },
@@ -468,37 +468,37 @@ describe("buildS90dFromManual", () => {
     const daily = buildDailySummaryFromManual({
       dayEntry,
       dateKey: "2026-07-01",
-      manualEntryConfig: AP5_MANUAL_ENTRY_CONFIG,
+      manualEntryConfig: R9J_MANUAL_ENTRY_CONFIG,
     });
 
-    const scopedFf = buildProductScopedDailySummary(
+    const scoped65 = buildProductScopedDailySummary(
       daily,
-      "AP5FF",
-      AP5_MANUAL_ENTRY_CONFIG,
+      "R9J65",
+      R9J_MANUAL_ENTRY_CONFIG,
     );
-    const scopedFz = buildProductScopedDailySummary(
+    const scoped75 = buildProductScopedDailySummary(
       daily,
-      "AP5FZ",
-      AP5_MANUAL_ENTRY_CONFIG,
+      "R9J75",
+      R9J_MANUAL_ENTRY_CONFIG,
     );
 
-    expect(scopedFf.productCode).toBe("AP5FF");
-    expect(scopedFf.totalRow.totalQty).toBe(200);
-    expect(scopedFf.totalRow.okQty).toBe(195);
-    expect(scopedFz.productCode).toBe("AP5FZ");
-    expect(scopedFz.totalRow.totalQty).toBe(180);
-    expect(scopedFz.totalRow.okQty).toBe(150);
+    expect(scoped65.productCode).toBe("R9J65");
+    expect(scoped65.totalRow.totalQty).toBe(200);
+    expect(scoped65.totalRow.okQty).toBe(195);
+    expect(scoped75.productCode).toBe("R9J75");
+    expect(scoped75.totalRow.totalQty).toBe(180);
+    expect(scoped75.totalRow.okQty).toBe(150);
     expect(
-      scopedFf.processDetails.every((detail) => detail.boardRows.length === 0),
+      scoped65.processDetails.every((detail) => detail.boardRows.length === 0),
     ).toBe(true);
 
-    const grandFf = buildProductScopedGrandTotalSummary(
+    const grand65 = buildProductScopedGrandTotalSummary(
       [daily],
-      "AP5FF",
-      AP5_MANUAL_ENTRY_CONFIG,
+      "R9J65",
+      R9J_MANUAL_ENTRY_CONFIG,
     );
-    expect(grandFf.productCode).toBe("AP5FF");
-    expect(grandFf.totalRow.okQty).toBe(195);
+    expect(grand65.productCode).toBe("R9J65");
+    expect(grand65.totalRow.okQty).toBe(195);
   });
 
   it("scopes R95D daily summary to type 65, 75 and 85 as separate boards", () => {

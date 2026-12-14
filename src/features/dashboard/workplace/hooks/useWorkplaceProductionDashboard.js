@@ -48,7 +48,6 @@ export function useWorkplaceProductionDashboard(
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [chartData, setChartData] = useState(null);
   const [dataMap, setDataMap] = useState({});
-  const [rawData, setRawData] = useState(null);
   const [isReadingTotalFile, setIsReadingTotalFile] = useState(false);
   const [isReadingDetailFile, setIsReadingDetailFile] = useState(false);
   const [isUploadingTotal, setIsUploadingTotal] = useState(false);
@@ -88,7 +87,6 @@ export function useWorkplaceProductionDashboard(
         }
         const barData = snapshot.val();
         const rows = barSnapshotToRows(barData);
-        setRawData(rows);
         processExcelData(rows, selectedYear);
       } catch (error) {
         console.error("Lỗi load dữ liệu Firebase:", error);
@@ -186,7 +184,6 @@ export function useWorkplaceProductionDashboard(
 
         const sheet = workbook.Sheets[sheetName];
         const jsonData = XLSX.utils.sheet_to_json(sheet);
-        setRawData(jsonData);
         processExcelData(jsonData, selectedYear);
         await uploadToFirebase(jsonData);
         toast.success(t("workplaceChart.uploadSuccess"));

@@ -374,28 +374,3 @@ export function leaveAggYearHasEmployeeData(yearAggData) {
   );
 }
 
-/**
- * Đọc aggregate; nếu trống thì backfill một lần từ attendance (full scan).
- */
-export async function loadDerivedMapsFromLeaveAgg(
-  db,
-  year,
-  { attendanceRootData = null, rebuildIfMissing = true } = {},
-) {
-  let yearAggData = await loadLeaveAggYearData(db, year);
-
-  if (
-    rebuildIfMissing &&
-    !leaveAggYearHasEmployeeData(yearAggData) &&
-    attendanceRootData &&
-    typeof attendanceRootData === "object"
-  ) {
-    await rebuildLeaveAggYearFromAttendance(db, { year, attendanceRootData });
-    yearAggData = await loadLeaveAggYearData(db, year);
-  }
-
-  return {
-    yearAggData,
-    ...buildDerivedMapsFromLeaveAggYear(yearAggData, year),
-  };
-}

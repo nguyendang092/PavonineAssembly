@@ -1,19 +1,5 @@
-import React, {
-  memo,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  FiCalendar,
-  FiChevronDown,
-  FiDownload,
-  FiImage,
-  FiX,
-} from "react-icons/fi";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { FiImage, FiX } from "react-icons/fi";
 import { useReportT } from "../../productionReport/useReportTranslation";
 import {
   addDateRange,
@@ -28,6 +14,7 @@ import {
 } from "../lib/s90dDaySelection";
 import { formatShortDateLabel, formatS90dUncappedPct } from "../lib/s90dDisplayUtils";
 import S90dDayCalendar from "./S90dDayCalendar";
+import S90dDayPopover from "./S90dDayPopover";
 
 const MAX_VISIBLE_CHIPS = 6;
 
@@ -55,7 +42,7 @@ function useCoarsePointer() {
 
 /**
  * Thanh lọc ngày cho tab "Theo ngày":
- *   [ 📅 12/01 – 12/03, 12/05 · 5 ngày ▾ ]  [Tất cả | 3 ngày | 7 ngày]      [Xuất Excel] [Tải ảnh]
+ *   [ 📅 12/01 – 12/03, 12/05 · 5 ngày ▾ ]  [Tất cả | 3 ngày | 7 ngày]      [Tải ảnh]
  *   chip: ( 12/01 – 12/03 ✕ ) ( 12/05 ✕ )
  * Lịch nằm trong popover (bottom-sheet trên điện thoại) nên không chiếm chỗ của bảng số liệu.
  */
@@ -67,43 +54,17 @@ function S90dDayFilterBar({
   validKeys = [],
   onChange,
   monthAvgNgRate = null,
-  onExportExcel = null,
-  exportingExcel = false,
   onDownloadAll = null,
   exportingAll = false,
   downloadAllDisabledReason = "",
 }) {
   const rt = useReportT();
-  const popId = useId();
-  const triggerRef = useRef(null);
-  const [open, setOpen] = useState(false);
   const [mode, setMode] = useState("pick"); // "pick" | "range"
   const [rangeAnchor, setRangeAnchor] = useState("");
   const coarsePointer = useCoarsePointer();
 
   const full = isFullSelection(selectedKeys, validKeys);
   const count = selectedKeys.length;
-
-  const close = useCallback(
-    ({ restoreFocus = true } = {}) => {
-      setOpen(false);
-      setRangeAnchor("");
-      if (restoreFocus) requestAnimationFrame(() => triggerRef.current?.focus());
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        close();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [close, open]);
 
   /* --- thao tác chọn --- */
   const handleToggle = useCallback(
@@ -193,160 +154,131 @@ function S90dDayFilterBar({
           {rt("dailyViewDaysShort", "Ngày xem")}
         </span>
 
-        <div className="s90d-dayfilter-picker">
-          <button
-            ref={triggerRef}
-            type="button"
-            className={`s90d-dayfilter-trigger${open ? " is-open" : ""}`}
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            aria-controls={open ? popId : undefined}
-            disabled={!validKeys.length}
-            onClick={() => {
-              if (open) {
-                close({ restoreFocus: false });
-              } else {
-                setMode("pick"); // luôn mở ở chế độ "Từng ngày" cho dễ đoán
-                setOpen(true);
-              }
-            }}
-          >
-            <FiCalendar className="s90d-dayfilter-icon" aria-hidden="true" />
-            <span className="s90d-dayfilter-trigger-title">{triggerTitle}</span>
-            {count ? (
-              <span className="s90d-dayfilter-badge">{count}</span>
-            ) : null}
-            <FiChevronDown className="s90d-dayfilter-caret" aria-hidden="true" />
-          </button>
-
-          {open ? (
+        <S90dDayPopover
+          title={triggerTitle}
+          badge={count || null}
+          disabled={!validKeys.length}
+          dialogLabel={rt("dailyPickDaysLabel", "Chọn ngày xem")}
+          onOpen={() => {
+            setMode("pick"); // luôn mở ở chế độ "Từng ngày" cho dễ đoán
+            setRangeAnchor("");
+          }}
+        >
+          {(close) => (
             <>
-              <div
-                className="s90d-dayfilter-backdrop"
-                onClick={() => close()}
-                aria-hidden="true"
-              />
-              <div
-                id={popId}
-                role="dialog"
-                aria-modal="false"
-                aria-label={rt("dailyPickDaysLabel", "Chọn ngày xem")}
-                className="s90d-dayfilter-pop"
-              >
-                <div className="s90d-dayfilter-pop-head">
-                  <strong className="s90d-dayfilter-pop-month">
-                    {monthDisplayLabel}
-                  </strong>
-                  <div
-                    className="s90d-dayfilter-modes"
-                    role="group"
-                    aria-label={rt("dailyModeLabel", "Cách chọn ngày")}
-                  >
-                    {[
-                      ["pick", rt("dailyModePick", "Từng ngày")],
-                      ["range", rt("dailyModeRange", "Khoảng ngày")],
-                    ].map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-pressed={mode === id}
-                        className={`s90d-dayfilter-mode${
-                          mode === id ? " is-active" : ""
-                        }`}
-                        onClick={() => {
-                          setMode(id);
-                          setRangeAnchor("");
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <S90dDayCalendar
-                  monthKey={monthKey}
-                  monthDailySummaries={monthDailySummaries}
-                  selectedKeys={selectedKeys}
-                  validKeys={validKeys}
-                  mode={mode}
-                  rangeAnchor={rangeAnchor}
-                  onToggle={handleToggle}
-                  onShiftRange={handleShiftRange}
-                  onRangeEnd={handleRangeEnd}
-                  onDragRange={handleDragRange}
-                  autoFocus
-                />
-
-                <div className="s90d-dayfilter-info">
-                  <span className="s90d-dayfilter-legend" aria-hidden="true">
-                    <span className="s90d-dayfilter-legend-title">
-                      {rt("dailyLegendTitle", "Tỷ lệ NG")}
-                    </span>
-                    <span className="s90d-dayfilter-dot s90d-dayfilter-dot--good" />
-                    {rt("dailyToneGood", "Thấp")}
-                    <span className="s90d-dayfilter-dot s90d-dayfilter-dot--warn" />
-                    {rt("dailyToneWarn", "Vừa")}
-                    <span className="s90d-dayfilter-dot s90d-dayfilter-dot--bad" />
-                    {rt("dailyToneBad", "Cao")}
-                  </span>
-                  <span className="s90d-dayfilter-hint">
-                    {mode === "range"
-                      ? rangeAnchor
-                        ? rt("dailyRangePickEnd", "Bấm ngày kết thúc của khoảng")
-                        : rt("dailyRangePickStart", "Bấm ngày bắt đầu của khoảng")
-                      : coarsePointer
-                        ? rt("dailyPickHintTouch", "Bấm để chọn/bỏ chọn")
-                        : rt(
-                            "dailyPickHint",
-                            "Bấm để chọn · kéo chuột để chọn khoảng",
-                          )}
-                  </span>
-                </div>
-
-                <div className="s90d-dayfilter-pop-foot">
-                  <span
-                    className="s90d-dayfilter-pop-count"
-                    role="status"
-                    aria-live="polite"
-                  >
-                    {count
-                      ? rt("dailyCountSelected", "Đã chọn {{count}} ngày", { count })
-                      : rt("dailyNoneSelected", "Chưa chọn ngày nào")}
-                    {full && monthAvgNgRate != null ? (
-                      <span className="s90d-dayfilter-pop-note">
-                        {" · "}
-                        {rt("dailyAvgNgShort", "NG bình quân {{rate}}", {
-                          rate: formatS90dUncappedPct(monthAvgNgRate),
-                        })}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="s90d-dayfilter-pop-actions">
+              <div className="s90d-dayfilter-pop-head">
+                <strong className="s90d-dayfilter-pop-month">
+                  {monthDisplayLabel}
+                </strong>
+                <div
+                  className="s90d-dayfilter-modes"
+                  role="group"
+                  aria-label={rt("dailyModeLabel", "Cách chọn ngày")}
+                >
+                  {[
+                    ["pick", rt("dailyModePick", "Từng ngày")],
+                    ["range", rt("dailyModeRange", "Khoảng ngày")],
+                  ].map(([id, label]) => (
                     <button
+                      key={id}
                       type="button"
-                      className="s90d-dayfilter-link"
-                      disabled={!count}
+                      aria-pressed={mode === id}
+                      className={`s90d-dayfilter-mode${
+                        mode === id ? " is-active" : ""
+                      }`}
                       onClick={() => {
+                        setMode(id);
                         setRangeAnchor("");
-                        onChange([]);
                       }}
                     >
-                      {rt("dailyPresetClear", "Bỏ chọn")}
+                      {label}
                     </button>
-                    <button
-                      type="button"
-                      className="s90d-dayfilter-done"
-                      onClick={() => close()}
-                    >
-                      {rt("dailyPickDone", "Xong")}
-                    </button>
-                  </span>
+                  ))}
                 </div>
               </div>
+
+              <S90dDayCalendar
+                monthKey={monthKey}
+                monthDailySummaries={monthDailySummaries}
+                selectedKeys={selectedKeys}
+                validKeys={validKeys}
+                mode={mode}
+                rangeAnchor={rangeAnchor}
+                onToggle={handleToggle}
+                onShiftRange={handleShiftRange}
+                onRangeEnd={handleRangeEnd}
+                onDragRange={handleDragRange}
+                autoFocus
+              />
+
+              <div className="s90d-dayfilter-info">
+                <span className="s90d-dayfilter-legend" aria-hidden="true">
+                  <span className="s90d-dayfilter-legend-title">
+                    {rt("dailyLegendTitle", "Tỷ lệ NG")}
+                  </span>
+                  <span className="s90d-dayfilter-dot s90d-dayfilter-dot--good" />
+                  {rt("dailyToneGood", "Thấp")}
+                  <span className="s90d-dayfilter-dot s90d-dayfilter-dot--warn" />
+                  {rt("dailyToneWarn", "Vừa")}
+                  <span className="s90d-dayfilter-dot s90d-dayfilter-dot--bad" />
+                  {rt("dailyToneBad", "Cao")}
+                </span>
+                <span className="s90d-dayfilter-hint">
+                  {mode === "range"
+                    ? rangeAnchor
+                      ? rt("dailyRangePickEnd", "Bấm ngày kết thúc của khoảng")
+                      : rt("dailyRangePickStart", "Bấm ngày bắt đầu của khoảng")
+                    : coarsePointer
+                      ? rt("dailyPickHintTouch", "Bấm để chọn/bỏ chọn")
+                      : rt(
+                          "dailyPickHint",
+                          "Bấm để chọn · kéo chuột để chọn khoảng",
+                        )}
+                </span>
+              </div>
+
+              <div className="s90d-dayfilter-pop-foot">
+                <span
+                  className="s90d-dayfilter-pop-count"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {count
+                    ? rt("dailyCountSelected", "Đã chọn {{count}} ngày", { count })
+                    : rt("dailyNoneSelected", "Chưa chọn ngày nào")}
+                  {full && monthAvgNgRate != null ? (
+                    <span className="s90d-dayfilter-pop-note">
+                      {" · "}
+                      {rt("dailyAvgNgShort", "NG bình quân {{rate}}", {
+                        rate: formatS90dUncappedPct(monthAvgNgRate),
+                      })}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="s90d-dayfilter-pop-actions">
+                  <button
+                    type="button"
+                    className="s90d-dayfilter-link"
+                    disabled={!count}
+                    onClick={() => {
+                      setRangeAnchor("");
+                      onChange([]);
+                    }}
+                  >
+                    {rt("dailyPresetClear", "Bỏ chọn")}
+                  </button>
+                  <button
+                    type="button"
+                    className="s90d-dayfilter-done"
+                    onClick={() => close()}
+                  >
+                    {rt("dailyPickDone", "Xong")}
+                  </button>
+                </span>
+              </div>
             </>
-          ) : null}
-        </div>
+          )}
+        </S90dDayPopover>
 
         <div
           className="s90d-dayfilter-presets"
@@ -369,21 +301,6 @@ function S90dDayFilterBar({
         </div>
 
         <div className="s90d-dayfilter-actions">
-          {onExportExcel ? (
-            <button
-              type="button"
-              className="s90d-dayfilter-export"
-              disabled={!count || exportingExcel}
-              onClick={onExportExcel}
-            >
-              <FiDownload className="s90d-btn-icon" aria-hidden="true" />
-              <span>
-                {exportingExcel
-                  ? rt("exportingSummaryExcel", "Đang xuất…")
-                  : rt("exportExcelShort", "Xuất Excel")}
-              </span>
-            </button>
-          ) : null}
           {onDownloadAll ? (
             <button
               type="button"

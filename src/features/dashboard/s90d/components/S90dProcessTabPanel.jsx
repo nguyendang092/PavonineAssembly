@@ -1,47 +1,90 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useProductionReportContext } from "../../productionReport/ProductionReportContext";
 import { useReportT } from "../../productionReport/useReportTranslation";
-import S90dProcessShiftTable from "./S90dProcessShiftTable";
+import { useProcessLabel } from "../../productionReport/useProcessLabel";
 import { buildProcessShiftSummaryFromManual } from "../lib/buildS90dFromManual";
 import {
   clampDateKeyToMonth,
   formatS90dDailyDateLabel,
-  formatS90dPickerDateLabel,
   pickDefaultDateKey,
 } from "../lib/s90dDateUtils";
+import { formatS90dQty, formatS90dUncappedPct } from "../lib/s90dDisplayUtils";
 import {
   createEmptyProcessDayEntry,
   resolveProcessBoards,
   updateProcessMonthShiftField,
 } from "../lib/s90dManualEntries";
 import { filterSpecsBySummaryViewGroup } from "../lib/s90dManualEntryReportConfig";
+import S90dProcessDayBar from "./S90dProcessDayBar";
+import S90dProcessShiftTable from "./S90dProcessShiftTable";
+import S90dStatStrip from "./S90dStatStrip";
 import { useS90dInputCellNav } from "./useS90dInputCellNav";
 
+const EMPTY_SET = new Set();
+
+function ngRatePct(ngQty, totalQty) {
+  return totalQty ? Math.round((ngQty / totalQty) * 1000) / 10 : 0;
+}
+
+/**
+ * Số liệu đã lưu của một công đoạn theo từng ngày (lấy từ bảng tổng hợp tháng).
+ * @returns {Map<string, { totalQty: number, ngQty: number }>}
+ */
+function collectSavedProcessDays(monthDailySummaries, process) {
+  const byDate = new Map();
+  for (const daily of monthDailySummaries ?? []) {
+    const row = daily?.processRows?.find((item) => item?.process === process);
+    const totalQty = Number(row?.totalQty) || 0;
+    if (totalQty > 0) {
+      byDate.set(daily.dateKey, { totalQty, ngQty: Number(row.ngQty) || 0 });
+    }
+  }
+  return byDate;
+}
+
+/**
+ * Một bảng nhập: tự tính tóm tắt và chỉ dựng lại khi chính bảng đó đổi
+ * (các bảng khác giữ nguyên tham chiếu nhờ cập nhật dạng structural sharing).
+ */
 const ProcessBoardCard = memo(function ProcessBoardCard({
   board,
-  summary,
   process,
-  selectedDateKey,
+  dateKey,
   boardIndex,
   boardCount,
-  onShiftFieldChange,
+  onFieldChange,
 }) {
+  const summary = useMemo(
+    () =>
+      buildProcessShiftSummaryFromManual({
+        boardEntry: board,
+        process,
+        dateLabel: formatS90dDailyDateLabel(dateKey),
+      }),
+    [board, dateKey, process],
+  );
+  const handleShiftFieldChange = useCallback(
+    (shiftSlot, field, value) => onFieldChange(board.id, shiftSlot, field, value),
+    [board.id, onFieldChange],
+  );
+
   return (
-    <div
-      className="s90d-daily-card"
-      id={`s90d-${process.toLowerCase()}-${selectedDateKey}-${board.id}`}
-    >
-      <S90dProcessShiftTable
-        processSummary={summary}
-        dateKey={selectedDateKey}
-        boardLabel={board.label || board.productCode}
-        boardIndex={boardIndex}
-        boardCount={boardCount}
-        editable
-        onShiftFieldChange={onShiftFieldChange}
-      />
-    </div>
+    <S90dProcessShiftTable
+      processSummary={summary}
+      dateKey={dateKey}
+      boardLabel={board.label || board.productCode}
+      boardIndex={boardIndex}
+      boardCount={boardCount}
+      editable
+      onShiftFieldChange={handleShiftFieldChange}
+    />
   );
 });
 
@@ -49,6 +92,8 @@ export default function S90dProcessTabPanel({
   process,
   monthKey,
   monthDayKeys,
+  monthDailySummaries = [],
+  todayKey = "",
   processSyncRevision = 0,
   getProcessEntry,
   onSave,
@@ -62,98 +107,117 @@ export default function S90dProcessTabPanel({
   jumpDateKey = "",
   jumpNonce = 0,
 }) {
-  const { t } = useTranslation();
   const rt = useReportT();
   const { defaultProductCode, usesFixedBoardSpecs = false } =
     useProductionReportContext();
   const [localByDate, setLocalByDate] = useState({});
-  const [isDirty, setIsDirty] = useState(false);
+  // Các ngày đã sửa mà chưa lưu: state để lịch/trạng thái hiển thị, ref để
+  // effect & lưu đọc giá trị mới nhất mà không phải đăng ký lại.
+  const [dirtyKeys, setDirtyKeys] = useState(EMPTY_SET);
+  const dirtyKeysRef = useRef(dirtyKeys);
+  dirtyKeysRef.current = dirtyKeys;
   const [selectedDateKey, setSelectedDateKey] = useState(() =>
     pickDefaultDateKey(monthDayKeys),
   );
   const navRootRef = useRef(null);
-  const dirtyDateKeysRef = useRef(new Set());
   useS90dInputCellNav(navRootRef);
 
-  const processLabel = t(`areas.${process}`, { defaultValue: process });
-  const monthMinDate = monthDayKeys[0] ?? "";
-  const monthMaxDate = monthDayKeys[monthDayKeys.length - 1] ?? "";
-  const selectedDateIndex = monthDayKeys.indexOf(selectedDateKey);
+  const isDirty = dirtyKeys.size > 0;
+  const processLabelOf = useProcessLabel();
+  const processLabel = processLabelOf(process);
 
   const hydrateDayEntry = useCallback(
     (dateKey) => {
-      const entry = getProcessEntry(dateKey, process);
-      if (usesFixedBoardSpecs) {
-        return {
-          boards: resolveProcessBoards(entry, process, defaultProductCode),
-        };
-      }
-
+      const boards = resolveProcessBoards(
+        getProcessEntry(dateKey, process),
+        process,
+        defaultProductCode,
+      );
+      if (usesFixedBoardSpecs) return { boards };
       return {
-        boards: resolveProcessBoards(entry, process, defaultProductCode).map(
-          (board) => ({
-            ...board,
-            productCode:
-              String(board.productCode ?? "").trim() === "S90D"
-                ? defaultProductCode
-                : board.productCode,
-          }),
+        boards: boards.map((board) =>
+          String(board.productCode ?? "").trim() === "S90D"
+            ? { ...board, productCode: defaultProductCode }
+            : board,
         ),
       };
     },
     [defaultProductCode, getProcessEntry, process, usesFixedBoardSpecs],
   );
 
+  // Khôi phục bản nháp (nếu có) khi đổi công đoạn / tháng.
   useEffect(() => {
     const draft = loadProcessDraft?.(process, monthKey);
-    if (draft?.localByDate && Object.keys(draft.localByDate).length) {
-      setLocalByDate(draft.localByDate);
-      setSelectedDateKey(
-        draft.selectedDateKey || pickDefaultDateKey(monthDayKeys),
+    const draftDays = draft?.localByDate ?? {};
+    const draftKeys = Object.keys(draftDays);
+    if (draftKeys.length) {
+      setLocalByDate(
+        Object.fromEntries(
+          draftKeys.map((dateKey) => [
+            dateKey,
+            {
+              boards: resolveProcessBoards(
+                draftDays[dateKey],
+                process,
+                defaultProductCode,
+              ),
+            },
+          ]),
+        ),
       );
-      dirtyDateKeysRef.current = new Set(Object.keys(draft.localByDate));
-      setIsDirty(true);
+      setDirtyKeys(new Set(draft.dirtyDateKeys ?? draftKeys));
+      setSelectedDateKey(
+        clampDateKeyToMonth(
+          draft.selectedDateKey || pickDefaultDateKey(monthDayKeys),
+          monthDayKeys,
+        ),
+      );
       return;
     }
-
-    dirtyDateKeysRef.current = new Set();
     setLocalByDate({});
-    setIsDirty(false);
+    setDirtyKeys(EMPTY_SET);
     setSelectedDateKey(pickDefaultDateKey(monthDayKeys));
-  }, [loadProcessDraft, monthDayKeys, monthKey, process]);
+    // Chỉ chạy khi đổi công đoạn/tháng — không nạp lại nháp mỗi lần monthDayKeys đổi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadProcessDraft, monthKey, process]);
 
+  // Nạp số liệu đã lưu cho ngày đang xem (không đè lên ngày đang sửa dở).
   useEffect(() => {
-    setLocalByDate((prev) => {
-      if (isDirty && prev[selectedDateKey]) return prev;
-      return {
-        ...prev,
-        [selectedDateKey]: hydrateDayEntry(selectedDateKey),
-      };
-    });
-  }, [hydrateDayEntry, isDirty, processSyncRevision, selectedDateKey]);
+    if (dirtyKeysRef.current.has(selectedDateKey)) return;
+    setLocalByDate((prev) => ({
+      ...prev,
+      [selectedDateKey]: hydrateDayEntry(selectedDateKey),
+    }));
+  }, [hydrateDayEntry, processSyncRevision, selectedDateKey]);
 
   useEffect(() => {
     setSelectedDateKey((prev) => clampDateKeyToMonth(prev, monthDayKeys));
   }, [monthDayKeys]);
 
   useEffect(() => {
-    if (!jumpDateKey || !monthDayKeys.includes(jumpDateKey)) return;
-    setSelectedDateKey(jumpDateKey);
+    if (jumpDateKey && monthDayKeys.includes(jumpDateKey)) {
+      setSelectedDateKey(jumpDateKey);
+    }
   }, [jumpDateKey, jumpNonce, monthDayKeys]);
 
+  // Tự lưu nháp vào máy 2 giây sau lần sửa cuối.
   useEffect(() => {
     if (!isDirty || !saveProcessDraft) return undefined;
-
     const timer = window.setTimeout(() => {
       saveProcessDraft(process, monthKey, {
-        localByDate,
+        localByDate: Object.fromEntries(
+          [...dirtyKeys]
+            .filter((dateKey) => localByDate[dateKey])
+            .map((dateKey) => [dateKey, localByDate[dateKey]]),
+        ),
+        dirtyDateKeys: [...dirtyKeys],
         selectedDateKey,
         savedAt: Date.now(),
       });
     }, 2000);
-
     return () => window.clearTimeout(timer);
   }, [
+    dirtyKeys,
     isDirty,
     localByDate,
     monthKey,
@@ -162,36 +226,22 @@ export default function S90dProcessTabPanel({
     selectedDateKey,
   ]);
 
-  const selectedDayEntry =
-    localByDate[selectedDateKey] ??
-    createEmptyProcessDayEntry(process, defaultProductCode);
   const selectedBoards = useMemo(
-    () => resolveProcessBoards(selectedDayEntry, process, defaultProductCode),
-    [defaultProductCode, process, selectedDayEntry],
+    () =>
+      localByDate[selectedDateKey]?.boards ??
+      createEmptyProcessDayEntry(process, defaultProductCode).boards,
+    [defaultProductCode, localByDate, process, selectedDateKey],
   );
-
   const visibleBoards = useMemo(
     () => filterSpecsBySummaryViewGroup(selectedBoards, viewGroup),
     [selectedBoards, viewGroup],
   );
 
-  const boardSummaries = useMemo(
-    () =>
-      visibleBoards.map((board) => ({
-        board,
-        summary: buildProcessShiftSummaryFromManual({
-          boardEntry: board,
-          process,
-          dateLabel: formatS90dDailyDateLabel(selectedDateKey),
-        }),
-      })),
-    [process, visibleBoards, selectedDateKey],
-  );
-
   const updateShiftField = useCallback(
     (boardId, shiftSlot, field, value) => {
-      setIsDirty(true);
-      dirtyDateKeysRef.current.add(selectedDateKey);
+      setDirtyKeys((prev) =>
+        prev.has(selectedDateKey) ? prev : new Set(prev).add(selectedDateKey),
+      );
       setLocalByDate((prev) =>
         updateProcessMonthShiftField(
           prev,
@@ -208,42 +258,36 @@ export default function S90dProcessTabPanel({
     [defaultProductCode, process, selectedDateKey],
   );
 
-  const shiftHandlers = useMemo(() => {
-    const handlers = new Map();
-    for (const board of visibleBoards) {
-      handlers.set(board.id, (shiftSlot, field, value) => {
-        updateShiftField(board.id, shiftSlot, field, value);
-      });
-    }
-    return handlers;
-  }, [updateShiftField, visibleBoards]);
-
   const handleSave = useCallback(async () => {
     if (!isDirty || saving) return;
-    const payload = {};
-    for (const dateKey of dirtyDateKeysRef.current) {
-      if (localByDate[dateKey] !== undefined) {
-        payload[dateKey] = localByDate[dateKey];
-      }
-    }
-    const toSave = Object.keys(payload).length ? payload : localByDate;
+    const payload = Object.fromEntries(
+      [...dirtyKeys]
+        .filter((dateKey) => localByDate[dateKey] !== undefined)
+        .map((dateKey) => [dateKey, localByDate[dateKey]]),
+    );
     try {
-      await onSave?.(toSave);
-      dirtyDateKeysRef.current = new Set();
-      setIsDirty(false);
+      await onSave?.(payload);
+      setDirtyKeys(EMPTY_SET);
       clearProcessDraft?.(process, monthKey);
     } catch {
       // Giữ trạng thái chưa lưu nếu Firebase lỗi.
     }
-  }, [clearProcessDraft, isDirty, localByDate, monthKey, onSave, process, saving]);
+  }, [
+    clearProcessDraft,
+    dirtyKeys,
+    isDirty,
+    localByDate,
+    monthKey,
+    onSave,
+    process,
+    saving,
+  ]);
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  useEffect(() => {
-    return () => onDirtyChange?.(false);
-  }, [onDirtyChange]);
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
 
   useEffect(() => {
     if (!saveRef) return undefined;
@@ -253,79 +297,103 @@ export default function S90dProcessTabPanel({
     };
   }, [handleSave, saveRef]);
 
-  const goToAdjacentDay = useCallback(
-    (direction) => {
-      if (selectedDateIndex < 0) return;
-      const nextIndex = selectedDateIndex + direction;
-      if (nextIndex < 0 || nextIndex >= monthDayKeys.length) return;
-      setSelectedDateKey(monthDayKeys[nextIndex]);
-    },
-    [monthDayKeys, selectedDateIndex],
+  /* --- trạng thái nhập theo ngày + số liệu tháng của công đoạn --- */
+  const savedDays = useMemo(
+    () => collectSavedProcessDays(monthDailySummaries, process),
+    [monthDailySummaries, process],
   );
+
+  const dayStatusByKey = useMemo(() => {
+    const map = new Map();
+    for (const dateKey of monthDayKeys) {
+      const saved = savedDays.get(dateKey);
+      if (dirtyKeys.has(dateKey)) {
+        map.set(dateKey, { status: "dirty" });
+      } else if (saved) {
+        map.set(dateKey, {
+          status: "saved",
+          ngRate: ngRatePct(saved.ngQty, saved.totalQty),
+        });
+      } else {
+        map.set(dateKey, { status: "missing" });
+      }
+    }
+    return map;
+  }, [dirtyKeys, monthDayKeys, savedDays]);
+
+  const statItems = useMemo(() => {
+    let totalQty = 0;
+    let ngQty = 0;
+    for (const day of savedDays.values()) {
+      totalQty += day.totalQty;
+      ngQty += day.ngQty;
+    }
+    const dayCount = monthDayKeys.length;
+    const enteredDays = monthDayKeys.filter((key) => savedDays.has(key)).length;
+    const missingDays = dayCount - enteredDays;
+    return [
+      {
+        id: "total",
+        tone: "total",
+        label: rt("entryMonthCumulative", "Lũy kế tháng · {{process}}", {
+          process: processLabel,
+        }),
+        value: formatS90dQty(totalQty),
+        hint: rt("dailyMonthActiveDays", "{{count}} ngày đã nhập", {
+          count: enteredDays,
+        }),
+      },
+      {
+        id: "ng",
+        tone: "ng",
+        label: rt("dailyMonthNgTotal", "Tổng NG lũy kế"),
+        value: formatS90dQty(ngQty),
+        hint: rt("entryAvgNgRate", "Tỷ lệ NG bình quân {{rate}}", {
+          rate: formatS90dUncappedPct(ngRatePct(ngQty, totalQty)),
+        }),
+      },
+      {
+        id: "progress",
+        tone: "progress",
+        label: rt("entryProgress", "Tiến độ nhập"),
+        value: `${enteredDays}/${dayCount}`,
+        hint: missingDays
+          ? rt("entryMissingDays", "Còn {{count}} ngày chưa nhập", {
+              count: missingDays,
+            })
+          : rt("entryAllDaysDone", "Đã nhập đủ các ngày"),
+      },
+    ];
+  }, [monthDayKeys, processLabel, rt, savedDays]);
 
   return (
     <section
       ref={navRootRef}
-      className="s90d-report-section"
+      className="s90d-report-section s90d-daily-dashboard"
       role="tabpanel"
       aria-label={processLabel}
     >
-      <div className="s90d-process-toolbar dashboard-no-print">
-        <label className="s90d-process-date-field">
-          {rt("processDateFilter", "Chọn ngày")}
-          <input
-            type="date"
-            className="s90d-process-date-input"
-            value={selectedDateKey}
-            min={monthMinDate}
-            max={monthMaxDate}
-            onChange={(e) =>
-              setSelectedDateKey(clampDateKeyToMonth(e.target.value, monthDayKeys))
-            }
-          />
-        </label>
+      <S90dProcessDayBar
+        monthKey={monthKey}
+        monthDayKeys={monthDayKeys}
+        selectedDateKey={selectedDateKey}
+        onChange={setSelectedDateKey}
+        dayStatusByKey={dayStatusByKey}
+        todayKey={todayKey}
+      />
 
-        <div className="s90d-process-date-nav">
-          <button
-            type="button"
-            className="s90d-process-date-nav-btn"
-            disabled={selectedDateIndex <= 0}
-            onClick={() => goToAdjacentDay(-1)}
-            aria-label={rt("processPrevDay", "Ngày trước")}
-          >
-            ‹
-          </button>
-          <span className="s90d-process-date-label">
-            {formatS90dPickerDateLabel(selectedDateKey)}
-            {monthDayKeys.length > 0
-              ? ` (${selectedDateIndex + 1}/${monthDayKeys.length})`
-              : ""}
-          </span>
-          <button
-            type="button"
-            className="s90d-process-date-nav-btn"
-            disabled={
-              selectedDateIndex < 0 || selectedDateIndex >= monthDayKeys.length - 1
-            }
-            onClick={() => goToAdjacentDay(1)}
-            aria-label={rt("processNextDay", "Ngày sau")}
-          >
-            ›
-          </button>
-        </div>
-      </div>
+      <S90dStatStrip items={statItems} />
 
-      <div className="s90d-daily-grid">
-        {boardSummaries.map(({ board, summary }, index) => (
+      <div className="s90d-daily-all-days-stack">
+        {visibleBoards.map((board, index) => (
           <ProcessBoardCard
             key={board.id}
             board={board}
-            summary={summary}
             process={process}
-            selectedDateKey={selectedDateKey}
+            dateKey={selectedDateKey}
             boardIndex={index + 1}
             boardCount={visibleBoards.length}
-            onShiftFieldChange={shiftHandlers.get(board.id)}
+            onFieldChange={updateShiftField}
           />
         ))}
       </div>

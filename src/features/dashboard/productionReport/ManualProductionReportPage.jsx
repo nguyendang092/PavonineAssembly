@@ -1,5 +1,4 @@
 import React, {
-  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -7,14 +6,21 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useTranslation } from "react-i18next";
+import {
+  FiCalendar,
+  FiDownload,
+  FiEdit3,
+  FiGrid,
+  FiSave,
+  FiUpload,
+} from "react-icons/fi";
 import AlertMessage from "@/components/ui/AlertMessage";
-import { lazyImport } from "@/utils/lazyImport";
 import S90dProcessTabPanel from "../s90d/components/S90dProcessTabPanel";
 import S90dDailyTabPanel from "../s90d/components/S90dDailyTabPanel";
 import { S90D_PROCESSES } from "../s90d/lib/s90dDefectColumns";
 import { formatS90dMonthDisplayLabel } from "../s90d/lib/s90dDateUtils";
 import { useReportT } from "./useReportTranslation";
+import { useProcessLabel } from "./useProcessLabel";
 import { useProductionReportContext } from "./ProductionReportContext";
 import {
   buildExportSummarySections,
@@ -32,48 +38,37 @@ import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
 import { useToastWhen } from "@/hooks/useToastWhen";
 import "../s90d/s90dProductionReport.css";
 
-const S90dSummaryChartModal = lazyImport(
-  () => import("../s90d/components/S90dSummaryChartModal"),
-);
-
 const BASE_TABS = Object.freeze({
   TOTAL: "total",
   DAILY: "daily",
 });
 
-const STICKY_COLLAPSE_KEY = "pavonine.s90dStickyCollapsed";
+const SUMMARY_TAB_KEYS = [BASE_TABS.TOTAL, BASE_TABS.DAILY];
 
-function readStickyCollapsed() {
-  if (typeof window === "undefined") return false;
-  try {
-    const stored = window.localStorage.getItem(STICKY_COLLAPSE_KEY);
-    if (stored === "1") return true;
-    if (stored === "0") return false;
-  } catch {
-    /* ignore */
-  }
-  return window.matchMedia("(max-width: 1023px)").matches;
-}
+const TAB_ICONS = {
+  [BASE_TABS.TOTAL]: FiGrid,
+  [BASE_TABS.DAILY]: FiCalendar,
+};
 
-export default function ManualProductionReportPage({
-  manualEntries,
-  toolbarExtra = null,
-}) {
-  const { t } = useTranslation();
+const TAB_GROUPS = [
+  { id: "report", labelKey: "tabGroupReport", labelDefault: "Báo cáo" },
+  { id: "entry", labelKey: "tabGroupEntry", labelDefault: "Nhập liệu" },
+];
+
+export default function ManualProductionReportPage({ manualEntries }) {
   const rt = useReportT();
+  const processLabelOf = useProcessLabel();
   const todayKey = useTodayDateKeyLocal();
   const { id: reportId, excelFilePrefix } = useProductionReportContext();
   const excelInputRef = useRef(null);
   const headerRef = useRef(null);
   const [headerHeight, setHeaderHeight] = useState(0);
-  const [stickyCollapsed, setStickyCollapsed] = useState(readStickyCollapsed);
   const [activeTab, setActiveTab] = useState(BASE_TABS.TOTAL);
   const [saveAlert, setSaveAlert] = useState({
     show: false,
     type: "success",
     message: "",
   });
-  const [chartModalOpen, setChartModalOpen] = useState(false);
   const [exportingSummary, setExportingSummary] = useState(false);
   // null = tất cả ngày có số liệu; mảng = các ngày người dùng chọn trên lịch.
   const [selectedDateKeys, setSelectedDateKeys] = useState(null);
@@ -175,50 +170,18 @@ export default function ManualProductionReportPage({
     ],
   );
 
-  const tabOrder = useMemo(
-    () => [BASE_TABS.TOTAL, BASE_TABS.DAILY, ...processes],
-    [processes],
-  );
-
   const excelBusy = saving || importing;
 
   useLayoutEffect(() => {
     const node = headerRef.current;
     if (!node) return undefined;
 
-    const syncHeight = () => {
-      setHeaderHeight(node.offsetHeight);
-    };
-
+    // ResizeObserver tự bắt mọi thay đổi chiều cao (đổi tab, thu gọn, xuống dòng…).
+    const syncHeight = () => setHeaderHeight(node.offsetHeight);
     syncHeight();
     const observer = new ResizeObserver(syncHeight);
     observer.observe(node);
-    window.addEventListener("resize", syncHeight);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", syncHeight);
-    };
-  }, [
-    syncError,
-    isSummaryTab,
-    activeTab,
-    loading,
-    toolbarExtra,
-    summaryViewGroups,
-    stickyCollapsed,
-  ]);
-
-  const toggleStickyCollapsed = useCallback(() => {
-    setStickyCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(STICKY_COLLAPSE_KEY, next ? "1" : "0");
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
+    return () => observer.disconnect();
   }, []);
 
   const handleProcessSave = useCallback(
@@ -249,7 +212,7 @@ export default function ManualProductionReportPage({
     processSaveRef.current?.();
   }, []);
 
-  const handleExportExcel = useCallback(async () => {
+  const handleExportRawExcel = useCallback(async () => {
     try {
       await exportMonthToExcel(isProcessTab ? activeTab : null);
       setSaveAlert({
@@ -303,7 +266,7 @@ export default function ManualProductionReportPage({
           Boolean(manualEntryConfig?.usesProductSubCodes) &&
           manualEntryConfig?.codeSlotLabelPrefix === "",
         processLabel: (process) =>
-          t(`areas.${process}`, { defaultValue: process }),
+          processLabelOf(process),
         labels: {
           boardTitle: rt("boardTitle", "BẢNG SẢN LƯỢNG"),
           allDaysBadge: isDailyTab
@@ -360,12 +323,18 @@ export default function ManualProductionReportPage({
     manualEntryConfig,
     monthDailySummaries,
     monthDisplayLabel,
+    processLabelOf,
     processes,
     reportId,
     rt,
     selectedMonthKey,
-    t,
   ]);
+
+  // Một nút "Xuất Excel" duy nhất, theo ngữ cảnh: tab Tổng → bảng tổng hợp tháng,
+  // tab Theo ngày → các ngày đang chọn, tab công đoạn → dữ liệu nhập của công đoạn.
+  const handleExportExcel = isSummaryTab
+    ? handleExportSummaryExcel
+    : handleExportRawExcel;
 
   const handleExcelFileChange = useCallback(
     async (event) => {
@@ -414,11 +383,11 @@ export default function ManualProductionReportPage({
       ...Object.fromEntries(
         processes.map((process) => [
           process,
-          t(`areas.${process}`, { defaultValue: process }),
+          processLabelOf(process),
         ]),
       ),
     }),
-    [processes, rt, t],
+    [processLabelOf, processes, rt],
   );
 
   const missingEntries = useMemo(
@@ -430,6 +399,15 @@ export default function ManualProductionReportPage({
       }),
     [monthDailySummaries, processes, todayKey],
   );
+
+  // Số ngày chưa nhập của từng công đoạn → huy hiệu đỏ trên tab.
+  const missingCountByProcess = useMemo(() => {
+    const counts = {};
+    for (const item of missingEntries) {
+      counts[item.process] = (counts[item.process] ?? 0) + 1;
+    }
+    return counts;
+  }, [missingEntries]);
 
   const handleSelectMissingEntry = useCallback((item) => {
     if (!item?.process || !item?.dateKey) return;
@@ -453,13 +431,9 @@ export default function ManualProductionReportPage({
       selectedDateKeys,
       onSelectedDateKeysChange: setSelectedDateKeys,
       manualEntryConfig,
-      onExportExcel: handleExportSummaryExcel,
-      exportingExcel: exportingSummary,
     }),
     [
-      exportingSummary,
       grandTotalSummary,
-      handleExportSummaryExcel,
       manualEntryConfig,
       monthDailySummaries,
       monthDisplayLabel,
@@ -469,11 +443,22 @@ export default function ManualProductionReportPage({
     ],
   );
 
-  const chartSummary =
-    visibleProductSummarySections?.length === 1
-      ? visibleProductSummarySections[0]
-      : null;
-
+  const isDailyTab = activeTab === BASE_TABS.DAILY;
+  const exportDisabled =
+    loading ||
+    excelBusy ||
+    exportingSummary ||
+    (isSummaryTab &&
+      (!hasAnyData || (isDailyTab && !effectiveSelectedDateKeys.length)));
+  const exportLabel = isDailyTab
+    ? rt("exportDaysExcelShort", "Xuất Excel ({{count}} ngày)", {
+        count: effectiveSelectedDateKeys.length,
+      })
+    : rt("exportExcel", "Xuất Excel");
+  const exportTitle =
+    activeTab === BASE_TABS.TOTAL
+      ? rt("exportSummaryExcel", "Xuất bảng tổng hợp")
+      : undefined;
   return (
     <div
       className={`s90d-report-page${
@@ -494,204 +479,189 @@ export default function ManualProductionReportPage({
 
       <div
         ref={headerRef}
-        className={`s90d-report-sticky dashboard-no-print${
-          stickyCollapsed ? " s90d-report-sticky--collapsed" : ""
-        }`}
+        className="s90d-report-sticky dashboard-no-print"
       >
-        <div className="s90d-report-header">
-          <div className="s90d-report-header-lead">
-            <div className="s90d-report-title-row">
-              <h1 className="s90d-report-title">
-                {rt("pageTitle", "Báo cáo sản lượng")}
-              </h1>
-              <button
-                type="button"
-                className="s90d-sticky-toggle"
-                onClick={toggleStickyCollapsed}
-                aria-expanded={!stickyCollapsed}
-                aria-label={
-                  stickyCollapsed
-                    ? rt("expandStickyHeader", "Mở thanh báo cáo")
-                    : rt("collapseStickyHeader", "Thu gọn thanh báo cáo")
-                }
-                title={
-                  stickyCollapsed
-                    ? rt("expandStickyHeader", "Mở thanh báo cáo")
-                    : rt("collapseStickyHeader", "Thu gọn thanh báo cáo")
-                }
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  aria-hidden
-                >
-                  {stickyCollapsed ? (
-                    <path d="M6 15l6-6 6 6" />
-                  ) : (
-                    <path d="M6 9l6 6 6-6" />
-                  )}
-                </svg>
-              </button>
-            </div>
-            {pageSubtitle ? (
-              <p className="s90d-report-subtitle">{pageSubtitle}</p>
-            ) : null}
-            <p className="s90d-sticky-compact-meta">
-              {formatS90dMonthDisplayLabel(selectedMonthKey)}
-              <span aria-hidden> · </span>
-              {tabLabels[activeTab]}
-            </p>
-          </div>
-
-          <div className="s90d-toolbar">
-            <div className="s90d-toolbar-filters">
-              {toolbarExtra}
-              <label className="s90d-toolbar-field">
-                <span className="s90d-toolbar-field-label">
-                  {rt("monthYearFilter", "Tháng/Năm")}
+        <div className="s90d-report-card">
+          <div className="s90d-report-header">
+            <div className="s90d-report-header-lead">
+              <div className="s90d-report-title-row">
+                <h1 className="s90d-report-title">
+                  {rt("pageTitle", "Báo cáo sản lượng")}
+                </h1>
+                <span className="s90d-report-pill s90d-report-pill--month">
+                  {formatS90dMonthDisplayLabel(selectedMonthKey)}
                 </span>
-                <select
-                  value={selectedMonthKey}
-                  onChange={(e) => setSelectedMonthKey(e.target.value)}
+                <span
+                  className={`s90d-report-pill s90d-report-pill--${
+                    isProcessTab ? "entry" : "report"
+                  }`}
                 >
-                  {monthOptions.map((monthKey) => (
-                    <option key={monthKey} value={monthKey}>
-                      {formatS90dMonthDisplayLabel(monthKey)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {(isSummaryTab || isProcessTab) &&
-              summaryViewGroups.length >= 2 ? (
-                <div className="s90d-toolbar-field">
-                  <span className="s90d-toolbar-field-label">
-                    {rt("summaryViewLabel", "Loại xem")}
-                  </span>
-                  <div
-                    className="s90d-view-toggle"
-                    role="group"
-                    aria-label={rt("summaryViewLabel", "Loại xem")}
-                  >
-                    {summaryViewGroups.map((group) => {
-                      const selected = activeSummaryViewGroup === group.id;
-                      const label = rt(`summaryView_${group.id}`, group.label);
-                      return (
-                        <button
-                          key={group.id}
-                          type="button"
-                          aria-pressed={selected}
-                          className={`s90d-view-toggle-btn${
-                            selected ? " s90d-view-toggle-btn--active" : ""
-                          }`}
-                          onClick={() => setSummaryViewGroup(group.id)}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                  {tabLabels[activeTab]}
+                </span>
+              </div>
+              {pageSubtitle ? (
+                <p className="s90d-report-subtitle">{pageSubtitle}</p>
               ) : null}
             </div>
 
-            <div className="s90d-toolbar-actions">
-              <span className="s90d-toolbar-field-label s90d-toolbar-actions-label">
-                {rt("toolbarActions", "Thao tác")}
-              </span>
-              <div className="s90d-toolbar-actions-row">
-                <ProductionMissingEntryNotify
-                  missing={missingEntries}
-                  processLabels={tabLabels}
-                  onSelect={handleSelectMissingEntry}
-                  rt={rt}
-                />
-                <button
-                  type="button"
-                  className="s90d-excel-btn"
-                  disabled={loading || excelBusy}
-                  onClick={handleExportExcel}
-                >
-                  {rt("exportExcel", "Xuất Excel")}
-                </button>
-                <button
-                  type="button"
-                  className="s90d-excel-btn s90d-excel-btn--import"
-                  disabled={loading || excelBusy}
-                  onClick={() => excelInputRef.current?.click()}
-                >
+            <div className="s90d-toolbar-actions-row">
+              <ProductionMissingEntryNotify
+                missing={missingEntries}
+                processLabels={tabLabels}
+                onSelect={handleSelectMissingEntry}
+                rt={rt}
+              />
+              <button
+                type="button"
+                className="s90d-excel-btn"
+                disabled={exportDisabled}
+                title={exportTitle}
+                onClick={handleExportExcel}
+              >
+                <FiDownload className="s90d-btn-icon" aria-hidden="true" />
+                <span>
+                  {exportingSummary
+                    ? rt("exportingSummaryExcel", "Đang xuất…")
+                    : exportLabel}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="s90d-excel-btn s90d-excel-btn--import"
+                disabled={loading || excelBusy}
+                onClick={() => excelInputRef.current?.click()}
+              >
+                <FiUpload className="s90d-btn-icon" aria-hidden="true" />
+                <span>
                   {importing
                     ? rt("importingExcel", "Đang nhập…")
                     : rt("importExcel", "Nhập Excel")}
-                </button>
+                </span>
+              </button>
 
-                {activeTab === BASE_TABS.TOTAL ? (
-                  <button
-                    type="button"
-                    className="s90d-excel-btn s90d-excel-btn--summary"
-                    disabled={
-                      loading || excelBusy || exportingSummary || !hasAnyData
-                    }
-                    onClick={handleExportSummaryExcel}
-                  >
-                    {exportingSummary
-                      ? rt("exportingSummaryExcel", "Đang xuất…")
-                      : rt("exportSummaryExcel", "Xuất bảng tổng hợp")}
-                  </button>
-                ) : null}
-
-                {isSummaryTab ? (
-                  <button
-                    type="button"
-                    className="s90d-chart-btn"
-                    disabled={loading || !hasAnyData}
-                    onClick={() => setChartModalOpen(true)}
-                  >
-                    {rt("viewChart", "Xem biểu đồ")}
-                  </button>
-                ) : null}
-
-                {isProcessTab ? (
-                  <button
-                    type="button"
-                    className={`s90d-save-btn${
-                      processDirty ? " s90d-save-btn--dirty" : ""
-                    }`}
-                    disabled={!processDirty || saving || loading}
-                    onClick={handleProcessToolbarSave}
-                  >
+              {isProcessTab ? (
+                <button
+                  type="button"
+                  className={`s90d-save-btn${
+                    processDirty ? " s90d-save-btn--dirty" : ""
+                  }`}
+                  disabled={!processDirty || saving || loading}
+                  onClick={handleProcessToolbarSave}
+                >
+                  <FiSave className="s90d-btn-icon" aria-hidden="true" />
+                  <span>
                     {saving
                       ? rt("savingManual", "Đang lưu…")
-                      : rt("saveManual", "Lưu")}
-                  </button>
-                ) : null}
-              </div>
+                      : processDirty
+                        ? rt("saveManualDirty", "Lưu thay đổi")
+                        : rt("saveManual", "Lưu")}
+                  </span>
+                </button>
+              ) : null}
             </div>
+
           </div>
-        </div>
 
-        <div
-          className="s90d-tabs"
-          role="tablist"
-          aria-label={rt("tabsLabel", "Loại báo cáo sản lượng")}
-        >
-          {tabOrder.map((tabKey) => (
-            <button
-              key={tabKey}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tabKey}
-              className={`s90d-tab${activeTab === tabKey ? " s90d-tab--active" : ""}`}
-              onClick={() => setActiveTab(tabKey)}
-            >
-              {tabLabels[tabKey]}
-            </button>
-          ))}
-        </div>
+          <div className="s90d-toolbar">
+            <label className="s90d-toolbar-field">
+              <span className="s90d-toolbar-field-label">
+                {rt("monthYearFilter", "Tháng/Năm")}
+              </span>
+              <select
+                value={selectedMonthKey}
+                onChange={(e) => setSelectedMonthKey(e.target.value)}
+              >
+                {monthOptions.map((monthKey) => (
+                  <option key={monthKey} value={monthKey}>
+                    {formatS90dMonthDisplayLabel(monthKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {summaryViewGroups.length >= 2 ? (
+              <div className="s90d-toolbar-field">
+                <span className="s90d-toolbar-field-label">
+                  {rt("summaryViewLabel", "Loại xem")}
+                </span>
+                <div
+                  className="s90d-view-toggle"
+                  role="group"
+                  aria-label={rt("summaryViewLabel", "Loại xem")}
+                >
+                  {summaryViewGroups.map((group) => {
+                    const selected = activeSummaryViewGroup === group.id;
+                    return (
+                      <button
+                        key={group.id}
+                        type="button"
+                        aria-pressed={selected}
+                        className={`s90d-view-toggle-btn${
+                          selected ? " s90d-view-toggle-btn--active" : ""
+                        }`}
+                        onClick={() => setSummaryViewGroup(group.id)}
+                      >
+                        {rt(`summaryView_${group.id}`, group.label)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </div>
 
+          <nav
+            className="s90d-tabs"
+            role="tablist"
+            aria-label={rt("tabsLabel", "Loại báo cáo sản lượng")}
+          >
+            {TAB_GROUPS.map(({ id, labelKey, labelDefault }) => (
+              <div key={id} className={`s90d-tab-group s90d-tab-group--${id}`}>
+                <span className="s90d-tab-group-label">
+                  {rt(labelKey, labelDefault)}
+                </span>
+                <div className="s90d-tab-group-items">
+                  {(id === "report" ? SUMMARY_TAB_KEYS : processes).map(
+                    (tabKey) => {
+                      const active = activeTab === tabKey;
+                      const TabIcon = TAB_ICONS[tabKey] ?? FiEdit3;
+                      return (
+                        <button
+                          key={tabKey}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`s90d-tab${active ? " s90d-tab--active" : ""}`}
+                          onClick={() => setActiveTab(tabKey)}
+                        >
+                          <TabIcon className="s90d-tab-icon" aria-hidden="true" />
+                          <span>{tabLabels[tabKey]}</span>
+                          {missingCountByProcess[tabKey] ? (
+                            <span
+                              className="s90d-tab-count"
+                              title={rt(
+                                "entryMissingDays",
+                                "Còn {{count}} ngày chưa nhập",
+                                { count: missingCountByProcess[tabKey] },
+                              )}
+                            >
+                              {missingCountByProcess[tabKey]}
+                            </span>
+                          ) : null}
+                          {active && processDirty && isProcessTab ? (
+                            <span
+                              className="s90d-tab-dirty"
+                              title={rt("entryStatusDirty", "Chưa lưu")}
+                            />
+                          ) : null}
+                        </button>
+                      );
+                    },
+                  )}
+                </div>
+              </div>
+            ))}
+          </nav>
+        </div>
       </div>
 
       <div
@@ -700,22 +670,6 @@ export default function ManualProductionReportPage({
         aria-hidden="true"
       />
 
-      {chartModalOpen && isSummaryTab ? (
-        <Suspense fallback={null}>
-          <S90dSummaryChartModal
-            isOpen
-            onClose={() => setChartModalOpen(false)}
-            variant={activeTab === BASE_TABS.DAILY ? "daily" : "total"}
-            grandTotalSummary={
-              chartSummary?.grandTotalSummary ?? grandTotalSummary
-            }
-            monthDailySummaries={
-              chartSummary?.monthDailySummaries ?? monthDailySummaries
-            }
-            monthDisplayLabel={monthDisplayLabel}
-          />
-        </Suspense>
-      ) : null}
 
       {loading ? (
         <div className="s90d-sync-banner" role="status">
@@ -754,6 +708,8 @@ export default function ManualProductionReportPage({
           process={activeTab}
           monthKey={selectedMonthKey}
           monthDayKeys={monthDayKeys}
+          monthDailySummaries={monthDailySummaries}
+          todayKey={todayKey}
           processSyncRevision={processSyncRevision}
           getProcessEntry={getProcessEntry}
           onSave={handleProcessSave}

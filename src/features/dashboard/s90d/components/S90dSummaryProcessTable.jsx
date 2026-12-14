@@ -1,14 +1,13 @@
 import React, { memo } from "react";
-import { useTranslation } from "react-i18next";
 import { useProductionReportContext } from "../../productionReport/ProductionReportContext";
 import { useReportT } from "../../productionReport/useReportTranslation";
+import { useProcessLabel } from "../../productionReport/useProcessLabel";
 import { S90D_DEFECT_COLUMNS } from "../lib/s90dDefectColumns";
 import {
   aggregateBoardRowsByProductGroup,
   formatS90dUncappedPct,
   formatS90dQtyCell,
   formatS90dYieldPct,
-  formatShortDateLabel,
   resolveS90dChainYieldPct,
   resolveS90dCumulativeYieldPct,
 } from "../lib/s90dDisplayUtils";
@@ -17,22 +16,42 @@ import {
   resolveS95hEfficiencyPct,
   resolveS95hTargetQty,
 } from "../lib/s95hProcessTargets";
-import S90dBilingualHeader from "./S90dBilingualHeader";
+import S90dBoardTableHead from "./S90dBoardTableHead";
 import S90dDefectCell from "./S90dDefectCell";
 
-const INFO_COL_COUNT_BASE = 4;
-const QTY_COL_COUNT = 6;
-
-function resolveClassificationCell({
-  processLabel,
-  isTotal,
-  isPercent,
-  rt,
-}) {
-  if (isPercent) return "";
-  if (isTotal) return rt("totalLabel", "TOTAL");
-  return processLabel;
-}
+const INFO_COLUMNS = [
+  { key: "date", ko: "일자", vi: "Ngày", className: "s90d-col-date" },
+  { key: "product", ko: "모델명", vi: "Mã hàng", className: "s90d-col-product" },
+  { key: "process", ko: "공정", vi: "Công đoạn", className: "s90d-col-process" },
+];
+const TARGET_COLUMN = {
+  key: "target",
+  ko: "목표",
+  vi: "Mục tiêu",
+  className: "s90d-col-target",
+};
+const EFFICIENCY_COLUMN = {
+  key: "efficiency",
+  ko: "효율",
+  vi: "Hiệu suất",
+  className: "s90d-col-efficiency",
+};
+const TOTAL_COLUMN = { key: "total", ko: "총수량", vi: "Tổng SL", className: "s90d-col-total-qty" };
+const OK_COLUMN = { key: "ok", ko: "양품수량", vi: "SL đạt", className: "s90d-col-ok" };
+const TAIL_QTY_COLUMNS = [
+  { key: "yield", ko: "수율", vi: "Tỷ lệ đạt", className: "s90d-col-yield" },
+  { key: "cumulative", ko: "직진율", vi: "Tỷ lệ đạt thẳng", className: "s90d-col-cumulative" },
+  { key: "ng", ko: "불량수량", vi: "SL NG", className: "s90d-col-ng" },
+  { key: "ngRate", ko: "불량율", vi: "Tỷ lệ NG", className: "s90d-col-ng-rate" },
+];
+const QTY_COLUMNS = [TOTAL_COLUMN, OK_COLUMN, ...TAIL_QTY_COLUMNS];
+const QTY_COLUMNS_WITH_TARGET = [
+  TARGET_COLUMN,
+  TOTAL_COLUMN,
+  OK_COLUMN,
+  EFFICIENCY_COLUMN,
+  ...TAIL_QTY_COLUMNS,
+];
 
 const SummaryProcessRow = memo(function SummaryProcessRow({
   row,
@@ -73,12 +92,6 @@ const SummaryProcessRow = memo(function SummaryProcessRow({
     processCell = processLabel;
   }
 
-  const classificationCell = resolveClassificationCell({
-    processLabel,
-    isTotal,
-    isPercent,
-    rt,
-  });
   const chainYieldPct = resolveS90dChainYieldPct(row, { isTotal });
   const cumulativeYieldPct = resolveS90dCumulativeYieldPct(row, { isTotal });
   const targetQty =
@@ -98,15 +111,14 @@ const SummaryProcessRow = memo(function SummaryProcessRow({
     <tr className={trClass}>
       <td className="s90d-sticky-col s90d-col-date">{dateCell}</td>
       <td
-        className="s90d-col-product s90d-col-product--full"
+        className="s90d-col-product"
         title={
           isPercent ? undefined : String(productCell || "").trim() || undefined
         }
       >
         {productCell}
       </td>
-      <td className="s90d-process s90d-col-process">{processCell}</td>
-      <td className="s90d-col-classification">{classificationCell}</td>
+      <td className="s90d-col-process">{processCell}</td>
       {showTargetCols ? (
         <td className="s90d-num s90d-col-target">
           {targetQty != null ? formatS90dQtyCell(targetQty, false, true) : ""}
@@ -160,25 +172,12 @@ const SummaryProcessRow = memo(function SummaryProcessRow({
   );
 });
 
-function resolveSummaryProcessDetails(summary) {
-  if (summary?.processDetails?.length) {
-    return summary.processDetails;
-  }
-  return (summary?.processRows ?? []).map((processRow) => ({
-    process: processRow.process,
-    processRow,
-    boardRows: [],
-    boardCount: 1,
-  }));
-}
-
 function renderSummaryProcessDetailRows({
   processDetails,
   dateLabel,
   productCode,
   totalNgQty,
-  t,
-  keyPrefix = "",
+  processLabelOf,
   keepCodeSlots = false,
   showTargetCols = false,
   targetDayCount = 1,
@@ -186,7 +185,7 @@ function renderSummaryProcessDetailRows({
 }) {
   return processDetails.flatMap((detail) => {
     const { process, processRow, boardRows = [] } = detail;
-    const processLabel = t(`areas.${process}`, { defaultValue: process });
+    const processLabel = processLabelOf(process);
     const aggregatedBoardRows = aggregateBoardRowsByProductGroup(boardRows, {
       keepCodeSlots,
     });
@@ -196,10 +195,9 @@ function renderSummaryProcessDetailRows({
       ...processRow,
       productCode: productCode || processRow.productCode,
     };
-    const rowKeyPrefix = keyPrefix ? `${keyPrefix}-` : "";
 
     return (
-      <React.Fragment key={`${rowKeyPrefix}${process}`}>
+      <React.Fragment key={`${process}`}>
         <SummaryProcessRow
           row={summaryRow}
           dateLabel={dateLabel}
@@ -213,7 +211,7 @@ function renderSummaryProcessDetailRows({
         {hasMultipleBoards
           ? aggregatedBoardRows.map((boardRow) => (
               <SummaryProcessRow
-                key={`${rowKeyPrefix}${process}-${boardRow.boardId}`}
+                key={`${process}-${boardRow.boardId}`}
                 row={{
                   ...boardRow,
                   defects: boardRow.defects ?? {},
@@ -237,7 +235,6 @@ function renderSummaryProcessDetailRows({
 
 export default function S90dSummaryProcessTable({
   processDetails = [],
-  dailySummaries = null,
   totalRow = null,
   percentRow = null,
   dateLabel = "",
@@ -245,8 +242,7 @@ export default function S90dSummaryProcessTable({
   targetDayCount = 1,
   showTargetCols = false,
 }) {
-  const { t } = useTranslation();
-  const rt = useReportT();
+  const processLabelOf = useProcessLabel();
   const {
     usesProductSubCodes,
     codeSlotLabelPrefix,
@@ -254,109 +250,27 @@ export default function S90dSummaryProcessTable({
   } = useProductionReportContext();
   const keepCodeSlots =
     Boolean(usesProductSubCodes) && codeSlotLabelPrefix === "";
-  const infoColCount = INFO_COL_COUNT_BASE;
-  const qtyColCount = QTY_COL_COUNT + (showTargetCols ? 2 : 0);
   const totalNgQty = totalRow?.ngQty ?? 0;
 
   return (
-    <div className="s90d-table-wrap s90d-table-wrap--board s90d-table-wrap--summary">
-      <table className="s90d-board-table s90d-process-table-layout s90d-summary-process-table">
-        <thead>
-          <tr className="s90d-head-group">
-            <th colSpan={infoColCount} className="s90d-head-group-shift">
-              {rt("groupProductInfo", "Thông tin mã hàng")}
-            </th>
-            <th colSpan={qtyColCount} className="s90d-head-group-qty">
-              {rt("groupQtyYield", "Số lượng & hiệu suất")}
-            </th>
-            <th
-              colSpan={S90D_DEFECT_COLUMNS.length}
-              className="s90d-head-group-defect"
-            >
-              {rt("groupDefects", "Chi tiết lỗi")}
-            </th>
-          </tr>
-          <tr className="s90d-head-cols">
-            <th className="s90d-sticky-col s90d-col-date s90d-head-shift">
-              <S90dBilingualHeader ko="일자" vi="Ngày" />
-            </th>
-            <th className="s90d-head-shift s90d-col-product s90d-col-product--full">
-              <S90dBilingualHeader ko="모델명" vi="Mã hàng" />
-            </th>
-            <th className="s90d-head-shift s90d-col-process">
-              <S90dBilingualHeader ko="공정" vi="Công đoạn" />
-            </th>
-            <th className="s90d-head-shift s90d-col-classification">
-              <S90dBilingualHeader ko="라인 구분" vi="Phân loại" />
-            </th>
-            {showTargetCols ? (
-              <th className="s90d-head-qty s90d-head-target">
-                <S90dBilingualHeader ko="목표" vi="Mục tiêu" />
-              </th>
-            ) : null}
-            <th className="s90d-head-qty s90d-head-total-qty">
-              <S90dBilingualHeader ko="총수량" vi="Tổng SL" />
-            </th>
-            <th className="s90d-head-qty s90d-head-ok">
-              <S90dBilingualHeader ko="양품수량" vi="SL đạt" />
-            </th>
-            {showTargetCols ? (
-              <th className="s90d-head-qty s90d-head-efficiency">
-                <S90dBilingualHeader ko="효율" vi="Hiệu suất" />
-              </th>
-            ) : null}
-            <th className="s90d-head-qty">
-              <S90dBilingualHeader ko="수율" vi="Tỷ lệ đạt" />
-            </th>
-            <th className="s90d-head-qty s90d-head-cumulative">
-              <S90dBilingualHeader ko="직진율" vi="Tỷ lệ đạt thẳng" />
-            </th>
-            <th className="s90d-head-qty s90d-head-ng">
-              <S90dBilingualHeader ko="불량수량" vi="SL NG" />
-            </th>
-            <th className="s90d-head-qty s90d-head-ng-rate">
-              <S90dBilingualHeader ko="불량율" vi="Tỷ lệ NG" />
-            </th>
-            {S90D_DEFECT_COLUMNS.map(({ key, ko, vi }) => (
-              <th key={key} className="s90d-head-defect">
-                <S90dBilingualHeader ko={ko} vi={vi} wrap />
-              </th>
-            ))}
-          </tr>
-        </thead>
+    <div className="s90d-table-wrap">
+      <table className="s90d-board-table s90d-summary-table">
+        <S90dBoardTableHead
+          infoColumns={INFO_COLUMNS}
+          qtyColumns={showTargetCols ? QTY_COLUMNS_WITH_TARGET : QTY_COLUMNS}
+        />
         <tbody>
-          {dailySummaries?.length
-            ? dailySummaries.flatMap((daily) => {
-                if (!daily.hasData) return [];
-                const dayDateLabel = formatShortDateLabel(
-                  daily.dateKey,
-                  daily.dateLabel,
-                );
-                const dayProductCode = productCode || daily.productCode;
-                return renderSummaryProcessDetailRows({
-                  processDetails: resolveSummaryProcessDetails(daily),
-                  dateLabel: dayDateLabel,
-                  productCode: dayProductCode,
-                  totalNgQty,
-                  t,
-                  keyPrefix: daily.dateKey,
-                  keepCodeSlots,
-                  showTargetCols,
-                  targetDayCount: 1,
-                  processes,
-                });
-              })
-            : renderSummaryProcessDetailRows({
-                processDetails,
-                dateLabel,
-                productCode,
-                totalNgQty,
-                t,
-                keepCodeSlots,
-                showTargetCols,
-                targetDayCount,
-                processes,
-              })}
+          {renderSummaryProcessDetailRows({
+            processDetails,
+            dateLabel,
+            productCode,
+            totalNgQty,
+            processLabelOf,
+            keepCodeSlots,
+            showTargetCols,
+            targetDayCount,
+            processes,
+          })}
           {totalRow ? (
             <SummaryProcessRow
               row={totalRow}

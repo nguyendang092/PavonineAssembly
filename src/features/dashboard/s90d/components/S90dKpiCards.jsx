@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { useProductionReportContext } from "../../productionReport/ProductionReportContext";
 import { useReportT } from "../../productionReport/useReportTranslation";
-import { buildProductCodeYieldItems } from "../lib/s90dChartData";
+import { buildProductCodeYieldItems } from "../lib/s90dProductYield";
 import {
   formatS90dQty,
   formatS90dUncappedPct,
@@ -55,7 +55,7 @@ export default function S90dKpiCards({
     fixedBoardSpecsAllProcesses,
     processes,
     usesProductSubCodes,
-    defaultProductCode,
+    yieldChainProcesses,
   } = useProductionReportContext();
 
   const productYieldItems = useMemo(
@@ -65,7 +65,7 @@ export default function S90dKpiCards({
         processes,
         requireFullProcessChain: fixedBoardSpecsAllProcesses,
         usesProductSubCodes,
-        defaultProductCode,
+        yieldChainProcesses,
       }),
     [
       processDetails,
@@ -73,7 +73,7 @@ export default function S90dKpiCards({
       fixedBoardSpecsAllProcesses,
       processes,
       usesProductSubCodes,
-      defaultProductCode,
+      yieldChainProcesses,
     ],
   );
 

@@ -296,6 +296,6 @@ describe("formatS90dReportProductCode", () => {
     expect(formatS90dReportProductCode("S90D MXC")).toBe("S90D65 MXC");
     expect(formatS90dReportProductCode("S90D55", "55")).toBe("S90D55");
     expect(formatS90dReportProductCode("S90D INZI", "55")).toBe("S90D55 INZI");
-    expect(formatS90dReportProductCode("AP5FF")).toBe("AP5FF");
+    expect(formatS90dReportProductCode("R9J65")).toBe("R9J65");
   });
 });

@@ -80,15 +80,6 @@ export function buildAnnualLeaveManagerRowCatalog(yearData) {
   };
 }
 
-/** Danh sách bộ phận từ Firebase — không phụ thuộc điểm danh live. */
-export function listAnnualLeaveManagerDepartmentsFromYearData(yearData) {
-  return buildAnnualLeaveManagerRowCatalog(yearData).departments;
-}
-
-export function buildAnnualLeaveManagerEntries(yearData) {
-  return buildAnnualLeaveManagerEntriesFromYearData(yearData);
-}
-
 function matchesAnnualLeaveManagerSearch(entry, q) {
   const name = String(entry[ANNUAL_LEAVE_EMP.FULL_NAME] ?? "").toLowerCase();
   const mnv = String(entry[ANNUAL_LEAVE_EMP.MNV_PREFIX] ?? "").trim();

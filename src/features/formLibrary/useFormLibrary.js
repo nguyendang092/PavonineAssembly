@@ -6,11 +6,7 @@ import {
   push,
   set,
   remove,
-  storage,
-  storageRef,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject,
+  loadFirebaseStorage,
 } from "@/services/firebase";
 import {
   FORM_LIBRARY_MAX_BYTES,
@@ -57,6 +53,8 @@ export function useFormLibrary({ canManage = false } = {}) {
         const id = newRef.key;
         const safeName = sanitizeFormLibraryFileName(file.name);
         const storagePath = `${FORM_LIBRARY_STORAGE_PREFIX}/${id}/${safeName}`;
+        const { storage, ref: storageRef, uploadBytes, getDownloadURL } =
+          await loadFirebaseStorage();
         const objectRef = storageRef(storage, storagePath);
         await uploadBytes(objectRef, file, {
           contentType: file.type || "application/octet-stream",
@@ -92,6 +90,8 @@ export function useFormLibrary({ canManage = false } = {}) {
       try {
         if (item.storagePath) {
           try {
+            const { storage, ref: storageRef, deleteObject } =
+              await loadFirebaseStorage();
             await deleteObject(storageRef(storage, item.storagePath));
           } catch {
             /* metadata still removed */

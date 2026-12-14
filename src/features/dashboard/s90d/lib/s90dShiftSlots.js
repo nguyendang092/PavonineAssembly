@@ -44,12 +44,3 @@ export function resolveShiftSlotKey(shiftSlot) {
   return S90D_LEGACY_SHIFT_SLOT_MAP[key] ?? key;
 }
 
-/** Chuẩn hóa `WorkingLight` từ Firebase → mã ca trên báo cáo. */
-export function normalizeShiftSlot(workingLight) {
-  const key = String(workingLight ?? "").trim();
-  const resolved = resolveShiftSlotKey(key);
-  if (SLOT_SET.has(resolved)) return resolved;
-  if (key === "Day") return "08~10";
-  if (key === "Night") return "22~24";
-  return SLOT_SET.has(key) ? key : "08~10";
-}

@@ -135,16 +135,7 @@
       }
     },
 
-    "ap5ff": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-      "manualEntries": {
-        ".read": "auth != null",
-        ".write": "auth != null"
-      }
-    },
-
-    "ap5": {
+    "s95h": {
       ".read": "auth != null",
       ".write": "auth != null",
       "manualEntries": {
@@ -157,7 +148,7 @@
       }
     },
 
-    "s95h": {
+    "r9j": {
       ".read": "auth != null",
       ".write": "auth != null",
       "manualEntries": {
@@ -191,24 +182,6 @@
         ".write": "auth != null"
       },
       "manualEntriesArchive": {
-        ".read": "auth != null",
-        ".write": "auth != null"
-      }
-    },
-
-    "ap5fz": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-      "manualEntries": {
-        ".read": "auth != null",
-        ".write": "auth != null"
-      }
-    },
-
-    "ap5fl": {
-      ".read": "auth != null",
-      ".write": "auth != null",
-      "manualEntries": {
         ".read": "auth != null",
         ".write": "auth != null"
       }

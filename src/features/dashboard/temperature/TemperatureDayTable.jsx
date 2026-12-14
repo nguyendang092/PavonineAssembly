@@ -1,6 +1,5 @@
 import { memo } from "react";
 import { format } from "date-fns";
-import { vi as viLocale } from "date-fns/locale";
 import { useTranslation } from "react-i18next";
 import { TEMPERATURE_METRIC_THRESHOLDS } from "./temperatureMonitorConstants";
 import {

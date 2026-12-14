@@ -172,7 +172,7 @@ export function buildPayrollMonthlyTimesheetExcelBorders({
     layout.officialDetailStart + 1,
   ];
   const isDetailGroupStart = detailGroupStarts.includes(c);
-  const { groupIndex: detailGroupIdx, colInBlock } = isDetailCol
+  const { colInBlock } = isDetailCol
     ? resolveMonthlyDetailGroupAndCol(
         c - 1 - layout.totalDetailStart,
         layout?.includeAnnualLeaveCols,

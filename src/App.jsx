@@ -9,7 +9,6 @@ import Navbar from "@/components/layout/Navbar";
 import BackToTop from "@/components/ui/BackToTop";
 import BackToBottom from "@/components/ui/BackToBottom";
 import MobileChromeToggle from "@/components/ui/MobileChromeToggle";
-import RainFallOverlay from "@/components/ui/RainFallOverlay";
 import Footer from "@/components/layout/Footer";
 import "@/config/i18n";
 import {
@@ -30,6 +29,10 @@ import {
 import LoadingBlock from "@/components/ui/LoadingBlock";
 import { lazyImport } from "@/utils/lazyImport";
 import { HR_PAGE_MAIN_SCROLL_ID, ensureAppWheelScrollForwarding, resolveActiveScrollRoot } from "@/utils/appScroll";
+/** Hiệu ứng thời tiết — nạp sau, không chặn lần vẽ đầu. */
+const RainFallOverlay = lazyImport(
+  () => import("@/components/ui/RainFallOverlay"),
+);
 const AttendanceList = lazyImport(
   () => import("@/features/attendance/AttendanceList"),
 );
@@ -61,11 +64,11 @@ const WorkplaceDashboardNormal = lazyImport(
 const S90DProductionReportPage = lazyImport(
   () => import("@/features/dashboard/S90DProductionReportPage"),
 );
-const AP5ProductionReportPage = lazyImport(
-  () => import("@/features/dashboard/AP5ProductionReportPage"),
-);
 const S95HProductionReportPage = lazyImport(
   () => import("@/features/dashboard/S95HProductionReportPage"),
+);
+const R9JProductionReportPage = lazyImport(
+  () => import("@/features/dashboard/R9JProductionReportPage"),
 );
 const CertificateGenerator1 = lazyImport(
   () => import("@/components/ui/CertificateGenerator1"),
@@ -118,8 +121,8 @@ const NAVBAR_SCROLLED_CLASS =
 const ROUTE_COMPONENTS = {
   WorkplaceDashboardNormal,
   S90DProductionReportPage,
-  AP5ProductionReportPage,
   S95HProductionReportPage,
+  R9JProductionReportPage,
   CertificateGenerator1,
   CertificateGenerator2,
   TemperatureMonitor,
@@ -247,7 +250,9 @@ const App = () => {
     <UserProvider>
       <Router>
         <div className="min-h-screen flex flex-col bg-gray-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
-          <RainFallOverlay />
+          <Suspense fallback={null}>
+            <RainFallOverlay />
+          </Suspense>
           <NavbarShell isScrolled={isScrolled} />
 
           <MainScrollShell mainScrollRef={mainScrollRef}>

@@ -77,7 +77,6 @@ import {
   getLastDayOfMonthKey,
   parseLocalDateKey,
 } from "@/utils/dateKey";
-import { db, ref } from "@/services/firebase";
 import { useFirebaseValue } from "@/hooks/useFirebaseValue";
 import { payrollMonthMainRowDashMark } from "@/features/attendance/attendanceDayMeta";
 import {

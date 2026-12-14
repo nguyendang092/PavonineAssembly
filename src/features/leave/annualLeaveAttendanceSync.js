@@ -188,8 +188,18 @@ async function touchAnnualLeaveYearMeta(db, year, updatedBy = "") {
   });
 }
 
-async function loadAttendanceRootData(db, attendanceRootPath) {
-  const rootSnap = await get(ref(db, attendanceRootPath));
+/**
+ * Chỉ tải các ngày của `year` (key YYYY-MM-DD) — các hàm dựng leave agg đều
+ * lọc theo năm, nên không cần kéo toàn bộ lịch sử chấm công về.
+ */
+async function loadAttendanceRootData(db, attendanceRootPath, year) {
+  const yearQuery = query(
+    ref(db, attendanceRootPath),
+    orderByKey(),
+    startAt(`${year}-01-01`),
+    endAt(`${year}-12-31`),
+  );
+  const rootSnap = await get(yearQuery);
   return rootSnap.val();
 }
 
@@ -229,7 +239,7 @@ async function resolvePersistDerivedMaps(
   let attendanceRootData = attendanceRootOverride;
 
   if (rebuildLeaveAgg && attendanceRootData == null) {
-    attendanceRootData = await loadAttendanceRootData(db, attendanceRootPath);
+    attendanceRootData = await loadAttendanceRootData(db, attendanceRootPath, year);
   }
 
   if (rebuildLeaveAgg && attendanceRootData) {
@@ -242,7 +252,7 @@ async function resolvePersistDerivedMaps(
   let yearAggData = await loadLeaveAggYearData(db, year);
   if (!leaveAggYearHasEmployeeData(yearAggData)) {
     if (attendanceRootData == null) {
-      attendanceRootData = await loadAttendanceRootData(db, attendanceRootPath);
+      attendanceRootData = await loadAttendanceRootData(db, attendanceRootPath, year);
     }
     if (attendanceRootData) {
       await rebuildLeaveAggYearFromAttendance(db, {

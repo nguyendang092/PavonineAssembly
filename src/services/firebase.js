@@ -17,13 +17,6 @@ import {
   off,
 } from "firebase/database";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
-import {
-  getStorage,
-  ref as storageRef,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject,
-} from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBJcT3NZYg7_BfW_J9SKuxqiWS0o9SPhTo",
@@ -37,7 +30,6 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
-const storage = getStorage(app);
 const auth = getAuth(app);
 
 /** Chờ Auth khôi phục từ IndexedDB — `get()` trước đó sẽ bị rules `auth != null` từ chối. */
@@ -69,5 +61,15 @@ export {
   off,
 };
 
-// Export Storage functions
-export { storage, storageRef, uploadBytes, getDownloadURL, deleteObject };
+/**
+ * Firebase Storage chỉ dùng ở Thư viện biểu mẫu → nạp động, không kéo
+ * `firebase/storage` vào bundle chính của mọi trang.
+ */
+let storageModulePromise = null;
+export function loadFirebaseStorage() {
+  storageModulePromise ??= import("firebase/storage").then((mod) => ({
+    ...mod,
+    storage: mod.getStorage(app),
+  }));
+  return storageModulePromise;
+}
