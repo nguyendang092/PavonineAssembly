@@ -70,24 +70,6 @@ export function metricGaugeRatio(rawValue, { min, max }) {
   return Math.max(0, Math.min(1, (num - min) / span));
 }
 
-export function countFilledDays(data) {
-  const temp = data?.temperature ?? {};
-  const hum = data?.humidity ?? {};
-  const dayKeys = new Set([...Object.keys(temp), ...Object.keys(hum)]);
-  let count = 0;
-  for (const day of dayKeys) {
-    const t = temp[day];
-    const h = hum[day];
-    if (
-      (t !== "" && t != null && t !== undefined) ||
-      (h !== "" && h != null && h !== undefined)
-    ) {
-      count += 1;
-    }
-  }
-  return count;
-}
-
 export function summarizeMachineMonth(data, selectedMonth) {
   const days = listWorkingDaysInMonth(selectedMonth);
   let filled = 0;

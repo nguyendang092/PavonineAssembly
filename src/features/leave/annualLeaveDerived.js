@@ -1,8 +1,5 @@
 import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";
-import {
-  indexAnnualLeaveYearByEmpKey,
-  resolveAnnualLeaveEmpFirebaseKey,
-} from "./annualLeaveEmpKey";
+import { resolveAnnualLeaveEmpFirebaseKey } from "./annualLeaveEmpKey";
 import {
   computeAnnualLeaveTotals,
   listAnnualLeaveCalendarYearMonths,
@@ -121,19 +118,6 @@ export function resolveStoredMonthlyLeaveUsage(raw) {
   return stored.map((value) =>
     roundAnnualLeaveHours(parseAnnualLeaveNumber(value)),
   );
-}
-
-/** Map `emp_{mnv}` → mảng 12 phép/tháng từ Firebase (nếu có). */
-export function buildStoredMonthlyLeaveUsageByEmpKey(yearData) {
-  const map = {};
-  if (!yearData || typeof yearData !== "object") return map;
-
-  const indexed = indexAnnualLeaveYearByEmpKey(yearData);
-  for (const [empKey, { raw }] of Object.entries(indexed)) {
-    const values = resolveStoredMonthlyLeaveUsage(raw);
-    if (values) map[empKey] = values;
-  }
-  return map;
 }
 
 /** Tổng phép đã dùng từ 12 cột tháng (Jan→Dec). */

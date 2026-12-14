@@ -59,16 +59,8 @@ export const getColumnTranslationKey = (col) => {
 };
 
 export const getPrevMonthLabel = () => {
-  const now = new Date();
-  let year = now.getFullYear();
-  let month = now.getMonth();
-  if (month === 0) {
-    year -= 1;
-    month = 11;
-  } else {
-    month -= 1;
-  }
-  const mm = String(month + 1).padStart(2, "0");
+  const month = new Date().getMonth(); // 0 = tháng 1 → tháng trước là 12
+  const mm = String(month === 0 ? 12 : month).padStart(2, "0");
   return `Prev ${mm} Shots`;
 };
 

@@ -33,19 +33,19 @@ describe("s90dProcessChain", () => {
       {
         process: "PRESS",
         boardRows: [
-          { productCode: "AP5FF", totalQty: 100, okQty: 95, yieldPct: 95 },
+          { productCode: "PRODUCT-A", totalQty: 100, okQty: 95, yieldPct: 95 },
         ],
       },
       {
         process: "MC",
         boardRows: [
-          { productCode: "AP5FF", totalQty: 0, okQty: 0, yieldPct: null },
+          { productCode: "PRODUCT-A", totalQty: 0, okQty: 0, yieldPct: null },
         ],
       },
       {
         process: "ASSEMBLY",
         boardRows: [
-          { productCode: "AP5FF", totalQty: 90, okQty: 81, yieldPct: 90 },
+          { productCode: "PRODUCT-A", totalQty: 90, okQty: 81, yieldPct: 90 },
         ],
       },
     ];

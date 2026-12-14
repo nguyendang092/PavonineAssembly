@@ -293,13 +293,6 @@ export function canonicalAttendanceLoaiPhepValue(raw) {
   return matchAttendanceLoaiPhepOptionIncludingAliases(t)?.value ?? t;
 }
 
-/** `loaiPhep` là 1/2 phép năm — được phép có đồng thời giờ vào. */
-function isAttendanceHalfAnnualLeave(raw) {
-  const t = String(raw ?? "").trim();
-  if (!t) return false;
-  return canonicalAttendanceLoaiPhepValue(t) === "1/2 Phép năm";
-}
-
 /** Loại phép được phép đồng thời giờ vào/ra (thống kê chuyên cần, không xóa khi nhập giờ). */
 export function isAttendanceLoaiPhepAllowsClockTimes(raw) {
   const t = String(raw ?? "").trim();
@@ -688,38 +681,6 @@ export function getAttendanceLeaveTypeEmphasisCellClassName(raw) {
     return "bg-amber-400 dark:bg-amber-950/80";
   }
   return "bg-red-400 dark:bg-red-950/80";
-}
-
-/** In A3: badge loại phép — nền đậm, viền mảnh. */
-function getAttendanceLeaveTypeEmphasisPrintStyleAttr(raw, leaveShort) {
-  const compact = isAttendanceLeaveShortLabelCompact(leaveShort);
-  const fontSize = compact ? "5.5pt" : "6.5pt";
-  const pad = compact ? "0 1px" : "1px 3px";
-  const base = `display:inline-block;max-width:100%;box-sizing:border-box;white-space:nowrap;padding:${pad};border-radius:2px;font-size:${fontSize};line-height:1;font-weight:700;border:1px solid;`;
-  const t = String(raw ?? "").trim();
-  if (!t) {
-    return `${base}background:#cbd5e1;color:#0f172a;border-color:#94a3b8;`;
-  }
-  const matched = ATTENDANCE_GIO_VAO_OPTIONS_BY_VALUE_LENGTH.find((opt) =>
-    rawMatchesAttendanceTypeOption(t, opt),
-  );
-  if (!matched) {
-    return `${base}background:#fca5a5;color:#450a0a;border-color:#f87171;`;
-  }
-  const sl = matched.shortLabel;
-  if (sl === "TS") {
-    return `${base}background:#93c5fd;color:#172554;border-color:#60a5fa;`;
-  }
-  if (sl === "PN" || sl === "1/2PN") {
-    return `${base}background:#86efac;color:#052e16;border-color:#4ade80;`;
-  }
-  if (sl === "NV") {
-    return `${base}background:#cbd5e1;color:#0f172a;border-color:#94a3b8;`;
-  }
-  if (sl === "BGC" || sl === "VT") {
-    return `${base}background:#fcd34d;color:#451a03;border-color:#fbbf24;`;
-  }
-  return `${base}background:#fca5a5;color:#450a0a;border-color:#f87171;`;
 }
 
 /** In A3: nền cả ô ngày khi có loại phép — đậm hơn badge 1 bậc. */

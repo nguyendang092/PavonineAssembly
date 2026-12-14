@@ -9,8 +9,6 @@ export function resolveNgRateTone(ngRatePct) {
   return "bad";
 }
 
-export const S90D_ALL_DAYS_KEY = "__all__";
-
 function ngRateFromQty(ngQty, totalQty) {
   const total = Number(totalQty) || 0;
   if (!total) return 0;

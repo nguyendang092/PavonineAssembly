@@ -1,7 +1,7 @@
 import React, { memo, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useProductionReportContext } from "../../productionReport/ProductionReportContext";
 import { useReportT } from "../../productionReport/useReportTranslation";
+import { useProcessLabel } from "../../productionReport/useProcessLabel";
 import { S90D_DEFECT_COLUMNS } from "../lib/s90dDefectColumns";
 import {
   formatS90dPctCell,
@@ -15,18 +15,35 @@ import {
 } from "../lib/s90dDisplayUtils";
 import { codeSlotCssTone, isTrackedCodeSlot } from "../lib/s90dEntryBoardSpecs";
 import { isLateShiftSlot } from "../lib/s90dShiftSlots";
-import S90dBilingualHeader from "./S90dBilingualHeader";
+import S90dBoardHeader from "./S90dBoardHeader";
+import S90dBoardTableHead from "./S90dBoardTableHead";
 import S90dDefectCell from "./S90dDefectCell";
 import S90dKpiCards from "./S90dKpiCards";
 
-const INFO_COL_COUNT_BASE = 4;
-const QTY_COL_COUNT = 5;
+const INFO_COLUMNS = [
+  { key: "date", ko: "일자", vi: "Ngày", className: "s90d-col-date" },
+  { key: "line", ko: "line 구분", vi: "Line", className: "s90d-col-line" },
+  { key: "product", ko: "모델명", vi: "Mã hàng", className: "s90d-col-product" },
+  { key: "process", ko: "공정", vi: "Công đoạn", className: "s90d-col-process" },
+];
+const CODE_SLOT_COLUMN = {
+  key: "codeSlot",
+  ko: "타입",
+  vi: "Type",
+  className: "s90d-col-code-slot",
+};
+const QTY_COLUMNS = [
+  { key: "total", ko: "총수량", vi: "Tổng SL", className: "s90d-col-total-qty" },
+  { key: "ok", ko: "양품수량", vi: "SL đạt", className: "s90d-col-ok" },
+  { key: "ng", ko: "불량수량", vi: "SL NG", className: "s90d-col-ng" },
+  { key: "yield", ko: "수율", vi: "Tỷ lệ đạt", className: "s90d-col-yield" },
+  { key: "ngRate", ko: "불량율", vi: "Tỷ lệ NG", className: "s90d-col-ng-rate" },
+];
 
 const ShiftRow = memo(function ShiftRow({
   row,
   shortDate,
   totalNgQty,
-  t,
   useDash,
   editable = false,
   onShiftFieldChange,
@@ -35,9 +52,11 @@ const ShiftRow = memo(function ShiftRow({
   displayProductCode = "",
 }) {
   const rt = useReportT();
+  const processLabelOf = useProcessLabel();
   const isTotal = row.isTotal;
   const isPercent = row.isPercent;
   const canEdit = editable && !isTotal && !isPercent;
+  const shiftSlot = row.shiftSlot;
 
   const trClass = isTotal
     ? "s90d-row-total"
@@ -49,16 +68,14 @@ const ShiftRow = memo(function ShiftRow({
     ? rt("totalLabel", "TOTAL")
     : isPercent
       ? ""
-      : rt(`areas.${row.process}`, { defaultValue: row.process });
+      : processLabelOf(row.process);
 
   const classificationLabel = isTotal
     ? rt("totalLabel", "TOTAL")
     : isPercent
       ? ""
       : row.classification
-        ? rt(`areas.${row.classification}`, {
-            defaultValue: row.classification,
-          })
+        ? processLabelOf(row.classification)
         : processLabel;
 
   const processCellLabel =
@@ -104,7 +121,7 @@ const ShiftRow = memo(function ShiftRow({
           {codeSlotLabel}
         </td>
       ) : null}
-      <td className="s90d-process s90d-col-process">
+      <td className="s90d-col-process">
         {isPercent ? "" : processCellLabel}
       </td>
       <td className="s90d-num s90d-col-total-qty">
@@ -116,9 +133,11 @@ const ShiftRow = memo(function ShiftRow({
             type="number"
             min="0"
             step="1"
-            className="s90d-cell-input s90d-cell-input--qty"
+            className="s90d-cell-input"
             value={row.okQty || ""}
-            onChange={(e) => onShiftFieldChange?.("okQty", e.target.value)}
+            onChange={(e) =>
+              onShiftFieldChange?.(shiftSlot, "okQty", e.target.value)
+            }
           />
         ) : isPercent ? (
           ""
@@ -152,7 +171,9 @@ const ShiftRow = memo(function ShiftRow({
           useDash={useDash && !isPercent}
           editable={canEdit}
           onQtyChange={
-            canEdit ? (value) => onShiftFieldChange?.(key, value) : undefined
+            canEdit
+              ? (value) => onShiftFieldChange?.(shiftSlot, key, value)
+              : undefined
           }
           highlight={
             !isPercent &&
@@ -177,15 +198,13 @@ export default memo(function S90dProcessShiftTable({
   editable = false,
   onShiftFieldChange,
 }) {
-  const { t } = useTranslation();
   const rt = useReportT();
+  const processLabelOf = useProcessLabel();
   const { id: reportId } = useProductionReportContext();
   const [lateShiftsExpanded, setLateShiftsExpanded] = useState(false);
   const totalRow = processSummary.totalRow;
   const totalNgQty = totalRow?.ngQty ?? 0;
-  const processLabel = t(`areas.${processSummary.process}`, {
-    defaultValue: processSummary.process,
-  });
+  const processLabel = processLabelOf(processSummary.process);
   const shortDate = formatShortDateLabel(
     dateKey,
     processSummary.dateLabel?.replace(/월\s*/g, "/").replace(/일/g, "") ?? "",
@@ -200,7 +219,6 @@ export default memo(function S90dProcessShiftTable({
   );
   const codeSlot = processSummary.codeSlot;
   const showCodeSlotColumn = isTrackedCodeSlot(codeSlot);
-  const infoColCount = INFO_COL_COUNT_BASE + (showCodeSlotColumn ? 1 : 0);
   const tableTitle = codeSlot
     ? `${displayProductCode} · ${formatS90dTypeSlotLabel(codeSlot)}`
     : displayProductCode || boardLabel || productCode;
@@ -224,13 +242,10 @@ export default memo(function S90dProcessShiftTable({
       row={row}
       shortDate={shortDate}
       totalNgQty={totalNgQty}
-      t={t}
       useDash={useDash}
       editable={editable}
       onShiftFieldChange={
-        row.isTotal || row.isPercent
-          ? undefined
-          : (field, value) => onShiftFieldChange?.(row.shiftSlot, field, value)
+        row.isTotal || row.isPercent ? undefined : onShiftFieldChange
       }
       showCodeSlotColumn={showCodeSlotColumn}
       defaultCodeSlot={codeSlot}
@@ -246,51 +261,14 @@ export default memo(function S90dProcessShiftTable({
           : ""
       }`}
     >
-      <header className="s90d-board-head s90d-board-head--compact">
-        <div className="s90d-board-head-main">
-          <h3 className="s90d-board-title">
-            {rt("boardTitle", "BẢNG SẢN LƯỢNG")}
-            <span className="s90d-board-badge">{processLabel}</span>
-            <span className="s90d-board-badge s90d-board-badge--table">
-              {tableTitle}
-            </span>
-            {boardCount > 1 ? (
-              <span className="s90d-board-badge s90d-board-badge--index">
-                {boardIndex}/{boardCount}
-              </span>
-            ) : null}
-          </h3>
-        </div>
-
-        <div className="s90d-board-head-actions">
-          <div className="s90d-board-meta s90d-board-meta--inline-row">
-            <div className="s90d-meta-chip">
-              <span className="s90d-meta-label">{rt("metaDate", "Ngày")}</span>
-              <strong>{shortDate}</strong>
-            </div>
-            <div className="s90d-meta-chip">
-              <span className="s90d-meta-label">
-                {rt("metaProductCode", "Mã hàng")}
-              </span>
-              <strong>{displayProductCode}</strong>
-            </div>
-            {codeSlot ? (
-              <div className="s90d-meta-chip">
-                <span className="s90d-meta-label">
-                  {formatS90dTypeSlotLabel(codeSlot)}
-                </span>
-                <strong>{formatS90dTypeSlotLabel(codeSlot)}</strong>
-              </div>
-            ) : null}
-            <div className="s90d-meta-chip">
-              <span className="s90d-meta-label">
-                {rt("metaProcess", "Công đoạn")}
-              </span>
-              <strong>{processLabel}</strong>
-            </div>
-          </div>
-        </div>
-      </header>
+      <S90dBoardHeader
+        title={processLabel}
+        tag={boardCount > 1 ? `${boardIndex}/${boardCount}` : ""}
+        meta={[
+          { label: rt("metaDate", "Ngày"), value: shortDate },
+          { label: rt("metaProductCode", "Mã hàng"), value: tableTitle },
+        ]}
+      />
 
       <S90dKpiCards totalRow={totalRow} />
 
@@ -309,12 +287,10 @@ export default memo(function S90dProcessShiftTable({
         </div>
       ) : null}
 
-      <div className="s90d-table-wrap s90d-table-wrap--board">
+      <div className="s90d-table-wrap">
         <table
-          className={`s90d-board-table s90d-process-table-layout${
-            reportId === "s95h"
-              ? " s90d-process-table-layout--wide-product"
-              : ""
+          className={`s90d-board-table s90d-shift-table${
+            reportId === "s95h" ? " s90d-shift-table--wide-product" : ""
           }`}
         >
           <colgroup>
@@ -332,61 +308,14 @@ export default memo(function S90dProcessShiftTable({
               <col key={key} className="s90d-col-defect" />
             ))}
           </colgroup>
-          <thead>
-            <tr className="s90d-head-group">
-              <th colSpan={infoColCount} className="s90d-head-group-shift">
-                {rt("groupProductInfo", "Thông tin mã hàng")}
-              </th>
-              <th colSpan={QTY_COL_COUNT} className="s90d-head-group-qty">
-                {rt("groupQtyYield", "Số lượng & hiệu suất")}
-              </th>
-              <th
-                colSpan={S90D_DEFECT_COLUMNS.length}
-                className="s90d-head-group-defect"
-              >
-                {rt("groupDefects", "Chi tiết lỗi")}
-              </th>
-            </tr>
-            <tr className="s90d-head-cols">
-              <th className="s90d-sticky-col s90d-head-shift">
-                <S90dBilingualHeader ko="일자" vi="Ngày" />
-              </th>
-              <th className="s90d-head-shift">
-                <S90dBilingualHeader ko="line 구분" vi="Line" />
-              </th>
-              <th className="s90d-head-shift s90d-col-product">
-                <S90dBilingualHeader ko="모델명" vi="Mã hàng" />
-              </th>
-              {showCodeSlotColumn ? (
-                <th className="s90d-head-shift s90d-col-code-slot">
-                  <S90dBilingualHeader ko="타입" vi="Type" />
-                </th>
-              ) : null}
-              <th className="s90d-head-shift s90d-col-process">
-                <S90dBilingualHeader ko="공정" vi="Công đoạn" />
-              </th>
-              <th className="s90d-head-qty s90d-head-total-qty">
-                <S90dBilingualHeader ko="총수량" vi="Tổng SL" />
-              </th>
-              <th className="s90d-head-qty s90d-head-ok">
-                <S90dBilingualHeader ko="양품수량" vi="SL đạt" />
-              </th>
-              <th className="s90d-head-qty s90d-head-ng">
-                <S90dBilingualHeader ko="불량수량" vi="SL NG" />
-              </th>
-              <th className="s90d-head-qty">
-                <S90dBilingualHeader ko="수율" vi="Tỷ lệ đạt" />
-              </th>
-              <th className="s90d-head-qty s90d-head-ng-rate">
-                <S90dBilingualHeader ko="불량율" vi="Tỷ lệ NG" />
-              </th>
-              {S90D_DEFECT_COLUMNS.map(({ key, ko, vi }) => (
-                <th key={key} className="s90d-head-defect">
-                  <S90dBilingualHeader ko={ko} vi={vi} wrap />
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <S90dBoardTableHead
+            infoColumns={
+              showCodeSlotColumn
+                ? [...INFO_COLUMNS.slice(0, 3), CODE_SLOT_COLUMN, INFO_COLUMNS[3]]
+                : INFO_COLUMNS
+            }
+            qtyColumns={QTY_COLUMNS}
+          />
           <tbody>
             {primaryShiftRows.map(renderShiftRow)}
             {lateShiftsExpanded ? lateShiftRows.map(renderShiftRow) : null}

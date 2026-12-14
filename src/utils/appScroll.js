@@ -284,11 +284,6 @@ export function lockAppMainScrollForModal(options = {}) {
   };
 }
 
-/** @deprecated Kept for callers that still compensate scrollbar width manually. */
-export function getAppMainScrollScrollbarWidth() {
-  return measureScrollbarWidth(document.getElementById(APP_MAIN_SCROLL_ID));
-}
-
 /** Cuộn lên đầu: main + window */
 export function scrollAppToTop(scrollContainerRef) {
   const main = resolveMainScrollEl(scrollContainerRef);

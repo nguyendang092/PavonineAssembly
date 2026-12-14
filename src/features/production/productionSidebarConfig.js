@@ -6,8 +6,8 @@ export const PRODUCTION_LAYOUT_PATHS = [
   "/form-library",
   "/normal",
   "/s90d-production-report",
-  "/ap5-production-report",
   "/s95h-production-report",
+  "/r9j-production-report",
   "/performance",
   "/stock-variance",
   "/inventory-audit",
@@ -51,16 +51,16 @@ export const PRODUCTION_SIDEBAR_SECTIONS = [
         tone: "indigo",
       },
       {
-        path: "/ap5-production-report",
-        labelKey: "navbar.ap5ProductionReport",
-        labelDefault: "Báo cáo sản lượng AP5",
-        tone: "sky",
-      },
-      {
         path: "/s95h-production-report",
         labelKey: "navbar.s95hProductionReport",
         labelDefault: "Báo cáo sản lượng S95H",
         tone: "teal",
+      },
+      {
+        path: "/r9j-production-report",
+        labelKey: "navbar.r9jProductionReport",
+        labelDefault: "Báo cáo sản lượng R9J",
+        tone: "violet",
       },
       {
         path: "/performance",

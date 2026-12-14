@@ -420,11 +420,6 @@ export function getAnnualLeaveDailySyncLockSnapshot(year) {
   return entry?.ready ? entry.data : null;
 }
 
-export function isAnnualLeaveDailySyncLockSnapshotReady(year) {
-  const entry = dailySyncLockEntries.get(String(year));
-  return entry?.ready ?? false;
-}
-
 export function isAnnualLeaveDailySyncLockLiveActive(year, nowMs = Date.now()) {
   return isAnnualLeaveDailySyncLockActive(
     getAnnualLeaveDailySyncLockSnapshot(year),

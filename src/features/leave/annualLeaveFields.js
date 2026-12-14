@@ -179,14 +179,6 @@ export function resolveAnnualLeaveDetailThroughDateKey(year, throughDateKey = nu
   return today;
 }
 
-function previousYearMonth(yearMonth) {
-  const y = Number(yearMonth.slice(0, 4));
-  const m = Number(yearMonth.slice(5, 7));
-  if (!Number.isFinite(y) || !Number.isFinite(m)) return yearMonth;
-  if (m <= 1) return `${y - 1}-12`;
-  return `${y}-${String(m - 1).padStart(2, "0")}`;
-}
-
 /**
  * Toàn bộ tháng lịch sử phép (mới → cũ) từ ngày bắt đầu tính đến `through`.
  */

@@ -56,7 +56,7 @@ function mergeBoardRowTotals(rows) {
   return merged;
 }
 
-/** Gộp mọi bảng cùng mã hàng (vd. MC có 2 bảng AP5FL). */
+/** Gộp mọi bảng cùng mã hàng nếu một công đoạn có nhiều bảng trùng mã hàng. */
 export function findMergedBoardRowForProduct(detail, productCode) {
   const code = normalizeProductCode(productCode);
   if (!code || !detail?.boardRows?.length) return null;

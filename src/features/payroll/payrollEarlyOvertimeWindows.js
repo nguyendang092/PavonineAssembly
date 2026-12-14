@@ -38,18 +38,6 @@ const NIGHT_EARLY_OT_SEGMENT_START_MINUTES = Object.freeze([
 export const NIGHT_EARLY_OT_SECOND_TIER_MIN = 18 * 60;
 export const NIGHT_EARLY_OT_MAX_HOURS = 2;
 
-/** Ca đêm: hai khung TC sớm (mỗi khung 1h), tối đa 2h. */
-const NIGHT_EARLY_OT_SEGMENTS = Object.freeze(
-  NIGHT_EARLY_OT_SEGMENT_START_MINUTES.map((start, i) =>
-    Object.freeze([
-      start,
-      i < NIGHT_EARLY_OT_SEGMENT_START_MINUTES.length - 1
-        ? NIGHT_EARLY_OT_SEGMENT_START_MINUTES[i + 1]
-        : NIGHT_SHIFT_EARLY_OT_GC_START_MIN,
-    ]),
-  ),
-);
-
 /**
  * Phút TC trong khung [segStart, segEnd] — bắt đầu từ max(giờ vào, segStart).
  * @param {number} entryMin

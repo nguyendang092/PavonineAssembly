@@ -13,7 +13,6 @@
 import {
   canAddAttendanceForDepartment,
   canEditAttendanceForEmployee,
-  canManageAttendanceOffHolidayDays,
   isAdminAccess,
 } from "./authRoles";
 

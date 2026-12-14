@@ -9,7 +9,6 @@ import {
   defectKeyFromImageField,
   isDefectImageField,
   normalizeDefectImageUrl,
-  normalizeDefectImageUrls,
 } from "./s90dDefectImages";
 import { S90D_SHIFT_SLOTS, resolveShiftSlotKey } from "./s90dShiftSlots";
 
@@ -22,12 +21,10 @@ import {
 } from "./s90dEntryBoardSpecs";
 import {
   DEFAULT_PRODUCT_CODE,
-  ASSEMBLY_PROCESS,
   resolveManualEntryConfig,
   resolveProcessBoardSpecs,
   resolveSpecSummaryViewGroup,
   shouldApplyFixedBoardSpecs,
-  S90D_MANUAL_ENTRY_CONFIG,
 } from "./s90dManualEntryReportConfig";
 
 export { DEFAULT_PRODUCT_CODE };
@@ -327,10 +324,6 @@ function normalizeFixedBoards(rawBoards, config, process) {
   });
 }
 
-function normalizeAssemblyBoards(rawBoards) {
-  return normalizeFixedBoards(rawBoards, S90D_MANUAL_ENTRY_CONFIG, ASSEMBLY_PROCESS);
-}
-
 function resolveDefaultBoards(process, configInput = DEFAULT_PRODUCT_CODE) {
   return createEmptyProcessDayEntryFromSpecs(process, configInput).boards;
 }
@@ -382,14 +375,6 @@ export function normalizeProcessDayEntry(
   };
 }
 
-function resolveLegacyProcessDayEntry(day, process) {
-  if (process === "MC") {
-    if (day?.MC) return day.MC;
-    if (day?.GE) return day.GE;
-  }
-  return day?.[process];
-}
-
 export function normalizeManualStore(raw, configInput = DEFAULT_PRODUCT_CODE) {
   const config = resolveManualEntryConfig(configInput);
   if (!raw || typeof raw !== "object") return {};
@@ -402,7 +387,7 @@ export function normalizeManualStore(raw, configInput = DEFAULT_PRODUCT_CODE) {
     store[dateKey] = createEmptyDayEntry(config);
     for (const process of config.processes) {
       store[dateKey][process] = normalizeProcessDayEntry(
-        resolveLegacyProcessDayEntry(day, process),
+        day?.[process],
         process,
         config,
       );
@@ -537,6 +522,28 @@ export function updateManualProductCode(
   return next;
 }
 
+/** Trả về bản sao ca đã cập nhật một trường (SL đạt, số lỗi hoặc ảnh lỗi). */
+function applyShiftField(sourceShift, field, value) {
+  const shift = {
+    ...sourceShift,
+    defects: { ...sourceShift.defects },
+    defectImages: { ...sourceShift.defectImages },
+  };
+
+  if (field === "okQty") {
+    shift.okQty = parseNonNegativeInt(value);
+  } else if (isDefectImageField(field)) {
+    const defectKey = defectKeyFromImageField(field);
+    if (S90D_DEFECT_COLUMNS.some(({ key }) => key === defectKey)) {
+      shift.defectImages[defectKey] = normalizeDefectImageUrl(value);
+    }
+  } else if (S90D_DEFECT_COLUMNS.some(({ key }) => key === field)) {
+    shift.defects[field] = parseNonNegativeInt(value);
+    syncShiftNgQtyFromDefects(shift);
+  }
+  return shift;
+}
+
 export function updateManualShiftField(
   store,
   dateKey,
@@ -554,25 +561,7 @@ export function updateManualShiftField(
   const boardIndex = findBoardIndex(processDayEntry.boards, boardId);
   const targetIndex = boardIndex >= 0 ? boardIndex : 0;
   const board = processDayEntry.boards[targetIndex];
-  const shift = {
-    ...board.shifts[shiftSlot],
-    defects: { ...board.shifts[shiftSlot].defects },
-    defectImages: { ...board.shifts[shiftSlot].defectImages },
-  };
-
-  if (field === "okQty") {
-    shift.okQty = parseNonNegativeInt(value);
-  } else if (isDefectImageField(field)) {
-    const defectKey = defectKeyFromImageField(field);
-    if (S90D_DEFECT_COLUMNS.some(({ key }) => key === defectKey)) {
-      shift.defectImages[defectKey] = normalizeDefectImageUrl(value);
-    }
-  } else if (S90D_DEFECT_COLUMNS.some(({ key }) => key === field)) {
-    shift.defects[field] = parseNonNegativeInt(value);
-    syncShiftNgQtyFromDefects(shift);
-  }
-
-  board.shifts[shiftSlot] = shift;
+  board.shifts[shiftSlot] = applyShiftField(board.shifts[shiftSlot], field, value);
   processDayEntry.boards[targetIndex] = board;
   day[process] = processDayEntry;
   next[dateKey] = day;
@@ -631,6 +620,24 @@ export function updateProcessMonthShiftField(
   value,
   configInput = DEFAULT_PRODUCT_CODE,
 ) {
+  // Đường nhanh: ngày đã được chuẩn hoá trong state cục bộ → chỉ thay đúng
+  // bảng/ca đang sửa, giữ nguyên tham chiếu các bảng khác (React bỏ qua render).
+  const current = localByDate[dateKey];
+  const boards = Array.isArray(current?.boards) ? current.boards : null;
+  const boardIndex = boards ? findBoardIndex(boards, boardId) : -1;
+  const board = boardIndex >= 0 ? boards[boardIndex] : null;
+  if (board?.shifts?.[shiftSlot]) {
+    const nextBoards = boards.slice();
+    nextBoards[boardIndex] = {
+      ...board,
+      shifts: {
+        ...board.shifts,
+        [shiftSlot]: applyShiftField(board.shifts[shiftSlot], field, value),
+      },
+    };
+    return { ...localByDate, [dateKey]: { ...current, boards: nextBoards } };
+  }
+
   const config = resolveManualEntryConfig(configInput);
   const fakeStore = {
     [dateKey]: {

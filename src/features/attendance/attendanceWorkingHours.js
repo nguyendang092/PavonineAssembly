@@ -10,7 +10,6 @@ import {
   NIGHT_SHIFT_EARLY_OT_GC_START_MIN,
   NIGHT_SHIFT_EARLY_PAPERWORK_MIN_IN_MIN,
   NIGHT_SHIFT_OFFICIAL_START_MIN,
-  sumPaperworkOvertimeSegmentMinutes,
 } from "@/features/payroll/payrollEarlyOvertimeWindows";
 
 export {
@@ -749,7 +748,6 @@ function hasBothValidAttendanceTimes(timeIn, timeOut) {
 
 const HALF_DAY_MORNING_START_MIN = 8 * 60;
 const HALF_DAY_NOON_MIN = 12 * 60;
-const HALF_DAY_AFTERNOON_END_MIN = 17 * 60;
 
 export function getPayrollHalfDayLeaveWorkedHours(
   timeIn,
@@ -1131,13 +1129,6 @@ export function formatPayrollTableNightShiftOvertimeCell(
 const OT_PAY_START_MIN = 17 * 60;
 /** Chỉ có tăng ca khi giờ ra sau > 17:30 (phút). */
 const OT_ELIGIBLE_AFTER_MIN = 17 * 60 + 30;
-
-/** Làm tròn tổng phút TC sớm theo khung mốc → giờ (0,1h), giới hạn `maxHours`. */
-function earlyPaperworkHoursFromEntry(entryMin, segments, maxHours) {
-  const minutes = sumPaperworkOvertimeSegmentMinutes(entryMin, segments);
-  if (minutes <= 0) return 0;
-  return roundHoursToTenths(Math.min(minutes / 60, maxHours));
-}
 
 /**
  * Giờ tăng ca: từ 17:00 đến giờ ra, cứ 30 phút = 0.5h (làm tròn xuống theo block 30 phút).

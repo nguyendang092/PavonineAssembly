@@ -7,9 +7,9 @@ import React, {
   useState,
 } from "react";
 import { FiDownload } from "react-icons/fi";
-import { useTranslation } from "react-i18next";
 import { useProductionReportContext } from "../../productionReport/ProductionReportContext";
 import { useReportT } from "../../productionReport/useReportTranslation";
+import { useProcessLabel } from "../../productionReport/useProcessLabel";
 import {
   downloadDataUrl,
   exportNodeToPng,
@@ -27,9 +27,11 @@ import { restrictSectionsToDateKeys } from "../../productionReport/productionSum
 import { formatS90dQty, formatS90dUncappedPct, formatShortDateLabel } from "../lib/s90dDisplayUtils";
 import { sanitizeDownloadFilenameSegment } from "@/utils/sanitizeDownloadFilenameSegment";
 import { toast } from "@/components/ui/toast";
+import S90dBoardHeader from "./S90dBoardHeader";
 import S90dDayFilterBar from "./S90dDayFilterBar";
 import S90dLazyMount from "./S90dLazyMount";
 import S90dKpiCards from "./S90dKpiCards";
+import S90dStatStrip from "./S90dStatStrip";
 import S90dSummaryProcessTable from "./S90dSummaryProcessTable";
 
 function buildBoardExportFilename({
@@ -61,58 +63,46 @@ function buildBoardExportFilename({
 
 function S90dDailyMonthStats({ rollup, selectedCount = 0, isPartial = false }) {
   const rt = useReportT();
-  const { t } = useTranslation();
+  const processLabelOf = useProcessLabel();
 
   return (
-    <div className="s90d-daily-month-stats">
-      <article className="s90d-daily-stat-card s90d-daily-stat-card--total">
-        <p className="s90d-daily-stat-label">
-          {isPartial
+    <S90dStatStrip
+      items={[
+        {
+          id: "total",
+          tone: "total",
+          label: isPartial
             ? rt("dailySelectedCumulative", "Lũy kế {{count}} ngày đã chọn", {
                 count: selectedCount,
               })
-            : rt("dailyMonthCumulative", "Lũy kế tháng")}
-        </p>
-        <p className="s90d-daily-stat-value">{formatS90dQty(rollup.monthTotalQty)}</p>
-        <p className="s90d-daily-stat-hint">
-          {rt("dailyMonthActiveDays", "{{count}} ngày đã nhập", {
+            : rt("dailyMonthCumulative", "Lũy kế tháng"),
+          value: formatS90dQty(rollup.monthTotalQty),
+          hint: rt("dailyMonthActiveDays", "{{count}} ngày đã nhập", {
             count: rollup.activeDays,
-          })}
-        </p>
-      </article>
-
-      <article className="s90d-daily-stat-card s90d-daily-stat-card--ng">
-        <p className="s90d-daily-stat-label">
-          {isPartial
+          }),
+        },
+        {
+          id: "ng",
+          tone: "ng",
+          label: isPartial
             ? rt("dailySelectedNgTotal", "Tổng NG các ngày đã chọn")
-            : rt("dailyMonthNgTotal", "Tổng NG lũy kế")}
-        </p>
-        <p className="s90d-daily-stat-value s90d-daily-stat-value--ng">
-          {formatS90dQty(rollup.monthNgQty)}
-        </p>
-        <p className="s90d-daily-stat-hint">
-          {rt("dailyMonthTopNgLine", "Line NG nhiều nhất: {{process}}", {
-            process: t(`areas.${rollup.topNgProcess}`, {
-              defaultValue: rollup.topNgProcess,
-            }),
-          })}
-        </p>
-      </article>
-
-      <article className="s90d-daily-stat-card s90d-daily-stat-card--rate">
-        <p className="s90d-daily-stat-label">
-          {rt("dailyMonthAvgNgRate", "Tỷ lệ NG bình quân")}
-        </p>
-        <p className="s90d-daily-stat-value s90d-daily-stat-value--rate">
-          {formatS90dUncappedPct(rollup.avgNgRate)}
-        </p>
-        <p className="s90d-daily-stat-hint">
-          {rt("dailyMonthNgTarget", "Mục tiêu < {{target}}%", {
+            : rt("dailyMonthNgTotal", "Tổng NG lũy kế"),
+          value: formatS90dQty(rollup.monthNgQty),
+          hint: rt("dailyMonthTopNgLine", "Line NG nhiều nhất: {{process}}", {
+            process: processLabelOf(rollup.topNgProcess),
+          }),
+        },
+        {
+          id: "rate",
+          tone: "rate",
+          label: rt("dailyMonthAvgNgRate", "Tỷ lệ NG bình quân"),
+          value: formatS90dUncappedPct(rollup.avgNgRate),
+          hint: rt("dailyMonthNgTarget", "Mục tiêu < {{target}}%", {
             target: rollup.ngTargetPct.toLocaleString("vi-VN"),
-          })}
-        </p>
-      </article>
-    </div>
+          }),
+        },
+      ]}
+    />
   );
 }
 
@@ -134,6 +124,12 @@ function skipExportControls(node) {
 }
 
 const MAX_BOARDS_PER_IMAGE = 12;
+/** Số ngày đầu danh sách dựng ngay (tránh nhấp nháy), phần còn lại dựng khi cuộn tới. */
+const EAGER_DAY_COUNT = 3;
+
+function indexByDateKey(dailies = []) {
+  return new Map(dailies.map((daily) => [daily.dateKey, daily]));
+}
 
 const S90dDailyBoardCard = memo(function S90dDailyBoardCard({
   summary,
@@ -210,62 +206,44 @@ const S90dDailyBoardCard = memo(function S90dDailyBoardCard({
   if (!summary) return null;
 
   return (
-    <article
-      ref={boardExportRef}
-      className="s90d-board-card s90d-daily-detail-card"
-    >
-      <header className="s90d-board-head s90d-board-head--compact">
-        <div className="s90d-board-head-main">
-          <h3 className="s90d-board-title">
-            {rt("boardTitle", "BẢNG SẢN LƯỢNG")}
-            <span className="s90d-board-badge">
-              {isTotalView
-                ? rt("totalBoardTitle", "Bảng tổng hợp tháng")
-                : isRangeView
-                  ? rt("dailyRangeTotalTitle", "Tổng {{count}} ngày đã chọn", {
-                      count: rangeDayCount,
-                    })
-                  : rt("dailyBoardTitle", "Bảng sản lượng S90D theo ngày")}
+    <article ref={boardExportRef} className="s90d-board-card">
+      <S90dBoardHeader
+        title={
+          isTotalView
+            ? rt("totalBoardTitle", "Bảng tổng hợp tháng")
+            : isRangeView
+              ? rt("dailyRangeTotalTitle", "Tổng {{count}} ngày đã chọn", {
+                  count: rangeDayCount,
+                })
+              : rt("dailyBoardTitle", "Bảng sản lượng theo ngày")
+        }
+        meta={[
+          {
+            label: isTotalView
+              ? rt("metaMonthYear", "Tháng/Năm")
+              : isRangeView
+                ? rt("metaDays", "Các ngày")
+                : rt("metaDate", "Ngày"),
+            value: isRangeView ? rangeLabel : dateLabel,
+          },
+          { label: rt("metaProductCode", "Mã hàng"), value: productCode },
+        ]}
+        actions={
+          <button
+            type="button"
+            className="s90d-image-btn"
+            disabled={!hasData || exportingImage}
+            onClick={handleDownloadBoardImage}
+          >
+            <FiDownload className="s90d-btn-icon" aria-hidden="true" />
+            <span>
+              {exportingImage
+                ? rt("boardImageExporting", "Đang tải…")
+                : rt("downloadBoardImage", "Tải hình")}
             </span>
-          </h3>
-        </div>
-
-        <div className="s90d-board-head-actions">
-          <div className="s90d-board-meta s90d-board-meta--inline-row">
-            <div className="s90d-meta-chip">
-              <span className="s90d-meta-label">
-                {isTotalView
-                  ? rt("metaMonthYear", "Tháng/Năm")
-                  : isRangeView
-                    ? rt("metaDays", "Các ngày")
-                    : rt("metaDate", "Ngày")}
-              </span>
-              <strong>{isRangeView ? rangeLabel : dateLabel}</strong>
-            </div>
-            <div className="s90d-meta-chip">
-              <span className="s90d-meta-label">
-                {rt("metaProductCode", "Mã hàng")}
-              </span>
-              <strong>{productCode}</strong>
-            </div>
-          </div>
-          <div className="s90d-daily-detail-actions">
-            <button
-              type="button"
-              className="s90d-image-btn dashboard-no-print"
-              disabled={!hasData || exportingImage}
-              onClick={handleDownloadBoardImage}
-            >
-              <FiDownload className="s90d-btn-icon" aria-hidden="true" />
-              <span>
-                {exportingImage
-                  ? rt("boardImageExporting", "Đang tải…")
-                  : rt("downloadBoardImage", "Tải hình")}
-              </span>
-            </button>
-          </div>
-        </div>
-      </header>
+          </button>
+        }
+      />
 
       {hasData ? (
         <>
@@ -308,8 +286,6 @@ export default memo(function S90dDailyTabPanel({
   selectedDateKeys = null,
   onSelectedDateKeysChange = () => {},
   manualEntryConfig = null,
-  onExportExcel = null,
-  exportingExcel = false,
 }) {
   const rt = useReportT();
   const { defaultProductCode } = useProductionReportContext();
@@ -329,6 +305,19 @@ export default memo(function S90dDailyTabPanel({
     );
   }, [monthDailySummaries, productSections]);
 
+  // Tra cứu bảng theo ngày O(1) thay vì .find() trong vòng lặp ngày × mã hàng.
+  const dailyByKey = useMemo(
+    () => indexByDateKey(monthSummariesForUi),
+    [monthSummariesForUi],
+  );
+  const sectionDailyMaps = useMemo(
+    () =>
+      (productSections ?? []).map((section) =>
+        indexByDateKey(section.monthDailySummaries),
+      ),
+    [productSections],
+  );
+
   const daysWithData = useMemo(
     () => monthSummariesForUi.filter((daily) => daily.hasData),
     [monthSummariesForUi],
@@ -346,10 +335,10 @@ export default memo(function S90dDailyTabPanel({
   const deferredKeys = useDeferredValue(effectiveKeys);
   const isStale = deferredKeys !== effectiveKeys;
 
-  const selectedDailies = useMemo(() => {
-    const wanted = new Set(effectiveKeys);
-    return monthSummariesForUi.filter((daily) => wanted.has(daily.dateKey));
-  }, [effectiveKeys, monthSummariesForUi]);
+  const selectedDailies = useMemo(
+    () => effectiveKeys.map((dateKey) => dailyByKey.get(dateKey)).filter(Boolean),
+    [dailyByKey, effectiveKeys],
+  );
 
   const rollup = useMemo(
     () =>
@@ -456,8 +445,6 @@ export default memo(function S90dDailyTabPanel({
     );
   };
 
-  const EAGER_DAY_COUNT = 3;
-
   // Ảnh gộp nhiều bảng chỉ chụp ổn định tới một giới hạn (ảnh quá dài / quá nhiều
   // phần tử DOM làm trình duyệt treo) → vượt thì khóa nút và gợi ý dùng Excel.
   const exportBoardCount =
@@ -527,12 +514,10 @@ export default memo(function S90dDailyTabPanel({
             }
           >
             {productSections?.length ? (
-              productSections.map((section) => (
+              productSections.map((section, sectionIndex) => (
                 <S90dDailyBoardCard
                   key={`${dateKey}-${section.productCode}`}
-                  summary={section.monthDailySummaries.find(
-                    (item) => item.dateKey === dateKey,
-                  )}
+                  summary={sectionDailyMaps[sectionIndex]?.get(dateKey)}
                   selectedDateKey={dateKey}
                   monthDisplayLabel={monthDisplayLabel}
                   defaultProductCode={section.productCode}
@@ -541,9 +526,7 @@ export default memo(function S90dDailyTabPanel({
               ))
             ) : (
               <S90dDailyBoardCard
-                summary={monthSummariesForUi.find(
-                  (item) => item.dateKey === dateKey,
-                )}
+                summary={dailyByKey.get(dateKey)}
                 selectedDateKey={dateKey}
                 monthDisplayLabel={monthDisplayLabel}
                 defaultProductCode={defaultProductCode}
@@ -567,8 +550,6 @@ export default memo(function S90dDailyTabPanel({
           validKeys={validKeys}
           onChange={onSelectedDateKeysChange}
           monthAvgNgRate={rollup.avgNgRate}
-          onExportExcel={onExportExcel}
-          exportingExcel={exportingExcel}
           onDownloadAll={handleDownloadAllBoards}
           exportingAll={exportingAll}
           downloadAllDisabledReason={downloadAllDisabledReason}

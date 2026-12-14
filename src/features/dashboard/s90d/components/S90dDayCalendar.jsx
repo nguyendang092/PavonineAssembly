@@ -21,6 +21,13 @@ function todayDateKey() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
+function defaultDayInfo(enabled, daily) {
+  if (!enabled) return { tone: "empty" };
+  const ngRate = resolveDayNgRate(daily);
+  const caption = formatS90dUncappedPct(ngRate);
+  return { tone: resolveNgRateTone(ngRate), caption, label: `NG ${caption}` };
+}
+
 const WEEKDAY_DEFAULTS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
 function resolveDayNgRate(daily) {
@@ -38,7 +45,11 @@ function resolveDayNgRate(daily) {
  *  - Chế độ "khoảng" (cảm ứng): bấm ngày đầu, bấm ngày cuối.
  *  - Bàn phím: ←→↑↓ di chuyển (bỏ qua ngày trống), Home/End, Enter/Space chọn.
  *    Chỉ MỘT ô nằm trong thứ tự Tab (roving tabindex) để Tab không phải đi qua 31 ô.
- * Chỉ ngày có số liệu mới tương tác được.
+ * Chỉ ngày thuộc `validKeys` mới tương tác được.
+ *
+ *  - `single`     : chọn đúng một ngày (tab nhập công đoạn) — tắt kéo / Shift.
+ *  - `getDayInfo` : (dateKey) => { tone, caption, label } để tự tô màu ô
+ *                   (mặc định: tô theo tỷ lệ NG của `monthDailySummaries`).
  */
 function S90dDayCalendar({
   monthKey,
@@ -52,6 +63,8 @@ function S90dDayCalendar({
   onRangeEnd,
   onDragRange,
   autoFocus = false,
+  single = false,
+  getDayInfo = null,
 }) {
   const rt = useReportT();
   const gridRef = useRef(null);
@@ -130,7 +143,12 @@ function S90dDayCalendar({
   }, [onDragRange, validKeys]);
 
   const handlePointerDown = (dateKey, event) => {
-    if (mode !== "pick" || event.pointerType !== "mouse" || event.button !== 0) {
+    if (
+      single ||
+      mode !== "pick" ||
+      event.pointerType !== "mouse" ||
+      event.button !== 0
+    ) {
       return;
     }
     dragRef.current = {
@@ -154,7 +172,7 @@ function S90dDayCalendar({
     if (suppressClickRef.current) return;
     if (mode === "range") {
       onRangeEnd?.(dateKey);
-    } else if (event.shiftKey && lastClickedRef.current) {
+    } else if (!single && event.shiftKey && lastClickedRef.current) {
       onShiftRange?.(lastClickedRef.current, dateKey);
     } else {
       onToggle?.(dateKey);
@@ -200,13 +218,13 @@ function S90dDayCalendar({
             />
           );
         }
-        const hasData = validSet.has(cell.dateKey);
+        const enabled = validSet.has(cell.dateKey);
         const selected = selectedSet.has(cell.dateKey);
         const previewed = dragPreview?.has(cell.dateKey) ?? false;
-        const ngRate = hasData
-          ? resolveDayNgRate(summaryByKey.get(cell.dateKey))
-          : null;
-        const tone = hasData ? resolveNgRateTone(ngRate) : "empty";
+        const info = getDayInfo
+          ? getDayInfo(cell.dateKey)
+          : defaultDayInfo(enabled, summaryByKey.get(cell.dateKey));
+        const tone = info?.tone || "empty";
         const isAnchor = mode === "range" && rangeAnchor === cell.dateKey;
 
         return (
@@ -214,31 +232,28 @@ function S90dDayCalendar({
             key={cell.dateKey}
             type="button"
             data-date-key={cell.dateKey}
-            disabled={!hasData}
+            disabled={!enabled}
             tabIndex={cell.dateKey === effectiveFocusKey ? 0 : -1}
             aria-pressed={selected}
-            aria-label={`${cell.dateKey}${
-              hasData ? ` — NG ${formatS90dUncappedPct(ngRate)}` : ""
-            }`}
+            aria-current={cell.dateKey === today ? "date" : undefined}
+            aria-label={`${cell.dateKey}${info?.label ? ` — ${info.label}` : ""}`}
             title={
-              hasData
-                ? undefined
+              enabled
+                ? info?.label || undefined
                 : rt("dailyNoDataDay", "Chưa có số liệu ngày này")
             }
             className={`s90d-daycal-cell s90d-daycal-cell--${tone}${
               selected ? " s90d-daycal-cell--selected" : ""
             }${previewed ? " s90d-daycal-cell--preview" : ""}${
               isAnchor ? " s90d-daycal-cell--anchor" : ""
-            }`}
+            }${cell.dateKey === today ? " s90d-daycal-cell--today" : ""}`}
             onPointerDown={(event) => handlePointerDown(cell.dateKey, event)}
             onPointerEnter={() => handlePointerEnter(cell.dateKey)}
             onClick={(event) => handleClick(cell.dateKey, event)}
             onKeyDown={(event) => handleKeyDown(cell.dateKey, event)}
           >
             <span className="s90d-daycal-cell-day">{cell.day}</span>
-            <span className="s90d-daycal-cell-rate">
-              {hasData ? formatS90dUncappedPct(ngRate) : ""}
-            </span>
+            <span className="s90d-daycal-cell-rate">{info?.caption ?? ""}</span>
           </button>
         );
       })}

@@ -264,7 +264,3 @@ export const COMBO_DASHBOARD_TILES = [
   { key: "resignedLeave" },
 ];
 
-/** Tooltip + Bar: thứ tự vẽ (trái → phải) — fill từ `getAttendanceComboBarFillForMetricKey`. */
-const COMBO_BAR_SERIES = COMBO_CHART_METRIC_KEYS.map((dataKey) => ({
-  dataKey,
-}));

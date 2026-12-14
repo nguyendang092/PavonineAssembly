@@ -68,11 +68,11 @@ describe("manualEntriesDayMerge", () => {
   it("mergeDayEntryOnConflict keeps remote process and merges saved process boards", () => {
     const remoteDay = {
       _updatedAt: 100,
-      PRESS: { boards: [{ id: "ap5ff", shifts: { "08~10": { okQty: 5 } } }] },
-      MC: { boards: [{ id: "ap5ff", shifts: { "08~10": { okQty: 9 } } }] },
+      PRESS: { boards: [{ id: "s95h65-deco", shifts: { "08~10": { okQty: 5 } } }] },
+      MC: { boards: [{ id: "s95h65-deco", shifts: { "08~10": { okQty: 9 } } }] },
     };
     const localProcessDay = {
-      boards: [{ id: "ap5ff", shifts: { "08~10": { okQty: 99 } } }],
+      boards: [{ id: "s95h65-deco", shifts: { "08~10": { okQty: 99 } } }],
     };
     const merged = mergeDayEntryOnConflict(
       remoteDay,
@@ -96,11 +96,11 @@ describe("manualEntriesArchive", () => {
       "2026-01-01": { PRESS: { boards: [] } },
       "2026-08-01": { PRESS: { boards: [] } },
     };
-    const patch = buildArchiveMonthPatch("ap5/manualEntries", "2026-01", store);
-    expect(patch["ap5/manualEntriesArchive/2026-01/2026-01-01"]).toEqual(
+    const patch = buildArchiveMonthPatch("s95h/manualEntries", "2026-01", store);
+    expect(patch["s95h/manualEntriesArchive/2026-01/2026-01-01"]).toEqual(
       store["2026-01-01"],
     );
-    expect(patch["ap5/manualEntries/2026-01-01"]).toBeNull();
+    expect(patch["s95h/manualEntries/2026-01-01"]).toBeNull();
     expect(extractMonthSlice(store, "2026-08")).toEqual({
       "2026-08-01": store["2026-08-01"],
     });

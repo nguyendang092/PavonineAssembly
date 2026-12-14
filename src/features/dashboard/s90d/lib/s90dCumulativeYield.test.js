@@ -87,7 +87,7 @@ describe("s90dCumulativeYield", () => {
     expect(processRows[2].yieldPct).toBe(94.7);
   });
 
-  it("chains straight yield through MC for AP5", () => {
+  it("chains straight yield through MC", () => {
     const processRows = [
       { process: "PRESS", yieldPct: 95, totalQty: 100 },
       { process: "MC", yieldPct: 94.7, totalQty: 100 },
@@ -165,27 +165,27 @@ describe("s90dCumulativeYield", () => {
     expect(anodizingD.yieldPct).toBe(91);
   });
 
-  it("chains board yields separately per AP5 product code", () => {
+  it("chains board yields separately per product code", () => {
     const processDetails = [
       {
         process: "PRESS",
         boardRows: [
-          { productCode: "AP5FF", okQty: 100, totalQty: 100 },
-          { productCode: "AP5FZ", okQty: 80, totalQty: 100 },
+          { productCode: "PRODUCT-A", okQty: 100, totalQty: 100 },
+          { productCode: "PRODUCT-B", okQty: 80, totalQty: 100 },
         ],
       },
       {
         process: "MC",
         boardRows: [
-          { productCode: "AP5FF", okQty: 95, totalQty: 100 },
-          { productCode: "AP5FZ", okQty: 72, totalQty: 80 },
+          { productCode: "PRODUCT-A", okQty: 95, totalQty: 100 },
+          { productCode: "PRODUCT-B", okQty: 72, totalQty: 80 },
         ],
       },
       {
         process: "HAIRLINE",
         boardRows: [
-          { productCode: "AP5FF", okQty: 90, totalQty: 100 },
-          { productCode: "AP5FZ", okQty: 60, totalQty: 80 },
+          { productCode: "PRODUCT-A", okQty: 90, totalQty: 100 },
+          { productCode: "PRODUCT-B", okQty: 60, totalQty: 80 },
         ],
       },
     ];
@@ -199,7 +199,7 @@ describe("s90dCumulativeYield", () => {
       processDetails,
       processRows,
       ["PRESS", "MC", "HAIRLINE", "ANODIZING", "ASSEMBLY"],
-      ["AP5FF", "AP5FZ", "AP5FL"],
+      ["PRODUCT-A", "PRODUCT-B", "PRODUCT-C"],
     );
 
     const hairlineFf = processDetails[2].boardRows[0];

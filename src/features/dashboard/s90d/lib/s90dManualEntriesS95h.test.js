@@ -139,4 +139,37 @@ describe("s90dManualEntries S95H Deco/Chassis boards", () => {
       "ASSEMBLY",
     ]);
   });
+
+  it("only replaces the edited board/shift (structural sharing)", () => {
+    const config = S95H_MANUAL_ENTRY_CONFIG;
+    const localByDate = {
+      "2026-09-01": createEmptyProcessDayEntry("PRESS", config),
+    };
+    const before = localByDate["2026-09-01"].boards;
+
+    const next = updateProcessMonthShiftField(
+      localByDate,
+      "2026-09-01",
+      "PRESS",
+      "s95h55-deco",
+      "08~10",
+      "scratch",
+      3,
+      config,
+    );
+    const after = next["2026-09-01"].boards;
+
+    expect(localByDate["2026-09-01"].boards).toBe(before);
+    expect(after).not.toBe(before);
+    after.forEach((board, index) => {
+      if (board.id === "s95h55-deco") {
+        expect(board).not.toBe(before[index]);
+        expect(board.shifts["08~10"].defects.scratch).toBe(3);
+        expect(board.shifts["08~10"].ngQty).toBe(3);
+        expect(board.shifts["10~12"]).toBe(before[index].shifts["10~12"]);
+      } else {
+        expect(board).toBe(before[index]);
+      }
+    });
+  });
 });

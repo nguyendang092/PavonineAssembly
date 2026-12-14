@@ -52,14 +52,14 @@ export const menuConfig = [
                 path: "/s90d-production-report",
               },
               {
-                key: "ap5ProductionReport",
-                label: "navbar.ap5ProductionReport",
-                path: "/ap5-production-report",
-              },
-              {
                 key: "s95hProductionReport",
                 label: "navbar.s95hProductionReport",
                 path: "/s95h-production-report",
+              },
+              {
+                key: "r9jProductionReport",
+                label: "navbar.r9jProductionReport",
+                path: "/r9j-production-report",
               },
               {
                 key: "caiTien",
@@ -186,8 +186,8 @@ export const routeConfig = [
   { path: "/", element: "NavigationBoardPage" },
   { path: "/normal", element: "WorkplaceDashboardNormal" },
   { path: "/s90d-production-report", element: "S90DProductionReportPage" },
-  { path: "/ap5-production-report", element: "AP5ProductionReportPage" },
   { path: "/s95h-production-report", element: "S95HProductionReportPage" },
+  { path: "/r9j-production-report", element: "R9JProductionReportPage" },
   { path: "/bangkhen1", element: "CertificateGenerator1" },
   { path: "/bangkhen2", element: "CertificateGenerator2" },
   { path: "/nhietdo", element: "TemperatureMonitor" },

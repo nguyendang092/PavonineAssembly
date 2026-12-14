@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
-  AP5_PRODUCTION_REPORT_CONFIG,
+  R9J_PRODUCTION_REPORT_CONFIG,
   S90D_PRODUCTION_REPORT_CONFIG,
   S95H_PRODUCTION_REPORT_CONFIG,
 } from "./productionReportConfigs";
@@ -46,8 +46,8 @@ describe("productionReportConfigs firebase paths", () => {
     ).toBe(true);
   });
 
-  it("AP5 manualEntries path is covered by database rules", () => {
-    expect(firebaseRulesAllowPath(AP5_PRODUCTION_REPORT_CONFIG.firebaseRoot)).toBe(
+  it("R9J manualEntries path is covered by database rules", () => {
+    expect(firebaseRulesAllowPath(R9J_PRODUCTION_REPORT_CONFIG.firebaseRoot)).toBe(
       true,
     );
   });

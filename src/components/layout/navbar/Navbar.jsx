@@ -10,6 +10,7 @@ import { getAuth, signOut } from "firebase/auth";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { menuConfig } from "@/config/menuConfig";
+import { changeAppLanguage } from "@/config/i18n";
 import { isAdminAccess } from "@/config/authRoles";
 import { useTheme } from "@/contexts/ThemeContext";
 import { lazyImport } from "@/utils/lazyImport";
@@ -66,10 +67,9 @@ export default function Navbar({ user, setUser, userRole }) {
   const handleChangeLanguage = useCallback(
     (lang) => {
       setLanguage(lang);
-      i18n.changeLanguage(lang);
-      localStorage.setItem("appLanguage", lang);
+      changeAppLanguage(lang);
     },
-    [i18n],
+    [],
   );
 
   useEffect(() => {

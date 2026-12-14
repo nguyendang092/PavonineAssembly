@@ -43,11 +43,3 @@ export function normalizeWeatherEffectKey(value) {
 export const WEATHER_CHANGE_EVENT = "pavonine:weather-change";
 export const WEATHER_CHANGED_EVENT = "pavonine:weather-changed";
 
-export function requestWeatherEffect(nextKey) {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(
-    new CustomEvent(WEATHER_CHANGE_EVENT, {
-      detail: { key: normalizeWeatherEffectKey(nextKey) },
-    }),
-  );
-}

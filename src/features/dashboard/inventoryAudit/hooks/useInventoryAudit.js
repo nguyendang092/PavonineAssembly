@@ -898,7 +898,6 @@ export function useInventoryAudit() {
       email ||
       inventoryAuditEmailFromKey(viewingParts.ownerKey);
 
-  const canRenameWorkspace = canEdit;
   const canManageNamedSpace =
     canEdit && viewingParts.spaceId !== INVENTORY_AUDIT_DEFAULT_SPACE_ID;
 

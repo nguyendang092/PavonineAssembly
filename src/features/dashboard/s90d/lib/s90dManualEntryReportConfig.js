@@ -1,9 +1,9 @@
 import { S90D_PROCESSES } from "./s90dDefectColumns";
 
 export const DEFAULT_PRODUCT_CODE = "S90D";
-export const AP5_DEFAULT_PRODUCT_CODE = "AP5";
 export const S95H_DEFAULT_PRODUCT_CODE = "S95H";
 export const R95D_DEFAULT_PRODUCT_CODE = "R95D";
+export const R9J_DEFAULT_PRODUCT_CODE = "R9J";
 export const R95D_CODE_SLOTS = Object.freeze(["65", "75", "85"]);
 export const R95D_SUMMARY_VIEW_GROUPS = Object.freeze([
   { id: "65", label: "65" },
@@ -37,41 +37,6 @@ export const S90D_SIZE_BOARD_SPECS = Object.freeze([
     productCode: "S90D55",
     viewGroup: "55",
   },
-]);
-
-export const AP5_SUMMARY_VIEW_GROUPS = Object.freeze([
-  { id: "ap5ff", label: "AP5FF" },
-  { id: "ap5fz", label: "AP5FZ" },
-  { id: "ap5fl", label: "AP5FL" },
-]);
-
-export const AP5_BOARD_SPECS = Object.freeze([
-  { id: "ap5ff", label: "AP5FF", productCode: "AP5FF", viewGroup: "ap5ff" },
-  { id: "ap5fz", label: "AP5FZ", productCode: "AP5FZ", viewGroup: "ap5fz" },
-  { id: "ap5fl", label: "AP5FL", productCode: "AP5FL", viewGroup: "ap5fl" },
-]);
-
-/** Tab MC có thêm 1 bảng AP5FL — tổng 4 bảng nhập liệu. */
-export const AP5_MC_BOARD_SPECS = Object.freeze([
-  ...AP5_BOARD_SPECS,
-  {
-    id: "ap5fl-mc",
-    label: "AP5FL GE",
-    productCode: "AP5FL",
-    viewGroup: "ap5fl",
-  },
-]);
-
-export const AP5_PROCESS_BOARD_SPECS = Object.freeze({
-  MC: AP5_MC_BOARD_SPECS,
-});
-
-export const AP5_PROCESSES = Object.freeze([
-  "PRESS",
-  "MC",
-  "HAIRLINE",
-  "ANODIZING",
-  "ASSEMBLY",
 ]);
 
 export const S95H_SUMMARY_VIEW_GROUPS = Object.freeze([
@@ -114,10 +79,28 @@ export const S95H_PROCESSES = Object.freeze([
   "ASSEMBLY",
 ]);
 
+/** R9J: 3 loại 65 / 75 / 85, chuỗi công đoạn bắt đầu từ HAIRLINE. */
+export const R9J_PROCESSES = Object.freeze([
+  "HAIRLINE",
+  "PRESS",
+  "CNC",
+  "ANODIZING",
+  "ASSEMBLY",
+]);
+
+export const R9J_SUMMARY_VIEW_GROUPS = Object.freeze([
+  { id: "65", label: "R9J65" },
+  { id: "75", label: "R9J75" },
+  { id: "85", label: "R9J85" },
+]);
+
+export const R9J_BOARD_SPECS = Object.freeze([
+  { id: "r9j65", label: "R9J65", productCode: "R9J65", viewGroup: "65" },
+  { id: "r9j75", label: "R9J75", productCode: "R9J75", viewGroup: "75" },
+  { id: "r9j85", label: "R9J85", productCode: "R9J85", viewGroup: "85" },
+]);
+
 export function resolveProcessBoardSpecs(process, config) {
-  const processKey = String(process ?? "").trim();
-  const override = config.processBoardSpecs?.[processKey];
-  if (override?.length) return override;
   if (shouldApplyFixedBoardSpecs(process, config)) {
     return config.fixedBoardSpecs ?? [];
   }
@@ -136,9 +119,6 @@ export function resolveSpecSummaryViewGroup(spec) {
     .replace(/\s+/g, "");
   if (hay.includes("chassis")) return "chassis";
   if (hay.includes("deco")) return "deco";
-  if (hay.includes("ap5ff")) return "ap5ff";
-  if (hay.includes("ap5fz")) return "ap5fz";
-  if (hay.includes("ap5fl")) return "ap5fl";
   const r95d = hay.match(/r95d(65|75|85|55)/);
   if (r95d) return r95d[1] === "55" ? "75" : r95d[1];
   if (hay.includes("s90d55") || /(?:^|-)55-code/.test(id)) return "55";
@@ -168,11 +148,11 @@ export function createManualEntryConfig({
   fixedBoardSpecs = null,
   fixedBoardSpecsAllProcesses = false,
   usesProductSubCodes = false,
-  processBoardSpecs = null,
   codeSlots = null,
   codeSlotLabelPrefix = "Type",
   summaryViewGroups = null,
   summaryBoardSpecs = null,
+  yieldChainProcesses = null,
 } = {}) {
   return Object.freeze({
     defaultProductCode,
@@ -181,11 +161,13 @@ export function createManualEntryConfig({
     fixedBoardSpecsAllProcesses,
     usesFixedBoardSpecs: Boolean(fixedBoardSpecs?.length),
     usesProductSubCodes,
-    processBoardSpecs,
     codeSlots,
     codeSlotLabelPrefix,
     summaryViewGroups,
     summaryBoardSpecs,
+    // Có giá trị → hiệu suất nối chuỗi đúng theo thứ tự này (công đoạn đầu = gốc);
+    // null → giữ cách tính cũ (chuỗi bắt đầu từ PRESS).
+    yieldChainProcesses,
   });
 }
 
@@ -210,21 +192,21 @@ export const R95D_MANUAL_ENTRY_CONFIG = createManualEntryConfig({
   summaryViewGroups: R95D_SUMMARY_VIEW_GROUPS,
 });
 
-export const AP5_MANUAL_ENTRY_CONFIG = createManualEntryConfig({
-  defaultProductCode: AP5_DEFAULT_PRODUCT_CODE,
-  processes: AP5_PROCESSES,
-  fixedBoardSpecs: AP5_BOARD_SPECS,
-  fixedBoardSpecsAllProcesses: true,
-  processBoardSpecs: AP5_PROCESS_BOARD_SPECS,
-  summaryViewGroups: AP5_SUMMARY_VIEW_GROUPS,
-});
-
 export const S95H_MANUAL_ENTRY_CONFIG = createManualEntryConfig({
   defaultProductCode: S95H_DEFAULT_PRODUCT_CODE,
   processes: S95H_PROCESSES,
   fixedBoardSpecs: S95H_BOARD_SPECS,
   fixedBoardSpecsAllProcesses: true,
   summaryViewGroups: S95H_SUMMARY_VIEW_GROUPS,
+});
+
+export const R9J_MANUAL_ENTRY_CONFIG = createManualEntryConfig({
+  defaultProductCode: R9J_DEFAULT_PRODUCT_CODE,
+  processes: R9J_PROCESSES,
+  fixedBoardSpecs: R9J_BOARD_SPECS,
+  fixedBoardSpecsAllProcesses: true,
+  summaryViewGroups: R9J_SUMMARY_VIEW_GROUPS,
+  yieldChainProcesses: R9J_PROCESSES,
 });
 
 export function resolveManualEntryConfig(input) {
@@ -237,12 +219,12 @@ export function resolveManualEntryConfig(input) {
       ? input
       : input?.defaultProductCode ?? DEFAULT_PRODUCT_CODE;
 
-  if (code === AP5_DEFAULT_PRODUCT_CODE) {
-    return AP5_MANUAL_ENTRY_CONFIG;
-  }
-
   if (code === S95H_DEFAULT_PRODUCT_CODE) {
     return S95H_MANUAL_ENTRY_CONFIG;
+  }
+
+  if (code === R9J_DEFAULT_PRODUCT_CODE) {
+    return R9J_MANUAL_ENTRY_CONFIG;
   }
 
   if (code === R95D_DEFAULT_PRODUCT_CODE || code === "R95H") {
@@ -261,11 +243,11 @@ export function manualEntryConfigFromReportConfig(reportConfig = {}) {
     fixedBoardSpecsAllProcesses:
       reportConfig.fixedBoardSpecsAllProcesses ?? false,
     usesProductSubCodes: reportConfig.usesProductSubCodes ?? false,
-    processBoardSpecs: reportConfig.processBoardSpecs ?? null,
     codeSlots: reportConfig.codeSlots ?? null,
     codeSlotLabelPrefix: reportConfig.codeSlotLabelPrefix ?? "Type",
     summaryViewGroups: reportConfig.summaryViewGroups ?? null,
     summaryBoardSpecs: reportConfig.summaryBoardSpecs ?? null,
+    yieldChainProcesses: reportConfig.yieldChainProcesses ?? null,
   });
 }
 

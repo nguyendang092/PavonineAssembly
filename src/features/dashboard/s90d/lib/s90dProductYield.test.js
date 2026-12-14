@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { AP5_BOARD_SPECS } from "./s90dManualEntryReportConfig";
+const TEST_BOARD_SPECS = [
+  { id: "product-a", label: "PRODUCT-A", productCode: "PRODUCT-A" },
+  { id: "product-b", label: "PRODUCT-B", productCode: "PRODUCT-B" },
+  { id: "product-c", label: "PRODUCT-C", productCode: "PRODUCT-C" },
+];
 
-import { buildProductCodeYieldItems } from "./s90dChartData";
+import { buildProductCodeYieldItems } from "./s90dProductYield";
 
 
 
@@ -18,7 +22,7 @@ describe("buildProductCodeYieldItems", () => {
 
         {
 
-          productCode: "AP5FF",
+          productCode: "PRODUCT-A",
 
           totalQty: 100,
 
@@ -30,7 +34,7 @@ describe("buildProductCodeYieldItems", () => {
 
         {
 
-          productCode: "AP5FZ",
+          productCode: "PRODUCT-B",
 
           totalQty: 80,
 
@@ -42,7 +46,7 @@ describe("buildProductCodeYieldItems", () => {
 
         {
 
-          productCode: "AP5FL",
+          productCode: "PRODUCT-C",
 
           totalQty: 0,
 
@@ -60,11 +64,11 @@ describe("buildProductCodeYieldItems", () => {
 
 
 
-  it("returns invalid yield when AP5 chain is incomplete", () => {
+  it("returns invalid yield when the product chain is incomplete", () => {
 
     const items = buildProductCodeYieldItems(processDetails, {
 
-      boardSpecs: AP5_BOARD_SPECS,
+      boardSpecs: TEST_BOARD_SPECS,
 
       processes: ["PRESS", "MC", "HAIRLINE", "ANODIZING", "ASSEMBLY"],
 
@@ -78,7 +82,7 @@ describe("buildProductCodeYieldItems", () => {
 
     expect(items[0]).toMatchObject({
 
-      productCode: "AP5FF",
+      productCode: "PRODUCT-A",
 
       yieldPct: null,
 
@@ -92,7 +96,7 @@ describe("buildProductCodeYieldItems", () => {
 
     expect(items[1]).toMatchObject({
 
-      productCode: "AP5FZ",
+      productCode: "PRODUCT-B",
 
       yieldPct: null,
 
@@ -102,7 +106,7 @@ describe("buildProductCodeYieldItems", () => {
 
     expect(items[2]).toMatchObject({
 
-      productCode: "AP5FL",
+      productCode: "PRODUCT-C",
 
       yieldPct: null,
 
@@ -126,9 +130,9 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 100, okQty: 95, yieldPct: 95 },
+          { productCode: "PRODUCT-A", totalQty: 100, okQty: 95, yieldPct: 95 },
 
-          { productCode: "AP5FZ", totalQty: 0, okQty: 0, yieldPct: 0 },
+          { productCode: "PRODUCT-B", totalQty: 0, okQty: 0, yieldPct: 0 },
 
         ],
 
@@ -140,9 +144,9 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 95, okQty: 90, yieldPct: 94.7 },
+          { productCode: "PRODUCT-A", totalQty: 95, okQty: 90, yieldPct: 94.7 },
 
-          { productCode: "AP5FZ", totalQty: 0, okQty: 0, yieldPct: 0 },
+          { productCode: "PRODUCT-B", totalQty: 0, okQty: 0, yieldPct: 0 },
 
         ],
 
@@ -154,9 +158,9 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 90, okQty: 85, yieldPct: 94.4 },
+          { productCode: "PRODUCT-A", totalQty: 90, okQty: 85, yieldPct: 94.4 },
 
-          { productCode: "AP5FZ", totalQty: 0, okQty: 0, yieldPct: 0 },
+          { productCode: "PRODUCT-B", totalQty: 0, okQty: 0, yieldPct: 0 },
 
         ],
 
@@ -168,9 +172,9 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 85, okQty: 82, yieldPct: 96.5 },
+          { productCode: "PRODUCT-A", totalQty: 85, okQty: 82, yieldPct: 96.5 },
 
-          { productCode: "AP5FZ", totalQty: 0, okQty: 0, yieldPct: 0 },
+          { productCode: "PRODUCT-B", totalQty: 0, okQty: 0, yieldPct: 0 },
 
         ],
 
@@ -182,9 +186,9 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 82, okQty: 74, yieldPct: 90.2 },
+          { productCode: "PRODUCT-A", totalQty: 82, okQty: 74, yieldPct: 90.2 },
 
-          { productCode: "AP5FZ", totalQty: 0, okQty: 0, yieldPct: 0 },
+          { productCode: "PRODUCT-B", totalQty: 0, okQty: 0, yieldPct: 0 },
 
         ],
 
@@ -196,7 +200,7 @@ describe("buildProductCodeYieldItems", () => {
 
     const items = buildProductCodeYieldItems(multiProcessDetails, {
 
-      boardSpecs: AP5_BOARD_SPECS,
+      boardSpecs: TEST_BOARD_SPECS,
 
       processes: ["PRESS", "MC", "HAIRLINE", "ANODIZING", "ASSEMBLY"],
 
@@ -206,13 +210,13 @@ describe("buildProductCodeYieldItems", () => {
 
 
 
-    const ap5ff = items.find((item) => item.productCode === "AP5FF");
+    const productA = items.find((item) => item.productCode === "PRODUCT-A");
 
-    expect(ap5ff?.isValid).toBe(true);
+    expect(productA?.isValid).toBe(true);
 
-    expect(ap5ff?.yieldPct).toBeCloseTo(80.9, 1);
+    expect(productA?.yieldPct).toBeCloseTo(80.9, 1);
 
-    expect(ap5ff?.cumulativeYieldPct).toBeCloseTo(80.9, 1);
+    expect(productA?.cumulativeYieldPct).toBeCloseTo(80.9, 1);
 
   });
 
@@ -228,7 +232,7 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 100, okQty: 95, yieldPct: 95 },
+          { productCode: "PRODUCT-A", totalQty: 100, okQty: 95, yieldPct: 95 },
 
         ],
 
@@ -240,7 +244,7 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 0, okQty: 0, yieldPct: null },
+          { productCode: "PRODUCT-A", totalQty: 0, okQty: 0, yieldPct: null },
 
         ],
 
@@ -252,7 +256,7 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 0, okQty: 0, yieldPct: null },
+          { productCode: "PRODUCT-A", totalQty: 0, okQty: 0, yieldPct: null },
 
         ],
 
@@ -264,7 +268,7 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 0, okQty: 0, yieldPct: null },
+          { productCode: "PRODUCT-A", totalQty: 0, okQty: 0, yieldPct: null },
 
         ],
 
@@ -276,7 +280,7 @@ describe("buildProductCodeYieldItems", () => {
 
         boardRows: [
 
-          { productCode: "AP5FF", totalQty: 90, okQty: 81, yieldPct: 90 },
+          { productCode: "PRODUCT-A", totalQty: 90, okQty: 81, yieldPct: 90 },
 
         ],
 
@@ -288,7 +292,7 @@ describe("buildProductCodeYieldItems", () => {
 
     const items = buildProductCodeYieldItems(details, {
 
-      boardSpecs: AP5_BOARD_SPECS,
+      boardSpecs: TEST_BOARD_SPECS,
 
       processes: ["PRESS", "MC", "HAIRLINE", "ANODIZING", "ASSEMBLY"],
 
@@ -298,11 +302,11 @@ describe("buildProductCodeYieldItems", () => {
 
 
 
-    const ap5ff = items.find((item) => item.productCode === "AP5FF");
+    const productA = items.find((item) => item.productCode === "PRODUCT-A");
 
-    expect(ap5ff?.yieldPct).toBeNull();
+    expect(productA?.yieldPct).toBeNull();
 
-    expect(ap5ff?.isValid).toBe(false);
+    expect(productA?.isValid).toBe(false);
 
   });
 
@@ -314,7 +318,7 @@ describe("buildProductCodeYieldItems", () => {
 
       buildProductCodeYieldItems(processDetails, {
 
-        boardSpecs: [{ productCode: "AP5FF" }],
+        boardSpecs: [{ productCode: "PRODUCT-A" }],
 
       }),
 

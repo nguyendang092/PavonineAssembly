@@ -31,13 +31,6 @@ import {
   shouldUsePayrollMonthSundayMergedRules,
 } from "@/features/payroll/taiXeTongPayrollDay";
 import { PAYROLL_EMP } from "@/features/payroll/payrollEmployeeFields";
-import { parseLocalDateKey } from "@/utils/dateKey";
-
-/** Chủ nhật trên lưới tháng — giờ công hiển thị ở dòng hệ số tương ứng, không dòng chính. */
-function isPayrollMonthSundayDateKey(dateKey) {
-  const pd = parseLocalDateKey(String(dateKey ?? ""));
-  return Boolean(pd && pd.getDay() === 0);
-}
 
 /** Chủ nhật (trừ nghỉ bù / lễ): gộp toàn bộ GC+TC vào một hệ số — không tách dòng. */
 function payrollMonthSundayMergedCoefficientLines(p) {
@@ -241,7 +234,6 @@ function buildPayrollMonthlyCoefficientLines(p) {
     isOffDay,
     calendarIsOffDay,
     isHolidayDay,
-    isCompensatoryDay = false,
     shiftCode,
     payrollEarlyOtPaperwork,
     payrollLateOtExcluded,
@@ -421,13 +413,6 @@ function sortPayrollMonthlyCoefficientLines(lines) {
 
 export function formatCoeffHoursForDisplay(hours) {
   return formatPayrollHoursForDisplay(hours);
-}
-
-function formatCoeffLabel(coeff, displayLocale = "vi-VN") {
-  return new Intl.NumberFormat(displayLocale, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(coeff);
 }
 
 /** 7 dòng / NV: dòng 1 giờ thường + phép; sau đó các hệ số TC. */

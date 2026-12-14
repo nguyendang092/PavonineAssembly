@@ -13,11 +13,7 @@ import { canManageAnnualLeave } from "@/config/authRoles";
 import { db, ref, remove, update } from "@/services/firebase";
 import AlertMessage from "@/components/ui/AlertMessage";
 import PayrollMonthGridLoadingOverlay from "@/features/payroll/PayrollMonthGridLoadingOverlay";
-import {
-  buildAnnualLeaveManagerRowCatalog,
-  filterAnnualLeaveManagerEntries,
-  resolveAnnualLeaveManagerTableEntries,
-} from "./annualLeaveManagerFilter";
+import { buildAnnualLeaveManagerRowCatalog, resolveAnnualLeaveManagerTableEntries } from "./annualLeaveManagerFilter";
 import AnnualLeaveManagerActionsMenu from "./AnnualLeaveManagerActionsMenu";
 import AnnualLeaveManagerTableSection from "./AnnualLeaveManagerTableSection";
 import AnnualLeaveManagerToolbar from "./AnnualLeaveManagerToolbar";
