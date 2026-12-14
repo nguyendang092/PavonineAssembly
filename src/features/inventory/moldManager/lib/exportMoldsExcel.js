@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/excelLibs";
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import { MOLD_COLUMNS, MOLD_IMAGE_COLUMNS } from "./moldConstants";
 import { getImagePath } from "./moldUtils";
@@ -175,7 +175,7 @@ export async function exportMoldsExcel({
   download = true,
   fileName,
 } = {}) {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const sheet = workbook.addWorksheet("Molds");
   const headers = columns.map((col) => headerLabel(col));
   sheet.addRow(headers);

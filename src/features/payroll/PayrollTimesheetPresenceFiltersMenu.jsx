@@ -125,7 +125,7 @@ function PayrollTimesheetPresenceFiltersMenu({
                 maxHeight: placement.maxHeight,
               }}
             >
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-600 bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-600 bg-indigo-600 px-3 py-2">
                 <span className="text-xs font-extrabold uppercase tracking-wide text-white">
                   {tl("monthlyTimesheetFiltersMenuTitle", "Bộ lọc lưới tháng")}
                 </span>

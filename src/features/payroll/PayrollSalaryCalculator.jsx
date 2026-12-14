@@ -911,13 +911,13 @@ export default function PayrollSalaryCalculator({
       <AttendanceHrPageShell contextDate={selectedDate}>
       <div className="payroll-salary-page payroll-salary-page-viewport hr-page-viewport hr-page-compact attendance-list-viewport w-full max-w-none">
         <div className="mb-1 shrink-0">
-          <div className="w-full border-t-4 border-violet-600 bg-white px-2 py-0.5 shadow-sm dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
-            <h1 className="text-sm font-bold uppercase leading-snug tracking-wide text-[#1e293b] md:text-base dark:text-slate-100">
+          <div className="w-full border-b border-slate-200 bg-white px-3 py-1.5 md:px-4 dark:border-slate-700 dark:bg-slate-900">
+            <h1 className="text-[15px] font-semibold leading-snug tracking-tight text-slate-900 md:text-lg dark:text-slate-50">
               {isSeasonalPayroll
                 ? tlPage("seasonalPageTitle", "Xem giờ công thời vụ")
                 : tlPage("pageTitle", "Xem giờ công")}
             </h1>
-            <p className="mt-0 hidden text-[10px] leading-snug text-gray-600 md:mt-0.5 md:block md:text-[11px]">
+            <p className="mt-0 hidden text-[11px] leading-snug text-slate-500 md:mt-0.5 md:block md:text-xs dark:text-slate-400">
               {isSeasonalPayroll
                 ? tlPage(
                     "seasonalPageSubtitle",

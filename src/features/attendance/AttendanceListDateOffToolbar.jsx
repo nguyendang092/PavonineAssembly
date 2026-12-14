@@ -68,10 +68,10 @@ function AttendanceListDateOffToolbar({
             aria-haspopup="menu"
             aria-label={offDayTriggerLabel}
             onClick={() => setOffHolidayDropdownOpen((open) => !open)}
-            className={`relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-lg border-2 text-sm font-bold shadow-md outline-none transition-all ${
+            className={`relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-md border text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/30 ${
               offHolidayDropdownOpen
-                ? "border-violet-500 bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/35"
-                : "border-violet-400/90 bg-gradient-to-br from-white to-violet-50 text-violet-700 hover:border-violet-500 hover:shadow-lg hover:shadow-violet-500/20 dark:border-violet-500/70 dark:from-slate-900 dark:to-violet-950/80 dark:text-violet-200 dark:hover:border-violet-400 dark:hover:shadow-violet-900/40"
+                ? "border-brand-500 bg-brand-600 text-white shadow-sm"
+                : "border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-500"
             }`}
             title={dayOffToolbarButtonTitle || offDayTriggerLabel}
           >
@@ -98,7 +98,7 @@ function AttendanceListDateOffToolbar({
               <div
                 ref={offHolidayDropdownPanelRef}
                 role="menu"
-                className="fixed flex max-w-[calc(100vw-1rem)] origin-top flex-col overflow-hidden rounded-2xl border-2 border-violet-400/70 bg-white text-left shadow-2xl shadow-violet-900/20 ring-4 ring-violet-500/15 backdrop-blur-sm animate-fadeIn dark:border-violet-500/50 dark:bg-slate-900 dark:shadow-black/50 dark:ring-violet-400/20"
+                className="fixed flex max-w-[calc(100vw-1rem)] origin-top flex-col overflow-hidden rounded-lg border border-brand-500/70 bg-white text-left shadow-2xl shadow-brand-800/20 ring-4 ring-brand-500/15 backdrop-blur-sm animate-fadeIn dark:border-brand-500/50 dark:bg-slate-900 dark:shadow-black/50 dark:ring-brand-500/20"
                 style={{
                   zIndex: "var(--z-modal-backdrop, 1200)",
                   top: offHolidayDropdownPlacement.top,
@@ -107,7 +107,7 @@ function AttendanceListDateOffToolbar({
                   maxHeight: offHolidayDropdownPlacement.maxHeight,
                 }}
               >
-                <div className="shrink-0 border-b border-violet-200/80 bg-gradient-to-r from-violet-600 via-indigo-600 to-violet-700 px-4 py-3 dark:border-violet-500/40 dark:from-violet-700 dark:via-indigo-700 dark:to-violet-800">
+                <div className="shrink-0 border-b border-brand-200/80 bg-brand-600 px-4 py-3 dark:border-brand-500/40 dark:bg-brand-700 ">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-white/90">
                     {tl("dayOffDropdownSelectedLabel", "Ngày đang xem")}
                   </p>
@@ -137,7 +137,7 @@ function AttendanceListDateOffToolbar({
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50/90 px-4 py-3 dark:bg-slate-950/80">
                   {monthOffDaysLoading ? (
-                    <p className="rounded-lg border border-violet-200/80 bg-white px-3 py-4 text-center text-xs font-medium text-violet-800 dark:border-violet-700/60 dark:bg-slate-900 dark:text-violet-200">
+                    <p className="rounded-lg border border-brand-200/80 bg-white px-3 py-4 text-center text-xs font-medium text-brand-800 dark:border-brand-700/60 dark:bg-slate-900 dark:text-brand-200">
                       {tl(
                         "dayOffToolbarLoading",
                         "Đang tải danh sách ngày off trong tháng…",
@@ -227,11 +227,11 @@ function AttendanceListDateOffToolbar({
                   )}
                 </div>
                 {canManageOffDays ? (
-                  <div className="shrink-0 border-t border-violet-200/80 bg-gradient-to-b from-violet-50/90 to-white px-3 py-3 dark:border-violet-800/80 dark:from-slate-900 dark:to-slate-950">
+                  <div className="shrink-0 border-t border-brand-200/80 bg-brand-50/90 px-3 py-3 dark:border-brand-800/80 dark:bg-slate-900 ">
                     <button
                       type="button"
                       role="menuitem"
-                      className="w-full rounded-lg bg-gradient-to-r from-violet-600 via-violet-600 to-indigo-600 py-2.5 text-center text-xs font-extrabold uppercase tracking-wide text-white shadow-lg shadow-violet-600/40 transition hover:from-violet-500 hover:to-indigo-500 hover:shadow-xl hover:shadow-violet-500/45 active:scale-[0.99] dark:shadow-violet-900/50"
+                      className="w-full rounded-lg bg-brand-600 py-2.5 text-center text-xs font-extrabold uppercase tracking-wide text-white shadow-lg shadow-brand-600/40 transition hover:bg-brand-500 hover:shadow-xl hover:shadow-brand-500/45 active:scale-[0.99] dark:shadow-brand-800/50"
                       onClick={() => {
                         setOffHolidayDropdownOpen(false);
                         setOffDaysModalOpen(true);

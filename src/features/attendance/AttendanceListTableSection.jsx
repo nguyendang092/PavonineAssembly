@@ -4,7 +4,7 @@ import AttendanceTableRow, {
   AttendanceTableThead,
 } from "./attendanceTableRow";
 import { attendanceTableWrapperMinWidthClass } from "./attendanceListShared";
-import { isSeasonalAttendanceRoot, isKoreanAttendanceRoot } from "./attendanceSeasonalStt";
+import { isSeasonalAttendanceRoot } from "./attendanceSeasonalStt";
 import {
   useHrTableRowVirtualizer,
   HrVirtualTableSpacerRow,
@@ -35,13 +35,10 @@ function AttendanceListTableSection({
 }) {
   const scrollRef = useRef(null);
   const isSeasonalAttendance = isSeasonalAttendanceRoot(attendanceRootPath);
-  const isKoreanAttendance = isKoreanAttendanceRoot(attendanceRootPath);
-  const attendanceLayoutOptions = useMemo(() => {
-    const options = {};
-    if (isKoreanAttendance) options.koreanAttendanceLayout = true;
-    if (isSeasonalAttendance) options.seasonalAttendanceLayout = true;
-    return options;
-  }, [isKoreanAttendance, isSeasonalAttendance]);
+  const attendanceLayoutOptions = useMemo(
+    () => (isSeasonalAttendance ? { seasonalAttendanceLayout: true } : {}),
+    [isSeasonalAttendance],
+  );
   const attendanceTableMinWidthClass = attendanceTableWrapperMinWidthClass(
     columnPlan,
     attendanceLayoutOptions,
@@ -92,7 +89,6 @@ function AttendanceListTableSection({
       isHolidayDay,
       isCompensatoryDay,
       isSeasonalAttendance,
-      isKoreanAttendance,
       attendanceDateKey: selectedDate,
     }),
     [
@@ -108,7 +104,6 @@ function AttendanceListTableSection({
       isHolidayDay,
       isCompensatoryDay,
       isSeasonalAttendance,
-      isKoreanAttendance,
       selectedDate,
     ],
   );

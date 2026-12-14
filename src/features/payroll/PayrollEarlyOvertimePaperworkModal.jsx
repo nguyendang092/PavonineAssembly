@@ -160,7 +160,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
   const footerBtnCloseClass =
     "inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md border-2 border-sky-200/90 bg-white px-2.5 text-[11px] font-semibold text-sky-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-sky-700/80 dark:bg-slate-800 dark:text-sky-200 dark:hover:border-sky-600 dark:hover:bg-sky-950/50";
   const footerBtnSaveClass =
-    "inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md border-2 border-blue-600/90 bg-gradient-to-b from-sky-500 to-blue-600 px-3 text-[11px] font-bold text-white shadow-md shadow-sky-600/30 transition hover:from-sky-400 hover:to-blue-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-blue-500/80 dark:from-sky-600 dark:to-blue-700 dark:shadow-sky-950/40 dark:hover:from-sky-500 dark:hover:to-blue-600";
+    "inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md border-2 border-blue-600/90 bg-sky-500 px-3 text-[11px] font-bold text-white shadow-md shadow-sky-600/30 transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-blue-500/80 dark:bg-sky-600 dark:shadow-sky-950/40 dark:hover:bg-sky-500 ";
 
   const hasFooterMeta =
     (readOnly && viewOnlyHint) || (showSuppressSession && !readOnly);
@@ -179,7 +179,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
   );
 
   const rulesPanelShellClass =
-    "relative overflow-hidden rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-100/95 via-blue-50/90 to-indigo-50/70 shadow-xl shadow-sky-200/25 ring-1 ring-sky-100/90 dark:border-slate-600/80 dark:from-sky-950/90 dark:via-blue-950/75 dark:to-slate-900 dark:shadow-black/40 dark:ring-sky-900/30";
+    "relative overflow-hidden rounded-2xl border border-sky-200/80 bg-sky-100/95 shadow-xl shadow-sky-200/25 ring-1 ring-sky-100/90 dark:border-slate-600/80 dark:bg-sky-950/90 dark:shadow-black/40 dark:ring-sky-900/30";
 
   return (
     <div
@@ -209,7 +209,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
         ) : null}
 
         <div className="flex min-h-0 max-w-xl flex-1 flex-col overflow-hidden rounded-2xl border border-sky-200/80 bg-white shadow-xl shadow-sky-200/25 ring-1 ring-sky-100/90 max-h-[min(96vh,780px)] dark:border-slate-600/80 dark:bg-slate-900 dark:shadow-black/40 dark:ring-sky-900/30">
-        <div className="relative shrink-0 overflow-hidden border-b border-sky-200/80 bg-gradient-to-br from-sky-100/95 via-blue-50/90 to-indigo-50/70 px-3 py-2 dark:border-sky-800/40 dark:from-sky-950/90 dark:via-blue-950/75 dark:to-slate-900">
+        <div className="relative shrink-0 overflow-hidden border-b border-sky-200/80 bg-sky-100/95 px-3 py-2 dark:border-sky-800/40 dark:bg-sky-950/90 ">
           <div
             className="pointer-events-none absolute -right-4 -top-6 h-32 w-32 rounded-full bg-sky-300/30 blur-2xl dark:bg-sky-500/15"
             aria-hidden
@@ -308,7 +308,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                 className="flex flex-wrap items-stretch gap-1 rounded-lg border border-stone-200/70 bg-white pl-0.5 shadow-sm shadow-stone-300/15 dark:border-slate-700/70 dark:bg-slate-800/50 dark:shadow-none"
               >
                 <div
-                  className="w-0.5 shrink-0 rounded-l-full bg-gradient-to-b from-sky-300/85 to-blue-200/70 dark:from-sky-600/60 dark:to-blue-900/50"
+                  className="w-0.5 shrink-0 rounded-l-full bg-sky-300/85 dark:bg-sky-600/60 "
                   aria-hidden
                 />
                 <label
@@ -364,7 +364,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
             ) : null}
           </ul>
         </div>
-        <div className="shrink-0 border-t border-sky-200/70 bg-gradient-to-r from-sky-50/90 via-blue-50/50 to-indigo-50/40 px-2.5 py-2 dark:border-sky-900/50 dark:from-slate-900/95 dark:via-slate-900/90 dark:to-slate-950">
+        <div className="shrink-0 border-t border-sky-200/70 bg-sky-50/90 px-2.5 py-2 dark:border-sky-900/50 dark:bg-slate-900/95 ">
           <div
             className={`flex flex-col gap-2${hasFooterMeta ? " sm:flex-row sm:items-center sm:justify-between" : ""}`}
           >

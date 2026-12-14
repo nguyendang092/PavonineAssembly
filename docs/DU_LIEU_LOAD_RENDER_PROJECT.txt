@@ -156,7 +156,6 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 
   Một số menu ẩn theo role:
     adminOnly trên productionSidebarConfig / menuConfig
-    koreanOnly cho Korean Timesheet
 
 ================================================================================
 3. FIREBASE REALTIME DATABASE & STORAGE
@@ -183,7 +182,6 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   Path thường gặp:
     attendance/{yyyy-mm-dd}/emp_{mnv}     Điểm danh chính
     seasonalAttendance/{date}/…           Thời vụ
-    koreanAttendance/{date}/…             Korean timesheet
     annualLeave/{year}/emp_{mnv}          Phép năm (stored)
     userDepartments                       Email → phòng ban, role
     bar/, ng/                             Sản lượng workplace
@@ -399,10 +397,8 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   /qr-code-generator          QRCodeGenerator                Prod sidebar    (client-only)
   /attendance-list            AttendanceList                 Prod + HR shell attendance/{date}
   /seasonal-staff-attendance  SeasonalStaffAttendance        Prod + HR shell seasonalAttendance/{date}
-  /korean-timesheet           KoreanTimesheetPage            Prod + HR shell koreanAttendance/{date}
   /attendance-salary          PayrollSalaryCalculator        Prod + HR shell attendance/{date}
   /annual-leave               AnnualLeaveManager             Prod + HR shell annualLeave/{year} + attendance range
-  /attendance-dashboard       AttendanceDashboardPage        Prod + HR shell attendance (batched get)
   /attendance-daily-report    AttendanceDailyReportPage      Prod sidebar    attendance + seasonal (get)
   /bangkhen1, /bangkhen2      CertificateGenerator1/2        Prod sidebar    (form client)
   /user-department            UserDepartmentManager          Prod sidebar    userDepartments, attendance
@@ -423,12 +419,11 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   Render: Grid card → React Router Link
 
 ────────────────────────────────────────────────────────────────────────────────
-8.2 ĐIỂM DANH — AttendanceList, Thời vụ, Korean
+8.2 ĐIỂM DANH — AttendanceList, Thời vụ
 ────────────────────────────────────────────────────────────────────────────────
   Routes:
     /attendance-list              → AttendanceList.jsx
     /seasonal-staff-attendance    → SeasonalStaffAttendance.jsx (root seasonalAttendance)
-    /korean-timesheet             → KoreanTimesheetPage.jsx (root koreanAttendance)
 
   Pipeline AttendanceList:
     Route lazy load
@@ -467,22 +462,6 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 
   Export:
     attendanceDailyReportExport.js — ExcelJS / html-to-image (lazy)
-
-────────────────────────────────────────────────────────────────────────────────
-8.4 DASHBOARD ĐIỂM DANH
-────────────────────────────────────────────────────────────────────────────────
-  Route: /attendance-dashboard
-  File:  src/features/attendance/AttendanceDashboardPage.jsx
-
-  Pipeline:
-    AttendanceHrPageShell
-    → useAttendanceDashboardData(root, anchorDate, period)
-         Batched get() — KHÔNG realtime
-         Cache + requestAnimationFrame yield
-    → attendanceDashboardMetrics.js — snapshot, trend
-    → Recharts Bar / Line / Pie
-
-  Export Excel: dynamic import("exceljs") khi user bấm export
 
 ────────────────────────────────────────────────────────────────────────────────
 8.5 GIỜ CÔNG (PAYROLL)
@@ -696,7 +675,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
            │
            └──► React Router navigate → route khác
 
-9.2 Điểm danh (/attendance-list, seasonal, korean)
+9.2 Điểm danh (/attendance-list, seasonal)
 ──────────────────────────────────────────────────
   lazyImport(AttendanceList)
            │
@@ -706,7 +685,6 @@ Tài liệu HR chi tiết (đã gộp trong file này):
            ▼
   useAttendanceDayFirebase ──onValue──► attendance/{date}/
            │                              seasonalAttendance/
-           │                              koreanAttendance/
            ▼
   mergeAttendanceDayRows ──► useAttendanceListFilters
            │                      useAttendanceListDerivedLists
@@ -729,19 +707,6 @@ Tài liệu HR chi tiết (đã gộp trong file này):
            ┌───────────┴───────────┐
            ▼                       ▼
   AttendanceDailyReportMetrics   AttendanceDailyReportTable
-
-9.4 Dashboard điểm danh
-─────────────────────────
-  AttendanceDashboardPage
-           │
-           ▼
-  useAttendanceDashboardData (batched get, cache, rAF yield)
-           │
-           ▼
-  attendanceDashboardMetrics.js
-           │
-           ▼
-  Recharts (Bar / Line / Pie)
 
 9.5 Giờ công — bảng NGÀY
 ────────────────────────
@@ -1154,7 +1119,7 @@ Trường quan trọng trên emp_{mnv}:
 Quy tắc thời gian (năm 2026):
   - Tháng 1–5/2026 : dữ liệu Excel / hiển thị thử — KHÔNG trừ PN từ điểm danh
   - Từ tháng 6/2026: trừ PN từ điểm danh (loại phép PN, ½PN)
-  - NV seasonal / Korean attendance: bỏ qua sync phép năm
+  - NV seasonal: bỏ qua sync phép năm
 
 File định nghĩa: src/features/leave/annualLeaveFields.js
 
@@ -1385,7 +1350,6 @@ Mục lục PHỤ LỤC B
   B.10 So sánh realtime vs fetch
   B.11 Chỉnh sửa ô & reload
   B.12 i18n & quyền
-  B.13 Korean Timesheet
   B.14 Xuất Excel tháng
   B.15 Sơ đồ luồng ASCII
   B.16 Gợi ý debug
@@ -1406,8 +1370,6 @@ B.1 TỔNG QUAN KIẾN TRÚC
     /attendance-salary → PayrollToolsMenu → setMonthlyTimesheetOpen(true)
       → PayrollMonthlyTimesheetModal (lazy)
 
-  Korean: AttendanceList / KoreanTimesheetPage
-    → PayrollMonthlyTimesheetModal(attendanceRootPath="koreanAttendance")
 
 ────────────────────────────────────────────────────────────────────────────────
 B.2 DANH SÁCH FILE QUAN TRỌNG
@@ -1438,7 +1400,7 @@ B.2 DANH SÁCH FILE QUAN TRỌNG
 B.3 FIREBASE — CẤU TRÚC DỮ LIỆU
 ────────────────────────────────────────────────────────────────────────────────
 
-  attendance/{YYYY-MM-DD}/  hoặc  koreanAttendance/{YYYY-MM-DD}/
+  attendance/{YYYY-MM-DD}/  hoặc  seasonalAttendance/{YYYY-MM-DD}/
 
   Bản ghi NV: stt, mnv, mvt, hoVaTen, boPhan, maBoPhan, ngayVaoLam,
               ngayHopDong, gioVao, gioRa, caLamViec, loaiPhep,
@@ -1585,12 +1547,6 @@ B.12 i18n & QUYỀN
   Namespace salaryCalc.* | canEditPayrollMonthTimesheetGridCell
 
 ────────────────────────────────────────────────────────────────────────────────
-B.13 KOREAN TIMESHEET
-────────────────────────────────────────────────────────────────────────────────
-
-  attendanceRootPath="koreanAttendance" | format 2 chữ số thập phân
-
-────────────────────────────────────────────────────────────────────────────────
 B.14 XUẤT EXCEL THÁNG
 ────────────────────────────────────────────────────────────────────────────────
 
@@ -1658,13 +1614,11 @@ B.17 CACHE LIÊN TRANG — DASHBOARD get() ONE-SHOT (SWR 3 phút)
     isRevalidating → true khi có cache cũ + đang get() lại
 
   Đã áp dụng:
-    useAttendanceDashboardData   key: attendanceDashboard:{root}:{date}:{period}
     useAttendanceDailyReportData key: attendanceDailyReport:{root}:{dateKey}
     useWarehouseInventoryDashboard key: warehouseInventory:latestSnapshot
     usePerformanceYearData       key: performanceChart:performanceData (+ listener)
 
   UI nút «Làm mới» (bỏ qua cache):
-    AttendanceDashboardPage      refresh + isRevalidating
     AttendanceDailyReportPage    refresh + isRevalidating
     WarehouseInventory PageHeader refreshCloudSnapshot + isRevalidatingCloud
     PerformanceChart             refresh + isRefreshing

@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import * as XLSX from "@e965/xlsx";
+import { loadXLSX } from "@/utils/excelLibs";
+
+/** Nạp khi đọc / xuất file (xem `loadXLSX`). */
+let XLSX;
 import { FiAward, FiCalendar, FiDownload, FiLayers, FiMapPin, FiSearch, FiTrendingUp, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import LoadingBlock from "@/components/ui/LoadingBlock";
@@ -217,8 +220,9 @@ export default function WorkplaceProductionDetailModal({
     }
   }, [isOpen, area, dashboardYear, user?.email, currentWeekNumber]);
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (!filteredData.length) return;
+    XLSX = await loadXLSX();
     const ws = XLSX.utils.json_to_sheet(
       filteredData.map((item) => ({
         [t("detailedModal.area")]: selectedArea,

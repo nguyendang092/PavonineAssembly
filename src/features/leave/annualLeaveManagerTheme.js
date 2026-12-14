@@ -1,8 +1,8 @@
 import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";
 
-const HEATMAP_RGB_START = [0xee, 0xf4, 0xf0];
-const HEATMAP_RGB_END = [0x1f, 0x5c, 0x4e];
-const HEATMAP_INK = "#16221D";
+const HEATMAP_RGB_START = [0xee, 0xf5, 0xfc];
+const HEATMAP_RGB_END = [0x17, 0x4f, 0x91];
+const HEATMAP_INK = "#0F172A";
 
 /** @type {ReadonlyMap<string, { bg: string, text: string }>} */
 const DEPT_COLORS = new Map(
@@ -19,7 +19,7 @@ const DEPT_COLORS = new Map(
   }),
 );
 
-const DEFAULT_DEPT_COLOR = { bg: "#E4F0EC", text: "#1F5C4E" };
+const DEFAULT_DEPT_COLOR = { bg: "#EEF5FC", text: "#174F91" };
 
 const AVATAR_FALLBACK_PALETTE = [
   "#1F5C4E",

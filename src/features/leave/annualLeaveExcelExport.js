@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/excelLibs";
 import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";
 import {
   formatAnnualLeaveDisplayDate,
@@ -113,7 +113,7 @@ export async function exportAnnualLeaveExcel(rows, year, options = {}) {
     monthColumnLabels.length,
   );
 
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const sheet = workbook.addWorksheet(`Annual Leave ${year}`);
 
   const header1 = sheet.addRow(headerRow1);

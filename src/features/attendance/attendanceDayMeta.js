@@ -190,7 +190,6 @@ function hasAttendanceLeaveTypeSelected(leaveType) {
 
 function payrollDayOvertimeOptionsFromDayCtx(dayCtx = {}) {
   return {
-    koreanTimesheetRules: dayCtx.koreanTimesheetRules === true,
     isCompensatoryDay: Boolean(dayCtx.isCompensatoryDay),
     dateKey: dayCtx.dateKey ?? null,
     isOffDay: dayCtx.isOffDay,
@@ -202,7 +201,7 @@ function payrollDayOvertimeOptionsFromDayCtx(dayCtx = {}) {
  * Có giờ công tăng ca > 0 — dùng cho màu tím (1/2PN + check loại phép).
  * Không import `payrollOtDayParams` để tránh vòng phụ thuộc với `PAYROLL_EMP`.
  * @param {object} emp
- * @param {{ isOffDay?: boolean, isHolidayDay?: boolean, isCompensatoryDay?: boolean, koreanTimesheetRules?: boolean, dateKey?: string | null }} [dayCtx]
+ * @param {{ isOffDay?: boolean, isHolidayDay?: boolean, isCompensatoryDay?: boolean, dateKey?: string | null }} [dayCtx]
  */
 export function employeeHasPayrollOvertimeHours(emp, dayCtx = {}) {
   if (!emp || typeof emp !== "object") return false;
@@ -236,7 +235,7 @@ export function employeeHasPayrollOvertimeHours(emp, dayCtx = {}) {
   };
   const strictOffDay =
     effectiveIsOffDay ||
-    (Boolean(dayCtx.isCompensatoryDay) && dayCtx.koreanTimesheetRules !== true);
+    Boolean(dayCtx.isCompensatoryDay);
   const isHolidayDay = Boolean(dayCtx.isHolidayDay);
 
   if (isNightShiftCaLamViec(shiftCode)) {

@@ -1,8 +1,8 @@
 /**
  * Ma trận xuất Excel bảng chấm công tháng — cùng layout cột với PayrollMonthlyTimesheetModal.
  */
-import ExcelJS from "exceljs";
-import { roundHoursToHundredths, roundHoursToTenths } from "@/features/attendance/attendanceWorkingHours";
+import { loadExcelJS } from "@/utils/excelLibs";
+import { roundHoursToTenths } from "@/features/attendance/attendanceWorkingHours";
 import {
   formatPayrollMonthlyCoeffSubrowDayCell,
   getPayrollMonthlyMainRowCell,
@@ -15,15 +15,12 @@ import { payrollExcelHourValueToNumber } from "@/features/payroll/payrollExcelEx
 import {
   buildMonthlyDetailMatrixForEmployee,
   fmtPayrollMonthlySummaryCell,
-  fmtPayrollMonthlySummaryHoursCell,
   isPayrollMonthDayCellBeforeJoinWithoutAttendance,
 } from "@/features/payroll/payrollMonthlyRuleSummary";
 import {
   assignMonthlyDetailFlatToExportRow,
   buildPayrollMonthlyTimesheetDetailHeadersByGroup,
   DETAIL_GROUP_KEYS,
-  MONTH_DETAIL_HOUR_COL_INDICES,
-  MONTH_DETAIL_ALLOWANCE_COL_INDICES,
   MONTH_DETAIL_ANNUAL_LEAVE_BALANCE_COL,
   MONTH_DETAIL_ANNUAL_LEAVE_GRANT_COL,
   MONTHLY_TIMESHEET_STICKY_COL_COUNT,
@@ -48,9 +45,6 @@ const EXCEL_MAIN_SUBROW_HEIGHT = 26;
 
 /** Một chữ số thập phân — đồng bộ xuất bảng lương ngày. */
 const PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT = "0.0";
-/** Hai chữ số thập phân — Korean Timesheet khối THỜI GIAN LÀM VIỆC / HỢP ĐỒNG. */
-const PAYROLL_MONTHLY_EXCEL_HOURS_HUNDREDTHS_NUM_FMT = "0.00";
-const PAYROLL_MONTHLY_EXCEL_ALLOWANCE_NUM_FMT = "#,##0";
 const PAYROLL_MONTHLY_EXCEL_ANNUAL_LEAVE_GRANT_NUM_FMT = "0";
 const PAYROLL_MONTHLY_EXCEL_ANNUAL_LEAVE_BALANCE_NUM_FMT = "0.00";
 
@@ -65,7 +59,7 @@ function excelLeaveCountOrEmpty(n) {
   return roundHoursToTenths(n);
 }
 
-function uiSummaryFormatterToExcelFormatter(uiFmt, { hundredths = false } = {}) {
+function uiSummaryFormatterToExcelFormatter(uiFmt) {
   return (n) => {
     const displayed = uiFmt(n);
     if (displayed == null) return null;
@@ -73,7 +67,7 @@ function uiSummaryFormatterToExcelFormatter(uiFmt, { hundredths = false } = {}) 
     if (trimmed === "" || trimmed === " ") return null;
     const parsed = Number(trimmed.replace(",", "."));
     if (!Number.isFinite(parsed)) return displayed;
-    return hundredths ? roundHoursToHundredths(parsed) : roundHoursToTenths(parsed);
+    return roundHoursToTenths(parsed);
   };
 }
 
@@ -83,19 +77,12 @@ function excelAllowanceOrEmpty(n) {
 }
 
 /** Formatter khối chi tiết — khớp PayrollMonthlyTimesheetModal / buildMonthlyDetailMatrixForEmployee. */
-export function buildPayrollMonthlyTimesheetExcelDetailFormatters(
-  koreanTimesheetRules = false,
-) {
+export function buildPayrollMonthlyTimesheetExcelDetailFormatters() {
   return {
     fmt: uiSummaryFormatterToExcelFormatter(fmtPayrollMonthlySummaryCell),
     fmtLeave: excelLeaveCountOrEmpty,
     fmtAllowance: excelAllowanceOrEmpty,
-    fmtHours: koreanTimesheetRules
-      ? uiSummaryFormatterToExcelFormatter(
-          fmtPayrollMonthlySummaryHoursCell,
-          { hundredths: true },
-        )
-      : null,
+    fmtHours: null,
   };
 }
 
@@ -170,7 +157,6 @@ function applyPayrollMonthlyTimesheetExcelNumberFormats(
     monthKeys,
     maxRow,
     maxCols,
-    koreanTimesheetRules = false,
     includeAnnualLeaveCols = false,
   },
 ) {
@@ -179,12 +165,6 @@ function applyPayrollMonthlyTimesheetExcelNumberFormats(
   const dayColLast = L + monthKeys.length;
   const detailColFirst = layout.totalDetailStart + 1;
   const coeffCol = L;
-  const detailHourFmt = koreanTimesheetRules
-    ? PAYROLL_MONTHLY_EXCEL_HOURS_HUNDREDTHS_NUM_FMT
-    : PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
-
-  const detailHourColSet = new Set();
-  const detailAllowanceColSet = new Set();
   const annualLeaveGrantColSet = new Set();
   const annualLeaveBalanceColSet = new Set();
   if (includeAnnualLeaveCols) {
@@ -195,38 +175,16 @@ function applyPayrollMonthlyTimesheetExcelNumberFormats(
       layout.totalDetailStart + MONTH_DETAIL_ANNUAL_LEAVE_BALANCE_COL + 1,
     );
   }
-  if (koreanTimesheetRules) {
-    const blockStarts = [
-      layout.totalDetailStart,
-      layout.trialDetailStart,
-      layout.officialDetailStart,
-    ];
-    for (const blockStart of blockStarts) {
-      for (const rel of MONTH_DETAIL_HOUR_COL_INDICES) {
-        detailHourColSet.add(blockStart + rel + 1);
-      }
-      for (const rel of MONTH_DETAIL_ALLOWANCE_COL_INDICES) {
-        detailAllowanceColSet.add(blockStart + rel + 1);
-      }
-    }
-  }
-
   sheet.getColumn(coeffCol).numFmt = PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
   for (let c = dayColFirst; c <= dayColLast; c += 1) {
-    sheet.getColumn(c).numFmt = koreanTimesheetRules
-      ? PAYROLL_MONTHLY_EXCEL_HOURS_HUNDREDTHS_NUM_FMT
-      : PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
+    sheet.getColumn(c).numFmt = PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
   }
   for (let c = detailColFirst; c <= maxCols; c += 1) {
     sheet.getColumn(c).numFmt = annualLeaveGrantColSet.has(c)
       ? PAYROLL_MONTHLY_EXCEL_ANNUAL_LEAVE_GRANT_NUM_FMT
       : annualLeaveBalanceColSet.has(c)
         ? PAYROLL_MONTHLY_EXCEL_ANNUAL_LEAVE_BALANCE_NUM_FMT
-        : detailAllowanceColSet.has(c)
-          ? PAYROLL_MONTHLY_EXCEL_ALLOWANCE_NUM_FMT
-          : detailHourColSet.has(c)
-            ? detailHourFmt
-            : PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
+        : PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
   }
 
   for (let r = HEADER_ROW_COUNT + 1; r <= maxRow; r += 1) {
@@ -245,9 +203,7 @@ function applyPayrollMonthlyTimesheetExcelNumberFormats(
       const coerced = coercePayrollMonthlyExcelNumericCell(cell.value);
       cell.value = coerced;
       if (typeof coerced === "number") {
-        cell.numFmt = koreanTimesheetRules
-          ? PAYROLL_MONTHLY_EXCEL_HOURS_HUNDREDTHS_NUM_FMT
-          : PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
+        cell.numFmt = PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
       }
     }
 
@@ -260,11 +216,7 @@ function applyPayrollMonthlyTimesheetExcelNumberFormats(
           ? PAYROLL_MONTHLY_EXCEL_ANNUAL_LEAVE_GRANT_NUM_FMT
           : annualLeaveBalanceColSet.has(c)
             ? PAYROLL_MONTHLY_EXCEL_ANNUAL_LEAVE_BALANCE_NUM_FMT
-            : detailAllowanceColSet.has(c)
-              ? PAYROLL_MONTHLY_EXCEL_ALLOWANCE_NUM_FMT
-              : detailHourColSet.has(c)
-                ? detailHourFmt
-                : PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
+            : PAYROLL_MONTHLY_EXCEL_HOURS_NUM_FMT;
       }
     }
   }
@@ -278,7 +230,6 @@ export function buildPayrollMonthlyTimesheetExcelGrid({
   repById,
   summaryById,
   detailHeaders,
-  koreanTimesheetRules = false,
   includeAnnualLeaveCols = false,
   annualLeaveColsByRowId = null,
 }) {
@@ -333,9 +284,7 @@ export function buildPayrollMonthlyTimesheetExcelGrid({
     const rep = repById.get(id);
     const summaries = summaryById.get(id);
     const detailMatrix = buildMonthlyDetailMatrixForEmployee(summaries, {
-      ...buildPayrollMonthlyTimesheetExcelDetailFormatters(
-        koreanTimesheetRules,
-      ),
+      ...buildPayrollMonthlyTimesheetExcelDetailFormatters(),
       includeAnnualLeaveCols,
       annualLeaveCols:
         annualLeaveColsByRowId?.get?.(id) ??
@@ -514,7 +463,6 @@ export async function writePayrollMonthlyTimesheetWorkbook({
   repById,
   summaryById,
   detailHeaders,
-  koreanTimesheetRules = false,
   includeAnnualLeaveCols = false,
   annualLeaveColsByRowId = null,
 }) {
@@ -526,11 +474,10 @@ export async function writePayrollMonthlyTimesheetWorkbook({
     repById,
     summaryById,
     detailHeaders,
-    koreanTimesheetRules,
     includeAnnualLeaveCols,
     annualLeaveColsByRowId,
   });
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const sheet = workbook.addWorksheet("MonthlyTimesheet");
 
   grid.forEach((row) => {
@@ -565,7 +512,6 @@ export async function writePayrollMonthlyTimesheetWorkbook({
     monthKeys,
     maxRow,
     maxCols,
-    koreanTimesheetRules,
     includeAnnualLeaveCols,
   });
 

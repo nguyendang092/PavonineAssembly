@@ -1,9 +1,8 @@
 import "../dashboard.css";
 import "./workplaceProductionDashboard.css";
-import "./registerChartJs";
 import WorkplaceProductionPage from "./WorkplaceProductionPage";
 
-/** Entry: đăng ký Chart.js + CSS dashboard rồi render trang sản lượng. */
+/** Entry: CSS dashboard rồi render trang sản lượng (biểu đồ dùng Recharts). */
 export default function WorkplaceDashboardPage() {
   return <WorkplaceProductionPage />;
 }

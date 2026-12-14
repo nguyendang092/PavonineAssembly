@@ -1,4 +1,5 @@
 import { memo, useEffect } from "react";
+import { FiSettings } from "react-icons/fi";
 import { createPortal } from "react-dom";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
@@ -73,7 +74,7 @@ function AnnualLeaveManagerActionsMenu({
         {syncing ? (
           <LoadingSpinner size="xs" className="text-white" aria-label="" />
         ) : (
-          <span aria-hidden>⚙️</span>
+          <FiSettings aria-hidden className="h-3.5 w-3.5" />
         )}
         {syncing
           ? t("annualLeave.recalculating", { defaultValue: "Đang tính lại…" })

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useUserIdentity, useUserPermissions } from "@/contexts/UserContext";
 import {
@@ -7,10 +7,58 @@ import {
   normalizeRole,
   ROLES,
 } from "@/config/authRoles";
-import { db, ref, set, remove } from "@/services/firebase";
+import {
+  db,
+  ref,
+  set,
+  remove,
+  get,
+  query,
+  orderByKey,
+  startAt,
+} from "@/services/firebase";
 import { useFirebaseValue } from "@/hooks/useFirebaseValue";
 import AlertMessage from "@/components/ui/AlertMessage";
 import { useToastWhen } from "@/hooks/useToastWhen";
+
+/** Số ngày điểm danh gần nhất dùng để gom danh sách bộ phận. */
+const DEPARTMENT_LOOKBACK_DAYS = 90;
+
+function dateKeyDaysAgo(days) {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+/**
+ * Đọc một lần các ngày điểm danh gần đây (không nghe realtime toàn bộ `attendance`
+ * — node đó chứa mọi ngày từ trước tới nay và rất nặng).
+ */
+async function loadRecentDepartments() {
+  const snapshot = await get(
+    query(
+      ref(db, "attendance"),
+      orderByKey(),
+      startAt(dateKeyDaysAgo(DEPARTMENT_LOOKBACK_DAYS)),
+    ),
+  );
+  const depts = new Set();
+  const root = snapshot.val();
+  if (root && typeof root === "object") {
+    Object.values(root).forEach((dateData) => {
+      if (dateData && typeof dateData === "object") {
+        Object.values(dateData).forEach((emp) => {
+          if (emp && typeof emp === "object" && emp.boPhan) {
+            depts.add(emp.boPhan);
+          }
+        });
+      }
+    });
+  }
+  return Array.from(depts).sort();
+}
 
 function UserDepartmentManager() {
   const { t } = useTranslation();
@@ -25,20 +73,18 @@ function UserDepartmentManager() {
   const [editing, setEditing] = useState(null);
   const [alert, setAlert] = useState({ show: false, type: "", message: "" });
 
-  const { data: attendanceRoot } = useFirebaseValue("attendance");
-  const availableDepartments = useMemo(() => {
-    const depts = new Set();
-    if (attendanceRoot && typeof attendanceRoot === "object") {
-      Object.values(attendanceRoot).forEach((dateData) => {
-        if (dateData && typeof dateData === "object") {
-          Object.values(dateData).forEach((emp) => {
-            if (emp.boPhan) depts.add(emp.boPhan);
-          });
-        }
-      });
-    }
-    return Array.from(depts).sort();
-  }, [attendanceRoot]);
+  const [availableDepartments, setAvailableDepartments] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    loadRecentDepartments()
+      .then((depts) => {
+        if (!cancelled) setAvailableDepartments(depts);
+      })
+      .catch((err) => console.error("Load departments error:", err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const { data: userDeptsRaw } = useFirebaseValue("userDepartments");
   const mappings = useMemo(() => {

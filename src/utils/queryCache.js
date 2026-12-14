@@ -47,14 +47,6 @@ export function clearQueryCache() {
   cache.clear();
 }
 
-export function buildAttendanceDashboardCacheKey(
-  attendanceRootPath,
-  anchorDateKey,
-  period,
-) {
-  return `attendanceDashboard:${attendanceRootPath}:${anchorDateKey}:${period}`;
-}
-
 export function buildAttendanceDailyReportCacheKey(rootPath, dateKey) {
   return `attendanceDailyReport:${rootPath}:${dateKey}`;
 }

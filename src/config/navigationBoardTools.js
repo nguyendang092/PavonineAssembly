@@ -23,7 +23,6 @@ export const NAVIGATION_BOARD_CATEGORIES = [
  *   descriptionKey: string,
  *   status?: NavigationBoardStatus,
  *   adminOnly?: boolean,
- *   koreanOnly?: boolean,
  * }[]}
  */
 export const NAVIGATION_BOARD_TOOLS = [
@@ -140,29 +139,12 @@ export const NAVIGATION_BOARD_TOOLS = [
     status: "active",
   },
   {
-    id: "APP-11",
-    path: "/korean-timesheet",
-    category: "hr",
-    titleKey: "attendanceList.sidebarKoreanTimesheet",
-    descriptionKey: "navigationBoard.descKoreanTimesheet",
-    status: "new",
-    koreanOnly: true,
-  },
-  {
     id: "APP-12",
     path: "/annual-leave",
     category: "hr",
     titleKey: "navbar.annualLeave",
     descriptionKey: "navigationBoard.descAnnualLeave",
     status: "active",
-  },
-  {
-    id: "APP-13",
-    path: "/attendance-dashboard",
-    category: "hr",
-    titleKey: "navbar.attendanceDashboard",
-    descriptionKey: "navigationBoard.descAttendanceDashboard",
-    status: "new",
   },
   {
     id: "APP-13B",
@@ -179,14 +161,6 @@ export const NAVIGATION_BOARD_TOOLS = [
     titleKey: "navbar.attendanceSalary",
     descriptionKey: "navigationBoard.descPayroll",
     status: "active",
-  },
-  {
-    id: "APP-14B",
-    path: "/seasonal-staff-salary",
-    category: "hr",
-    titleKey: "navbar.seasonalStaffSalary",
-    descriptionKey: "navigationBoard.descSeasonalPayroll",
-    status: "new",
   },
   {
     id: "APP-15",

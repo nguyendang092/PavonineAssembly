@@ -1,15 +1,72 @@
 import React, { memo } from "react";
-import { Chart } from "react-chartjs-2";
+import {
+  Bar,
+  ComposedChart,
+  LabelList,
+  Legend,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { CHART_DRAG_MIME } from "@/utils/chartOrderStorage";
 import {
   resolveWorkplaceAreaStatus,
   resolveWorkplaceAreaTheme,
 } from "../lib/workplaceAreaTheme";
 
+const AXIS_FONT = '"JetBrains Mono", ui-monospace, monospace';
+const LABEL_FONT = '"Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif';
+
+const formatCount = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toLocaleString() : "";
+};
+
+/** Nhãn số trên đầu cột — viền trắng để không bị đường NG che. */
+function BarValueLabel({ x, y, width, value }) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return (
+    <text
+      x={x + width / 2}
+      y={y - 4}
+      textAnchor="middle"
+      fontSize={12}
+      fontWeight={600}
+      fontFamily={LABEL_FONT}
+      fill="#111827"
+      stroke="#ffffff"
+      strokeWidth={4}
+      strokeLinejoin="round"
+      paintOrder="stroke"
+    >
+      {n.toLocaleString()}
+    </text>
+  );
+}
+
+const TOOLTIP_CONTENT_STYLE = {
+  backgroundColor: "rgba(15, 23, 42, 0.92)",
+  border: "none",
+  borderRadius: 8,
+  padding: 10,
+  fontSize: 11,
+};
+const TOOLTIP_LABEL_STYLE = { color: "#fff", fontWeight: 600 };
+const TOOLTIP_ITEM_STYLE = { color: "#fff" };
+const LEGEND_WRAPPER_STYLE = {
+  fontSize: 10,
+  fontWeight: 500,
+  fontFamily: LABEL_FONT,
+  color: "#64748b",
+  paddingTop: 6,
+};
+
 function WorkplaceAreaChartCard({
   area,
   combo,
-  comboChartOptions,
   workplaceDragOverArea,
   setWorkplaceDragOverArea,
   handleWorkplaceAreaReorder,
@@ -89,7 +146,84 @@ function WorkplaceAreaChartCard({
       </header>
 
       <div className="wpd-chart-card__canvas">
-        <Chart type="bar" data={combo} options={comboChartOptions} />
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart
+            data={combo.rows}
+            margin={{ top: 42, right: 4, bottom: 8, left: 2 }}
+          >
+            <XAxis
+              dataKey="label"
+              axisLine={false}
+              tickLine={false}
+              interval="preserveStartEnd"
+              minTickGap={8}
+              tick={{
+                fontSize: 11,
+                fontWeight: 700,
+                fontFamily: AXIS_FONT,
+                fill: "#0f172a",
+              }}
+              tickMargin={14}
+            />
+            <YAxis
+              yAxisId="good"
+              axisLine={false}
+              tickLine={false}
+              tickCount={5}
+              domain={[0, (max) => Math.ceil(max * 1.12)]}
+              tickFormatter={formatCount}
+              tick={{
+                fontSize: 9,
+                fontWeight: 500,
+                fontFamily: AXIS_FONT,
+                fill: "#64748b",
+              }}
+              width={44}
+            />
+            <YAxis
+              yAxisId="ng"
+              orientation="right"
+              hide
+              domain={[0, (max) => Math.ceil(max * 1.12)]}
+            />
+            <Tooltip
+              formatter={(value, name) => [formatCount(value), name]}
+              contentStyle={TOOLTIP_CONTENT_STYLE}
+              labelStyle={TOOLTIP_LABEL_STYLE}
+              itemStyle={TOOLTIP_ITEM_STYLE}
+              cursor={{ fill: "rgba(148, 163, 184, 0.12)" }}
+            />
+            <Legend
+              verticalAlign="bottom"
+              align="center"
+              iconType="square"
+              iconSize={8}
+              wrapperStyle={LEGEND_WRAPPER_STYLE}
+            />
+            <Bar
+              yAxisId="good"
+              dataKey="good"
+              name={combo.barLabel}
+              fill={combo.barColor}
+              radius={[4, 4, 4, 4]}
+              maxBarSize={28}
+              animationDuration={420}
+            >
+              <LabelList dataKey="good" content={<BarValueLabel />} />
+            </Bar>
+            <Line
+              yAxisId="ng"
+              type="monotone"
+              dataKey="ng"
+              name={combo.lineLabel}
+              stroke={combo.lineColor}
+              strokeWidth={2.5}
+              dot={{ r: 4, fill: combo.lineColor, stroke: "#fff", strokeWidth: 2 }}
+              activeDot={{ r: 6 }}
+              animationDuration={420}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
       </div>
 
       <footer className="wpd-chart-card__footer">

@@ -16,7 +16,13 @@ import {
   runTransaction,
   off,
 } from "firebase/database";
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import {
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  onAuthStateChanged,
+} from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBJcT3NZYg7_BfW_J9SKuxqiWS0o9SPhTo",
@@ -30,7 +36,18 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
-const auth = getAuth(app);
+/**
+ * `initializeAuth` thay cho `getAuth`: cùng thứ tự persistence mặc định (giữ phiên cũ),
+ * nhưng không kèm popup/redirect resolver — app chỉ đăng nhập email/mật khẩu,
+ * nên bỏ được phần lớn mã auth khỏi bundle khởi động.
+ */
+const auth = initializeAuth(app, {
+  persistence: [
+    indexedDBLocalPersistence,
+    browserLocalPersistence,
+    browserSessionPersistence,
+  ],
+});
 
 /** Chờ Auth khôi phục từ IndexedDB — `get()` trước đó sẽ bị rules `auth != null` từ chối. */
 export function waitForFirebaseAuth() {
@@ -46,6 +63,7 @@ export function waitForFirebaseAuth() {
 // Export thêm các hàm thao tác database phổ biến
 export {
   db,
+  auth,
   ref,
   set,
   onValue,

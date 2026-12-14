@@ -35,8 +35,7 @@ html.hr-page-active #hr-page-main-scroll {
   .hr-page-viewport,
   .attendance-list-page,
   .annual-leave-viewport,
-  .payroll-salary-page-viewport,
-  .attendance-dashboard-viewport
+  .payroll-salary-page-viewport
 ) {
   display: flex;
   flex-direction: column;
@@ -97,33 +96,6 @@ html.hr-page-active .hr-page-viewport .attendance-table-scroll.hr-table-virtual-
 
 .hr-page-viewport .attendance-list-table-panel .attendance-table-compact tbody tr,
 .payroll-salary-page-viewport .payroll-salary-table-compact tbody tr {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 2rem;
-}
-
-.attendance-dashboard-viewport :is(
-  .attendance-dashboard__dept-week-scroll,
-  .attendance-dashboard__list-body--capped-scroll,
-  .attendance-dashboard__list-body--absent-scroll,
-  .attendance-dashboard__late-employees-scroll,
-  .attendance-dashboard__resignation-employees-scroll,
-  .attendance-dashboard__leave-people,
-  .attendance-dashboard__list--capped,
-  .attendance-dashboard__list--tall,
-  .attendance-dashboard__dept-week-panel,
-  .attendance-dashboard__list--late-fill
-),
-.attendance-dashboard-viewport
-  .attendance-dashboard__shell
-  .attendance-dashboard__list:not(.attendance-dashboard__list--capped):not(
-    .attendance-dashboard__list--absent
-  ) {
-  max-height: none !important;
-  overflow: visible !important;
-}
-
-.attendance-dashboard-viewport .attendance-dashboard__list-row,
-.attendance-dashboard-viewport .attendance-dashboard__leave-person {
   content-visibility: auto;
   contain-intrinsic-size: auto 2rem;
 }

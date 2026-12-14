@@ -1,11 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-
 /* Scope all auth styles to auth-container only */
 .auth-container * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-sans);
 }
 
 .auth-container {
@@ -14,7 +12,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #e9eef5;
     z-index: var(--z-auth, 9999);
     box-sizing: border-box;
     /* Tránh 100vh trên mobile (thanh địa chỉ) làm tràn + thanh scroll ngoài ý muốn */
@@ -41,11 +39,11 @@
     width: 750px;
     height: 450px;
     background: white;
-    border: 1px solid rgba(102, 126, 234, 0.45);
-    border-radius: 4px;
+    border: 1px solid rgba(29, 100, 181, 0.45);
+    border-radius: 12px;
     box-shadow:
         0 4px 6px -1px rgba(15, 23, 42, 0.08),
-        0 25px 50px -12px rgba(102, 126, 234, 0.22);
+        0 25px 50px -12px rgba(29, 100, 181, 0.22);
     overflow: hidden;
 }
 
@@ -146,7 +144,7 @@
 
 .auth-container .reset-email-input:focus {
     outline: none;
-    border-color: #764ba2;
+    border-color: #133f72;
 }
 
 .auth-container .reset-error-message {
@@ -217,7 +215,7 @@
     top: -5px;
     height: 600px;
     width: 850px;
-    background: linear-gradient(45deg, #667eea, #764ba2);
+    background: linear-gradient(45deg, #1d64b5, #133f72);
     transform: rotate(10deg) skewY(40deg);
     transform-origin: bottom right;
     transition: 1.5s ease;
@@ -235,8 +233,8 @@
     top: 100%;
     height: 700px;
     width: 850px;
-    background: #667eea;
-    border-top: 3px solid #764ba2;
+    background: #1d64b5;
+    border-top: 3px solid #133f72;
     transform: rotate(0deg) skewY(0deg);
     transform-origin: bottom left;
     transition: 1.5s ease;
@@ -348,10 +346,10 @@
 /* :not(:placeholder-shown) thay :valid — email khi gõ dở vẫn invalid nhưng đã có chữ, nhãn phải nổi (tránh đè chữ) */
 .auth-wrapper .input-box input:focus,
 .auth-wrapper .input-box input:not(:placeholder-shown) {
-    border-color: #a78bfa;
+    border-color: #b0cff0;
     background: #fff;
     box-shadow:
-        0 0 0 3px rgba(118, 75, 162, 0.12),
+        0 0 0 3px rgba(19, 63, 114, 0.12),
         inset 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
@@ -382,15 +380,15 @@
 }
 
 .auth-wrapper .input-box input:-webkit-autofill {
-    border-color: #a78bfa;
+    border-color: #b0cff0;
     -webkit-box-shadow: 0 0 0 32px #f8fafc inset !important;
     box-shadow: 0 0 0 32px #f8fafc inset !important;
     transition: background-color 99999s ease-out;
 }
 
 .auth-wrapper .input-box input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 32px #fff inset, 0 0 0 3px rgba(118, 75, 162, 0.12) !important;
-    box-shadow: 0 0 0 32px #fff inset, 0 0 0 3px rgba(118, 75, 162, 0.12) !important;
+    -webkit-box-shadow: 0 0 0 32px #fff inset, 0 0 0 3px rgba(19, 63, 114, 0.12) !important;
+    box-shadow: 0 0 0 32px #fff inset, 0 0 0 3px rgba(19, 63, 114, 0.12) !important;
 }
 
 .auth-wrapper .input-box .btn {
@@ -408,7 +406,7 @@
     overflow: hidden;
     z-index: 1;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 4px 14px rgba(102, 126, 234, 0.35);
+    box-shadow: 0 4px 14px rgba(29, 100, 181, 0.35);
 }
 
 .auth-wrapper .input-box .btn::before {
@@ -416,7 +414,7 @@
     position: absolute;
     height: 300%;
     width: 100%;
-    background: linear-gradient(#667eea, #764ba2, #667eea, #764ba2);
+    background: linear-gradient(#174f91, #133f72, #174f91, #133f72);
     top: -100%;
     left: 0;
     z-index: -1;
@@ -429,7 +427,7 @@
 
 .auth-wrapper .input-box .btn:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 8px 22px rgba(29, 100, 181, 0.4);
 }
 
 .auth-wrapper .input-box .btn:active:not(:disabled) {
@@ -446,7 +444,7 @@
 
 .auth-wrapper .auth-forgot-link {
     font-size: inherit;
-    color: #6366f1;
+    color: #2f7fd0;
     font-weight: 600;
     text-decoration: none;
     transition: color 0.2s ease;
@@ -462,7 +460,7 @@
 }
 
 .auth-wrapper .regi-link a {
-    color: #764ba2;
+    color: #133f72;
     font-weight: 600;
     text-decoration: none;
     transition: 0.3s;
@@ -609,7 +607,7 @@ body.signin-open .attendance-filter-menu {
             max(1rem, env(safe-area-inset-bottom, 0px)) 1rem;
         overflow: hidden;
         -webkit-overflow-scrolling: touch;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #e9eef5;
         z-index: var(--z-auth, 9999);
         min-height: 0;
         height: 100vh;
@@ -713,7 +711,7 @@ body.signin-open .attendance-filter-menu {
     .auth-wrapper .form-box h2 {
         font-size: 1.5rem !important;
         margin-bottom: 1.5rem;
-        color: #667eea;
+        color: #1d64b5;
         text-align: center;
         width: 100%;
     }
@@ -744,10 +742,10 @@ body.signin-open .attendance-filter-menu {
     }
 
     .auth-wrapper .input-box input:focus {
-        border-color: #a78bfa;
+        border-color: #b0cff0;
         background: #fff;
         box-shadow:
-            0 0 0 3px rgba(102, 126, 234, 0.15),
+            0 0 0 3px rgba(29, 100, 181, 0.15),
             inset 0 1px 2px rgba(15, 23, 42, 0.04);
         outline: none;
     }
@@ -758,7 +756,7 @@ body.signin-open .attendance-filter-menu {
         top: -12px;
         background: #fff;
         padding: 0 4px;
-        color: #667eea;
+        color: #1d64b5;
         font-weight: 500;
     }
 
@@ -778,7 +776,7 @@ body.signin-open .attendance-filter-menu {
 
     .auth-wrapper .input-box input:focus ~ .input-icon,
     .auth-wrapper .input-box input:not(:placeholder-shown) ~ .input-icon {
-        color: #667eea !important;
+        color: #1d64b5 !important;
     }
 
     .auth-wrapper .input-box .btn {
@@ -786,7 +784,7 @@ body.signin-open .attendance-filter-menu {
         height: 50px;
         font-size: 1rem;
         font-weight: 600;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #1d64b5 0%, #133f72 100%);
         border: none;
         border-radius: 8px;
         color: white;
@@ -796,7 +794,7 @@ body.signin-open .attendance-filter-menu {
 
     .auth-wrapper .input-box .btn:hover:not(:disabled) {
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        box-shadow: 0 5px 15px rgba(29, 100, 181, 0.4);
     }
 
     .auth-wrapper .input-box .btn:disabled {
@@ -818,7 +816,7 @@ body.signin-open .attendance-filter-menu {
     }
 
     .auth-wrapper .regi-link a {
-        color: #667eea !important;
+        color: #1d64b5 !important;
         text-decoration: none;
         font-weight: 600;
     }
@@ -970,8 +968,8 @@ body.signin-open .attendance-filter-menu {
 /* Dark theme — đồng bộ với html.dark (Tailwind class trên documentElement) */
 html.dark .auth-wrapper {
     background: #0f172a;
-    border-color: #6366f1;
-    box-shadow: 0 0 25px rgba(99, 102, 241, 0.35);
+    border-color: #2f7fd0;
+    box-shadow: 0 0 25px rgba(47, 127, 208, 0.35);
 }
 
 html.dark .auth-wrapper .form-box h2 {
@@ -990,7 +988,7 @@ html.dark .auth-wrapper .input-box input:not(:placeholder-shown) {
     background: #0f172a;
     border-color: #818cf8;
     box-shadow:
-        0 0 0 3px rgba(99, 102, 241, 0.2),
+        0 0 0 3px rgba(47, 127, 208, 0.2),
         inset 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
@@ -1001,7 +999,7 @@ html.dark .auth-wrapper .input-box label {
 html.dark .auth-wrapper .input-box input:focus ~ label,
 html.dark .auth-wrapper .input-box input:not(:placeholder-shown) ~ label,
 html.dark .auth-wrapper .input-box input:-webkit-autofill ~ label {
-    color: #a5b4fc;
+    color: #b0cff0;
     background: linear-gradient(to bottom, #0f172a 50%, transparent 50%);
 }
 
@@ -1011,8 +1009,8 @@ html.dark .auth-wrapper .input-box input:-webkit-autofill {
 }
 
 html.dark .auth-wrapper .input-box input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 32px #0f172a inset, 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
-    box-shadow: 0 0 0 32px #0f172a inset, 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+    -webkit-box-shadow: 0 0 0 32px #0f172a inset, 0 0 0 3px rgba(47, 127, 208, 0.2) !important;
+    box-shadow: 0 0 0 32px #0f172a inset, 0 0 0 3px rgba(47, 127, 208, 0.2) !important;
 }
 
 html.dark .auth-wrapper .input-box .input-icon {
@@ -1022,11 +1020,11 @@ html.dark .auth-wrapper .input-box .input-icon {
 html.dark .auth-wrapper .input-box input:focus ~ .input-icon,
 html.dark .auth-wrapper .input-box input:not(:placeholder-shown) ~ .input-icon,
 html.dark .auth-wrapper .input-box input:-webkit-autofill ~ .input-icon {
-    color: #a5b4fc;
+    color: #b0cff0;
 }
 
 html.dark .auth-wrapper .auth-forgot-link {
-    color: #a5b4fc;
+    color: #b0cff0;
 }
 
 html.dark .auth-wrapper .auth-forgot-link:hover {
@@ -1039,11 +1037,11 @@ html.dark .auth-wrapper .regi-link p {
 }
 
 html.dark .auth-wrapper .regi-link a {
-    color: #a5b4fc;
+    color: #b0cff0;
 }
 
 html.dark .auth-container .reset-modal-content {
     background: #0f172a;
-    border-color: rgba(99, 102, 241, 0.45);
+    border-color: rgba(47, 127, 208, 0.45);
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
 }

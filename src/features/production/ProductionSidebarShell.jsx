@@ -5,7 +5,6 @@ import { useAttendanceStatisticsSidebar } from "@/features/attendance/attendance
 import { useTranslation } from "react-i18next";
 import { useUserIdentity, useUserPermissions } from "@/contexts/UserContext";
 import { isAdminAccess } from "@/config/authRoles";
-import { canViewKoreanTimesheet } from "@/config/featurePermissions";
 import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
 import {
   annualLeavePathForDateKey,
@@ -105,14 +104,6 @@ const ICONS = {
       <path d="M8 14h2M14 14h2M8 17h6" />
     </svg>
   ),
-  dashboard: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <rect x="3" y="3" width="8" height="8" rx="1.5" />
-      <rect x="13" y="3" width="8" height="5" rx="1.5" />
-      <rect x="13" y="10" width="8" height="11" rx="1.5" />
-      <rect x="3" y="13" width="8" height="8" rx="1.5" />
-    </svg>
-  ),
   statistics: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
       <path d="M4 19V5" />
@@ -120,13 +111,6 @@ const ICONS = {
       <rect x="7" y="10" width="3" height="9" rx="0.5" />
       <rect x="12" y="7" width="3" height="12" rx="0.5" />
       <rect x="17" y="13" width="3" height="6" rx="0.5" />
-    </svg>
-  ),
-  koreanTimesheet: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <rect x="3" y="4" width="18" height="17" rx="2" />
-      <path d="M3 9h18M8 2v4M16 2v4" />
-      <path d="M7 13h3M14 13h3M7 17h10" />
     </svg>
   ),
   certificate: (
@@ -175,10 +159,7 @@ const ITEM_ICONS = {
   "/seasonal-staff-attendance": ICONS.seasonal,
   openAttendanceStatistics: ICONS.statistics,
   "/attendance-salary": ICONS.workHours,
-  "/seasonal-staff-salary": ICONS.workHours,
   "/annual-leave": ICONS.annualLeave,
-  "/attendance-dashboard": ICONS.dashboard,
-  "/korean-timesheet": ICONS.koreanTimesheet,
   "/bangkhen1": ICONS.certificate,
   "/bangkhen2": ICONS.certificate,
   "/user-department": ICONS.users,
@@ -187,7 +168,6 @@ const ITEM_ICONS = {
 
 function isItemVisible(item, user, userRole) {
   if (item.adminOnly && !isAdminAccess(user, userRole)) return false;
-  if (item.koreanOnly && !canViewKoreanTimesheet(user, userRole)) return false;
   return true;
 }
 

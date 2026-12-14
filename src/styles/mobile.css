@@ -49,7 +49,6 @@ html {
       .form-library-toolbar,
       .mold-topbar,
       .annual-leave-filterbar,
-      .attendance-dashboard__filters,
       .inv-audit-ws-sidebar-search
     )
     :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not(
@@ -143,8 +142,6 @@ html {
   html.mobile-chrome-collapsed .attendance-toolbar-controls,
   html.mobile-chrome-collapsed .annual-leave-topbar,
   html.mobile-chrome-collapsed .annual-leave-filterbar,
-  html.mobile-chrome-collapsed .attendance-dashboard__filters,
-  html.mobile-chrome-collapsed .attendance-dashboard__toolbar,
   html.mobile-chrome-collapsed .wah-inv-filter-bar,
   html.mobile-chrome-collapsed .form-library-hero,
   html.mobile-chrome-collapsed .form-library-toolbar,

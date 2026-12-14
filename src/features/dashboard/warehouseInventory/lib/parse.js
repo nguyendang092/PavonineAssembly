@@ -1,4 +1,7 @@
-import * as XLSX from "@e965/xlsx";
+import { loadXLSX } from "@/utils/excelLibs";
+
+/** Nạp khi đọc / xuất file (xem `loadXLSX`). */
+let XLSX;
 
 /**
  * Báo cáo tồn kho (file giống bảng: THỰC TẾ, STATUS, 재고금액, WH010, …).
@@ -252,7 +255,8 @@ export function parseWarehouseInventoryMatrix(matrix) {
  * @param {File} file
  * @returns {Promise<{ rows: object[]; colMap: ColumnIndexMap; headers: string[] }>}
  */
-export function parseWarehouseInventoryFile(file) {
+export async function parseWarehouseInventoryFile(file) {
+  XLSX = await loadXLSX();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (evt) => {

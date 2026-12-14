@@ -16,7 +16,6 @@ export function propsAreEqual(prev, next) {
     prev.isCompensatoryDay === next.isCompensatoryDay &&
     prev.tableVariant === next.tableVariant &&
     prev.isSeasonalAttendance === next.isSeasonalAttendance &&
-    prev.isKoreanAttendance === next.isKoreanAttendance &&
     prev.attendanceDateKey === next.attendanceDateKey
   );
 }

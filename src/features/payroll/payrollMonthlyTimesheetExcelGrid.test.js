@@ -110,12 +110,9 @@ describe("payrollMonthlyTimesheetExcelGrid", () => {
   });
 
   it("excel detail formatters mirror UI display for hour cells", () => {
-    const fmt = buildPayrollMonthlyTimesheetExcelDetailFormatters(false);
+    const fmt = buildPayrollMonthlyTimesheetExcelDetailFormatters();
     expect(fmt.fmt(8)).toBe(8);
     expect(fmt.fmt(0)).toBeNull();
     expect(fmt.fmtHours).toBeNull();
-
-    const fmtKr = buildPayrollMonthlyTimesheetExcelDetailFormatters(true);
-    expect(fmtKr.fmtHours(0.53)).toBe(0.53);
   });
 });

@@ -13,7 +13,6 @@ import {
   fetchOneDayWithRetry,
   fetchPayrollMonthDayChunks,
   insertChunkSortedByDate,
-  stampPayrollMonthChunkAttendanceRootFlags,
 } from "@/features/payroll/payrollMonthlyGridData";
 import {
   buildPayrollMonthDayChunkFromRaw,
@@ -165,12 +164,9 @@ export function usePayrollMonthDayChunks({
         let chunk = null;
 
         if (dayRaw != null) {
-          chunk = stampPayrollMonthChunkAttendanceRootFlags(
-            buildPayrollMonthDayChunkFromRaw(dayRaw, dateKey, {
-              attendanceRootPath,
-            }),
+          chunk = buildPayrollMonthDayChunkFromRaw(dayRaw, dateKey, {
             attendanceRootPath,
-          );
+          });
           usedLocalRaw = true;
         } else {
           const existing = dayChunksRef.current.find(
@@ -185,12 +181,9 @@ export function usePayrollMonthDayChunks({
                 )
               : null;
           if (patchedRaw) {
-            chunk = stampPayrollMonthChunkAttendanceRootFlags(
-              buildPayrollMonthDayChunkFromRaw(patchedRaw, dateKey, {
-                attendanceRootPath,
-              }),
+            chunk = buildPayrollMonthDayChunkFromRaw(patchedRaw, dateKey, {
               attendanceRootPath,
-            );
+            });
             usedLocalRaw = true;
           } else {
             chunk = await fetchOneDayWithRetry(attendanceRootPath, dateKey);

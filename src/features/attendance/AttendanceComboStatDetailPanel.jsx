@@ -61,7 +61,7 @@ function AttendanceComboStatDetailPanel({
         className="flex max-h-[88vh] w-full max-w-[98vw] flex-col overflow-hidden rounded-lg border border-sky-400/60 bg-white sm:max-h-[min(90vh,940px)] sm:max-w-[min(96vw,80rem)] sm:rounded-xl sm:border-2 dark:border-sky-500/40 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative flex items-center justify-center bg-gradient-to-r from-sky-600 via-sky-500 to-teal-500 px-16 py-2.5 sm:px-28 sm:py-3">
+        <div className="relative flex items-center justify-center bg-sky-600 px-16 py-2.5 sm:px-28 sm:py-3">
           <div className="min-w-0 text-center">
             <p className="text-[8px] font-bold uppercase leading-none tracking-[0.1em] text-sky-100/95 sm:text-[9px] sm:tracking-[0.12em]">
               {tl("comboStatDetailBadge", "Chi tiết danh sách")}

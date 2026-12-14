@@ -13,23 +13,18 @@ import {
   PAYROLL_TIMESHEET_EXPORT_FILTER_DEFAULTS,
 } from "@/features/payroll/payrollTimesheetExportFilters";
 import { enumerateDateKeysInclusive } from "@/utils/dateKey";
-import { isKoreanAttendanceRoot } from "@/features/attendance/attendanceSeasonalStt";
 
-function payrollOffLikeDayMeta({ isOffDay, isHolidayDay, isCompensatoryDay, koreanTimesheetRules }) {
-  if (koreanTimesheetRules) {
-    return isOffDay || isHolidayDay;
-  }
+function payrollOffLikeDayMeta({ isOffDay, isHolidayDay, isCompensatoryDay }) {
   return isOffDay || isHolidayDay || isCompensatoryDay;
 }
 
-function buildDayMetaFromParsed(parsed, koreanTimesheetRules) {
+function buildDayMetaFromParsed(parsed) {
   const { isOffDay, isHolidayDay, isCompensatoryDay } = parsed;
   return {
     isPayrollOffLikeDay: payrollOffLikeDayMeta({
       isOffDay,
       isHolidayDay,
       isCompensatoryDay,
-      koreanTimesheetRules,
     }),
     isOffDay,
     isHolidayDay,
@@ -118,7 +113,7 @@ function filterDayEmployeesForExport(
 }
 
 /**
- * Xuất Excel bảng giờ công 1 ngày / nhiều ngày (Giờ công & Korean Timesheet).
+ * Xuất Excel bảng giờ công 1 ngày / nhiều ngày.
  */
 export async function executePayrollSalaryExcelExportRange({
   rangeFrom,
@@ -167,7 +162,6 @@ export async function executePayrollSalaryExcelExportRange({
     };
   }
 
-  const koreanTimesheetRules = isKoreanAttendanceRoot(attendanceRootPath);
   const deptSuffix = payrollExportDepartmentFilenameSuffix(selectedDepartments);
   const deptSheetSuffix =
     selectedDepartments?.length > 0
@@ -186,7 +180,6 @@ export async function executePayrollSalaryExcelExportRange({
         lateOtExcludedById: {},
         nightOtPaperworkById: {},
       },
-      koreanTimesheetRules,
     );
 
     if (
@@ -202,7 +195,6 @@ export async function executePayrollSalaryExcelExportRange({
           isOffDay: currentDayMeta.isOffDay,
           isHolidayDay: currentDayMeta.isHolidayDay,
           isCompensatoryDay: currentDayMeta.isCompensatoryDay,
-          koreanTimesheetRules,
         }),
         earlyOtPaperworkById: currentDayMeta.earlyOtPaperworkById || {},
         lateOtExcludedById: currentDayMeta.lateOtExcludedById || {},
@@ -214,7 +206,7 @@ export async function executePayrollSalaryExcelExportRange({
         attendanceRootPath,
       });
       dayEmployees = parsed.baseEmployees;
-      dayMeta = buildDayMetaFromParsed(parsed, koreanTimesheetRules);
+      dayMeta = buildDayMetaFromParsed(parsed);
     }
 
     const filteredEmployees = resolvedToolbarFilters
@@ -258,7 +250,6 @@ export async function executePayrollSalaryExcelExportRange({
       isOffDay: dayMeta.isOffDay,
       isHolidayDay: dayMeta.isHolidayDay,
       isCompensatoryDay: dayMeta.isCompensatoryDay,
-      koreanTimesheetRules,
       tlTable,
       sheetTitle,
       earlyOtPaperworkById: dayMeta.earlyOtPaperworkById,
@@ -303,7 +294,7 @@ export async function executePayrollSalaryExcelExportRange({
       });
     }
 
-    const meta = buildDayMetaFromParsed(parsed, koreanTimesheetRules);
+    const meta = buildDayMetaFromParsed(parsed);
     const filteredEmployees = resolvedToolbarFilters
       ? filterDayEmployeesForExport(parsed.baseEmployees, {
           selectedDepartments,
@@ -322,7 +313,6 @@ export async function executePayrollSalaryExcelExportRange({
     dayChunks.push({
       dateKey,
       employees: filteredEmployees,
-      koreanTimesheetRules,
       ...meta,
     });
   }

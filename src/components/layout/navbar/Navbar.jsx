@@ -6,7 +6,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { getAuth, signOut } from "firebase/auth";
+import { signOut } from "firebase/auth";
+import { auth } from "@/services/firebase";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { menuConfig } from "@/config/menuConfig";
@@ -96,7 +97,7 @@ export default function Navbar({ user, setUser, userRole }) {
 
   const handleSignOut = useCallback(async () => {
     try {
-      await signOut(getAuth());
+      await signOut(auth);
     } catch {
       /* ignore */
     }
@@ -192,7 +193,13 @@ export default function Navbar({ user, setUser, userRole }) {
 
         <div className="nav-logo">
           <Link to="/" className="nav-logo-text" aria-label={t("navbar.home", "Trang chủ")}>
-            Pavonine
+            <span aria-hidden>
+              PA<span className="nav-logo-leaf">V</span>ONINE
+            </span>
+            <span className="nav-logo-divider hidden md:inline-block" aria-hidden />
+            <span className="nav-logo-sub hidden md:inline">
+              {t("navbar.internalSystem", "Hệ thống nội bộ")}
+            </span>
           </Link>
         </div>
 

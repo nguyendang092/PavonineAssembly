@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/excelLibs";
 import { enumerateDateKeysInclusive } from "@/utils/dateKey";
 import {
   formatAttendanceTimeInColumnDisplay,
@@ -113,7 +113,7 @@ export async function executeAttendanceDateRangeExport({
     };
   }
 
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const ws = workbook.addWorksheet("Attendance");
 
   const fromFmt = new Date(`${from}T12:00:00`).toLocaleDateString(

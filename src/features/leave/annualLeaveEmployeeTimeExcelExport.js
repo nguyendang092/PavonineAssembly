@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/excelLibs";
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import { sanitizeDownloadFilenameSegment } from "@/utils/sanitizeDownloadFilenameSegment";
 
@@ -28,7 +28,7 @@ export async function exportEmployeeAttendanceTimeExcel({
   month = "",
   headers,
 }) {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const sheetTitle = month ? `${year}-${month}` : String(year);
   const sheet = workbook.addWorksheet(sheetTitle.slice(0, 31));
 

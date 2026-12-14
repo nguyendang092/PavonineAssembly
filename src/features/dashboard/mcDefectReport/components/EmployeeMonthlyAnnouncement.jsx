@@ -231,7 +231,7 @@ function MCDefectReportEmployeeMonthlyAnnouncement({
   const customEmployeeTrimmed = normalizeText(customEmployeeName);
 
   const employeeInputPanel = (
-    <div className="mc-defect-a3-no-print mb-3 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 shadow-sm dark:border-slate-700 dark:from-slate-900 dark:to-slate-800/70">
+    <div className="mc-defect-a3-no-print mb-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 ">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-xs font-black uppercase tracking-wide text-slate-700 dark:text-slate-200">
@@ -354,7 +354,7 @@ function MCDefectReportEmployeeMonthlyAnnouncement({
           <button
             type="button"
             onClick={() => setIsManualListModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-sky-200/80 bg-gradient-to-r from-sky-50 to-white px-3.5 py-2 text-xs font-bold text-sky-900 shadow-sm transition hover:border-sky-300 hover:from-sky-100 hover:to-sky-50 dark:border-sky-900/60 dark:from-sky-950/40 dark:to-slate-900 dark:text-sky-100 dark:hover:border-sky-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-sky-200/80 bg-sky-50 px-3.5 py-2 text-xs font-bold text-sky-900 shadow-sm transition hover:border-sky-300 hover:bg-sky-100 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100 dark:hover:border-sky-800"
           >
             <svg
               className="h-3.5 w-3.5"

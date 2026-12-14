@@ -6,12 +6,12 @@ import React, {
   useCallback,
 } from "react";
 import {
-  getAuth,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
   sendPasswordResetEmail,
 } from "firebase/auth";
+import { auth } from "@/services/firebase";
 import { logUserAction } from "@/utils/userLog";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/components/ui/toast";
@@ -208,7 +208,6 @@ export default function SignIn({ onSignIn, onClose }) {
     }
 
     try {
-      const auth = getAuth();
       await sendPasswordResetEmail(auth, formState.resetEmail);
       setResetSuccess(true);
       toast.success(t("signIn.resetSent"));
@@ -233,7 +232,6 @@ export default function SignIn({ onSignIn, onClose }) {
     }
 
     try {
-      const auth = getAuth();
       const userCredential = await signInWithEmailAndPassword(
         auth,
         formState.signInEmail,
@@ -274,7 +272,6 @@ export default function SignIn({ onSignIn, onClose }) {
     }
 
     try {
-      const auth = getAuth();
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         formState.signUpEmail,

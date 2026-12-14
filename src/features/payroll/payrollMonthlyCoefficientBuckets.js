@@ -95,10 +95,6 @@ function resolvePayrollMonthlyRegimeFlags(p) {
   return employeeRegimeWorkingHoursFlags(p);
 }
 
-function payrollMonthHourRoundFn(p) {
-  return p?.koreanTimesheetRules ? roundHoursToHundredths : roundHoursToTenths;
-}
-
 /** Tổng GC+TC gộp ngày nghỉ bù (đồng bộ bảng ngày off/NB). */
 function payrollMonthCompensatoryMergedTotalHours(p) {
   const {
@@ -152,7 +148,7 @@ function payrollMonthCompensatoryHourSplit(p) {
   if (merged == null || merged <= 0) {
     return { mainHours: null, overflowHours: 0 };
   }
-  const roundFn = payrollMonthHourRoundFn(p);
+  const roundFn = roundHoursToTenths;
   const main = Math.min(merged, PAYROLL_MONTH_COMP_MAIN_MAX_HOURS);
   const overflow = roundFn(Math.max(0, merged - main));
   return {

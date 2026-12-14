@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { FiCalendar, FiSearch } from "react-icons/fi";
 import HrDebouncedSearchField from "@/components/ui/HrDebouncedSearchField";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
@@ -30,7 +31,7 @@ function AnnualLeaveManagerToolbar({
     <div className="annual-leave-filterbar" role="toolbar" aria-label={t("annualLeave.title")}>
       <div className="annual-leave-filter-group annual-leave-filter-group--period">
         <span className="annual-leave-filter-icon" aria-hidden>
-          📅
+          <FiCalendar />
         </span>
         <div className="annual-leave-filter-body">
           <span className="annual-leave-flabel">
@@ -114,7 +115,7 @@ function AnnualLeaveManagerToolbar({
 
       <div className="annual-leave-filter-group annual-leave-filter-search">
         <span className="annual-leave-filter-icon" aria-hidden>
-          🔍
+          <FiSearch />
         </span>
         <div className="annual-leave-filter-body">
           <span className="annual-leave-flabel">

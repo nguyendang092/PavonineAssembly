@@ -73,11 +73,6 @@ function AttendanceToolbarSearchCluster() {
     handleDeleteAllData,
     handlePrintOvertimeList,
     handlePrintAttendanceList,
-    showKoreanMonthlyTimesheet,
-    onOpenMonthlyTimesheet,
-    onKoreanExportOneDay,
-    onKoreanExportRange,
-    tlPayrollPage,
   } = useAttendanceListToolbarBranch();
 
   const buCongPanel = (
@@ -156,11 +151,6 @@ function AttendanceToolbarSearchCluster() {
         handleDeleteAllData={handleDeleteAllData}
         handlePrintOvertimeList={handlePrintOvertimeList}
         handlePrintAttendanceList={handlePrintAttendanceList}
-        showKoreanMonthlyTimesheet={showKoreanMonthlyTimesheet}
-        onOpenMonthlyTimesheet={onOpenMonthlyTimesheet}
-        onKoreanExportOneDay={onKoreanExportOneDay}
-        onKoreanExportRange={onKoreanExportRange}
-        tlPayrollPage={tlPayrollPage}
       />
     </AttendanceSearchActionsBar>
   );

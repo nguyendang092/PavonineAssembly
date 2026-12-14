@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/excelLibs";
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import { formatDailyReportAbsentRate } from "./attendanceDailyReportStats";
 
@@ -154,7 +154,7 @@ export async function exportAttendanceDailyReportExcel({
   labels = {},
   title = "Điểm danh nhân sự SẢN XUẤT",
 }) {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const sheet = workbook.addWorksheet("Bao cao", {
     views: [{ state: "frozen", ySplit: 6 }],
   });

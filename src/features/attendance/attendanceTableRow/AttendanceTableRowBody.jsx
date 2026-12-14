@@ -60,7 +60,6 @@ function AttendanceTableRow({
   isCompensatoryDay = false,
   tableVariant = "attendance",
   isSeasonalAttendance = false,
-  isKoreanAttendance = false,
   attendanceDateKey = null,
 }) {
   const isPayroll = tableVariant === "payroll";
@@ -86,12 +85,11 @@ function AttendanceTableRow({
   const payrollOffLike =
     effectiveIsOffDay ||
     isHolidayDay ||
-    (isCompensatoryDay && !isKoreanAttendance);
+    isCompensatoryDay;
   const payrollDayCtx = {
     isOffDay,
     isHolidayDay,
     isCompensatoryDay,
-    koreanTimesheetRules: isKoreanAttendance,
     dateKey: attendanceDateKey,
   };
   const isMinimal = columnPlan === "minimal";
@@ -252,9 +250,7 @@ function AttendanceTableRow({
       {showDeptColumn ? (
         <td
           className={cellCls(
-            isKoreanAttendance
-              ? `relative hidden md:table-cell px-1.5 md:px-2 py-px text-sm text-center font-semibold text-gray-700 whitespace-nowrap${showDeptWrongFlag ? " pr-4" : ""}`
-              : `relative hidden md:table-cell min-w-0 overflow-hidden px-1.5 md:px-2 py-px text-sm text-center font-semibold text-gray-700${showDeptWrongFlag ? " pr-4" : ""}`,
+            `relative hidden md:table-cell min-w-0 overflow-hidden px-1.5 md:px-2 py-px text-sm text-center font-semibold text-gray-700${showDeptWrongFlag ? " pr-4" : ""}`,
           )}
           title={
             showDeptWrongFlag
@@ -262,11 +258,7 @@ function AttendanceTableRow({
               : deptLabel || undefined
           }
         >
-          <span
-            className={
-              isKoreanAttendance ? "block" : "block min-w-0 truncate"
-            }
-          >
+          <span className="block min-w-0 truncate">
             {deptLabel}
           </span>
           {deptWrongFlagEl}

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useUserIdentity, useUserPermissions } from "@/contexts/UserContext";
 import { isAdminAccess } from "@/config/authRoles";
-import { canViewKoreanTimesheet } from "@/config/featurePermissions";
 import {
   NAVIGATION_BOARD_CATEGORIES,
   NAVIGATION_BOARD_TOOLS,
@@ -25,94 +24,38 @@ const STATUS_STYLE = {
   },
 };
 
-/** Màu card theo nhóm — dễ phân biệt khi lưới trộn nhiều loại. */
-const CATEGORY_CARD_STYLE = {
-  operations: {
-    card:
-      "border-amber-200/90 bg-gradient-to-br from-amber-50 via-white to-orange-50 hover:border-amber-300 hover:shadow-amber-100/80 dark:border-amber-800/70 dark:from-amber-950/50 dark:via-slate-900 dark:to-orange-950/40 dark:hover:border-amber-600 dark:hover:shadow-amber-950/30",
-    accent: "bg-amber-500",
-    idText: "text-amber-700/80 dark:text-amber-400/90",
-    categoryChip:
-      "bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200",
-    title: "text-amber-950 dark:text-amber-50",
-    desc: "text-amber-900/65 dark:text-amber-100/70",
-    link: "text-amber-700 group-hover:text-amber-900 dark:text-amber-400 dark:group-hover:text-amber-300",
-    statusBadge:
-      "border-amber-200/80 bg-white/80 text-amber-900 dark:border-amber-700/80 dark:bg-amber-950/40 dark:text-amber-100",
-    filterActive:
-      "bg-amber-600 text-white shadow-sm dark:bg-amber-500 dark:text-amber-950",
-    filterIdle:
-      "border-amber-200 bg-amber-50/80 text-amber-800 hover:border-amber-300 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:border-amber-600",
-  },
-  hr: {
-    card:
-      "border-violet-200/90 bg-gradient-to-br from-violet-50 via-white to-indigo-50 hover:border-violet-300 hover:shadow-violet-100/80 dark:border-violet-800/70 dark:from-violet-950/50 dark:via-slate-900 dark:to-indigo-950/40 dark:hover:border-violet-600 dark:hover:shadow-violet-950/30",
-    accent: "bg-violet-500",
-    idText: "text-violet-700/80 dark:text-violet-400/90",
-    categoryChip:
-      "bg-violet-100 text-violet-800 dark:bg-violet-900/70 dark:text-violet-200",
-    title: "text-violet-950 dark:text-violet-50",
-    desc: "text-violet-900/65 dark:text-violet-100/70",
-    link: "text-violet-700 group-hover:text-violet-900 dark:text-violet-400 dark:group-hover:text-violet-300",
-    statusBadge:
-      "border-violet-200/80 bg-white/80 text-violet-900 dark:border-violet-700/80 dark:bg-violet-950/40 dark:text-violet-100",
-    filterActive:
-      "bg-violet-600 text-white shadow-sm dark:bg-violet-500 dark:text-violet-950",
-    filterIdle:
-      "border-violet-200 bg-violet-50/80 text-violet-800 hover:border-violet-300 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-200 dark:hover:border-violet-600",
-  },
-  finance: {
-    card:
-      "border-emerald-200/90 bg-gradient-to-br from-emerald-50 via-white to-teal-50 hover:border-emerald-300 hover:shadow-emerald-100/80 dark:border-emerald-800/70 dark:from-emerald-950/50 dark:via-slate-900 dark:to-teal-950/40 dark:hover:border-emerald-600 dark:hover:shadow-emerald-950/30",
-    accent: "bg-emerald-500",
-    idText: "text-emerald-700/80 dark:text-emerald-400/90",
-    categoryChip:
-      "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200",
-    title: "text-emerald-950 dark:text-emerald-50",
-    desc: "text-emerald-900/65 dark:text-emerald-100/70",
-    link: "text-emerald-700 group-hover:text-emerald-900 dark:text-emerald-400 dark:group-hover:text-emerald-300",
-    statusBadge:
-      "border-emerald-200/80 bg-white/80 text-emerald-900 dark:border-emerald-700/80 dark:bg-emerald-950/40 dark:text-emerald-100",
-    filterActive:
-      "bg-emerald-600 text-white shadow-sm dark:bg-emerald-500 dark:text-emerald-950",
-    filterIdle:
-      "border-emerald-200 bg-emerald-50/80 text-emerald-800 hover:border-emerald-300 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:border-emerald-600",
-  },
-  documents: {
-    card:
-      "border-sky-200/90 bg-gradient-to-br from-sky-50 via-white to-cyan-50 hover:border-sky-300 hover:shadow-sky-100/80 dark:border-sky-800/70 dark:from-sky-950/50 dark:via-slate-900 dark:to-cyan-950/40 dark:hover:border-sky-600 dark:hover:shadow-sky-950/30",
-    accent: "bg-sky-500",
-    idText: "text-sky-700/80 dark:text-sky-400/90",
-    categoryChip:
-      "bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200",
-    title: "text-sky-950 dark:text-sky-50",
-    desc: "text-sky-900/65 dark:text-sky-100/70",
-    link: "text-sky-700 group-hover:text-sky-900 dark:text-sky-400 dark:group-hover:text-sky-300",
-    statusBadge:
-      "border-sky-200/80 bg-white/80 text-sky-900 dark:border-sky-700/80 dark:bg-sky-950/40 dark:text-sky-100",
-    filterActive:
-      "bg-sky-600 text-white shadow-sm dark:bg-sky-500 dark:text-sky-950",
-    filterIdle:
-      "border-sky-200 bg-sky-50/80 text-sky-800 hover:border-sky-300 hover:bg-sky-100 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200 dark:hover:border-sky-600",
-  },
-  system: {
-    card:
-      "border-rose-200/90 bg-gradient-to-br from-rose-50 via-white to-slate-100 hover:border-rose-300 hover:shadow-rose-100/80 dark:border-rose-800/70 dark:from-rose-950/50 dark:via-slate-900 dark:to-slate-800/40 dark:hover:border-rose-600 dark:hover:shadow-rose-950/30",
-    accent: "bg-rose-500",
-    idText: "text-rose-700/80 dark:text-rose-400/90",
-    categoryChip:
-      "bg-rose-100 text-rose-800 dark:bg-rose-900/70 dark:text-rose-200",
-    title: "text-rose-950 dark:text-rose-50",
-    desc: "text-rose-900/65 dark:text-rose-100/70",
-    link: "text-rose-700 group-hover:text-rose-900 dark:text-rose-400 dark:group-hover:text-rose-300",
-    statusBadge:
-      "border-rose-200/80 bg-white/80 text-rose-900 dark:border-rose-700/80 dark:bg-rose-950/40 dark:text-rose-100",
-    filterActive:
-      "bg-rose-600 text-white shadow-sm dark:bg-rose-500 dark:text-rose-950",
-    filterIdle:
-      "border-rose-200 bg-rose-50/80 text-rose-800 hover:border-rose-300 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:border-rose-600",
-  },
+/** Card trung tính, một màu nhấn thương hiệu; mỗi nhóm chỉ khác chấm màu nhỏ. */
+const BASE_CARD_STYLE = {
+  card:
+    "border-slate-200 bg-white hover:border-brand-200 hover:shadow-card dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-500/50",
+  idText: "text-slate-400 dark:text-slate-500",
+  categoryChip:
+    "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  title: "text-slate-900 dark:text-slate-50",
+  desc: "text-slate-500 dark:text-slate-400",
+  link: "text-brand-600 group-hover:text-brand-700 dark:text-brand-200 dark:group-hover:text-white",
+  statusBadge:
+    "border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
+  filterActive:
+    "border border-brand-600 bg-brand-600 text-white shadow-sm dark:border-brand-500 dark:bg-brand-500",
+  filterIdle:
+    "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-500",
 };
+
+const CATEGORY_DOT = {
+  operations: "bg-amber-500",
+  hr: "bg-brand-500",
+  finance: "bg-leaf-500",
+  documents: "bg-sky-500",
+  system: "bg-slate-500",
+};
+
+const CATEGORY_CARD_STYLE = Object.fromEntries(
+  Object.entries(CATEGORY_DOT).map(([id, dot]) => [
+    id,
+    { ...BASE_CARD_STYLE, accent: dot },
+  ]),
+);
 
 function getCategoryStyle(categoryId) {
   return CATEGORY_CARD_STYLE[categoryId] ?? CATEGORY_CARD_STYLE.operations;
@@ -165,21 +108,17 @@ const NavigationBoardToolCard = memo(function NavigationBoardToolCard({
   return (
     <Link
       to={tool.path}
-      className={`group relative flex min-h-[148px] flex-col overflow-hidden rounded-2xl border p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a73e8] ${cat.card}`}
+      className={`group relative flex min-h-[148px] flex-col overflow-hidden rounded-lg border p-4 shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${cat.card}`}
     >
-      <span
-        className={`absolute inset-x-0 top-0 h-1 ${cat.accent}`}
-        aria-hidden
-      />
-      <div className="mb-3 flex items-start justify-between gap-3 pt-1">
+      <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1.5">
           <span
-            className={`font-mono text-[11px] font-semibold uppercase tracking-wide ${cat.idText}`}
+            className={`font-mono text-[11px] font-medium tracking-wide ${cat.idText}`}
           >
             {tool.id}
           </span>
           <span
-            className={`inline-flex w-fit rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${cat.categoryChip}`}
+            className={`inline-flex w-fit whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-medium ${cat.categoryChip}`}
           >
             {categoryLabel}
           </span>
@@ -191,7 +130,7 @@ const NavigationBoardToolCard = memo(function NavigationBoardToolCard({
           {statusLabel}
         </span>
       </div>
-      <h2 className={`text-base font-bold leading-snug ${cat.title}`}>{title}</h2>
+      <h2 className={`text-[15px] font-semibold leading-snug ${cat.title}`}>{title}</h2>
       <p className={`mt-1.5 flex-1 text-xs leading-relaxed ${cat.desc}`}>
         {description}
       </p>
@@ -213,15 +152,13 @@ export default function NavigationBoardPage() {
   const [category, setCategory] = useState("all");
 
   const showAdminTools = isAdminAccess(user, userRole);
-  const showKoreanTimesheet = canViewKoreanTimesheet(user, userRole);
 
   const visibleTools = useMemo(() => {
     return NAVIGATION_BOARD_TOOLS.filter((tool) => {
       if (tool.adminOnly && !showAdminTools) return false;
-      if (tool.koreanOnly && !showKoreanTimesheet) return false;
       return true;
     });
-  }, [showAdminTools, showKoreanTimesheet]);
+  }, [showAdminTools]);
 
   const filteredTools = useMemo(() => {
     const q = normalizeSearchText(query);
@@ -302,7 +239,7 @@ export default function NavigationBoardPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("navigationBoard.searchPlaceholder")}
-              className="w-full rounded-full border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm outline-none transition focus:border-[#1a73e8] focus:ring-2 focus:ring-[#1a73e8]/20 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-[#4b8df8] dark:focus:ring-[#4b8df8]/25"
+              className="w-full rounded-md border border-slate-300 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
             />
           </label>
           <div className="flex flex-wrap gap-2">
@@ -313,8 +250,8 @@ export default function NavigationBoardPage() {
               const btnClass =
                 cat.id === "all"
                   ? active
-                    ? "bg-[#1a73e8] text-white shadow-sm dark:bg-[#4b8df8] dark:text-slate-950"
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-[#1a73e8]/35 hover:text-[#1558b0] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-[#4b8df8]/40"
+                    ? BASE_CARD_STYLE.filterActive
+                    : BASE_CARD_STYLE.filterIdle
                   : active
                     ? catStyle.filterActive
                     : catStyle.filterIdle;
@@ -323,7 +260,7 @@ export default function NavigationBoardPage() {
                   key={cat.id}
                   type="button"
                   onClick={() => setCategory(cat.id)}
-                  className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${btnClass}`}
+                  className={`rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${btnClass}`}
                 >
                   {t(cat.labelKey)}
                 </button>
@@ -333,13 +270,13 @@ export default function NavigationBoardPage() {
         </section>
 
         {filteredTools.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-16 text-center dark:border-slate-600 dark:bg-slate-900/50">
+          <div className="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-600 dark:bg-slate-900/50">
             <p className="text-base font-medium text-slate-700 dark:text-slate-300">
               {t("navigationBoard.emptyResults")}
             </p>
           </div>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-8">
             {toolGroups.map((group) => {
               const catMeta = NAVIGATION_BOARD_CATEGORIES.find(
                 (c) => c.id === group.categoryId,
@@ -347,9 +284,9 @@ export default function NavigationBoardPage() {
               const catStyle = getCategoryStyle(group.categoryId);
               return (
                 <section key={group.categoryId} aria-label={t(catMeta?.labelKey ?? "")}>
-                  <div className="mb-4 flex items-center gap-3">
-                    <span className={`h-8 w-1 rounded-full ${catStyle.accent}`} />
-                    <h2 className={`text-xl font-bold ${catStyle.title}`}>
+                  <div className="mb-3 flex items-center gap-2.5 border-b border-slate-200 pb-2 dark:border-slate-700">
+                    <span className={`h-2.5 w-2.5 rounded-sm ${catStyle.accent}`} aria-hidden />
+                    <h2 className={`text-base font-semibold ${catStyle.title}`}>
                       {t(catMeta?.labelKey ?? "")}
                     </h2>
                     <span

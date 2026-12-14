@@ -29,7 +29,6 @@ export function payrollOtDayParamsFromEmp(emp, dayCtx) {
     isHolidayDay: dayCtx.isHolidayDay ?? false,
     isCompensatoryDay: dayCtx.isCompensatoryDay ?? false,
     dateKey,
-    koreanTimesheetRules: dayCtx.koreanTimesheetRules === true,
     shiftCode: emp[PAYROLL_EMP.SHIFT],
     leaveType: emp[PAYROLL_EMP.LEAVE_TYPE],
     payrollEarlyOtPaperwork: resolveEffectivePayrollEarlyOtPaperwork(emp),
@@ -42,11 +41,10 @@ export function payrollOtDayParamsFromEmp(emp, dayCtx) {
   };
 }
 
-/** Tuỳ chọn TC — Korean Timesheet, ngày NB, Chủ nhật. */
+/** Tuỳ chọn TC — ngày NB, Chủ nhật. */
 export function payrollDayOvertimeOptionsFromParams(p) {
   const flags = employeeRegimeWorkingHoursFlags(p);
   return {
-    koreanTimesheetRules: p?.koreanTimesheetRules === true,
     isCompensatoryDay: p?.isCompensatoryDay === true,
     dateKey: p?.dateKey ?? null,
     includeTaiXeTongInWorkingHours: flags.includeTaiXeTongInWorkingHours,
@@ -58,9 +56,9 @@ export function payrollDayOvertimeOptionsFromParams(p) {
   };
 }
 
-/** NB tách off (×2.0) — Korean Timesheet tính như ngày thường. */
+/** NB tách off (×2.0). */
 export function payrollMonthCompensatoryUsesOffSplit(ctx) {
-  return Boolean(ctx?.isCompensatoryDay) && ctx?.koreanTimesheetRules !== true;
+  return Boolean(ctx?.isCompensatoryDay);
 }
 
 export function payrollStrictOffFromParams(p) {

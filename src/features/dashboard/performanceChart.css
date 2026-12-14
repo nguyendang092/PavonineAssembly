@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
-
 .perf-board {
   --perf-bg: #0f1720;
   --perf-panel: #16212c;
@@ -20,7 +18,7 @@
   min-height: calc(100dvh - var(--app-navbar-height, 4rem));
   background: var(--perf-bg);
   color: var(--perf-text);
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .perf-board__sidebar {
@@ -66,7 +64,7 @@
   border-radius: 4px;
   padding: 8px 12px;
   text-align: left;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 600;
   color: var(--perf-muted);
@@ -92,7 +90,7 @@
   margin-left: 8px;
   padding: 2px 6px;
   border-radius: 4px;
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--font-sans);
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
@@ -163,7 +161,7 @@
   border: 1px solid var(--perf-border);
   border-radius: 4px;
   padding: 8px 12px;
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -219,7 +217,7 @@
 
 .perf-board__kpi-value {
   margin: 8px 0 0;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 24px;
   font-weight: 700;
   line-height: 1;
@@ -271,7 +269,7 @@
   border: 1px solid var(--perf-border);
   border-radius: 4px;
   padding: 6px 8px;
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   color: var(--perf-text);
   background: var(--perf-bg);
@@ -283,7 +281,7 @@
 }
 
 .perf-board__input--mono {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   text-align: center;
   width: 4.5rem;
 }
@@ -334,7 +332,7 @@
 }
 
 .perf-board__num {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   color: var(--perf-text);
 }
@@ -351,7 +349,7 @@
 
 .perf-board__pct-value {
   min-width: 3rem;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
   font-size: 12px;
 }

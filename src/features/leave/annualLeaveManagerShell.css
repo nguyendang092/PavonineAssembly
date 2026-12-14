@@ -1,23 +1,23 @@
-/* Shell + filterbar — quản lý phép năm (xanh rêu) */
+/* Shell + filterbar — quản lý phép năm (dùng token chung của app) */
 
 .annual-leave-viewport {
-  --bg: #f3f6f3;
-  --surface: #ffffff;
-  --ink: #16221d;
-  --ink-soft: #5e6e65;
-  --ink-faint: #93a199;
-  --line: #e2e8e3;
-  --primary: #1f5c4e;
-  --primary-dark: #153f35;
-  --primary-soft: #e4f0ec;
+  --bg: var(--app-page-bg);
+  --surface: var(--app-surface);
+  --ink: var(--app-text);
+  --ink-soft: var(--app-text-muted);
+  --ink-faint: var(--app-text-subtle);
+  --line: var(--app-border);
+  --primary: var(--brand-600);
+  --primary-dark: var(--brand-800);
+  --primary-soft: var(--brand-50);
   --green-soft: #e7f4ec;
   --green: #2e7d4f;
   --amber-soft: #fbeedd;
   --amber: #c97a2b;
   --red-soft: #fbeae5;
   --red: #b94a36;
-  --radius: 14px;
-  --shadow-neutral: 0 1px 2px rgb(22 34 29 / 0.04);
+  --radius: var(--radius-lg);
+  --shadow-neutral: var(--shadow-xs);
 
   box-sizing: border-box;
   width: 100%;
@@ -26,22 +26,16 @@
   padding-right: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: Inter, "Segoe UI", Arial, Helvetica, "Liberation Sans", sans-serif;
+  font-family: var(--font-sans);
   font-size: 13.5px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 .dark .annual-leave-viewport {
-  --bg: #101814;
-  --surface: #16221d;
-  --ink: #eef4f0;
-  --ink-soft: #93a199;
-  --ink-faint: #5e6e65;
-  --line: #2a3832;
-  --primary: #4a8f7c;
-  --primary-dark: #1f5c4e;
-  --primary-soft: rgb(31 92 78 / 0.22);
+  --primary: var(--brand-500);
+  --primary-dark: var(--brand-700);
+  --primary-soft: rgb(47 127 208 / 0.18);
   --green-soft: rgb(46 125 79 / 0.2);
   --green: #7ecf9a;
   --amber-soft: rgb(201 122 43 / 0.18);
@@ -84,12 +78,11 @@
 
 .annual-leave-topbar-title {
   margin: 0;
-  font-family: Manrope, Inter, "Segoe UI", sans-serif;
-  font-size: 28px;
-  font-weight: 800;
+  font-size: 22px;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.15;
-  color: var(--primary-dark);
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 .dark .annual-leave-topbar-title {
@@ -115,20 +108,23 @@
   justify-content: center;
   gap: 8px;
   min-height: 36px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: var(--primary);
-  color: #fff;
+  padding: 0 14px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
   box-shadow: var(--shadow-neutral);
   transition: background 0.15s ease, opacity 0.15s ease;
 }
 
-.annual-leave-export-btn:hover:not(:disabled),
+.annual-leave-export-btn:hover:not(:disabled) {
+  background: var(--app-surface-2);
+}
+
 .annual-leave-actions-btn:hover:not(:disabled) {
   background: var(--primary-dark);
 }
@@ -146,11 +142,11 @@
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--primary);
   color: #fff;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
   box-shadow: var(--shadow-neutral);
@@ -168,10 +164,10 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #e2e8e3;
+  border: 1px solid var(--app-border);
   border-radius: 14px;
-  background: #ffffff;
-  color: #16221d;
+  background: var(--app-surface);
+  color: var(--app-text);
   box-shadow:
     0 12px 32px rgb(22 34 29 / 0.16),
     0 0 0 1px rgb(22 34 29 / 0.04);
@@ -179,9 +175,9 @@
 }
 
 html.dark .annual-leave-actions-dropdown {
-  border-color: #2a3832;
-  background: #16221d;
-  color: #eef4f0;
+  border-color: var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
   box-shadow:
     0 12px 32px rgb(0 0 0 / 0.45),
     0 0 0 1px rgb(255 255 255 / 0.06);
@@ -195,7 +191,7 @@ html.dark .annual-leave-actions-dropdown {
 
 .annual-leave-actions-dropdown-header {
   border-bottom: 1px solid rgb(255 255 255 / 0.12);
-  background: #153f35;
+  background: var(--brand-800);
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 700;
@@ -203,7 +199,7 @@ html.dark .annual-leave-actions-dropdown {
 }
 
 html.dark .annual-leave-actions-dropdown-header {
-  background: #1f5c4e;
+  background: var(--brand-600);
 }
 
 .annual-leave-actions-dropdown-item {
@@ -212,21 +208,21 @@ html.dark .annual-leave-actions-dropdown-header {
   align-items: center;
   gap: 12px;
   border: none;
-  border-bottom: 1px solid #e2e8e3;
+  border-bottom: 1px solid var(--app-border);
   padding: 10px 16px;
   text-align: left;
   font-size: 14px;
   font-weight: 600;
-  color: #16221d;
-  background: #ffffff;
+  color: var(--app-text);
+  background: var(--app-surface);
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 html.dark .annual-leave-actions-dropdown-item {
-  border-bottom-color: #2a3832;
-  color: #eef4f0;
-  background: #16221d;
+  border-bottom-color: var(--app-border);
+  color: var(--app-text);
+  background: var(--app-surface);
 }
 
 .annual-leave-actions-dropdown-item:last-child {
@@ -234,11 +230,11 @@ html.dark .annual-leave-actions-dropdown-item {
 }
 
 .annual-leave-actions-dropdown-item:hover:not(:disabled) {
-  background: #e4f0ec;
+  background: var(--brand-50);
 }
 
 html.dark .annual-leave-actions-dropdown-item:hover:not(:disabled) {
-  background: rgb(31 92 78 / 0.22);
+  background: rgb(47 127 208 / 0.18);
 }
 
 .annual-leave-actions-dropdown-item:disabled {

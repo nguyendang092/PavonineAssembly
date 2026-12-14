@@ -34,7 +34,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
   height: var(--mold-viewport-h);
   margin: 0;
   background: var(--mold-bg);
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--mold-ink);
   box-sizing: border-box;
 }
@@ -65,7 +65,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-sidebar-plate-brand {
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -74,7 +74,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-sidebar-plate-title {
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -130,7 +130,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-sidebar-badge {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
   padding: 2px 7px;
@@ -204,7 +204,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-topbar-title {
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 26px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -216,7 +216,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 
 .mold-topbar-subtitle {
   margin: 4px 0 0;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--mold-muted);
   letter-spacing: 0.02em;
@@ -331,7 +331,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-kpi-value {
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 28px;
   font-weight: 700;
   line-height: 1;
@@ -443,7 +443,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-table-headbar-title {
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -453,7 +453,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-table-headbar-meta {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   color: var(--mold-muted);
 }
@@ -496,7 +496,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-cell-mono {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 
@@ -519,7 +519,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
   border-radius: 4px;
   background: var(--mold-steel-light);
   color: var(--mold-steel);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
 }
@@ -575,7 +575,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-shot-value {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
 }
@@ -786,7 +786,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-table-foot-info {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   color: var(--mold-muted);
 }
@@ -804,7 +804,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
   border: 1px solid var(--mold-border);
   border-radius: 6px;
   background: #fff;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--mold-ink);
   cursor: pointer;
@@ -858,7 +858,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
   background: rgba(27, 36, 50, 0.55);
   z-index: var(--z-modal-backdrop, 1200);
   padding: 16px;
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--mold-ink);
 }
 
@@ -872,7 +872,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-modal-title {
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -980,7 +980,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 
 .mold-detail-title {
   margin: 4px 0 0;
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 28px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -996,7 +996,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-detail-code-badge {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
   padding: 6px 10px;
@@ -1118,7 +1118,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 
 .mold-detail-section-head h3 {
   margin: 0;
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1171,7 +1171,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-detail-field-value--mono {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1219,7 +1219,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 .mold-detail-media-frame--empty,
 .mold-detail-template-frame--empty {
   color: #94a3b8;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 18px;
   background:
     linear-gradient(#eef2f6 1px, transparent 1px),
@@ -1246,7 +1246,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 
 .mold-detail-shot-value {
   margin: 8px 0 4px;
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 32px;
   font-weight: 700;
   line-height: 1;
@@ -1299,7 +1299,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 
 .mold-detail-foot-meta {
   margin: 0;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   color: var(--mold-muted);
 }
@@ -1383,7 +1383,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 
 .mold-form-section-head h3 {
   margin: 0;
-  font-family: Oswald, sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1457,7 +1457,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 }
 
 .mold-form-input--mono {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 
@@ -1520,7 +1520,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 .mold-form-file-name {
   flex: 1;
   min-width: 0;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--mold-ink);
   white-space: nowrap;
@@ -1530,7 +1530,7 @@ html.mold-page-active footer:not(.mold-form-foot):not(.mold-detail-foot) {
 
 .mold-form-file-name--empty {
   color: #94a3b8;
-  font-family: Inter, sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
 }
 

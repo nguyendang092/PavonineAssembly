@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/excelLibs";
 import { parseLocalDateKey } from "@/utils/dateKey";
 import {
   formatPayrollTableWorkingHoursCell,
@@ -155,7 +155,6 @@ function getPayrollExcelDateParts(dateKey) {
  *   isOffDay?: boolean,
  *   isHolidayDay?: boolean,
  *   isCompensatoryDay?: boolean,
- *   koreanTimesheetRules?: boolean,
  *   dateKey?: string | null,
  *   earlyOtPaperworkById?: Record<string, boolean>,
  *   lateOtExcludedById?: Record<string, boolean>,
@@ -167,7 +166,6 @@ function payrollEmployeeRowValues(emp, idx, ctx) {
     isOffDay = false,
     isHolidayDay = false,
     isCompensatoryDay = false,
-    koreanTimesheetRules = false,
     dateKey = null,
     earlyOtPaperworkById = {},
     lateOtExcludedById = {},
@@ -176,16 +174,13 @@ function payrollEmployeeRowValues(emp, idx, ctx) {
   const offLike =
     isPayrollOffLikeDay !== undefined
       ? isPayrollOffLikeDay
-      : koreanTimesheetRules
-        ? Boolean(isOffDay) || Boolean(isHolidayDay)
-        : Boolean(isOffDay) ||
-          Boolean(isHolidayDay) ||
-          Boolean(isCompensatoryDay);
+      : Boolean(isOffDay) ||
+        Boolean(isHolidayDay) ||
+        Boolean(isCompensatoryDay);
   const payrollDayCtx = {
     isOffDay,
     isHolidayDay,
     isCompensatoryDay,
-    koreanTimesheetRules,
     dateKey,
   };
   const otMaps = {
@@ -358,8 +353,8 @@ function applyHeaderRowStyles(headerRow) {
 }
 
 /** Workbook + sheet «Payroll» với dòng tiêu đề và hàng header cột (dùng chung 1 ngày / nhiều ngày). */
-function createPayrollSalaryWorksheetBase(tlTable, sheetTitle) {
-  const workbook = new ExcelJS.Workbook();
+async function createPayrollSalaryWorksheetBase(tlTable, sheetTitle) {
+  const workbook = new (await loadExcelJS()).Workbook();
   const worksheet = workbook.addWorksheet("Payroll", {
     views: [{ state: "frozen", ySplit: 2 }],
   });
@@ -389,7 +384,7 @@ function finalizePayrollWorksheetColumns(worksheet) {
 
 /**
  * Xuất Excel bảng lương (một ngày): ba cột Ngày / Tháng / Năm + đủ cột giống bảng desktop, cùng layout với xuất nhiều ngày.
- * @param {{ employees: object[], selectedDate: string, isPayrollOffLikeDay: boolean, isOffDay?: boolean, isHolidayDay?: boolean, isCompensatoryDay?: boolean, koreanTimesheetRules?: boolean, tlTable: function, sheetTitle: string, earlyOtPaperworkById?: Record<string, boolean>, lateOtExcludedById?: Record<string, boolean> }} opts
+ * @param {{ employees: object[], selectedDate: string, isPayrollOffLikeDay: boolean, isOffDay?: boolean, isHolidayDay?: boolean, isCompensatoryDay?: boolean, tlTable: function, sheetTitle: string, earlyOtPaperworkById?: Record<string, boolean>, lateOtExcludedById?: Record<string, boolean> }} opts
  */
 export async function buildPayrollSalaryExcelWorkbook({
   employees,
@@ -398,14 +393,13 @@ export async function buildPayrollSalaryExcelWorkbook({
   isOffDay = false,
   isHolidayDay = false,
   isCompensatoryDay = false,
-  koreanTimesheetRules = false,
   tlTable,
   sheetTitle,
   earlyOtPaperworkById = {},
   lateOtExcludedById = {},
   nightOtPaperworkById = {},
 }) {
-  const { workbook, worksheet } = createPayrollSalaryWorksheetBase(
+  const { workbook, worksheet } = await createPayrollSalaryWorksheetBase(
     tlTable,
     sheetTitle,
   );
@@ -416,7 +410,6 @@ export async function buildPayrollSalaryExcelWorkbook({
     isOffDay,
     isHolidayDay,
     isCompensatoryDay,
-    koreanTimesheetRules,
     dateKey: selectedDate,
     earlyOtPaperworkById,
     lateOtExcludedById,
@@ -440,7 +433,7 @@ export async function buildPayrollSalaryExcelWorkbookMultiDay({
   tlTable,
   sheetTitle,
 }) {
-  const { workbook, worksheet } = createPayrollSalaryWorksheetBase(
+  const { workbook, worksheet } = await createPayrollSalaryWorksheetBase(
     tlTable,
     sheetTitle,
   );
@@ -451,7 +444,6 @@ export async function buildPayrollSalaryExcelWorkbookMultiDay({
       isOffDay: chunk.isOffDay ?? false,
       isHolidayDay: chunk.isHolidayDay ?? false,
       isCompensatoryDay: chunk.isCompensatoryDay ?? false,
-      koreanTimesheetRules: chunk.koreanTimesheetRules === true,
       dateKey: chunk.dateKey,
       earlyOtPaperworkById: chunk.earlyOtPaperworkById || {},
       lateOtExcludedById: chunk.lateOtExcludedById || {},

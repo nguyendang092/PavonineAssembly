@@ -46,28 +46,28 @@ const UnifiedModal = ({
   // Cấu hình màu sắc theo variant
   const variantStyles = {
     info: {
-      header: "bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600",
+      header: " bg-indigo-600 ",
       text: "text-indigo-700 dark:text-indigo-300",
       icon: "ℹ️",
-      buttonPrimary: "bg-gradient-to-r from-indigo-600 to-purple-600",
+      buttonPrimary: " bg-indigo-600 ",
     },
     warning: {
-      header: "bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400",
+      header: " bg-amber-400 ",
       text: "text-blue-700 dark:text-sky-300",
       icon: "⚠️",
-      buttonPrimary: "bg-gradient-to-r from-amber-500 to-orange-500",
+      buttonPrimary: " bg-amber-500 ",
     },
     success: {
-      header: "bg-gradient-to-r from-green-500 via-emerald-600 to-teal-600",
+      header: " bg-green-500 ",
       text: "text-green-700 dark:text-emerald-300",
       icon: "✅",
-      buttonPrimary: "bg-gradient-to-r from-green-500 to-emerald-600",
+      buttonPrimary: " bg-green-500 ",
     },
     danger: {
-      header: "bg-gradient-to-r from-red-600 via-pink-600 to-rose-700",
+      header: " bg-red-600 ",
       text: "text-red-700 dark:text-rose-300",
       icon: "🚨",
-      buttonPrimary: "bg-gradient-to-r from-red-600 to-pink-600",
+      buttonPrimary: " bg-red-600 ",
     },
   };
 
@@ -152,7 +152,7 @@ const UnifiedModal = ({
         {/* Footer with Actions */}
         {(actions.length > 0 || footerStart) && (
           <div
-            className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-t bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-2.5 shadow-inner dark:from-slate-900/95 dark:to-slate-950 ${
+            className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-t bg-gray-50 px-4 py-2.5 shadow-inner dark:bg-slate-900/95 ${
               footerStart
                 ? "justify-between rounded-b-2xl"
                 : "justify-end rounded-b-2xl"
@@ -174,7 +174,7 @@ const UnifiedModal = ({
                   actionVariant === "primary"
                     ? `${currentVariant.buttonPrimary} text-white shadow-lg transform hover:scale-105`
                     : actionVariant === "danger"
-                      ? "bg-gradient-to-r from-red-500 to-red-700 text-white shadow-lg transform hover:scale-105"
+                      ? " bg-red-500 text-white shadow-lg transform hover:scale-105"
                       : "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600";
 
                 return (

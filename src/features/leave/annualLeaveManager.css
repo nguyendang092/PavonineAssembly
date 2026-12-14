@@ -70,12 +70,13 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--primary-dark);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  background: var(--table-head-bg);
+  color: var(--table-head-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   text-transform: none;
+  box-shadow: inset 0 -1px 0 var(--table-border);
 }
 
 .annual-leave-table tbody .annual-leave-sticky-col {
@@ -99,7 +100,7 @@ html:has(.annual-leave-actions-btn[aria-expanded="true"])
 }
 
 .annual-leave-sticky-col-header {
-  background: var(--primary-dark);
+  background: var(--table-head-bg);
 }
 
 .annual-leave-sticky-col-0 {
@@ -268,7 +269,7 @@ html:has(.annual-leave-actions-btn[aria-expanded="true"])
 
 .dark .annual-leave-sticky-bg-even,
 .dark .annual-leave-table-row-even > td {
-  background-color: rgb(22 34 29);
+  background-color: var(--app-surface-2);
 }
 
 .dark .annual-leave-sticky-bg-odd,
@@ -279,7 +280,7 @@ html:has(.annual-leave-actions-btn[aria-expanded="true"])
 .dark .annual-leave-table tbody tr.annual-leave-table-row:hover > td,
 .dark .annual-leave-table tbody tr.annual-leave-table-row:hover .annual-leave-sticky-bg-even,
 .dark .annual-leave-table tbody tr.annual-leave-table-row:hover .annual-leave-sticky-bg-odd {
-  background-color: rgb(31 92 78 / 0.22);
+  background-color: rgb(47 127 208 / 0.18);
 }
 
 .dark .annual-leave-sticky-col-edge::after {
@@ -499,8 +500,8 @@ col.annual-leave-col-detail {
 }
 
 .annual-leave-balance-col-header {
-  background: var(--primary-dark) !important;
-  color: #fff !important;
+  background: var(--table-head-bg) !important;
+  color: var(--table-head-text) !important;
 }
 
 .annual-leave-detail-overlay {

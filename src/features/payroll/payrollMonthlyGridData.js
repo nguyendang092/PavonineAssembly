@@ -1,5 +1,4 @@
 import { db, ref, get } from "@/services/firebase";
-import { isKoreanAttendanceRoot } from "@/features/attendance/attendanceSeasonalStt";
 import {
   buildPayrollMonthDayChunkFromRaw,
   buildErrorPayrollMonthDayChunk,
@@ -172,12 +171,9 @@ export async function fetchOneDayWithRetry(
     }
     try {
       const snap = await get(ref(db, `${attendanceRootPath}/${dateKey}`));
-      return stampPayrollMonthChunkAttendanceRootFlags(
-        buildPayrollMonthDayChunkFromRaw(snap.val(), dateKey, {
-          attendanceRootPath,
-        }),
+      return buildPayrollMonthDayChunkFromRaw(snap.val(), dateKey, {
         attendanceRootPath,
-      );
+      });
     } catch (err) {
       if (attempt === PAYROLL_MONTH_DAY_FETCH_MAX_RETRY) {
         return buildErrorPayrollMonthDayChunk(dateKey, err);
@@ -728,39 +724,21 @@ export function formatPayrollMonthWeekday3(date) {
   return date.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
 }
 
-/** Gắn cờ quy tắc Korean Timesheet lên chunk ngày (fetch + realtime). */
-export function stampPayrollMonthChunkAttendanceRootFlags(
-  chunk,
-  attendanceRootPath = "attendance",
-) {
-  if (!chunk) return chunk;
-  if (isKoreanAttendanceRoot(attendanceRootPath)) {
-    chunk.koreanTimesheetRules = true;
-  }
-  return chunk;
-}
-
 async function fetchPayrollMonthDayChunksFromAggregate(
   monthKey,
   attendanceRootPath,
 ) {
-  const monthlyRoot = isKoreanAttendanceRoot(attendanceRootPath)
-    ? "koreanAttendanceMonthly"
-    : attendanceRootPath === "attendance"
-      ? "attendanceMonthly"
-      : null;
+  const monthlyRoot =
+    attendanceRootPath === "attendance" ? "attendanceMonthly" : null;
   if (!monthlyRoot) return null;
   const snap = await get(ref(db, `${monthlyRoot}/${monthKey}`));
   const raw = snap.val() || {};
   const dateKeys = Object.keys(raw).sort();
   if (!dateKeys.length) return null;
   const chunks = dateKeys.map((dateKey) =>
-    stampPayrollMonthChunkAttendanceRootFlags(
-      buildPayrollMonthDayChunkFromRaw(raw[dateKey], dateKey, {
-        attendanceRootPath,
-      }),
+    buildPayrollMonthDayChunkFromRaw(raw[dateKey], dateKey, {
       attendanceRootPath,
-    ),
+    }),
   );
   applyPayrollMonthCanonicalKeysToChunks(chunks, { mutateFromIndex: 0 });
   return chunks;
@@ -768,7 +746,7 @@ async function fetchPayrollMonthDayChunksFromAggregate(
 
 /**
  * Tải dữ liệu `{attendanceRootPath}/{ngày}` cho cả tháng — batch + retry + abort.
- * @param {string} [hooks.attendanceRootPath="attendance"] — `attendance`, `koreanAttendance` hoặc `seasonalAttendance`
+ * @param {string} [hooks.attendanceRootPath="attendance"] — `attendance` hoặc `seasonalAttendance`
  */
 export async function fetchPayrollMonthDayChunks(monthKeys, hooks = {}) {
   const attendanceRootPath = hooks.attendanceRootPath ?? "attendance";

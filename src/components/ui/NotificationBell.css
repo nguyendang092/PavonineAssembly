@@ -2,10 +2,10 @@
   position: relative;
   /* Badge không tràn ra ngoài — tránh bị cắt bởi ô cha overflow-x-auto (thanh công cụ điểm danh). */
   overflow: visible;
-  border: 1px solid #c7dcff;
-  background: linear-gradient(180deg, #ffffff, #f0f7ff);
-  color: #1459a6;
-  box-shadow: 0 6px 16px rgba(20, 89, 166, 0.14);
+  border: 1px solid var(--app-border-strong);
+  background: var(--app-surface);
+  color: var(--app-text-muted);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -14,9 +14,9 @@
 }
 
 .noti-bell-trigger:hover {
-  transform: translateY(-1px);
-  border-color: #95bfff;
-  box-shadow: 0 10px 20px rgba(20, 89, 166, 0.2);
+  border-color: var(--brand-200);
+  background: var(--app-surface-2);
+  color: var(--brand-700);
 }
 
 .noti-bell-trigger--floating {
@@ -36,34 +36,13 @@
   height: 32px;
   min-height: 32px;
   padding: 0 10px 0 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .noti-bell-icon {
   display: inline-flex;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
-  transform-origin: top center;
-  animation: noti-bell-shake 1.6s ease-in-out infinite;
-}
-
-@keyframes noti-bell-shake {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  20% {
-    transform: rotate(-12deg);
-  }
-  40% {
-    transform: rotate(12deg);
-  }
-  60% {
-    transform: rotate(-7deg);
-  }
-  80% {
-    transform: rotate(7deg);
-  }
 }
 
 /* Mặc định: inline (thanh công cụ) — badge nằm trong hình nút, không tràn trái/phải/trên (tránh clip overflow-x). */

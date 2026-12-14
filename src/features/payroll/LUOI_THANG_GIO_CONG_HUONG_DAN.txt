@@ -20,7 +20,7 @@ Có HAI màn hình liên quan giờ công:
      - File: src/features/payroll/PayrollSalaryCalculator.jsx
 
   B) Lưới THÁNG (PayrollMonthlyTimesheetModal)
-     - Mở từ modal fullscreen trên trang giờ công (hoặc Korean Timesheet)
+     - Mở từ modal fullscreen trên trang giờ công
      - Fetch ONE-SHOT cả tháng (get), KHÔNG realtime
      - File: src/features/payroll/PayrollMonthlyTimesheetModal.jsx
 
@@ -31,12 +31,6 @@ Luồng mở lưới tháng (nhân viên thường):
       → PayrollToolsMenu.jsx  (nút mở lưới tháng)
         → setMonthlyTimesheetOpen(true)
           → PayrollMonthlyTimesheetModal (lazy import)
-
-Luồng Korean Timesheet:
-
-  AttendanceList / KoreanTimesheetPage
-    → PayrollMonthlyTimesheetModal
-       attendanceRootPath="koreanAttendance"
 
 
 ================================================================================
@@ -112,9 +106,6 @@ XUẤT EXCEL
 Đường dẫn gốc (mặc định):
   attendance/{YYYY-MM-DD}/
 
-Đường dẫn Korean:
-  koreanAttendance/{YYYY-MM-DD}/
-
 Ví dụ:
   attendance/2026-08-19/emp_abc123
   attendance/2026-08-19/_meta
@@ -189,7 +180,7 @@ File: usePayrollMonthDayChunks.js
 
 Input:
   monthKeys        — mảng ["2026-08-01", "2026-08-02", …, "2026-08-31"]
-  attendanceRootPath — "attendance" hoặc "koreanAttendance"
+  attendanceRootPath — "attendance" hoặc "seasonalAttendance"
   tlPage           — i18n
 
 Output state:
@@ -538,18 +529,6 @@ Quyền:
   src/config/featurePermissions.js
   - canEditPayrollMonthTimesheetGridCell({ user, userRole, userDepartments, … })
   - Route /attendance-salary
-
-
-================================================================================
-13. KOREAN TIMESHEET
-================================================================================
-
-  attendanceRootPath = "koreanAttendance"
-  isKoreanAttendanceRoot() → format giờ 2 chữ số thập phân
-  Empty message key: koreanMonthlyTimesheetEmpty
-
-Entry: AttendanceList.jsx hoặc KoreanTimesheetPage.jsx
-  → PayrollMonthlyTimesheetModal(attendanceRootPath="koreanAttendance")
 
 
 ================================================================================

@@ -3,10 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import * as authRoles from "./authRoles";
 import {
-  canExportAttendanceDashboard,
-  canPrintAttendanceDashboardReport,
-  canViewAttendanceDashboard,
-  canViewKoreanTimesheet,
+  canViewAttendanceDailyReport,
   PERMISSION_CATALOG,
   PERMISSION_IDS,
 } from "./featurePermissions";
@@ -14,34 +11,24 @@ import { ROUTE_CHUNK_LOADERS } from "./routeChunkLoaders";
 
 const projectRoot = join(import.meta.dirname, "..", "..");
 
-describe("featurePermissions attendance dashboard", () => {
+describe("featurePermissions attendance daily report", () => {
   const user = { email: "staff@example.com", name: "Staff" };
 
-  it("allows any logged-in user to view, export, and print dashboard", () => {
-    expect(canViewAttendanceDashboard(user)).toBe(true);
-    expect(canExportAttendanceDashboard(user)).toBe(true);
-    expect(canPrintAttendanceDashboardReport(user)).toBe(true);
-    expect(canViewAttendanceDashboard(null)).toBe(false);
+  it("allows any logged-in user to view the daily report", () => {
+    expect(canViewAttendanceDailyReport(user)).toBe(true);
+    expect(canViewAttendanceDailyReport(null)).toBe(false);
   });
 
-  it("registers dashboard as open-access permission separate from attendance list", () => {
-    const dashboard = PERMISSION_CATALOG.find(
-      (row) => row.id === PERMISSION_IDS.ATTENDANCE_DASHBOARD,
+  it("registers daily report as open-access permission separate from attendance list", () => {
+    const report = PERMISSION_CATALOG.find(
+      (row) => row.id === PERMISSION_IDS.ATTENDANCE_DAILY_REPORT,
     );
     const list = PERMISSION_CATALOG.find(
       (row) => row.id === PERMISSION_IDS.ATTENDANCE_LIST,
     );
 
-    expect(dashboard?.routes).toEqual([
-      "/attendance-dashboard",
-      "/attendance-daily-report",
-    ]);
-    expect(dashboard?.quyTac).toMatch(/thống kê điểm danh/i);
-    expect(list?.routes).not.toContain("/attendance-dashboard");
-  });
-
-  it("keeps korean timesheet admin-only", () => {
-    expect(canViewKoreanTimesheet(user, "staff")).toBe(false);
+    expect(report?.routes).toEqual(["/attendance-daily-report"]);
+    expect(list?.routes).not.toContain("/attendance-daily-report");
   });
 });
 
@@ -77,11 +64,8 @@ describe("PERMISSION_CATALOG integrity", () => {
 
   it("lists authRolesHelpers exported from authRoles or featurePermissions", () => {
     const featurePermissionExports = new Set([
-      "canViewKoreanTimesheet",
       "canManageFormLibrary",
-      "canViewAttendanceDashboard",
-      "canExportAttendanceDashboard",
-      "canPrintAttendanceDashboardReport",
+      "canViewAttendanceDailyReport",
       "canEditPayrollMonthTimesheetGridCell",
       "debugPrintPermissionCatalog",
       "PERMISSION_CATALOG",

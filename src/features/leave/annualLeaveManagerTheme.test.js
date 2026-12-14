@@ -34,8 +34,8 @@ describe("annualLeaveHeatmapCellStyle", () => {
     const mid = annualLeaveHeatmapCellStyle(3);
     const high = annualLeaveHeatmapCellStyle(6);
 
-    expect(mid?.color).toBe("#16221D");
-    expect(high?.backgroundColor).toBe("rgb(31, 92, 78)");
+    expect(mid?.color).toBe("#0F172A");
+    expect(high?.backgroundColor).toBe("rgb(23, 79, 145)");
     expect(high?.color).toBe("#FFFFFF");
     expect(annualLeaveHeatmapCellStyle(4)?.color).toBe("#FFFFFF");
   });
@@ -49,8 +49,8 @@ describe("annualLeaveDeptPillStyle", () => {
 
   it("falls back to primary soft for unknown departments", () => {
     expect(annualLeaveDeptPillStyle("UNKNOWN")).toEqual({
-      bg: "#E4F0EC",
-      text: "#1F5C4E",
+      bg: "#EEF5FC",
+      text: "#174F91",
     });
   });
 });

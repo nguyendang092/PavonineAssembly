@@ -58,7 +58,7 @@
 
 .wpm-head__title {
   margin: 0;
-  font-family: var(--wpd-font-display, "Space Grotesk", sans-serif);
+  font-family: var(--wpd-font-display, var(--font-sans));
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -86,7 +86,7 @@
 }
 
 .wpm-head__crumb {
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-size: 0.72rem;
 }
 
@@ -293,7 +293,7 @@
 
 .wpm-table tbody td.wpm-num {
   text-align: right;
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-variant-numeric: tabular-nums;
 }
 
@@ -467,7 +467,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-size: 0.58rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -504,7 +504,7 @@
 .wpm-field__static {
   background: color-mix(in srgb, var(--wpm-field-accent, #64748b) 8%, #f8fafc);
   color: #0f172a;
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-weight: 600;
 }
 
@@ -569,7 +569,7 @@
 .wpm-stat__value {
   margin: 0;
   padding-left: 2.1rem;
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-size: 1rem;
   font-weight: 700;
   color: #0a1a2b;
@@ -601,7 +601,7 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  font-family: var(--wpd-font-display, "Space Grotesk", sans-serif);
+  font-family: var(--wpd-font-display, var(--font-sans));
   font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -619,7 +619,7 @@
 .wpm-leaderboard-toolbar__info {
   font-size: 0.72rem;
   color: #475569;
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -691,7 +691,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 8px;
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-size: 0.78rem;
   font-weight: 700;
   background: #0a1a2b;
@@ -740,7 +740,7 @@
 }
 
 .wpm-leaderboard__date {
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-size: 0.72rem;
   color: #64748b;
   text-align: center;
@@ -751,7 +751,7 @@
 }
 
 .wpm-qty-main {
-  font-family: var(--wpd-font-mono, "IBM Plex Mono", monospace);
+  font-family: var(--wpd-font-mono, var(--font-mono));
   font-size: 0.82rem;
   font-weight: 700;
   color: #0a1a2b;

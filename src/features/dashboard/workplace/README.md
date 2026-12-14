@@ -4,7 +4,7 @@ Dashboard sản lượng theo khu vực/tuần — dữ liệu Firebase `bar`, u
 
 | Phần | File |
 |------|------|
-| Entry + Chart.js | `WorkplaceDashboardPage.jsx`, `registerChartJs.js` |
+| Entry | `WorkplaceDashboardPage.jsx` (biểu đồ: Recharts trong `WorkplaceAreaChartCard.jsx`) |
 | Shell | `WorkplaceProductionPage.jsx` |
 | Sidebar / KPI / chart | `components/WorkplaceProductionSidebar.jsx`, `WorkplaceProductionMainPanel.jsx`, `WorkplaceAreaChartCard.jsx` |
 | Modal chi tiết | `components/WorkplaceProductionDetailModal.jsx` |

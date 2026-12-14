@@ -5,7 +5,6 @@ import {
 } from "@/features/payroll/payrollMonthlyRuleSummary";
 import {
   resolvePayrollMonthEmployeeProfileForSummary,
-  stampPayrollMonthChunkAttendanceRootFlags,
 } from "@/features/payroll/payrollMonthlyGridData";
 import {
   annualLeaveMonthUsesPayrollHalfAccrualRule,
@@ -193,12 +192,9 @@ function buildDayChunkMapForYearMonths(
     for (const dateKey of listCalendarDateKeysForYearMonth(yearMonth)) {
       const raw = attendanceRoot[dateKey];
       if (!raw) continue;
-      const chunk = stampPayrollMonthChunkAttendanceRootFlags(
-        buildPayrollMonthDayChunkFromRaw(raw, dateKey, {
-          attendanceRootPath,
-        }),
+      const chunk = buildPayrollMonthDayChunkFromRaw(raw, dateKey, {
         attendanceRootPath,
-      );
+      });
       if (chunk) map.set(dateKey, chunk);
     }
   }

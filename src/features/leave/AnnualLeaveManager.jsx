@@ -1,3 +1,4 @@
+import { FiDownload } from "react-icons/fi";
 import {
   useCallback,
   useEffect,
@@ -487,7 +488,7 @@ export default function AnnualLeaveManager() {
                 onClick={() => void handleExport()}
                 disabled={entries.length === 0}
               >
-                <span aria-hidden>📥</span>
+                <FiDownload aria-hidden />
                 {t("annualLeave.exportExcel")}
               </button>
               {actionsMenu}

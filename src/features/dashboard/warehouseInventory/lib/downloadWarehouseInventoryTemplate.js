@@ -1,4 +1,7 @@
-import * as XLSX from "@e965/xlsx";
+import { loadXLSX } from "@/utils/excelLibs";
+
+/** Nạp khi đọc / xuất file (xem `loadXLSX`). */
+let XLSX;
 
 /** Đúng thứ tự / tên cột file kiểm kê gốc. */
 export const WAREHOUSE_INVENTORY_TEMPLATE_HEADERS = [
@@ -57,7 +60,8 @@ export const WAREHOUSE_INVENTORY_TEMPLATE_SAMPLE_ROW = [
   10000,
 ];
 
-export function downloadWarehouseInventoryTemplate() {
+export async function downloadWarehouseInventoryTemplate() {
+  XLSX = await loadXLSX();
   const ws = XLSX.utils.aoa_to_sheet([
     WAREHOUSE_INVENTORY_TEMPLATE_HEADERS,
     WAREHOUSE_INVENTORY_TEMPLATE_SAMPLE_ROW,

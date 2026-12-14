@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  getAuth,
   updatePassword,
   reauthenticateWithCredential,
   EmailAuthProvider,
 } from "firebase/auth";
+import { auth } from "@/services/firebase";
 import { logUserAction } from "@/utils/userLog";
 import { toast } from "@/components/ui/toast";
 
@@ -28,7 +28,6 @@ export default function ChangePasswordModal({ onClose }) {
     }
     setLoading(true);
     try {
-      const auth = getAuth();
       const user = auth.currentUser;
       if (!user || !user.email)
         throw new Error(t("changePassword.userNotFound"));

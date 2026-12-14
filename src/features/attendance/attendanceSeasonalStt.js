@@ -5,14 +5,9 @@ import { normalizeAttendanceGioiTinhValue } from "./attendanceGender";
  * Không dùng `stt` (chính thức) để tránh lệch khi dữ liệu bị trộn.
  */
 export const SEASONAL_ATTENDANCE_ROOT = "seasonalAttendance";
-export const KOREAN_ATTENDANCE_ROOT = "koreanAttendance";
 
 export function isSeasonalAttendanceRoot(attendanceRootPath) {
   return attendanceRootPath === SEASONAL_ATTENDANCE_ROOT;
-}
-
-export function isKoreanAttendanceRoot(attendanceRootPath) {
-  return attendanceRootPath === KOREAN_ATTENDANCE_ROOT;
 }
 
 function hasSeasonalSttFieldValue(raw) {

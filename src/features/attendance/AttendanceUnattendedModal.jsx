@@ -40,7 +40,7 @@ function AttendanceUnattendedModal({
         className="flex max-h-[min(90vh,640px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-violet-300 bg-violet-50 shadow-xl shadow-violet-400/30 dark:border-violet-700 dark:bg-slate-900 dark:shadow-violet-950/50"
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 bg-gradient-to-r from-violet-500 via-violet-400 to-indigo-500 px-4 py-3 text-white dark:from-violet-800 dark:via-violet-900 dark:to-indigo-900 dark:text-violet-50">
+        <header className="flex shrink-0 items-center justify-between gap-3 bg-violet-500 px-4 py-3 text-white dark:bg-violet-800 dark:text-violet-50">
           <h2
             id="unattended-modal-title"
             className="min-w-0 truncate text-lg font-bold leading-tight"
@@ -145,7 +145,7 @@ function AttendanceUnattendedModal({
                 setShowOnlyUnattendedFilter(true);
                 closeUnattendedPopup();
               }}
-              className="rounded-lg bg-gradient-to-r from-violet-500 to-indigo-500 px-4 py-2 text-sm font-bold text-white shadow-md shadow-violet-300/45 transition hover:from-violet-600 hover:to-indigo-600 dark:from-violet-600 dark:to-indigo-600 dark:shadow-violet-950/40"
+              className="rounded-lg bg-violet-500 px-4 py-2 text-sm font-bold text-white shadow-md shadow-violet-300/45 transition hover:bg-violet-600 dark:bg-violet-600 dark:shadow-violet-950/40"
             >
               {t("attendanceList.quickFilter")}
             </button>

@@ -29,10 +29,6 @@ import {
 import LoadingBlock from "@/components/ui/LoadingBlock";
 import { lazyImport } from "@/utils/lazyImport";
 import { HR_PAGE_MAIN_SCROLL_ID, ensureAppWheelScrollForwarding, resolveActiveScrollRoot } from "@/utils/appScroll";
-/** Hiệu ứng thời tiết — nạp sau, không chặn lần vẽ đầu. */
-const RainFallOverlay = lazyImport(
-  () => import("@/components/ui/RainFallOverlay"),
-);
 const AttendanceList = lazyImport(
   () => import("@/features/attendance/AttendanceList"),
 );
@@ -42,17 +38,8 @@ const SeasonalStaffAttendance = lazyImport(
 const PayrollSalaryCalculator = lazyImport(
   () => import("@/features/payroll/PayrollSalaryCalculator"),
 );
-const SeasonalPayrollSalaryPage = lazyImport(
-  () => import("@/features/payroll/SeasonalPayrollSalaryPage"),
-);
 const AnnualLeaveManager = lazyImport(
   () => import("@/features/leave/AnnualLeaveManager"),
-);
-const KoreanTimesheetPage = lazyImport(
-  () => import("@/features/attendance/KoreanTimesheetPage"),
-);
-const AttendanceDashboardPage = lazyImport(
-  () => import("@/features/attendance/AttendanceDashboardPage"),
 );
 const AttendanceDailyReportPage = lazyImport(
   () => import("@/features/attendance/AttendanceDailyReportPage"),
@@ -136,10 +123,7 @@ const ROUTE_COMPONENTS = {
   AttendanceList,
   SeasonalStaffAttendance,
   PayrollSalaryCalculator,
-  SeasonalPayrollSalaryPage,
   AnnualLeaveManager,
-  KoreanTimesheetPage,
-  AttendanceDashboardPage,
   AttendanceDailyReportPage,
   UserDepartmentManager,
   PermissionCatalogPage,
@@ -250,9 +234,6 @@ const App = () => {
     <UserProvider>
       <Router>
         <div className="min-h-screen flex flex-col bg-gray-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
-          <Suspense fallback={null}>
-            <RainFallOverlay />
-          </Suspense>
           <NavbarShell isScrolled={isScrolled} />
 
           <MainScrollShell mainScrollRef={mainScrollRef}>

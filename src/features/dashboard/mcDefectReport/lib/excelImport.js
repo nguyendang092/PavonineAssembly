@@ -1,4 +1,7 @@
-import * as XLSX from "@e965/xlsx";
+import { loadXLSX } from "@/utils/excelLibs";
+
+/** Nạp khi đọc / xuất file (xem `loadXLSX`). */
+let XLSX;
 import { ref, set } from "@/services/firebase";
 import {
   DEFAULT_DEPARTMENT,
@@ -87,6 +90,7 @@ export function parseMcDefectExcelRows(records) {
 }
 
 export async function importMcDefectExcelFile(file, existingRows, tl) {
+  XLSX = await loadXLSX();
   const text = (key, defaultValue, opts) =>
     typeof tl === "function" ? tl(key, defaultValue, opts) : defaultValue;
   const buffer = await file.arrayBuffer();
@@ -138,7 +142,8 @@ export async function importMcDefectExcelFile(file, existingRows, tl) {
   return dedupedRows.length;
 }
 
-export function downloadMcDefectExcelTemplate(tl) {
+export async function downloadMcDefectExcelTemplate(tl) {
+  XLSX = await loadXLSX();
   const text = (key, defaultValue, opts) =>
     typeof tl === "function" ? tl(key, defaultValue, opts) : defaultValue;
   const headers = [

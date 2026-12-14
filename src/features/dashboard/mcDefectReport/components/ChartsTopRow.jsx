@@ -172,7 +172,7 @@ function MCDefectReportTopChartsSection({
 
   return (
     <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-      <div className="rounded-xl border border-slate-200 bg-gradient-to-b from-white to-slate-50/80 p-4 shadow-sm dark:border-slate-700 dark:from-slate-900 dark:to-slate-900 xl:col-span-5">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 xl:col-span-5">
         <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-black">
           {tl("topEmployeeChartTitle", "Top nhân viên lỗi cao")}
         </h3>

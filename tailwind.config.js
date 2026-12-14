@@ -4,6 +4,35 @@ module.exports = {
   content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
+      /** Đồng bộ với `src/styles/tokens.css`. */
+      colors: {
+        brand: {
+          50: "#eef5fc",
+          100: "#d7e7f8",
+          200: "#b0cff0",
+          500: "#2f7fd0",
+          600: "#1d64b5",
+          700: "#174f91",
+          800: "#133f72",
+        },
+        leaf: { 500: "#5fa833" },
+      },
+      fontFamily: {
+        sans: [
+          "Inter",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "system-ui",
+          "sans-serif",
+        ],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      boxShadow: {
+        card: "0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04)",
+        pop: "0 16px 40px -12px rgba(15, 23, 42, 0.22)",
+      },
       animation: {
         fadeIn: "fadeIn 0.3s ease-out",
         slideDown: "slideDown 0.3s ease-out",

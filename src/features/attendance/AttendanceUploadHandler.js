@@ -1,6 +1,9 @@
 // AttendanceUploadHandler.js
 // Upload Excel: merge (1) `{attendanceRootPath}/{ngày}` đã có + (2) dòng Excel.
-import * as XLSX from "@e965/xlsx";
+import { loadXLSX } from "@/utils/excelLibs";
+
+/** Nạp khi đọc / xuất file (xem `loadXLSX`). */
+let XLSX;
 import { ref, update, get } from "firebase/database";
 import { getUploadErrorMessage } from "@/utils/uploadErrorMessage";
 import {
@@ -72,6 +75,7 @@ export const handleUploadExcel = async ({
   };
 
   try {
+    XLSX = await loadXLSX();
     const data = await file.arrayBuffer();
     // ⚠️ KHÔNG dùng cellDates: true để tránh lỗi timezone
     const workbook = XLSX.read(data, {

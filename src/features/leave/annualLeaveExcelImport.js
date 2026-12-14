@@ -1,4 +1,7 @@
-import * as XLSX from "@e965/xlsx";
+import { loadXLSX } from "@/utils/excelLibs";
+
+/** Nạp khi đọc / xuất file (xem `loadXLSX`). */
+let XLSX;
 import { annualLeaveFirebaseKeyForMnv } from "./annualLeaveEmpKey";
 import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";
 import {
@@ -245,6 +248,7 @@ export function resolveImportedAnnualLeaveBase(importedValue) {
  * @returns {Promise<{ records: object[], errors: string[] }>}
  */
 export async function parseAnnualLeaveExcelFile(file, options = {}) {
+  XLSX = await loadXLSX();
   const { year = null } = options;
   const errors = [];
   const data = await file.arrayBuffer();

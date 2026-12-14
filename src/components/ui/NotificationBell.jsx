@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { FiBell } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import ReactDOM from "react-dom";
 import "./NotificationBell.css";
@@ -58,8 +59,8 @@ export default function NotificationBell({
       title={titleDisplay}
       onClick={() => setOpen((o) => !o)}
     >
-      <span role="img" aria-label="bell" className="noti-bell-icon">
-        🔔
+      <span aria-label="bell" className="noti-bell-icon">
+        <FiBell />
       </span>
       {count > 0 && <span className="noti-bell-badge">{count}</span>}
     </button>

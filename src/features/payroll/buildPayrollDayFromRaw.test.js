@@ -218,7 +218,6 @@ describe("buildPayrollMonthDayChunkFromRaw — điểm danh thời vụ", () => 
     expect(chunk.employees[1]?.mnv).toBe("TV002");
     expect(chunk.employees[1]?.sttThoiVu).toBe(2);
     expect(chunk.employees[1]?.stt).toBe(2);
-    expect(chunk.koreanTimesheetRules).toBeFalsy();
   });
 });
 

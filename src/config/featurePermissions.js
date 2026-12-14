@@ -20,7 +20,7 @@ import {
 export const PERMISSION_IDS = Object.freeze({
   PAYROLL_MONTH_GRID_DAY_CELL: "payroll_month_grid_day_cell",
   ATTENDANCE_LIST: "attendance_list",
-  ATTENDANCE_DASHBOARD: "attendance_dashboard",
+  ATTENDANCE_DAILY_REPORT: "attendance_daily_report",
   ATTENDANCE_FORM: "attendance_form",
   ATTENDANCE_DELETE: "attendance_delete",
   ATTENDANCE_OFF_HOLIDAY_DAYS: "attendance_off_holiday_days",
@@ -30,7 +30,6 @@ export const PERMISSION_IDS = Object.freeze({
   PERFORMANCE_CHART_EDIT: "performance_chart_edit",
   NAVBAR_ADMIN_MENU: "navbar_admin_menu",
   PERMISSION_CATALOG_PAGE: "permission_catalog_page",
-  KOREAN_TIMESHEET: "korean_timesheet",
   ANNUAL_LEAVE: "annual_leave",
   FORM_LIBRARY: "form_library",
 });
@@ -53,7 +52,7 @@ export const PERMISSION_CATALOG = Object.freeze([
     labelVi: "Lưới tháng (bảng lương) — bấm ô ngày mở form điểm danh",
     quyTac:
       "Trên trang giờ công, mở lưới tháng theo từng nhân viên; bấm ô từng ngày để sửa giờ vào/ra, loại phép và ca làm việc của ngày đó.",
-    routes: ["/attendance-salary", "/seasonal-staff-salary"],
+    routes: ["/attendance-salary"],
     modules: [
       "features/payroll/PayrollMonthlyTimesheetModal.jsx",
       "features/payroll/PayrollMonthlyTimeInOutModal.jsx",
@@ -82,23 +81,16 @@ export const PERMISSION_CATALOG = Object.freeze([
     ],
   },
   {
-    id: PERMISSION_IDS.ATTENDANCE_DASHBOARD,
-    labelVi: "Dashboard điểm danh — xem báo cáo / xuất Excel",
+    id: PERMISSION_IDS.ATTENDANCE_DAILY_REPORT,
+    labelVi: "Báo cáo điểm danh ngày — xem / xuất Excel",
     quyTac:
-      "Xem thống kê điểm danh theo kỳ và bộ phận; mở báo cáo ngày chi tiết; xuất Excel và in báo cáo.",
-    routes: ["/attendance-dashboard", "/attendance-daily-report"],
+      "Xem báo cáo điểm danh chi tiết theo ngày và bộ phận; xuất Excel và in báo cáo.",
+    routes: ["/attendance-daily-report"],
     modules: [
-      "features/attendance/AttendanceDashboardPage.jsx",
       "features/attendance/AttendanceDailyReportPage.jsx",
-      "features/attendance/useAttendanceDashboardData.js",
       "features/attendance/useAttendanceDailyReportData.js",
-      "features/attendance/AttendanceListShell.jsx",
     ],
-    authRolesHelpers: [
-      "canViewAttendanceDashboard",
-      "canExportAttendanceDashboard",
-      "canPrintAttendanceDashboardReport",
-    ],
+    authRolesHelpers: ["canViewAttendanceDailyReport"],
   },
   {
     id: PERMISSION_IDS.ATTENDANCE_FORM,
@@ -109,7 +101,6 @@ export const PERMISSION_CATALOG = Object.freeze([
       "/attendance-list",
       "/attendance-salary",
       "/seasonal-staff-attendance",
-      "/seasonal-staff-salary",
     ],
     modules: [
       "features/attendance/AttendanceEmployeeFormModal.jsx",
@@ -144,7 +135,6 @@ export const PERMISSION_CATALOG = Object.freeze([
       "/attendance-list",
       "/seasonal-staff-attendance",
       "/attendance-salary",
-      "/seasonal-staff-salary",
     ],
     modules: [
       "features/attendance/AttendanceListDateOffToolbar.jsx",
@@ -160,11 +150,8 @@ export const PERMISSION_CATALOG = Object.freeze([
     labelVi: "Trang tính lương — chỉnh dòng liên quan điểm danh",
     quyTac:
       "Trang tính lương/giờ công: xem bảng nhân viên theo tháng, chỉnh thông tin chấm công trên từng dòng và xác nhận giấy tờ tăng ca (OT).",
-    routes: ["/attendance-salary", "/seasonal-staff-salary"],
-    modules: [
-      "features/payroll/PayrollSalaryCalculator.jsx",
-      "features/payroll/SeasonalPayrollSalaryPage.jsx",
-    ],
+    routes: ["/attendance-salary"],
+    modules: ["features/payroll/PayrollSalaryCalculator.jsx"],
     authRolesHelpers: [
       "canEditAttendanceForEmployee",
       "canConfirmOtPaperwork",
@@ -224,18 +211,6 @@ export const PERMISSION_CATALOG = Object.freeze([
     authRolesHelpers: ["isAdminAccess"],
   },
   {
-    id: PERMISSION_IDS.KOREAN_TIMESHEET,
-    labelVi: "Korean Timesheet — điểm danh nhân viên Hàn",
-    quyTac:
-      "Điểm danh riêng cho nhân viên Hàn Quốc — giao diện và luồng tương tự danh sách điểm danh nhưng tách route.",
-    routes: ["/korean-timesheet"],
-    modules: [
-      "features/attendance/KoreanTimesheetPage.jsx",
-      "features/attendance/AttendanceListShell.jsx",
-    ],
-    authRolesHelpers: ["isAdminAccess", "canViewKoreanTimesheet"],
-  },
-  {
     id: PERMISSION_IDS.ANNUAL_LEAVE,
     labelVi: "Quản lý phép năm — xem / upload / đồng bộ / điều chỉnh HR",
     quyTac:
@@ -277,27 +252,14 @@ export function debugPrintPermissionCatalog() {
   );
 }
 
-/** Korean Timesheet — chỉ Admin / HR xem và thao tác. */
-export function canViewKoreanTimesheet(user, userRole) {
-  return isAdminAccess(user, userRole);
-}
-
 /** Kho biểu mẫu — Admin/HR tải lên và xóa; mọi user đăng nhập vẫn xem/tải về. */
 export function canManageFormLibrary(user, userRole) {
   return isAdminAccess(user, userRole);
 }
 
-/** Dashboard điểm danh — mọi user đã đăng nhập, không phân quyền theo vai trò/bộ phận. */
-export function canViewAttendanceDashboard(user) {
+/** Báo cáo điểm danh ngày — mọi user đã đăng nhập, không phân quyền theo vai trò/bộ phận. */
+export function canViewAttendanceDailyReport(user) {
   return Boolean(user?.email);
-}
-
-export function canExportAttendanceDashboard(user) {
-  return canViewAttendanceDashboard(user);
-}
-
-export function canPrintAttendanceDashboardReport(user) {
-  return canViewAttendanceDashboard(user);
 }
 
 function payrollMonthTimesheetGridPermEmployee(rep, rowDayEmp) {

@@ -1,4 +1,4 @@
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/excelLibs";
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import { formatAttendanceTimeInColumnDisplay } from "./attendanceGioVaoTypeOptions";
 
@@ -7,7 +7,7 @@ export async function exportAttendanceBuCongExcel({
   buCongEmployees,
   selectedDate,
 }) {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const worksheet = workbook.addWorksheet("Danh Sach Bu Cong");
 
   worksheet.columns = [

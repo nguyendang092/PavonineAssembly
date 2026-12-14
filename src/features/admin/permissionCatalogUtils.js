@@ -37,7 +37,7 @@ const MANAGER_LEVEL_IDS = new Set([
 ]);
 
 export function inferPermissionRoleLevel(entry) {
-  if (entry.id === "attendance_dashboard") {
+  if (entry.id === "attendance_daily_report") {
     return PERMISSION_ROLE_LEVELS.SYSTEM;
   }
 
@@ -47,7 +47,7 @@ export function inferPermissionRoleLevel(entry) {
 
   const helpers = entry.authRolesHelpers.join(" ").toLowerCase();
 
-  if (/canmanage|candelete|isadminaccess|canviewkoreantimesheet/.test(helpers)) {
+  if (/canmanage|candelete|isadminaccess/.test(helpers)) {
     return PERMISSION_ROLE_LEVELS.ADMIN;
   }
 

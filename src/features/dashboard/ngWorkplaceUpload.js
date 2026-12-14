@@ -1,4 +1,7 @@
-import * as XLSX from "@e965/xlsx";
+import { loadXLSX } from "@/utils/excelLibs";
+
+/** Nạp khi đọc / xuất file (xem `loadXLSX`). */
+let XLSX;
 import { ref, update } from "firebase/database";
 import { toast } from "@/components/ui/toast";
 
@@ -22,6 +25,7 @@ export function uploadNgFaultyExcel(
   return new Promise((resolve, reject) => {
     reader.onload = async (evt) => {
       try {
+        XLSX = await loadXLSX();
         const bstr = evt.target.result;
         const workbook = XLSX.read(bstr, { type: "binary" });
         const sheet = workbook.Sheets[workbook.SheetNames[0]];

@@ -59,11 +59,9 @@ export function attendanceTableWrapperMinWidthClass(
   columnPlan,
   layoutOptions = {},
 ) {
-  const korean = Boolean(layoutOptions?.koreanAttendanceLayout);
   const seasonal = Boolean(layoutOptions?.seasonalAttendanceLayout);
   switch (columnPlan) {
     case "full":
-      if (korean) return "min-w-[1240px]";
       if (seasonal) return "min-w-[1180px]";
       return "min-w-[1128px]";
     case "compact":

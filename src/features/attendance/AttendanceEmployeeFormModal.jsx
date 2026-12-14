@@ -748,7 +748,7 @@ export default function AttendanceEmployeeFormModal({
         >
           ×
         </button>
-        <h2 className="mb-1 border-b border-blue-200/80 bg-gradient-to-r from-blue-700 via-purple-600 to-indigo-600 bg-clip-text pb-1 text-center text-lg font-extrabold tracking-wide text-transparent drop-shadow-sm dark:from-blue-400 dark:via-purple-400 dark:to-indigo-400 sm:text-xl">
+        <h2 className="mb-1 border-b border-slate-200 pb-1 text-center text-lg font-bold text-slate-900 dark:border-slate-700 dark:text-slate-50 sm:text-xl">
           {isViewOnly
             ? tl("viewEmployeeAttendance", "Xem điểm danh")
             : isEditMode
@@ -1350,7 +1350,7 @@ export default function AttendanceEmployeeFormModal({
               type="submit"
               disabled={saving}
               aria-busy={saving}
-              className="sm:col-span-2 mt-0.5 w-full rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-2 text-sm font-extrabold tracking-wide text-white shadow-lg transition hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 active:scale-95 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-slate-900"
+              className="sm:col-span-2 mt-0.5 w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-extrabold tracking-wide text-white shadow-lg transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 active:scale-95 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-slate-900"
             >
               {saving
                 ? tl("savingEmployee", "Đang lưu…")

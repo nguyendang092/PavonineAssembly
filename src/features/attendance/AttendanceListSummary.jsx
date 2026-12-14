@@ -35,10 +35,9 @@ function AttendanceListSummary({
   return (
     <SummaryRoot>
       <div className="w-full">
-        <div className="attendance-list-summary-inner flex flex-wrap items-center gap-2 rounded-md border border-blue-100 bg-gradient-to-r from-blue-50 to-blue-100 px-2 py-1 shadow-sm dark:border-slate-600 dark:from-slate-950 dark:to-slate-900 dark:shadow-none">
+        <div className="attendance-list-summary-inner flex flex-wrap items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-600 dark:bg-slate-950 dark:shadow-none">
             <span className="flex items-center gap-1 text-xs font-bold text-gray-700 md:text-sm dark:text-slate-100">
-              <span className="text-base text-blue-600 dark:text-sky-300">📊</span>
-              {tl("totalEmployees", "Tổng số nhân viên")}:
+                            {tl("totalEmployees", "Tổng số nhân viên")}:
               <span className="ml-1 text-base text-blue-700 md:text-lg dark:text-sky-300">{shown}</span>
               {filteredOut ? (
                 <span className="ml-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
@@ -50,9 +49,8 @@ function AttendanceListSummary({
                 </span>
               ) : null}
             </span>
-            <span className="flex items-center gap-1 border-l border-blue-200 pl-3 text-xs font-bold text-gray-700 md:text-sm dark:border-slate-600 dark:text-slate-100">
-              <span className="text-base text-indigo-500 dark:text-indigo-300">🏷️</span>
-              {tl("classification", "Phân loại phép")}:
+            <span className="flex items-center gap-1 border-l border-slate-200 pl-3 text-xs font-bold text-gray-700 md:text-sm dark:border-slate-600 dark:text-slate-100">
+                            {tl("classification", "Phân loại phép")}:
               <span className="ml-1 flex flex-wrap gap-1">
                 {leaveEntries.length > 0 ? (
                   leaveEntries.map(([time, count]) => (
@@ -70,9 +68,8 @@ function AttendanceListSummary({
                 )}
               </span>
             </span>
-            <span className="flex items-center gap-1 border-l border-blue-200 pl-3 text-xs font-bold text-gray-700 md:text-sm dark:border-slate-600 dark:text-slate-100">
-              <span className="text-base text-amber-500 dark:text-amber-300">🕒</span>
-              {tl("workShiftStats", "Thống kê ca làm việc")}:
+            <span className="flex items-center gap-1 border-l border-slate-200 pl-3 text-xs font-bold text-gray-700 md:text-sm dark:border-slate-600 dark:text-slate-100">
+                            {tl("workShiftStats", "Thống kê ca làm việc")}:
               <span className="ml-1 flex flex-wrap gap-1">
                 {shiftEntries.length > 0 ? (
                   shiftEntries.map(([shift, count]) => (
@@ -98,7 +95,7 @@ function AttendanceListSummary({
 
 function SummaryRoot({ children }) {
   return (
-    <div className="attendance-list-summary-root w-full max-w-none border-l-4 border-blue-600 border-t border-slate-200/90 bg-white py-1 pl-1.5 pr-0 sm:py-1.5 sm:pl-2 dark:border-slate-700/90 dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
+    <div className="attendance-list-summary-root w-full max-w-none border-t border-slate-200 bg-white py-1 pl-1.5 pr-0 sm:py-1.5 sm:pl-2 dark:border-slate-700/90 dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
       {children}
     </div>
   );

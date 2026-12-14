@@ -449,7 +449,7 @@ export function PerformanceBarChartCard({
                 tick={{
                   fill: PERF_THEME.textMuted,
                   fontSize: axisFontSize,
-                  fontFamily: "IBM Plex Sans, sans-serif",
+                  fontFamily: "Inter, system-ui, sans-serif",
                   fontWeight: 600,
                 }}
                 tickFormatter={(value) => {
@@ -464,7 +464,7 @@ export function PerformanceBarChartCard({
                 tick={{
                   fill: PERF_THEME.textMuted,
                   fontSize: axisFontSize,
-                  fontFamily: "IBM Plex Mono, monospace",
+                  fontFamily: "JetBrains Mono, ui-monospace, monospace",
                   fontWeight: 600,
                 }}
                 axisLine={{ stroke: PERF_THEME.border }}
@@ -483,12 +483,12 @@ export function PerformanceBarChartCard({
                   color: PERF_THEME.text,
                   marginBottom: "4px",
                   fontSize: "11px",
-                  fontFamily: "IBM Plex Sans, sans-serif",
+                  fontFamily: "Inter, system-ui, sans-serif",
                 }}
                 itemStyle={{
                   padding: "2px 0",
                   fontSize: "11px",
-                  fontFamily: "IBM Plex Mono, monospace",
+                  fontFamily: "JetBrains Mono, ui-monospace, monospace",
                   color: PERF_THEME.text,
                 }}
               />
@@ -497,7 +497,7 @@ export function PerformanceBarChartCard({
                   paddingTop: "8px",
                   fontSize: "11px",
                   fontWeight: 600,
-                  fontFamily: "IBM Plex Sans, sans-serif",
+                  fontFamily: "Inter, system-ui, sans-serif",
                   color: PERF_THEME.textMuted,
                 }}
                 iconType="square"
@@ -517,7 +517,7 @@ export function PerformanceBarChartCard({
                       fill: PERF_THEME.accent,
                       fontWeight: 700,
                       fontSize: labelFontSize,
-                      fontFamily: "IBM Plex Mono, monospace",
+                      fontFamily: "JetBrains Mono, ui-monospace, monospace",
                     }}
                   />
                 ) : null}
@@ -537,7 +537,7 @@ export function PerformanceBarChartCard({
                       fill: PERF_THEME.good,
                       fontWeight: 700,
                       fontSize: labelFontSize,
-                      fontFamily: "IBM Plex Mono, monospace",
+                      fontFamily: "JetBrains Mono, ui-monospace, monospace",
                     }}
                   />
                 ) : null}
@@ -558,7 +558,7 @@ export function PerformanceBarChartCard({
                       fill: PERF_THEME.warn,
                       fontWeight: 700,
                       fontSize: labelFontSize,
-                      fontFamily: "IBM Plex Mono, monospace",
+                      fontFamily: "JetBrains Mono, ui-monospace, monospace",
                     }}
                   />
                 ) : null}
@@ -578,7 +578,7 @@ export function PerformanceBarChartCard({
                       fill: PERF_THEME.textMuted,
                       fontWeight: 700,
                       fontSize: labelFontSize,
-                      fontFamily: "IBM Plex Mono, monospace",
+                      fontFamily: "JetBrains Mono, ui-monospace, monospace",
                     }}
                   />
                 ) : null}

@@ -809,7 +809,7 @@ export default function PayrollMonthlyTimeInOutModal({
             maxHeight: "calc(100vh - 1rem)",
           }}
         >
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2 dark:border-slate-700">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-teal-600 px-3 py-2 dark:border-slate-700">
             <div className="min-w-0">
               <h2
                 id="payroll-monthly-time-in-out-title"
@@ -1019,7 +1019,7 @@ export default function PayrollMonthlyTimeInOutModal({
                       </th>
                       <th
                         colSpan={monthRange.keys.length}
-                        className="pm-tio-cell bg-gradient-to-r from-teal-100 to-cyan-100 px-2 py-1.5 text-center text-[10px] font-extrabold uppercase tracking-wide text-teal-950 dark:from-teal-950/60 dark:to-cyan-950/40 dark:text-teal-100"
+                        className="pm-tio-cell bg-teal-100 px-2 py-1.5 text-center text-[10px] font-extrabold uppercase tracking-wide text-teal-950 dark:bg-teal-950/60 dark:text-teal-100"
                       >
                         {tlPage("monthlyTimesheetDaysInMonth", "Ngày trong tháng")}
                       </th>

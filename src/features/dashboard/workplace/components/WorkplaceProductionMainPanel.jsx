@@ -23,7 +23,6 @@ export const WorkplaceProductionMainPanel = memo(function WorkplaceProductionMai
   chartAreasOrdered,
   openDetailModal,
   areaComboDataByArea,
-  comboChartOptions,
   workplaceDragOverArea,
   setWorkplaceDragOverArea,
   handleWorkplaceAreaReorder,
@@ -151,7 +150,6 @@ export const WorkplaceProductionMainPanel = memo(function WorkplaceProductionMai
                   key={area}
                   area={area}
                   combo={combo}
-                  comboChartOptions={comboChartOptions}
                   workplaceDragOverArea={workplaceDragOverArea}
                   setWorkplaceDragOverArea={setWorkplaceDragOverArea}
                   handleWorkplaceAreaReorder={handleWorkplaceAreaReorder}

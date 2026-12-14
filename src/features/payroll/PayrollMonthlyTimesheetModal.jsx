@@ -36,7 +36,6 @@ import { writePayrollMonthlyTimesheetWorkbook } from "@/features/payroll/payroll
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import {
   buildMonthlyDetailMatrixForEmployee,
-  fmtPayrollMonthlySummaryHoursCell,
   isPayrollMonthDayCellBeforeJoinWithoutAttendance,
 } from "@/features/payroll/payrollMonthlyRuleSummary";
 import {
@@ -92,10 +91,7 @@ import {
   buildPayrollMonthGridOverlayCopy,
   usePayrollMonthModalScrollLock,
 } from "@/features/payroll/payrollMonthModalUi";
-import {
-  isKoreanAttendanceRoot,
-  isSeasonalAttendanceRoot,
-} from "@/features/attendance/attendanceSeasonalStt";
+import { isSeasonalAttendanceRoot } from "@/features/attendance/attendanceSeasonalStt";
 import { usePayrollMonthDayChunks } from "@/features/payroll/usePayrollMonthDayChunks";
 import { invalidatePayrollMonthCache } from "@/features/payroll/payrollMonthCache";
 import { invalidateAnnualLeaveMonthWorkSummaryPersistCache } from "@/features/leave/annualLeaveMonthWorkSummaryPersistCache";
@@ -727,7 +723,7 @@ export default function PayrollMonthlyTimesheetModal({
   onAlert,
   /** Danh sách NV ngày đang chọn trên trang lương (fallback khi mở form). */
   employees = [],
-  /** Firebase root — `attendance` (mặc định), `koreanAttendance` hoặc `seasonalAttendance`. */
+  /** Firebase root — `attendance` (mặc định) hoặc `seasonalAttendance`. */
   attendanceRootPath = "attendance",
 }) {
   const [localNameFilter, setLocalNameFilter] = useState("");
@@ -821,25 +817,16 @@ export default function PayrollMonthlyTimesheetModal({
     }
   }, [open, departmentFilter, workHoursFilterProp]);
 
-  const isKoreanTimesheetSource = isKoreanAttendanceRoot(attendanceRootPath);
   const isSeasonalTimesheetSource = isSeasonalAttendanceRoot(
     attendanceRootPath,
   );
-  const includeAnnualLeaveCols =
-    !isKoreanTimesheetSource && !isSeasonalTimesheetSource;
-  const monthlyDetailFmtHours = isKoreanTimesheetSource
-    ? fmtPayrollMonthlySummaryHoursCell
-    : null;
-  const timesheetTitleKey = isKoreanTimesheetSource
-    ? "koreanMonthlyTimesheetTitle"
-    : isSeasonalTimesheetSource
-      ? "seasonalMonthlyTimesheetTitle"
-      : "monthlyTimesheetTitle";
-  const timesheetTitleDefault = isKoreanTimesheetSource
-    ? "KOREAN TIMESHEET - Bảng chấm công tháng"
-    : isSeasonalTimesheetSource
-      ? "Bảng chấm công tháng — nhân viên thời vụ"
-      : "Bảng chấm công tháng";
+  const includeAnnualLeaveCols = !isSeasonalTimesheetSource;
+  const timesheetTitleKey = isSeasonalTimesheetSource
+    ? "seasonalMonthlyTimesheetTitle"
+    : "monthlyTimesheetTitle";
+  const timesheetTitleDefault = isSeasonalTimesheetSource
+    ? "Bảng chấm công tháng — nhân viên thời vụ"
+    : "Bảng chấm công tháng";
 
   const timesheetZoom = TIMESHEET_ZOOM_LEVELS[timesheetZoomIdx];
 
@@ -889,16 +876,12 @@ export default function PayrollMonthlyTimesheetModal({
     monthKeys: monthRange.keys,
     attendanceRootPath,
     tlPage,
-    emptyMessageKey: isKoreanTimesheetSource
-      ? "koreanMonthlyTimesheetEmpty"
-      : isSeasonalTimesheetSource
-        ? "seasonalMonthlyTimesheetEmpty"
-        : "monthlyTimesheetEmpty",
-    emptyMessageDefault: isKoreanTimesheetSource
-      ? "Không có dữ liệu điểm danh Korean Timesheet trong tháng này."
-      : isSeasonalTimesheetSource
-        ? "Không có dữ liệu điểm danh thời vụ trong tháng này."
-        : "Không có dữ liệu điểm danh nào trong tháng này.",
+    emptyMessageKey: isSeasonalTimesheetSource
+      ? "seasonalMonthlyTimesheetEmpty"
+      : "monthlyTimesheetEmpty",
+    emptyMessageDefault: isSeasonalTimesheetSource
+      ? "Không có dữ liệu điểm danh thời vụ trong tháng này."
+      : "Không có dữ liệu điểm danh nào trong tháng này.",
   });
 
   useEffect(() => {
@@ -974,16 +957,12 @@ export default function PayrollMonthlyTimesheetModal({
     error &&
       error !==
         tlPage(
-          isKoreanTimesheetSource
-            ? "koreanMonthlyTimesheetEmpty"
-            : isSeasonalTimesheetSource
-              ? "seasonalMonthlyTimesheetEmpty"
-              : "monthlyTimesheetEmpty",
-          isKoreanTimesheetSource
-            ? "Không có dữ liệu điểm danh Korean Timesheet trong tháng này."
-            : isSeasonalTimesheetSource
-              ? "Không có dữ liệu điểm danh thời vụ trong tháng này."
-              : "Không có dữ liệu điểm danh nào trong tháng này.",
+          isSeasonalTimesheetSource
+            ? "seasonalMonthlyTimesheetEmpty"
+            : "monthlyTimesheetEmpty",
+          isSeasonalTimesheetSource
+            ? "Không có dữ liệu điểm danh thời vụ trong tháng này."
+            : "Không có dữ liệu điểm danh nào trong tháng này.",
         )
       ? error
       : "",
@@ -1522,7 +1501,6 @@ export default function PayrollMonthlyTimesheetModal({
           repById,
           summaryById: exportSummaryById,
           detailHeaders: detailHeadersByGroup,
-          koreanTimesheetRules: isKoreanTimesheetSource,
           includeAnnualLeaveCols,
           annualLeaveColsByRowId: exportAnnualLeaveColsByRowId,
         });
@@ -1562,7 +1540,6 @@ export default function PayrollMonthlyTimesheetModal({
       summaryRepById,
       summaryCacheRef,
       tlPage,
-      isKoreanTimesheetSource,
       includeAnnualLeaveCols,
       timesheetYear,
       timesheetMonthIndex,
@@ -1615,7 +1592,7 @@ export default function PayrollMonthlyTimesheetModal({
             maxHeight: "calc(100vh - 1rem)",
           }}
         >
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2 dark:border-slate-700">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-indigo-600 px-3 py-2 dark:border-slate-700">
             <div className="min-w-0">
               <h2
                 id="payroll-monthly-timesheet-title"
@@ -1681,7 +1658,7 @@ export default function PayrollMonthlyTimesheetModal({
                 </button>
               </div>
             ) : null}
-            <div className="pm-ts-toolbar mb-2 flex flex-wrap items-center justify-end gap-2 rounded-lg border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-sky-50 px-2 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/70">
+            <div className="pm-ts-toolbar mb-2 flex flex-wrap items-center justify-end gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/70">
               <div className="mr-auto flex shrink-0 flex-wrap items-center gap-2">
                 <AttendanceOffHolidayDaysControl
                   user={user}
@@ -2096,7 +2073,7 @@ export default function PayrollMonthlyTimesheetModal({
                                 userDepartments={userDepartments}
                                 openDayCellEditor={openDayCellEditor}
                                 tlPage={tlPage}
-                                fmtHours={monthlyDetailFmtHours}
+                                fmtHours={null}
                                 onRetryDay={patchDay}
                                 includeAnnualLeaveCols={includeAnnualLeaveCols}
                                 annualLeaveCols={
@@ -2139,7 +2116,7 @@ export default function PayrollMonthlyTimesheetModal({
                             userDepartments={userDepartments}
                             openDayCellEditor={openDayCellEditor}
                             tlPage={tlPage}
-                            fmtHours={monthlyDetailFmtHours}
+                            fmtHours={null}
                             onRetryDay={patchDay}
                             includeAnnualLeaveCols={includeAnnualLeaveCols}
                             annualLeaveCols={

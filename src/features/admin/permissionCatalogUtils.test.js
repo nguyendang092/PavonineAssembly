@@ -12,7 +12,7 @@ import {
 describe("permissionCatalogUtils", () => {
   it("inferPermissionRoleLevel detects system-wide access", () => {
     const row = PERMISSION_CATALOG.find(
-      (r) => r.id === PERMISSION_IDS.ATTENDANCE_DASHBOARD,
+      (r) => r.id === PERMISSION_IDS.ATTENDANCE_DAILY_REPORT,
     );
     expect(inferPermissionRoleLevel(row)).toBe(PERMISSION_ROLE_LEVELS.SYSTEM);
   });

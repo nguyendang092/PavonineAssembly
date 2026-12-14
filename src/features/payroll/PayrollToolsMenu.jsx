@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { FiSliders } from "react-icons/fi";
 import { createPortal } from "react-dom";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
 import { useCloseDropdownOnScroll } from "@/features/attendance/useCloseDropdownOnScroll";
@@ -176,9 +177,9 @@ function PayrollToolsMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-8 w-full max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#1a73e8] px-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1557b0] sm:w-auto sm:text-sm"
+        className="inline-flex h-8 w-full max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-md bg-brand-600 px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-brand-700 sm:w-auto sm:text-sm"
       >
-        <span aria-hidden>🛠</span>
+        <FiSliders aria-hidden className="h-3.5 w-3.5" />
         {t("attendanceList.toolsMenu", { defaultValue: "Công cụ" })}
         {activeFilterCount > 0 ? (
           <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-white/25 px-1 text-[10px] font-extrabold leading-none text-white">

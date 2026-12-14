@@ -181,7 +181,7 @@ function AttendanceComboChartModal({
       style={{ zIndex: "var(--z-modal-backdrop, 1200)" }}
     >
       <div className="dashboard-chart-panel relative flex h-[94vh] w-[min(100vw,1700px)] max-w-none flex-col overflow-hidden rounded-2xl border border-slate-300/90 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
-        <div className="border-b border-slate-300/80 bg-gradient-to-b from-slate-200/95 to-slate-100 px-4 pb-3 pt-5 sm:pt-4 dark:border-slate-800 dark:from-slate-950 dark:to-slate-950">
+        <div className="border-b border-slate-300/80 bg-slate-200/95 px-4 pb-3 pt-5 sm:pt-4 dark:border-slate-800 dark:bg-slate-950 ">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-400">

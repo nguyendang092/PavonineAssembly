@@ -9,6 +9,21 @@ import {
 const firebaseValueCache = new Map();
 
 /**
+ * Giới hạn số snapshot giữ lại: mỗi ngày điểm danh là một snapshot lớn, duyệt
+ * nhiều ngày liên tiếp trước đây làm bộ nhớ tăng mãi. Bỏ path cũ nhất (LRU).
+ */
+const FIREBASE_VALUE_CACHE_MAX = 24;
+
+function rememberFirebaseValue(path, value) {
+  firebaseValueCache.delete(path);
+  firebaseValueCache.set(path, value);
+  if (firebaseValueCache.size > FIREBASE_VALUE_CACHE_MAX) {
+    const oldest = firebaseValueCache.keys().next().value;
+    firebaseValueCache.delete(oldest);
+  }
+}
+
+/**
  * Realtime listener Firebase RTDB — tự cleanup + stale-check khi path đổi.
  *
  * @param {string|null|undefined} path
@@ -52,7 +67,7 @@ export function useFirebaseValue(path, options = {}) {
       (snapshot) => {
         if (isFirebaseGenerationStale(myGeneration, generationRef)) return;
         const value = snapshot.val();
-        firebaseValueCache.set(path, value);
+        rememberFirebaseValue(path, value);
         setData(value);
         setLoading(false);
       },

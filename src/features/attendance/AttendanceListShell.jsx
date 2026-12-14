@@ -5,8 +5,6 @@ import SidebarNavLink from "./SidebarNavLink";
 import ProductionRouteFallback from "@/features/production/ProductionRouteFallback";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useUserIdentity, useUserPermissions } from "@/contexts/UserContext";
-import { canViewKoreanTimesheet } from "@/config/featurePermissions";
 import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
 import {
   annualLeavePathForDateKey,
@@ -54,27 +52,12 @@ const ICONS = {
       <path d="M8 14h2M14 14h2M8 17h6" />
     </svg>
   ),
-  koreanTimesheet: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <rect x="3" y="4" width="18" height="17" rx="2" />
-      <path d="M3 9h18M8 2v4M16 2v4" />
-      <path d="M7 13h3M14 13h3M7 17h10" />
-    </svg>
-  ),
   seasonal: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
       <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
       <circle cx="3" cy="6" r="1" fill="currentColor" stroke="none" />
       <circle cx="3" cy="12" r="1" fill="currentColor" stroke="none" />
       <circle cx="3" cy="18" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  dashboard: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <rect x="3" y="3" width="8" height="8" rx="1.5" />
-      <rect x="13" y="3" width="8" height="5" rx="1.5" />
-      <rect x="13" y="10" width="8" height="11" rx="1.5" />
-      <rect x="3" y="13" width="8" height="8" rx="1.5" />
     </svg>
   ),
 };
@@ -87,9 +70,6 @@ function AttendanceListShell({
 }) {
   const { pathname } = useLocation();
   const { t, i18n } = useTranslation();
-  const { user } = useUserIdentity();
-  const { userRole } = useUserPermissions();
-  const canAccessKoreanTimesheet = canViewKoreanTimesheet(user, userRole);
   const {
     navRef,
     forceCollapsed,
@@ -119,24 +99,12 @@ function AttendanceListShell({
     pathname === "/seasonal-staff-attendance" ||
     pathname.startsWith("/seasonal-staff-attendance");
 
-  const isKoreanTimesheetActive =
-    pathname === "/korean-timesheet" ||
-    pathname.startsWith("/korean-timesheet");
-
   const isWorkHoursActive =
     pathname === "/attendance-salary" ||
     pathname.startsWith("/attendance-salary");
 
-  const isSeasonalWorkHoursActive =
-    pathname === "/seasonal-staff-salary" ||
-    pathname.startsWith("/seasonal-staff-salary");
-
   const isAnnualLeaveActive =
     pathname === "/annual-leave" || pathname.startsWith("/annual-leave");
-
-  const isDashboardActive =
-    pathname === "/attendance-dashboard" ||
-    pathname.startsWith("/attendance-dashboard");
 
   const itemClass = (active, tone) =>
     `attendance-with-sidebar__item attendance-with-sidebar__item--${tone}${
@@ -235,20 +203,6 @@ function AttendanceListShell({
           </SidebarNavLink>
 
           <SidebarNavLink
-            to={`/seasonal-staff-salary?date=${encodeURIComponent(dateKey)}`}
-            className={itemClass(isSeasonalWorkHoursActive, "teal")}
-          >
-            <SidebarItemContent
-              tone="teal"
-              icon={ICONS.workHours}
-              label={t(
-                "attendanceList.sidebarSeasonalWorkHours",
-                "Giờ công thời vụ",
-              )}
-            />
-          </SidebarNavLink>
-
-          <SidebarNavLink
             to={annualLeavePathForDateKey(dateKey)}
             className={itemClass(isAnnualLeaveActive, "amber")}
           >
@@ -258,51 +212,6 @@ function AttendanceListShell({
               label={t("attendanceList.sidebarAnnualLeave", "Phép năm")}
             />
           </SidebarNavLink>
-
-          <SidebarNavLink
-            to={`/attendance-dashboard?date=${encodeURIComponent(dateKey)}`}
-            className={itemClass(isDashboardActive, "indigo")}
-          >
-            <SidebarItemContent
-              tone="indigo"
-              icon={ICONS.dashboard}
-              label={t("attendanceList.sidebarDashboard", "Dashboard")}
-            />
-          </SidebarNavLink>
-
-          {canAccessKoreanTimesheet ? (
-            <SidebarNavLink
-              to={`/korean-timesheet?date=${encodeURIComponent(dateKey)}`}
-              className={itemClass(isKoreanTimesheetActive, "sky")}
-            >
-              <SidebarItemContent
-                tone="sky"
-                icon={ICONS.koreanTimesheet}
-                label={t(
-                  "attendanceList.sidebarKoreanTimesheet",
-                  "Korean Timesheet",
-                )}
-              />
-            </SidebarNavLink>
-          ) : (
-            <span
-              className={`${itemClass(false, "sky")} attendance-with-sidebar__item--disabled`}
-              aria-disabled="true"
-              title={t(
-                "attendanceList.sidebarKoreanTimesheetDisabled",
-                "Chỉ Admin hoặc HR mới truy cập được",
-              )}
-            >
-              <SidebarItemContent
-                tone="sky"
-                icon={ICONS.koreanTimesheet}
-                label={t(
-                  "attendanceList.sidebarKoreanTimesheet",
-                  "Korean Timesheet",
-                )}
-              />
-            </span>
-          )}
 
         </nav>
 

@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo } from "react";
+import { FiSliders } from "react-icons/fi";
 import { createPortal } from "react-dom";
 import { isAdminAccess } from "@/config/authRoles";
 import ExportExcelButton from "@/components/ui/ExportExcelButton";
@@ -103,16 +104,7 @@ function AttendanceListFilterMenus({
   handleDeleteAllData,
   handlePrintOvertimeList,
   handlePrintAttendanceList,
-  showKoreanMonthlyTimesheet = false,
-  onOpenMonthlyTimesheet = null,
-  onKoreanExportOneDay = null,
-  onKoreanExportRange = null,
-  tlPayrollPage = null,
 }) {
-  const tlPay =
-    tlPayrollPage ||
-    ((key, defaultValue, options = {}) =>
-      t(`payrollSalary.${key}`, { defaultValue, ...options }));
   const hasAdvancedFilters =
     loaiPhepFilter.length > 0 ||
     departmentListFilter.length > 0 ||
@@ -203,13 +195,13 @@ function AttendanceListFilterMenus({
           ref={filterDropdownAnchorRef}
           type="button"
           onClick={() => setFilterMenuDropdownOpen(!filterMenuDropdownOpen)}
-          className={`inline-flex h-8 w-full max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-bold shadow transition sm:w-auto sm:text-sm ${
+          className={`inline-flex h-8 w-full max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-md px-2.5 text-xs font-medium shadow-sm transition-colors sm:w-auto sm:text-sm ${
             hasAnyFilters
-              ? "bg-[#1557b0] text-white ring-2 ring-white/30 hover:bg-[#1248a0]"
-              : "bg-[#1a73e8] text-white hover:bg-[#1557b0]"
+              ? "bg-brand-700 text-white hover:bg-brand-800"
+              : "bg-brand-600 text-white hover:bg-brand-700"
           }`}
         >
-          🛠 {tl("toolsMenu", "Công cụ")}
+          <FiSliders aria-hidden className="h-3.5 w-3.5" /> {tl("toolsMenu", "Công cụ")}
           {hasAnyFilters ? (
             <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white/25 px-1 text-[10px]">
               ✓
@@ -293,71 +285,6 @@ function AttendanceListFilterMenus({
                   }}
                 />
 
-                {onOpenMonthlyTimesheet ? (
-                  <>
-                    <ToolsMenuSection
-                      label={tl("toolsSectionMonthlyTimesheet", "Xem giờ công")}
-                    />
-                    <ToolsMenuItem
-                      icon="▦"
-                      title={t("payrollSalary.monthlyTimesheetButton", {
-                        defaultValue: "Xem giờ công",
-                      })}
-                      hint={t(
-                        showKoreanMonthlyTimesheet
-                          ? "payrollSalary.koreanMonthlyTimesheetButtonHint"
-                          : "payrollSalary.monthlyTimesheetButtonHint",
-                        {
-                          defaultValue: t(
-                            "payrollSalary.monthlyTimesheetButtonHint",
-                            {
-                              defaultValue: "Bảng chấm công tháng.",
-                            },
-                          ),
-                        },
-                      )}
-                      onClick={() => {
-                        onOpenMonthlyTimesheet();
-                        closeToolsMenu();
-                      }}
-                    />
-                    {onKoreanExportOneDay && onKoreanExportRange ? (
-                      <>
-                        <ToolsMenuSection
-                          label={tlPay("toolsSectionExport", "Xuất Excel")}
-                        />
-                        <ToolsMenuItem
-                          icon="⬇"
-                          title={tlPay(
-                            "exportExcelOneDay",
-                            "Một ngày (ngày đang chọn)",
-                          )}
-                          hint={tlPay(
-                            "exportExcelHint",
-                            "Xuất toàn bộ nhân viên trong ngày (theo dữ liệu điểm danh), đủ các cột giờ như trên bảng.",
-                          )}
-                          onClick={() => {
-                            onKoreanExportOneDay();
-                            closeToolsMenu();
-                          }}
-                        />
-                        <ToolsMenuItem
-                          icon="⬇"
-                          title={tlPay("exportExcelRange", "Nhiều ngày")}
-                          hint={tlPay(
-                            "exportExcelRangeHint",
-                            "Xuất Excel nhiều ngày: chọn từ ngày và đến ngày (mặc định hôm nay).",
-                          )}
-                          onClick={() => {
-                            onKoreanExportRange();
-                            closeToolsMenu();
-                          }}
-                        />
-                      </>
-                    ) : null}
-                  </>
-                ) : null}
-
                 {user ? (
                   <>
                     <ToolsMenuSection
@@ -408,32 +335,28 @@ function AttendanceListFilterMenus({
                       />
                     ) : null}
 
-                    {!showKoreanMonthlyTimesheet ? (
-                      <>
-                        <ToolsMenuItem
-                          icon="📥"
-                          title={t("attendanceList.export", {
-                            defaultValue: "Xuất Excel",
-                          })}
-                          onClick={() => {
-                            const exportButton = document.querySelector(
-                              '[title="Xuất Excel"]',
-                            );
-                            if (exportButton) exportButton.click();
-                            closeToolsMenu();
-                          }}
-                        />
+                    <ToolsMenuItem
+                      icon="📥"
+                      title={t("attendanceList.export", {
+                        defaultValue: "Xuất Excel",
+                      })}
+                      onClick={() => {
+                        const exportButton = document.querySelector(
+                          '[title="Xuất Excel"]',
+                        );
+                        if (exportButton) exportButton.click();
+                        closeToolsMenu();
+                      }}
+                    />
 
-                        <ToolsMenuItem
-                          icon="📅"
-                          title={tl("exportExcelDateRange")}
-                          onClick={() => {
-                            setShowExportRangeModal(true);
-                            closeToolsMenu();
-                          }}
-                        />
-                      </>
-                    ) : null}
+                    <ToolsMenuItem
+                      icon="📅"
+                      title={tl("exportExcelDateRange")}
+                      onClick={() => {
+                        setShowExportRangeModal(true);
+                        closeToolsMenu();
+                      }}
+                    />
 
                     {showRowModalActions ? (
                       <ToolsMenuItem
@@ -516,7 +439,7 @@ function AttendanceListFilterMenus({
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Header */}
-                <div className="shrink-0 border-b border-blue-100/80 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 px-4 py-2.5 relative overflow-hidden">
+                <div className="shrink-0 border-b border-blue-100/80 bg-blue-500 px-4 py-2.5 relative overflow-hidden">
                   <div className="absolute inset-0 bg-white opacity-10"></div>
                   <div className="relative z-10">
                     <h3
@@ -564,7 +487,7 @@ function AttendanceListFilterMenus({
                           leaveType: !prev.leaveType,
                         }));
                       }}
-                      className="w-full flex items-center justify-between px-4 py-3 bg-gradient-to-r from-green-50 to-teal-50 hover:from-green-100 hover:to-teal-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-green-200"
+                      className="w-full flex items-center justify-between px-4 py-3 bg-green-50 hover:bg-green-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-green-200"
                     >
                       <span className="flex items-center gap-2">
                         <span className="text-green-500 text-base">📋</span>
@@ -575,7 +498,7 @@ function AttendanceListFilterMenus({
                       </span>
                     </button>
                     {expandedSections.leaveType && (
-                      <div className="border-2 border-green-100 rounded-lg mt-2 bg-gradient-to-b from-white to-green-50/30 shadow-inner">
+                      <div className="border-2 border-green-100 rounded-lg mt-2 bg-white shadow-inner">
                         <div className="max-h-80 overflow-y-auto">
                           <label className="flex items-center px-3 py-2 hover:bg-green-50 cursor-pointer text-sm border-b-2 border-green-200 bg-green-50/50 font-semibold">
                             <input
@@ -671,7 +594,7 @@ function AttendanceListFilterMenus({
                           joinDate: !prev.joinDate,
                         }));
                       }}
-                      className="w-full flex items-center justify-between px-4 py-3 bg-gradient-to-r from-indigo-50 to-blue-50 hover:from-indigo-100 hover:to-blue-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-indigo-200"
+                      className="w-full flex items-center justify-between px-4 py-3 bg-indigo-50 hover:bg-indigo-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-indigo-200"
                     >
                       <span className="flex items-center gap-2">
                         <span className="text-indigo-500 text-base">📅</span>
@@ -683,7 +606,7 @@ function AttendanceListFilterMenus({
                     </button>
 
                     {expandedSections.joinDate && (
-                      <div className="border-2 border-indigo-200 rounded-xl mt-2 bg-gradient-to-b from-indigo-50/70 via-white to-sky-50/60 shadow-inner ring-1 ring-indigo-100/80">
+                      <div className="border-2 border-indigo-200 rounded-xl mt-2 bg-indigo-50/70 shadow-inner ring-1 ring-indigo-100/80">
                         <div className="px-3 pt-2 pb-1">
                           <p className="text-[11px] font-medium text-indigo-700/90">
                             {tl(
@@ -748,7 +671,7 @@ function AttendanceListFilterMenus({
                 </div>
 
                 {/* Footer — luôn một hàng (tránh sm:flex + w-full làm nút chồng dọc) */}
-                <div className="shrink-0 flex flex-row flex-nowrap items-stretch gap-2 border-t-2 border-gray-100 bg-gradient-to-r from-gray-50 to-blue-50 p-3 sm:gap-3 sm:p-5">
+                <div className="shrink-0 flex flex-row flex-nowrap items-stretch gap-2 border-t-2 border-gray-100 bg-gray-50 p-3 sm:gap-3 sm:p-5">
                   <button
                     type="button"
                     onClick={clearAllFilters}
@@ -759,14 +682,14 @@ function AttendanceListFilterMenus({
                   <button
                     type="button"
                     onClick={handleCancelAdvancedFilter}
-                    className="min-w-0 flex-1 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-white shadow-md transition-all duration-200 hover:shadow-lg sm:px-3 sm:py-2.5 sm:text-sm rounded-lg bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700"
+                    className="min-w-0 flex-1 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-white shadow-md transition-all duration-200 hover:shadow-lg sm:px-3 sm:py-2.5 sm:text-sm rounded-lg bg-gray-500 hover:bg-gray-600 "
                   >
                     ✖️ {t("attendanceList.cancel", { defaultValue: "Hủy" })}
                   </button>
                   <button
                     type="button"
                     onClick={handleSaveAdvancedFilter}
-                    className="min-w-0 flex-1 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-white shadow-md transition-all duration-200 hover:shadow-lg sm:px-3 sm:py-2.5 sm:text-sm rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                    className="min-w-0 flex-1 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-white shadow-md transition-all duration-200 hover:shadow-lg sm:px-3 sm:py-2.5 sm:text-sm rounded-lg bg-blue-500 hover:bg-blue-600 "
                   >
                     ✓ {tl("saveFilters", "Lưu")}
                   </button>

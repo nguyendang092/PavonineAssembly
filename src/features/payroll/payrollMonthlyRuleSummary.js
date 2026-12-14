@@ -1,4 +1,3 @@
-import { formatPayrollHoursForDisplayHundredths } from "@/features/attendance/attendanceWorkingHours";
 import {
   formatCoeffHoursForDisplay,
   getPayrollMonthlyCoeffHoursMap,
@@ -39,13 +38,6 @@ import {
 /** Ô tổng hợp khối THỜI GIAN LÀM VIỆC — ẩn số 0. */
 export function fmtPayrollMonthlySummaryCell(n) {
   return Number.isFinite(n) && n > 0 ? formatCoeffHoursForDisplay(n) : " ";
-}
-
-/** Ô giờ công / TC khối THỜI GIAN LÀM VIỆC & HỢP ĐỒNG — 2 số thập phân (Korean Timesheet). */
-export function fmtPayrollMonthlySummaryHoursCell(n) {
-  return Number.isFinite(n) && n > 0
-    ? formatPayrollHoursForDisplayHundredths(n)
-    : " ";
 }
 
 /** Giờ công chuẩn 1 ngày — dùng quy đổi «Tổng ngày công». */

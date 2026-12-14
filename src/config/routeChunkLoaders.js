@@ -18,15 +18,10 @@ export const ROUTE_CHUNK_LOADERS = {
   "/inventory-audit": () => import("@/features/dashboard/inventoryAudit"),
   "/mc-defect-report": () => import("@/features/dashboard/mcDefectReport"),
   "/attendance-list": () => import("@/features/attendance/AttendanceList"),
-  "/korean-timesheet": () => import("@/features/attendance/KoreanTimesheetPage"),
   "/seasonal-staff-attendance": () =>
     import("@/features/attendance/SeasonalStaffAttendance"),
   "/attendance-salary": () => import("@/features/payroll/PayrollSalaryCalculator"),
-  "/seasonal-staff-salary": () =>
-    import("@/features/payroll/SeasonalPayrollSalaryPage"),
   "/annual-leave": () => import("@/features/leave/AnnualLeaveManager"),
-  "/attendance-dashboard": () =>
-    import("@/features/attendance/AttendanceDashboardPage"),
   "/attendance-daily-report": () =>
     import("@/features/attendance/AttendanceDailyReportPage"),
   "/user-department": () => import("@/features/employee/UserDepartmentManager"),

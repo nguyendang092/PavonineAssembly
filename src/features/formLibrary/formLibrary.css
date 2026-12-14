@@ -20,7 +20,7 @@
   padding: 0.85rem 0.9rem 1.4rem;
   background: var(--fl-bg);
   color: var(--fl-text);
-  font-family: "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .dark .form-library-page {

@@ -64,7 +64,6 @@ Bảng trigger → hàm → phạm vi:
 Skip sync phép (chỉ ghi attendance):
 
   attendanceRootPath = seasonalAttendance   (điểm danh thời vụ)
-  attendanceRootPath = koreanAttendance     (điểm danh Hàn)
 
 ================================================================================
 1. HAI NHÁNH DỮ LIỆU FIREBASE LIÊN QUAN
@@ -80,7 +79,6 @@ Skip sync phép (chỉ ghi attendance):
     /attendance-list              → attendance
     /seasonal-staff-attendance    → seasonalAttendance
     /attendance-salary (giờ công) → attendance (đọc; form sửa qua modal điểm danh)
-    Korean timesheet              → koreanAttendance
 
   Khóa NV chuẩn: emp_{mnv}  (vd. emp_12345)
   Hàm: attendanceFirebaseKeyFromMnv(), annualLeaveEmpFirebaseKey()
@@ -109,7 +107,7 @@ Skip sync phép (chỉ ghi attendance):
 File: src/features/attendance/attendanceSeasonalStt.js
 
   shouldSkipAnnualLeaveForAttendanceRoot(attendanceRootPath)
-    → true nếu root là seasonalAttendance hoặc koreanAttendance
+    → true nếu root là seasonalAttendance
 
   Khi skip:
     • Form điểm danh vẫn ghi attendance bình thường.
@@ -718,7 +716,7 @@ File: src/features/leave/annualLeavePersistQueue.js
                     update annualLeave/{year}/emp_{mnv}
                     touch _meta.updatedAt
 
-  SKIP nhánh phép (seasonalAttendance, koreanAttendance):
+  SKIP nhánh phép (seasonalAttendance):
     Chỉ nhánh trái (attendance) — không xuống annualLeave.
 
 ================================================================================

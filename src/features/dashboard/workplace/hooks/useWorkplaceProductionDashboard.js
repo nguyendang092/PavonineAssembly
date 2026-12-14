@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import * as XLSX from "@e965/xlsx";
+import { loadXLSX } from "@/utils/excelLibs";
+
+/** Nạp khi đọc / xuất file (xem `loadXLSX`). */
+let XLSX;
 import { useTranslation } from "react-i18next";
 import { ref, update, get } from "firebase/database";
 import { db } from "@/services/firebase";
@@ -176,6 +179,7 @@ export function useWorkplaceProductionDashboard(
       setIsReadingTotalFile(true);
       try {
         const data = await file.arrayBuffer();
+        XLSX = await loadXLSX();
         const workbook = XLSX.read(data, { type: "array" });
         const sheetName = workbook.SheetNames?.[0];
         if (!sheetName) {
@@ -282,6 +286,7 @@ export function useWorkplaceProductionDashboard(
       setIsReadingDetailFile(true);
       try {
         const data = await file.arrayBuffer();
+        XLSX = await loadXLSX();
         const workbook = XLSX.read(data, { type: "array" });
         const sheetName = workbook.SheetNames?.[0];
         if (!sheetName) {
@@ -381,190 +386,33 @@ export function useWorkplaceProductionDashboard(
     [chartData, dataMap],
   );
 
+  /**
+   * Dữ liệu biểu đồ combo theo khu vực (Recharts): cột = hàng đạt, đường = NG.
+   * Mỗi khu vực: `{ rows: [{ label, good, ng }], barColor, lineColor, barLabel, lineLabel }`.
+   */
   const areaComboDataByArea = useMemo(() => {
     if (!chartData?.labels?.length || !chartData?.areas?.length) return {};
     const ngLine = resolveWorkplaceNgLineTheme();
-    const barValueDatalabels = {
-      display: false,
-      anchor: "end",
-      align: "bottom",
-      offset: -16,
-      clip: false,
-      color: "#111827",
-      font: {
-        size: 12,
-        weight: "600",
-        family: '"Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif',
-      },
-    };
+    const barLabel = t("workplaceChart.comboBarLabel");
+    const lineLabel = t("workplaceChart.comboLineLabel");
     const out = {};
     chartData.areas.forEach((area) => {
       const dayArr = dataMap[area];
-      const labels = chartData.labels;
-      const normals = labels.map((_, idx) => dayNormalTotal(area, dayArr, idx));
-      const ngs = labels.map((_, idx) => dayNGTotal(area, dayArr, idx));
-      const shortLabels = labels.map(formatDayLabelShort);
       const theme = resolveWorkplaceAreaTheme(area);
       out[area] = {
-        labels: shortLabels,
-        datasets: [
-          {
-            type: "bar",
-            label: t("workplaceChart.comboBarLabel"),
-            data: normals,
-            order: 1,
-            backgroundColor: theme.bar,
-            borderColor: theme.barBorder,
-            borderWidth: 0,
-            borderRadius: 4,
-            borderSkipped: false,
-            maxBarThickness: 28,
-            yAxisID: "y",
-            datalabels: barValueDatalabels,
-          },
-          {
-            type: "line",
-            label: t("workplaceChart.comboLineLabel"),
-            data: ngs,
-            order: 2,
-            borderColor: ngLine.color,
-            backgroundColor: ngLine.fill,
-            tension: 0.35,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-            pointBackgroundColor: ngLine.color,
-            pointBorderColor: "#fff",
-            pointBorderWidth: 2,
-            yAxisID: "y1",
-            borderWidth: 2.5,
-            fill: false,
-            datalabels: {
-              display: false,
-            },
-          },
-        ],
+        rows: chartData.labels.map((label, idx) => ({
+          label: formatDayLabelShort(label),
+          good: dayNormalTotal(area, dayArr, idx),
+          ng: dayNGTotal(area, dayArr, idx),
+        })),
+        barColor: theme.bar,
+        lineColor: ngLine.color,
+        barLabel,
+        lineLabel,
       };
     });
     return out;
   }, [chartData, dataMap, t]);
-
-  const comboChartOptions = useMemo(
-    () => ({
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: { duration: 420, easing: "easeOutCubic" },
-      transitions: {
-        resize: {
-          animation: {
-            duration: 0,
-          },
-        },
-      },
-      interaction: { mode: "index", intersect: false },
-      layout: {
-        padding: { top: 42, right: 4, bottom: 8, left: 2 },
-      },
-      plugins: {
-        legend: {
-          position: "bottom",
-          align: "center",
-          labels: {
-            boxWidth: 8,
-            boxHeight: 8,
-            padding: 6,
-            usePointStyle: true,
-            pointStyle: "rectRounded",
-            font: {
-              size: 10,
-              weight: "500",
-              family: '"Inter", ui-sans-serif, system-ui, sans-serif',
-            },
-            color: "#64748b",
-          },
-          padding: { top: 6, bottom: 0 },
-        },
-        tooltip: {
-          backgroundColor: "rgba(15, 23, 42, 0.92)",
-          titleFont: { size: 11, weight: "600" },
-          bodyFont: { size: 11 },
-          padding: 10,
-          cornerRadius: 8,
-          displayColors: true,
-          callbacks: {
-            label: (ctx) => {
-              const v = ctx.parsed.y;
-              const num = typeof v === "number" ? v : 0;
-              return ` ${ctx.dataset.label}: ${num.toLocaleString()}`;
-            },
-          },
-        },
-        workplaceComboLineOnTop: true,
-        datalabels: {
-          display: (ctx) => {
-            if (ctx.dataset.type === "line") return false;
-            const v = Number(ctx.dataset.data[ctx.dataIndex]);
-            return Number.isFinite(v) && v > 0;
-          },
-          clamp: false,
-          formatter: (value) => {
-            const n = Number(value);
-            return Number.isFinite(n) && n > 0 ? n.toLocaleString() : "";
-          },
-        },
-      },
-      scales: {
-        x: {
-          border: { display: false },
-          grid: { display: false, drawTicks: false },
-          ticks: {
-            maxRotation: 0,
-            minRotation: 0,
-            autoSkip: true,
-            maxTicksLimit: 8,
-            font: {
-              size: 11,
-              weight: "700",
-              family: '"IBM Plex Mono", ui-monospace, monospace',
-            },
-            color: "#0f172a",
-            padding: 14,
-          },
-        },
-        y: {
-          type: "linear",
-          position: "left",
-          title: { display: false },
-          border: { display: false },
-          grid: { display: false },
-          ticks: {
-            font: {
-              size: 9,
-              weight: "500",
-              family: '"IBM Plex Mono", ui-monospace, monospace',
-            },
-            color: "#64748b",
-            padding: 6,
-            maxTicksLimit: 5,
-          },
-          beginAtZero: true,
-          grace: "12%",
-        },
-        y1: {
-          type: "linear",
-          position: "right",
-          title: { display: false },
-          border: { display: false },
-          grid: { display: false, drawOnChartArea: false },
-          ticks: {
-            display: false,
-          },
-          beginAtZero: true,
-          grace: "12%",
-        },
-      },
-    }),
-    [t],
-  );
 
   const chartAreasOrdered = useMemo(() => {
     if (!chartData?.areas?.length) return [];
@@ -628,7 +476,6 @@ export function useWorkplaceProductionDashboard(
     weekMeta,
     areaComboDataByArea,
     areaMetricsByArea,
-    comboChartOptions,
     chartAreasOrdered,
     handleWorkplaceAreaReorder,
     getCurrentWeekNumber,

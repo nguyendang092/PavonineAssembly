@@ -23,7 +23,7 @@
   padding: 0.35rem 0.45rem 0.5rem;
   color: var(--wah-text);
   background: var(--wah-bg);
-  font-family: "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .dark .wah-inv-page {
@@ -1225,7 +1225,7 @@
   width: 100%;
   min-width: 124rem;
   table-layout: fixed;
-  font-family: "Segoe UI", "Noto Sans KR", "Noto Sans", sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
 }
 
@@ -1424,14 +1424,14 @@
 }
 
 .wah-inv-table--compare .wah-inv-td-code {
-  font-family: "Cascadia Mono", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.86rem;
   letter-spacing: -0.02em;
 }
 
 .wah-inv-table--month {
   min-width: 88rem;
-  font-family: "Segoe UI", "Noto Sans KR", "Noto Sans", sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
 }
 
@@ -1519,7 +1519,7 @@
 }
 
 .wah-inv-table--month .wah-inv-td-code {
-  font-family: "Cascadia Mono", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.86rem;
   letter-spacing: -0.02em;
 }
@@ -1611,7 +1611,7 @@
 .wah-inv-qty {
   display: inline-block;
   min-width: 3.25rem;
-  font-family: "Cascadia Mono", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.95rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -1631,7 +1631,7 @@
   justify-content: flex-end;
   gap: 0.32rem;
   width: 100%;
-  font-family: "Cascadia Mono", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1661,7 +1661,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     0 1px 2px rgba(120, 53, 15, 0.35);
   color: #1c1917;
-  font-family: "Segoe UI", "Noto Sans KR", sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 800;
   line-height: 1;
@@ -1928,7 +1928,7 @@
 }
 
 .wah-inv-table .wah-inv-td-code {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
 }
 

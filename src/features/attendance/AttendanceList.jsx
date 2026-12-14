@@ -64,16 +64,6 @@ const AttendanceUnattendedModal = lazy(
 const AttendanceCompareEmployeesModal = lazy(
   () => import("./AttendanceCompareEmployeesModal"),
 );
-const PayrollMonthlyTimesheetModal = lazy(
-  () => import("@/features/payroll/PayrollMonthlyTimesheetModal"),
-);
-const PayrollRangeExcelExportModal = lazy(
-  () => import("@/features/payroll/PayrollRangeExcelExportModal"),
-);
-import { db, get, ref } from "@/services/firebase";
-import {
-  isKoreanAttendanceRoot,
-} from "./attendanceSeasonalStt";
 
 const AttendanceList = memo(function AttendanceList({
   attendanceRootPath = "attendance",
@@ -87,7 +77,7 @@ const AttendanceList = memo(function AttendanceList({
   const urlDateKey = searchParams.get("date");
   const pinnedUrlDateKey =
     urlDateKey && ISO_DATE_KEY_RE.test(urlDateKey) ? urlDateKey : null;
-  const { selectedDate, setSelectedDate, todayKey } =
+  const { selectedDate, setSelectedDate } =
     useSelectedDateWithTodayRollover(pinnedUrlDateKey);
 
   useEffect(() => {
@@ -119,10 +109,6 @@ const AttendanceList = memo(function AttendanceList({
   const { query: debouncedSearchTerm, onDebouncedSearchChange } =
     useDebouncedSearchQuery(searchResetKey);
   const [offDaysModalOpen, setOffDaysModalOpen] = useState(false);
-  const [monthlyTimesheetOpen, setMonthlyTimesheetOpen] = useState(false);
-  const [koreanExportModalOpen, setKoreanExportModalOpen] = useState(false);
-  const [koreanExportModalMode, setKoreanExportModalMode] = useState("range");
-  const [koreanExportBusy, setKoreanExportBusy] = useState(false);
   const { t, i18n } = useTranslation();
   const { user, userDepartments, userRole } = useUser();
   const ui = useAttendanceListUiState(user);
@@ -208,36 +194,6 @@ const AttendanceList = memo(function AttendanceList({
   );
   const location = useLocation();
   const { tl, tlComboStat, displayLocale } = useAttendanceListI18n(t, i18n);
-  const tlPayrollPage = useCallback(
-    (key, defaultValue, options = {}) =>
-      t(`payrollSalary.${key}`, {
-        ...(defaultValue !== undefined ? { defaultValue } : {}),
-        ...options,
-      }),
-    [t],
-  );
-  const tlPayrollTable = useCallback(
-    (key, defaultValue, options = {}) =>
-      t(`salaryCalc.table.${key}`, {
-        defaultValue: t(`attendanceList.${key}`, { defaultValue, ...options }),
-        ...options,
-      }),
-    [t],
-  );
-  const showKoreanMonthlyTimesheet = isKoreanAttendanceRoot(attendanceRootPath);
-
-  const koreanMonthlyDepartmentFilter = useMemo(() => {
-    if (Array.isArray(departmentListFilter)) {
-      return departmentListFilter[0] ?? "";
-    }
-    return String(departmentListFilter ?? "").trim();
-  }, [departmentListFilter]);
-
-  const handleKoreanMonthlyDepartmentFilterChange = useCallback((value) => {
-    const v = String(value ?? "").trim();
-    setDepartmentListFilter(v ? [v] : []);
-  }, [setDepartmentListFilter]);
-
   useEffect(() => {
     if (!Array.isArray(departmentListFilter)) {
       const v = String(departmentListFilter ?? "").trim();
@@ -347,58 +303,6 @@ const AttendanceList = memo(function AttendanceList({
     }
     return Array.from(s).sort((a, b) => Number(a) - Number(b));
   }, [employees, joinDateYearFilter]);
-
-  const handleKoreanPayrollExport = useCallback(
-    async (rangeFrom, rangeTo, selectedDepartments) => {
-      setKoreanExportBusy(true);
-      try {
-        const { executePayrollSalaryExcelExportRange } = await import(
-          "@/features/payroll/payrollSalaryExcelExportRange"
-        );
-        const result = await executePayrollSalaryExcelExportRange({
-          rangeFrom,
-          rangeTo,
-          selectedDepartments,
-          attendanceRootPath,
-          selectedDate,
-          db,
-          ref,
-          get,
-          displayLocale,
-          tlPage: tlPayrollPage,
-          tlTable: tlPayrollTable,
-          normalizeDepartment,
-          sheetTitleBase: tlPayrollPage(
-            "koreanExportSheetTitle",
-            "KOREAN TIMESHEET",
-          ),
-          filenamePrefix: "Korean-timesheet",
-        });
-        setAlert({ show: true, ...result.alert });
-        if (result.ok) setKoreanExportModalOpen(false);
-      } catch (err) {
-        setAlert({
-          show: true,
-          type: "error",
-          message: tlPayrollPage(
-            "exportExcelError",
-            "❌ Xuất Excel thất bại.",
-            { error: err?.message || String(err) },
-          ),
-        });
-      } finally {
-        setKoreanExportBusy(false);
-      }
-    },
-    [
-      attendanceRootPath,
-      selectedDate,
-      displayLocale,
-      tlPayrollPage,
-      tlPayrollTable,
-      normalizeDepartment,
-    ],
-  );
 
   const {
     comboProductionDeptCatalog,
@@ -624,23 +528,6 @@ const AttendanceList = memo(function AttendanceList({
       handleDeleteAllData,
       handlePrintOvertimeList,
       handlePrintAttendanceList,
-      showKoreanMonthlyTimesheet,
-      onOpenMonthlyTimesheet: showKoreanMonthlyTimesheet
-        ? () => setMonthlyTimesheetOpen(true)
-        : null,
-      onKoreanExportOneDay: showKoreanMonthlyTimesheet
-        ? () => {
-            setKoreanExportModalMode("single");
-            setKoreanExportModalOpen(true);
-          }
-        : null,
-      onKoreanExportRange: showKoreanMonthlyTimesheet
-        ? () => {
-            setKoreanExportModalMode("range");
-            setKoreanExportModalOpen(true);
-          }
-        : null,
-      tlPayrollPage,
     }),
     [
       navbarMobileMenuOpen,
@@ -718,8 +605,6 @@ const AttendanceList = memo(function AttendanceList({
       handleDeleteAllData,
       handlePrintOvertimeList,
       handlePrintAttendanceList,
-      showKoreanMonthlyTimesheet,
-      tlPayrollPage,
     ],
   );
 
@@ -1019,100 +904,6 @@ const AttendanceList = memo(function AttendanceList({
           </Suspense>
         ) : null}
 
-        {showKoreanMonthlyTimesheet && monthlyTimesheetOpen ? (
-          <Suspense fallback={null}>
-          <PayrollMonthlyTimesheetModal
-            open
-            onClose={() => setMonthlyTimesheetOpen(false)}
-            anchorDateKey={selectedDate}
-            displayLocale={displayLocale}
-            tlPage={tlPayrollPage}
-            searchTerm={debouncedSearchTerm}
-            departmentFilter={koreanMonthlyDepartmentFilter}
-            payrollDepartmentOptions={departments}
-            onDepartmentFilterChange={handleKoreanMonthlyDepartmentFilterChange}
-            normalizeDepartment={normalizeDepartment}
-            user={user}
-            userRole={userRole}
-            userDepartments={userDepartments}
-            onAlert={setAlert}
-            employees={employees}
-            attendanceRootPath={attendanceRootPath}
-          />
-          </Suspense>
-        ) : null}
-
-        {showKoreanMonthlyTimesheet && koreanExportModalOpen ? (
-          <Suspense fallback={null}>
-          <PayrollRangeExcelExportModal
-            open
-            onDismiss={() => {
-              if (!koreanExportBusy) setKoreanExportModalOpen(false);
-            }}
-            onExport={handleKoreanPayrollExport}
-            todayKey={todayKey}
-            singleDayKey={
-              koreanExportModalMode === "single" ? selectedDate : null
-            }
-            departmentOptions={departments}
-            initialDepartmentFilter={koreanMonthlyDepartmentFilter}
-            exporting={koreanExportBusy}
-            title={tlPayrollPage(
-              koreanExportModalMode === "single"
-                ? "exportSingleDayModalTitle"
-                : "exportRangeModalTitle",
-              koreanExportModalMode === "single"
-                ? "Xuất Excel một ngày"
-                : "Xuất Excel nhiều ngày",
-            )}
-            hint={tlPayrollPage(
-              koreanExportModalMode === "single"
-                ? "exportSingleDayModalHint"
-                : "exportExcelRangeHint",
-              koreanExportModalMode === "single"
-                ? "Xuất bảng giờ công của ngày đang chọn. Có thể lọc theo bộ phận."
-                : "Chọn khoảng ngày và bộ phận cần xuất.",
-            )}
-            dateSectionLabel={tlPayrollPage(
-              "exportDateSectionLabel",
-              "Khoảng ngày",
-            )}
-            fromLabel={tlPayrollPage("exportRangeFrom", "Từ ngày")}
-            toLabel={tlPayrollPage("exportRangeTo", "Đến ngày")}
-            exportLabel={tlPayrollPage("exportRangeSubmit", "Xuất Excel")}
-            cancelLabel={tlPayrollPage("exportRangeCancel", "Hủy")}
-            departmentLabel={tlPayrollPage("exportDepartmentLabel", "Bộ phận")}
-            departmentHint={tlPayrollPage(
-              "exportDepartmentHint",
-              "Không chọn = xuất tất cả bộ phận",
-            )}
-            departmentAllLabel={tlPayrollPage(
-              "exportDepartmentAll",
-              "Tất cả bộ phận",
-            )}
-            departmentSelectedLabel={tlPayrollPage(
-              "exportDepartmentSelected",
-              "Đã chọn {{count}}/{{total}} bộ phận",
-            )}
-            summarySingleLabel={tlPayrollPage(
-              "exportSummarySingle",
-              "Ngày {{date}}",
-            )}
-            summaryRangeLabel={tlPayrollPage(
-              "exportSummaryRange",
-              "{{from}} → {{to}}",
-            )}
-            selectAllDepartmentsLabel={tlPayrollPage(
-              "exportDepartmentSelectAll",
-              "Chọn tất cả",
-            )}
-            clearDepartmentsLabel={tlPayrollPage(
-              "exportDepartmentClear",
-              "Bỏ chọn",
-            )}
-          />
-          </Suspense>
-        ) : null}
 
         <div className="hr-page-body">
         <AttendanceListSearchBranchContext.Provider value={searchBranchValue}>

@@ -16,62 +16,49 @@
     --nav-duration-fast: 0.18s;
     --nav-duration-drawer: 0.32s;
 
-    --nav-blur: blur(14px) saturate(1.25);
+    --nav-blur: none;
 
-    --nav-shadow-bar:
-        0 1px 0 rgba(255, 255, 255, 0.1) inset,
-        0 10px 40px -16px rgba(0, 0, 0, 0.25),
-        0 0 0 1px rgba(79, 70, 229, 0.2);
-    --nav-shadow-dropdown:
-        0 0 0 1px rgba(79, 70, 229, 0.15),
-        0 6px 12px -4px rgba(0, 0, 0, 0.2),
-        0 28px 48px -20px rgba(0, 0, 0, 0.25);
-    --nav-shadow-glow: 0 0 20px rgba(79, 70, 229, 0.5);
+    /* Đổ bóng nhẹ, không viền màu / phát sáng */
+    --nav-shadow-bar: 0 1px 0 var(--app-border);
+    --nav-shadow-dropdown: var(--shadow-lg);
+    --nav-shadow-glow: none;
 
-    --nav-radius-sm: 12px;
-    --nav-radius-md: 16px;
+    --nav-radius-sm: var(--radius-sm);
+    --nav-radius-md: var(--radius-md);
     --nav-radius-full: 9999px;
 
-    --nav-primary: #4f46e5;
-    --nav-primary-light: #818cf8;
-    --nav-primary-dark: #3730a3;
-    --nav-accent: #06b6d4;
-    --nav-accent-light: #22d3ee;
-    --nav-success: #10b981;
-    --nav-warning: #f59e0b;
-    --nav-danger: #ef4444;
-    --nav-purple: #a855f7;
-    --nav-pink: #ec4899;
-    --nav-indigo: #6366f1;
+    --nav-primary: var(--brand-600);
+    --nav-primary-light: var(--brand-500);
+    --nav-primary-dark: var(--brand-700);
+    --nav-accent: var(--brand-600);
+    --nav-accent-light: var(--brand-500);
+    --nav-success: var(--success-600);
+    --nav-warning: var(--warning-600);
+    --nav-danger: var(--danger-600);
+    --nav-purple: var(--brand-600);
+    --nav-pink: var(--brand-600);
+    --nav-indigo: var(--brand-600);
 
-    --nav-top-fg: #1e293b;
-    --nav-top-fg-hover: #0f172a;
-    --nav-pill-announce-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
-    --nav-pill-reports-bg: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(6, 182, 212, 0.1));
+    --nav-top-fg: var(--ink-700);
+    --nav-top-fg-hover: var(--ink-900);
+    --nav-pill-announce-bg: var(--app-primary-soft);
+    --nav-pill-reports-bg: var(--app-primary-soft);
 
     --nav-glass-light: #ffffff;
-    --nav-glass-dark: linear-gradient(135deg, rgba(2, 6, 23, 0.96), rgba(15, 23, 42, 0.94));
-    --nav-glass-border: rgba(79, 70, 229, 0.18);
-    --nav-glass-border-glow: rgba(129, 140, 248, 0.5);
+    --nav-glass-dark: var(--app-surface);
+    --nav-glass-border: var(--app-border);
+    --nav-glass-border-glow: var(--app-border-strong);
 
-    --nav-accent-gradient: linear-gradient(135deg, #4f46e5, #06b6d4);
-    --nav-accent-gradient-hover: linear-gradient(135deg, #6366f1, #22d3ee);
+    --nav-accent-gradient: var(--brand-600);
+    --nav-accent-gradient-hover: var(--brand-700);
 }
 
 html.dark {
-    --nav-top-fg: #e2e8f0;
+    --nav-top-fg: #cbd5e1;
     --nav-top-fg-hover: #ffffff;
-    --nav-pill-announce-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
-    --nav-pill-reports-bg: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(6, 182, 212, 0.1));
-    --nav-shadow-bar:
-        0 1px 0 rgba(255, 255, 255, 0.05) inset,
-        0 12px 40px -12px rgba(0, 0, 0, 0.5),
-        0 0 0 1px rgba(79, 70, 229, 0.15);
-    --nav-shadow-dropdown:
-        0 0 0 1px rgba(79, 70, 229, 0.2),
-        0 8px 20px -8px rgba(0, 0, 0, 0.5),
-        0 32px 56px -24px rgba(0, 0, 0, 0.6);
-    --nav-glass-dark: linear-gradient(135deg, rgba(2, 6, 23, 0.98), rgba(15, 23, 42, 0.96));
+    --nav-shadow-bar: 0 1px 0 var(--app-border);
+    --nav-shadow-dropdown: var(--shadow-lg);
+    --nav-glass-dark: var(--app-surface);
 }
 
 @media (prefers-reduced-motion: reduce) {

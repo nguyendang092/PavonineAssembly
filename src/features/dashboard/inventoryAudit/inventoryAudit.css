@@ -31,7 +31,7 @@
   padding: 0;
   color: var(--ia-ink);
   background: var(--ia-paper);
-  font-family: "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .inv-audit-ws-sidebar {

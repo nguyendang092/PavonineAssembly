@@ -66,7 +66,7 @@ Trường quan trọng trên emp_{mnv}:
 Quy tắc thời gian (năm 2026):
   - Tháng 1–5/2026 : dữ liệu Excel / hiển thị thử — KHÔNG trừ PN từ điểm danh
   - Từ tháng 6/2026: trừ PN từ điểm danh (loại phép PN, ½PN)
-  - NV seasonal / Korean attendance: bỏ qua sync phép năm
+  - NV seasonal: bỏ qua sync phép năm
 
 File định nghĩa: src/features/leave/annualLeaveFields.js
 
