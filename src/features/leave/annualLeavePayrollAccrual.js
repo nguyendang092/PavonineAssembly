@@ -174,6 +174,44 @@ export function mergeAttendanceRootsForPayrollAccrual(
   return { ...scopedRoot, ...accrualMonthRoot };
 }
 
+/**
+ * Chunk ngày theo từng snapshot điểm danh — mỗi ngày chỉ parse MỘT lần cho mọi
+ * nhân viên (trước đây parse lại toàn bộ ngày cho từng NV → O(NV × ngày × NV)).
+ * Khóa WeakMap = object snapshot: snapshot mới (tải lại) tự có cache mới.
+ * @type {WeakMap<object, Map<string, object | null>>}
+ */
+const dayChunkCacheBySnapshot = new WeakMap();
+
+function getSnapshotDayChunk(attendanceRoot, attendanceRootPath, dateKey) {
+  let byDate = dayChunkCacheBySnapshot.get(attendanceRoot);
+  if (!byDate) {
+    byDate = new Map();
+    dayChunkCacheBySnapshot.set(attendanceRoot, byDate);
+  }
+  const cacheKey = `${attendanceRootPath}\0${dateKey}`;
+  if (byDate.has(cacheKey)) return byDate.get(cacheKey);
+
+  const raw = attendanceRoot[dateKey];
+  const chunk = raw
+    ? buildPayrollMonthDayChunkFromRaw(raw, dateKey, { attendanceRootPath }) ??
+      null
+    : null;
+  byDate.set(cacheKey, chunk);
+  return chunk;
+}
+
+/** Index `emp_{mnv}` của một snapshot năm — dùng chung cho mọi NV trong lượt tính. */
+const indexedYearBySnapshot = new WeakMap();
+
+function indexYearDataOnce(yearData) {
+  let indexed = indexedYearBySnapshot.get(yearData);
+  if (!indexed) {
+    indexed = indexAnnualLeaveYearByEmpKey(yearData);
+    indexedYearBySnapshot.set(yearData, indexed);
+  }
+  return indexed;
+}
+
 function buildDayChunkMapForYearMonths(
   attendanceRoot,
   attendanceRootPath,
@@ -190,11 +228,11 @@ function buildDayChunkMapForYearMonths(
 
   for (const yearMonth of yearMonths) {
     for (const dateKey of listCalendarDateKeysForYearMonth(yearMonth)) {
-      const raw = attendanceRoot[dateKey];
-      if (!raw) continue;
-      const chunk = buildPayrollMonthDayChunkFromRaw(raw, dateKey, {
+      const chunk = getSnapshotDayChunk(
+        attendanceRoot,
         attendanceRootPath,
-      });
+        dateKey,
+      );
       if (chunk) map.set(dateKey, chunk);
     }
   }
@@ -254,7 +292,7 @@ export function buildAnnualLeaveMonthWorkSummaryForEmpKey(
 ) {
   if (!attendanceRoot || !yearData || !empKey) return null;
 
-  const indexed = indexAnnualLeaveYearByEmpKey(yearData);
+  const indexed = indexYearDataOnce(yearData);
   const row = indexed[empKey];
   if (!row?.raw) return null;
 
@@ -317,7 +355,7 @@ export function buildAnnualLeaveMonthWorkSummaryByEmpKey(
   const y = Number(year);
   if (!Number.isFinite(y)) return map;
 
-  const indexed = indexAnnualLeaveYearByEmpKey(yearData);
+  const indexed = indexYearDataOnce(yearData);
   const scopedIndexed = scopeEmpKeySet
     ? Object.fromEntries(
         Object.entries(indexed).filter(([empKey]) =>

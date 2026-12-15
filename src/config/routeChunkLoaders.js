@@ -7,15 +7,12 @@ export const ROUTE_CHUNK_LOADERS = {
     import("@/features/dashboard/S95HProductionReportPage"),
   "/r9j-production-report": () =>
     import("@/features/dashboard/R9JProductionReportPage"),
-  "/bangkhen1": () => import("@/components/ui/CertificateGenerator1"),
-  "/bangkhen2": () => import("@/components/ui/CertificateGenerator2"),
   "/nhietdo": () => import("@/components/ui/TemperatureMonitor"),
   "/mold": () => import("@/features/inventory/MoldManager"),
   "/performance": () => import("@/features/dashboard/PerformanceChart"),
   "/qr-code-generator": () => import("@/components/ui/QRCodeGenerator"),
   "/form-library": () => import("@/features/formLibrary/FormLibraryPage"),
   "/stock-variance": () => import("@/features/dashboard/warehouseInventory"),
-  "/inventory-audit": () => import("@/features/dashboard/inventoryAudit"),
   "/mc-defect-report": () => import("@/features/dashboard/mcDefectReport"),
   "/attendance-list": () => import("@/features/attendance/AttendanceList"),
   "/seasonal-staff-attendance": () =>

@@ -56,6 +56,25 @@ function gioVaoTextLooksLikeMaternity(raw) {
   return false;
 }
 
+/** @type {WeakMap<object, ReturnType<typeof getAttendanceComboFlags>>} */
+const comboFlagsByEmployee = new WeakMap();
+
+/**
+ * `getAttendanceComboFlags` có nhớ theo object nhân viên.
+ * Hàng điểm danh là bất biến (`reconcileAttendanceDayRowsFromRaw` giữ nguyên object khi
+ * NV không đổi, tạo object mới khi đổi) → mở lại Thống kê / đổi nhóm / mở chi tiết
+ * không phải phân tích lại chuỗi cho hàng nghìn NV.
+ */
+export function getAttendanceComboFlagsCached(emp) {
+  if (!emp || typeof emp !== "object") return getAttendanceComboFlags(emp);
+  let flags = comboFlagsByEmployee.get(emp);
+  if (!flags) {
+    flags = getAttendanceComboFlags(emp);
+    comboFlagsByEmployee.set(emp, flags);
+  }
+  return flags;
+}
+
 /** Cùng logic với thống kê combo chart — dùng cho bảng chi tiết khi bấm KPI */
 export function getAttendanceComboFlags(emp) {
   const day = pickAttendanceEmployeeDayFields(emp);

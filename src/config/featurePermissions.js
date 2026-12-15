@@ -26,7 +26,6 @@ export const PERMISSION_IDS = Object.freeze({
   ATTENDANCE_OFF_HOLIDAY_DAYS: "attendance_off_holiday_days",
   PAYROLL_SALARY_ROWS: "payroll_salary_rows",
   USER_DEPARTMENT_MAPPING: "user_department_mapping",
-  CERTIFICATE_EDIT: "certificate_edit",
   PERFORMANCE_CHART_EDIT: "performance_chart_edit",
   NAVBAR_ADMIN_MENU: "navbar_admin_menu",
   PERMISSION_CATALOG_PAGE: "permission_catalog_page",
@@ -166,17 +165,6 @@ export const PERMISSION_CATALOG = Object.freeze([
     routes: ["/user-department"],
     modules: ["features/employee/UserDepartmentManager.jsx"],
     authRolesHelpers: ["canManageUserDepartmentMappings"],
-  },
-  {
-    id: PERMISSION_IDS.CERTIFICATE_EDIT,
-    labelVi: "Tạo / chỉnh bằng khen (mẫu 1 & 2)",
-    quyTac: "Tạo và chỉnh nội dung bằng khen mẫu 1 và mẫu 2 (xuất/in certificate).",
-    routes: ["/bangkhen1", "/bangkhen2"],
-    modules: [
-      "components/ui/CertificateGenerator1.jsx",
-      "components/ui/CertificateGenerator2.jsx",
-    ],
-    authRolesHelpers: ["isAdminAccess"],
   },
   {
     id: PERMISSION_IDS.PERFORMANCE_CHART_EDIT,

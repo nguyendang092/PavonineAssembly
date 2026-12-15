@@ -116,7 +116,7 @@ html.dark table {
   border-color: #475569;
 }
 
-html.dark table thead :is(th, td):not([class*="dark:bg"]):not(
+html.dark table:not(.adr-table):not(.asd-board__table) thead :is(th, td):not([class*="dark:bg"]):not(
     [class*="s90d-head-group"]
   ):not([class*="wah-inv-th-"]) {
   background-color: #1e293b !important;
@@ -124,8 +124,8 @@ html.dark table thead :is(th, td):not([class*="dark:bg"]):not(
   border-color: #475569 !important;
 }
 
-html.dark table tbody :is(th, td):not([class*="dark:bg"]),
-html.dark table tfoot :is(th, td):not([class*="dark:bg"]) {
+html.dark table:not(.adr-table):not(.asd-board__table) tbody :is(th, td):not([class*="dark:bg"]),
+html.dark table:not(.adr-table):not(.asd-board__table) tfoot :is(th, td):not([class*="dark:bg"]) {
   background-color: #0f172a !important;
   color: #e2e8f0 !important;
   border-color: #475569 !important;
@@ -137,7 +137,6 @@ html.dark :is(
   .s90d-table-wrap,
   .s90d-board-card,
   .wah-inv-table-wrap,
-  .inv-audit-table-wrap,
   .form-library-table-wrap,
   .tm-table-block,
   .tm-table-scroll,

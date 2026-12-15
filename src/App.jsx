@@ -57,12 +57,6 @@ const S95HProductionReportPage = lazyImport(
 const R9JProductionReportPage = lazyImport(
   () => import("@/features/dashboard/R9JProductionReportPage"),
 );
-const CertificateGenerator1 = lazyImport(
-  () => import("@/components/ui/CertificateGenerator1"),
-);
-const CertificateGenerator2 = lazyImport(
-  () => import("@/components/ui/CertificateGenerator2"),
-);
 const TemperatureMonitor = lazyImport(
   () => import("@/components/ui/TemperatureMonitor"),
 );
@@ -80,9 +74,6 @@ const FormLibraryPage = lazyImport(
 );
 const WarehouseInventoryDashboard = lazyImport(
   () => import("@/features/dashboard/warehouseInventory"),
-);
-const InventoryAuditPage = lazyImport(
-  () => import("@/features/dashboard/inventoryAudit"),
 );
 const MCDefectReportDashboard = lazyImport(
   () => import("@/features/dashboard/mcDefectReport"),
@@ -110,15 +101,12 @@ const ROUTE_COMPONENTS = {
   S90DProductionReportPage,
   S95HProductionReportPage,
   R9JProductionReportPage,
-  CertificateGenerator1,
-  CertificateGenerator2,
   TemperatureMonitor,
   MoldManager,
   PerformanceChart,
   QRCodeGenerator,
   FormLibraryPage,
   WarehouseInventoryDashboard,
-  InventoryAuditPage,
   MCDefectReportDashboard,
   AttendanceList,
   SeasonalStaffAttendance,

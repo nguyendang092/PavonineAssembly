@@ -45,42 +45,8 @@ function createEntry() {
     listeners: new Set(),
     unsub: null,
     notifyTimer: null,
-    held: false,
     generationRef: { current: 0 },
   };
-}
-
-function holdLiveEntry(entry) {
-  if (!entry || entry.held) return;
-  entry.held = true;
-  if (entry.notifyTimer != null) {
-    clearTimeout(entry.notifyTimer);
-    entry.notifyTimer = null;
-  }
-  bumpFirebaseGeneration(entry.generationRef);
-  entry.unsub?.();
-  entry.unsub = null;
-}
-
-function releaseLiveEntry(entry, attach) {
-  if (!entry?.held) return;
-  entry.held = false;
-  if (entry.listeners.size === 0) return;
-  entry.unsub = attach(entry);
-}
-
-function holdHeavyYearFanout(year) {
-  const key = String(year);
-  holdLiveEntry(annualLeaveYearEntries.get(key));
-  holdLiveEntry(leaveAggYearEntries.get(key));
-}
-
-function releaseHeavyYearFanout(year) {
-  const key = String(year);
-  const yearEntry = annualLeaveYearEntries.get(key);
-  releaseLiveEntry(yearEntry, (entry) => attachAnnualLeaveYear(entry, year));
-  const aggEntry = leaveAggYearEntries.get(key);
-  releaseLiveEntry(aggEntry, (entry) => attachLeaveAggYear(entry, year));
 }
 
 function notifyEntry(entry) {
@@ -140,11 +106,13 @@ function attendanceYearQuery(attendanceRootPath, year, throughDateKey = null) {
   );
 }
 
+/**
+ * Listener phép năm / aggregate luôn giữ kết nối, kể cả khi máy khác đang
+ * đồng bộ: bản ghi được ghi theo từng trường nên RTDB chỉ đẩy phần thay đổi,
+ * và debounce `LIVE_NOTIFY_DEBOUNCE_MS` gộp các lần cập nhật dồn dập.
+ * (Trước đây ngắt listener → người dùng phải đợi hết đồng bộ và tải lại cả năm.)
+ */
 function attachLeaveAggYear(entry, year) {
-  if (shouldHoldHeavyYearFanout(year)) {
-    entry.held = true;
-    return () => {};
-  }
   const myGeneration = bumpFirebaseGeneration(entry.generationRef);
   const yearRef = ref(db, `${ATTENDANCE_LEAVE_AGG_ROOT}/${year}`);
   return onValue(yearRef, (snapshot) => {
@@ -157,10 +125,6 @@ function attachLeaveAggYear(entry, year) {
 }
 
 function attachAnnualLeaveYear(entry, year) {
-  if (shouldHoldHeavyYearFanout(year)) {
-    entry.held = true;
-    return () => {};
-  }
   const myGeneration = bumpFirebaseGeneration(entry.generationRef);
   const yearRef = ref(db, `${ANNUAL_LEAVE_RTDB_ROOT}/${year}`);
   return onValue(yearRef, (snapshot) => {
@@ -204,13 +168,6 @@ function attachAttendanceJoinMonths(entry, attendanceRootPath, range) {
   });
 }
 
-function shouldHoldHeavyYearFanout(year) {
-  const lock = dailySyncLockEntries.get(String(year));
-  return Boolean(
-    lock?.ready && isAnnualLeaveDailySyncLockActive(lock.data),
-  );
-}
-
 function attachDailySyncLock(entry, year) {
   const myGeneration = bumpFirebaseGeneration(entry.generationRef);
   return onValue(ref(db, annualLeaveDailySyncLockPath(year)), (snapshot) => {
@@ -218,11 +175,6 @@ function attachDailySyncLock(entry, year) {
     const first = !entry.ready;
     entry.data = snapshot.val();
     entry.ready = true;
-    if (isAnnualLeaveDailySyncLockActive(entry.data)) {
-      holdHeavyYearFanout(year);
-    } else {
-      releaseHeavyYearFanout(year);
-    }
     scheduleNotifyEntry(entry, first);
   });
 }
@@ -266,7 +218,6 @@ function subscribeMapEntry(map, key, attach, onChange) {
       }
       bumpFirebaseGeneration(entry.generationRef);
       entry.unsub?.();
-      entry.held = false;
       map.delete(key);
     }
   };
@@ -306,18 +257,12 @@ export function isAttendanceYearSnapshotReady(
 
 /** @returns {() => void} */
 export function subscribeAnnualLeaveYear(year, onChange) {
-  const key = String(year);
-  const unsubLock = subscribeAnnualLeaveDailySyncLock(year, () => {});
-  const unsubYear = subscribeMapEntry(
+  return subscribeMapEntry(
     annualLeaveYearEntries,
-    key,
+    String(year),
     (entry) => attachAnnualLeaveYear(entry, year),
     onChange,
   );
-  return () => {
-    unsubYear();
-    unsubLock();
-  };
 }
 
 export function isAttendanceJoinMonthsSnapshotReady(
@@ -389,18 +334,12 @@ export function subscribeAttendanceYear(
 
 /** @returns {() => void} */
 export function subscribeLeaveAggYear(year, onChange) {
-  const key = String(year);
-  const unsubLock = subscribeAnnualLeaveDailySyncLock(year, () => {});
-  const unsubAgg = subscribeMapEntry(
+  return subscribeMapEntry(
     leaveAggYearEntries,
-    key,
+    String(year),
     (entry) => attachLeaveAggYear(entry, year),
     onChange,
   );
-  return () => {
-    unsubAgg();
-    unsubLock();
-  };
 }
 
 export function subscribeAnnualLeaveDailySyncLock(year, onChange) {

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { mergeAttendanceDayRowsFromRaw } from "./mergeAttendanceDayRows";
 import {
+  buildAttendanceDailyReportFromRaw,
   buildAttendanceDailyReportGrid,
   buildDailyReportDashboardMetrics,
+  buildDailyReportProcessOverview,
   formatDailyReportRemarkCounts,
   getDailyReportAndonTier,
   getDailyReportProcessMaxAbsentRate,
@@ -293,5 +296,67 @@ describe("daily report dashboard helpers", () => {
     expect(metrics.attentionCount).toBe(1);
     expect(metrics.attentionLabels).toEqual(["프레스"]);
     expect(getDailyReportProcessMaxAbsentRate(rows[0])).toBe(20);
+  });
+});
+
+describe("buildAttendanceDailyReportFromRaw", () => {
+  const depts = ["PRESS", "EXTRUCSION", "MC", "HAIRLINE", "ANODIZING_1", "ASSEMBLY", "QC"];
+  const mkRaw = (n, prefix) => {
+    const raw = { isOffDay: false };
+    for (let i = 0; i < n; i++) {
+      raw[`${prefix}${i}`] = {
+        mnv: `${prefix}${i}`,
+        stt: i + 1,
+        hoVaTen: `NV ${i}`,
+        boPhan: depts[i % depts.length],
+        caLamViec: i % 5 === 0 ? "S3" : "S1",
+        gioVao: i % 4 === 0 ? "" : "07:25",
+        loaiPhep: i % 8 === 0 ? "Phép năm" : "",
+      };
+    }
+    return raw;
+  };
+
+  it("matches the employee-array path for the same snapshot", () => {
+    const regularRaw = mkRaw(120, "emp_");
+    const seasonalRaw = mkRaw(45, "tv_");
+    const fromRaw = buildAttendanceDailyReportFromRaw(regularRaw, seasonalRaw);
+    const fromRows = buildAttendanceDailyReportGrid(
+      mergeAttendanceDayRowsFromRaw(regularRaw, { seasonal: false }),
+      mergeAttendanceDayRowsFromRaw(seasonalRaw, { seasonal: true }),
+    );
+    expect(fromRaw).toEqual(fromRows);
+    expect(fromRaw.summary.grand.day.total).toBeGreaterThan(0);
+  });
+
+  it("reuses the computed report for the same snapshot objects", () => {
+    const regularRaw = mkRaw(10, "emp_");
+    const seasonalRaw = mkRaw(4, "tv_");
+    const first = buildAttendanceDailyReportFromRaw(regularRaw, seasonalRaw);
+    expect(buildAttendanceDailyReportFromRaw(regularRaw, seasonalRaw)).toBe(first);
+    expect(buildAttendanceDailyReportFromRaw(regularRaw, null)).not.toBe(first);
+  });
+
+  it("handles empty snapshots", () => {
+    const { rows, summary } = buildAttendanceDailyReportFromRaw(null, null);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(summary.grand.day.total).toBe(0);
+  });
+});
+
+describe("buildDailyReportProcessOverview", () => {
+  it("sums both worker types and shifts per process", () => {
+    const { rows } = buildAttendanceDailyReportGrid(
+      [
+        { boPhan: "PRESS", caLamViec: "S1", gioVao: "07:30", loaiPhep: "" },
+        { boPhan: "PRESS", caLamViec: "S1", gioVao: "", loaiPhep: "Phép năm" },
+      ],
+      [{ boPhan: "PRESS", caLamViec: "S1", gioVao: "", loaiPhep: "" }],
+    );
+    const press = buildDailyReportProcessOverview(rows).find(
+      (row) => row.processId === "press",
+    );
+    expect(press).toMatchObject({ total: 3, present: 1, absent: 1, pending: 1 });
+    expect(press.present + press.absent + press.pending).toBe(press.total);
   });
 });

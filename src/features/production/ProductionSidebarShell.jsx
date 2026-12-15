@@ -113,12 +113,6 @@ const ICONS = {
       <rect x="17" y="13" width="3" height="6" rx="0.5" />
     </svg>
   ),
-  certificate: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M8 14h8l-1 7-3-2-3 2-1-7Z" />
-    </svg>
-  ),
   users: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
       <circle cx="9" cy="8" r="3" />
@@ -152,7 +146,6 @@ const ITEM_ICONS = {
   "/r9j-production-report": ICONS.report,
   "/performance": ICONS.chart,
   "/stock-variance": ICONS.inventory,
-  "/inventory-audit": ICONS.inventory,
   "/mc-defect-report": ICONS.defect,
   "/attendance-daily-report": ICONS.attendance,
   "/attendance-list": ICONS.attendance,
@@ -160,8 +153,6 @@ const ITEM_ICONS = {
   openAttendanceStatistics: ICONS.statistics,
   "/attendance-salary": ICONS.workHours,
   "/annual-leave": ICONS.annualLeave,
-  "/bangkhen1": ICONS.certificate,
-  "/bangkhen2": ICONS.certificate,
   "/user-department": ICONS.users,
   "/permission-catalog": ICONS.permissions,
 };
@@ -264,7 +255,11 @@ function ProductionSidebarShell({ children }) {
 
         <nav className="attendance-with-sidebar__links production-with-sidebar__links">
           {visibleSections.map((section) => (
-            <div key={section.sectionKey} className="production-with-sidebar__group">
+            <div
+              key={section.sectionKey}
+              className="production-with-sidebar__group"
+              data-tone={section.tone}
+            >
               <p className="production-with-sidebar__group-title">
                 {t(section.sectionKey, section.sectionDefault)}
               </p>

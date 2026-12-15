@@ -265,6 +265,8 @@ async function resolvePersistDerivedMaps(
 
   return {
     yearAggData,
+    // Điểm danh cả năm đã tải (nếu có) — tái dùng cho accrual, khỏi tải lần 2.
+    attendanceRootData,
     ...buildDerivedMapsFromLeaveAggYear(yearAggData, year),
   };
 }
@@ -406,16 +408,38 @@ function resolveAnnualLeaveEmployeePersistWrite(
   };
 }
 
+function isSamePersistValue(a, b) {
+  if (a === b) return true;
+  if (a == null && b == null) return true;
+  if (a == null || b == null || typeof a !== "object" || typeof b !== "object") {
+    return false;
+  }
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/**
+ * Multi-path update theo TỪNG TRƯỜNG đã đổi (`annualLeave/{y}/{emp}/{field}`):
+ * - không ghi đè cả node → không làm mất chỉnh sửa người khác ghi cùng lúc;
+ * - payload nhỏ → mọi máy đang mở trang chỉ nhận phần thay đổi.
+ * `baseRaw` = bản đang lưu; `raw` = bản đã bổ sung hồ sơ từ điểm danh.
+ */
 function buildAnnualLeaveBatchPersistUpdates(year, writesByEmpKey) {
   const updates = {};
-  for (const [empKey, { payload, raw }] of Object.entries(writesByEmpKey)) {
+  for (const [empKey, { payload, raw, baseRaw }] of Object.entries(
+    writesByEmpKey,
+  )) {
     if (!empKey || !payload) continue;
-    // RTDB update() replaces the whole child node — merge with existing raw
-    // (same as runTransaction) so profile / monthlyLeaveUsage are not wiped.
-    updates[`${ANNUAL_LEAVE_RTDB_ROOT}/${year}/${empKey}`] = {
+    const stored = baseRaw && typeof baseRaw === "object" ? baseRaw : {};
+    const next = {
       ...(raw && typeof raw === "object" ? raw : {}),
       ...payload,
     };
+    for (const [field, value] of Object.entries(next)) {
+      if (value === undefined || isSamePersistValue(stored[field], value)) {
+        continue;
+      }
+      updates[`${ANNUAL_LEAVE_RTDB_ROOT}/${year}/${empKey}/${field}`] = value;
+    }
   }
   return updates;
 }
@@ -530,7 +554,7 @@ async function persistAnnualLeaveForEmployeeKeys(
       },
     );
     if (!write) continue;
-    pendingWrites[empKey] = { ...write, raw: enrichedRaw };
+    pendingWrites[empKey] = { ...write, raw: enrichedRaw, baseRaw: raw };
   }
 
   const changedEmpKeys = Object.keys(pendingWrites);
@@ -599,14 +623,19 @@ export async function persistAnnualLeaveYearFromAttendance(
     rebuildLeaveAgg = false,
   },
 ) {
-  const { deductionsByEmpKey, attendanceMonthlyByEmpKey } =
-    await resolvePersistDerivedMaps(db, year, {
-      attendanceRootPath,
-      attendanceRootOverride,
-      rebuildLeaveAgg,
-    });
+  // Tải phép năm song song với aggregate / điểm danh (không phụ thuộc nhau).
+  const yearSnapPromise = get(ref(db, `${ANNUAL_LEAVE_RTDB_ROOT}/${year}`));
+  const {
+    deductionsByEmpKey,
+    attendanceMonthlyByEmpKey,
+    attendanceRootData: loadedYearAttendance,
+  } = await resolvePersistDerivedMaps(db, year, {
+    attendanceRootPath,
+    attendanceRootOverride,
+    rebuildLeaveAgg,
+  });
 
-  let yearSnap = await get(ref(db, `${ANNUAL_LEAVE_RTDB_ROOT}/${year}`));
+  let yearSnap = await yearSnapPromise;
   let yearData = yearSnap.val();
 
   if (yearData && typeof yearData === "object") {
@@ -622,8 +651,10 @@ export async function persistAnnualLeaveYearFromAttendance(
   }
 
   const indexed = indexAnnualLeaveYearByEmpKey(yearData);
+  // Các tháng accrual luôn nằm trong `year` → điểm danh cả năm vừa tải đã đủ.
   const attendanceRootForAccrual =
     attendanceRootOverride ??
+    loadedYearAttendance ??
     (await loadAttendanceRootForAccrual(
       db,
       attendanceRootPath,
@@ -678,6 +709,7 @@ export async function persistAnnualLeaveMonthFromAttendance(
       )))
     : null;
 
+  const yearSnapPromise = get(ref(db, `${ANNUAL_LEAVE_RTDB_ROOT}/${year}`));
   const { deductionsByEmpKey, attendanceMonthlyByEmpKey } =
     await resolvePersistDerivedMapsForMonth(db, year, resolvedYearMonth, {
       monthAttendanceData,
@@ -685,7 +717,7 @@ export async function persistAnnualLeaveMonthFromAttendance(
       resyncAggFromMonth,
     });
 
-  const yearSnap = await get(ref(db, `${ANNUAL_LEAVE_RTDB_ROOT}/${year}`));
+  const yearSnap = await yearSnapPromise;
   let yearData = yearSnap.val();
   if (!yearData || typeof yearData !== "object") {
     return { results: [], appliedCount: 0, reason: "no_year" };

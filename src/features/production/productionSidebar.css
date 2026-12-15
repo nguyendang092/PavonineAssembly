@@ -1,20 +1,7 @@
-/* Sidebar Sản xuất — kế thừa layout + màu trung tính của sidebar HR. */
+/* Sidebar Sản xuất — kế thừa layout HR; mỗi nhóm một màu nhận diện. */
 
 .production-with-sidebar .attendance-with-sidebar__nav {
   z-index: 35;
-}
-
-.certificate-generator-form-panel {
-  flex: 0 0 18rem;
-  width: 18rem;
-  max-width: 18rem;
-  height: 100%;
-  overflow-y: auto;
-  padding: 1.25rem 1rem;
-  background: rgba(0, 0, 0, 0.82);
-  color: #fff;
-  border-radius: 0.5rem 0 0 0.5rem;
-  box-sizing: border-box;
 }
 
 .production-with-sidebar__links {
@@ -26,7 +13,7 @@
 .production-with-sidebar__group + .production-with-sidebar__group {
   margin-top: 0.45rem;
   padding-top: 0.35rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--att-sb-divider, var(--app-border));
 }
 
 .production-with-sidebar__group {
@@ -48,7 +35,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--app-text-subtle);
+  color: var(--sb-group-tone, var(--app-text-subtle));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -84,14 +71,6 @@
   .production-with-sidebar__group-title {
     display: none;
   }
-
-  .certificate-generator-form-panel {
-    flex: none;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    border-radius: 0;
-  }
 }
 
 @media (hover: hover) and (min-width: 1024px) {
@@ -125,7 +104,7 @@
     width: calc(var(--att-sb-icon) + var(--att-sb-item-px) * 0.35);
     height: 2px;
     border-radius: 999px;
-    background: rgba(100, 116, 139, 0.28);
+    background: color-mix(in srgb, var(--sb-group-tone, #64748b) 55%, transparent);
   }
 
   .attendance-with-sidebar:not(.attendance-with-sidebar--force-collapsed)
@@ -136,7 +115,7 @@
     .production-with-sidebar__group-title {
     justify-content: flex-start;
     padding-left: calc(var(--att-sb-text-left) - var(--att-sb-inset-x));
-    color: #64748b;
+    color: var(--sb-group-tone, #64748b);
     pointer-events: auto;
   }
 
@@ -146,6 +125,38 @@
   .attendance-with-sidebar:not(.attendance-with-sidebar--force-collapsed)
     .attendance-with-sidebar__nav:focus-within
     .production-with-sidebar__group-title::before {
+    display: none;
+  }
+}
+
+/* Màu nhận diện từng nhóm (`data-tone` từ productionSidebarConfig). */
+.production-with-sidebar__group { --sb-group-tone: var(--att-sb-text-muted, #64748b); }
+.production-with-sidebar__group[data-tone="blue"] { --sb-group-tone: #60a5fa; }
+.production-with-sidebar__group[data-tone="orange"] { --sb-group-tone: #fb923c; }
+.production-with-sidebar__group[data-tone="emerald"] { --sb-group-tone: #34d399; }
+.production-with-sidebar__group[data-tone="teal"] { --sb-group-tone: #2dd4bf; }
+.production-with-sidebar__group[data-tone="violet"] { --sb-group-tone: #a78bfa; }
+
+.production-with-sidebar__group-title {
+  gap: 0.4rem;
+}
+
+/* Chấm màu trước tên nhóm (khi sidebar mở rộng) */
+.production-with-sidebar__group-title::after {
+  content: "";
+  order: -1;
+  flex: 0 0 auto;
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: var(--sb-group-tone);
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .attendance-with-sidebar--force-collapsed
+    .production-with-sidebar__group-title::after,
+  .attendance-with-sidebar__nav:not(:hover):not(:focus-within)
+    .production-with-sidebar__group-title::after {
     display: none;
   }
 }

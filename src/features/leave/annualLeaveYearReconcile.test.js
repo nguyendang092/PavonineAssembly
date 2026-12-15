@@ -119,19 +119,16 @@ describe("persistAnnualLeaveYearFromAttendance", () => {
     );
 
     expect(appliedCount).toBe(2);
+    // Ghi theo từng trường (`annualLeave/{y}/{emp}/{field}`), không ghi đè node.
     expect(mockUpdate).toHaveBeenCalledWith(
       undefined,
       expect.objectContaining({
-        "annualLeave/2026/emp_240324": expect.objectContaining({
-          id: "emp_240324",
-          [ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_USED]: 1,
-        }),
-        "annualLeave/2026/emp_ABC": expect.objectContaining({
-          id: "emp_ABC",
-          [ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_USED]: 1,
-        }),
+        [`annualLeave/2026/emp_240324/${ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_USED}`]: 1,
+        [`annualLeave/2026/emp_ABC/${ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_USED}`]: 1,
       }),
     );
+    const batchPaths = Object.keys(mockUpdate.mock.calls[0][1]);
+    expect(batchPaths.every((path) => path.split("/").length === 4)).toBe(true);
     expect(mockRunTransaction).not.toHaveBeenCalled();
     expect(annualLeaveStore.emp_240324).toEqual(
       expect.objectContaining({
@@ -206,12 +203,8 @@ describe("persistAnnualLeaveYearFromAttendance", () => {
     expect(mockUpdate).toHaveBeenCalledWith(
       undefined,
       expect.objectContaining({
-        "annualLeave/2026/emp_251205": expect.objectContaining({
-          [ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_CURRENT_YEAR]: 7,
-        }),
-        "annualLeave/2026/emp_260638": expect.objectContaining({
-          [ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_CURRENT_YEAR]: 0,
-        }),
+        [`annualLeave/2026/emp_251205/${ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_CURRENT_YEAR}`]: 7,
+        [`annualLeave/2026/emp_260638/${ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_CURRENT_YEAR}`]: 0,
       }),
     );
     expect(mockRunTransaction).not.toHaveBeenCalled();

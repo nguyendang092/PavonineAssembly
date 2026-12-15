@@ -431,6 +431,43 @@ html.dark .annual-leave-actions-dropdown-item--danger:hover:not(:disabled) {
   white-space: nowrap;
 }
 
+/* Đồng bộ nền: dòng trạng thái nhỏ, không che bảng. */
+.annual-leave-bg-sync {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.annual-leave-bg-sync__spinner {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: annual-leave-bg-sync-spin 0.8s linear infinite;
+}
+
+@keyframes annual-leave-bg-sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annual-leave-bg-sync__spinner {
+    animation: none;
+  }
+}
+
 .annual-leave-table-shell {
   position: relative;
   border: 1px solid var(--line);

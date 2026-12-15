@@ -400,7 +400,6 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   /attendance-salary          PayrollSalaryCalculator        Prod + HR shell attendance/{date}
   /annual-leave               AnnualLeaveManager             Prod + HR shell annualLeave/{year} + attendance range
   /attendance-daily-report    AttendanceDailyReportPage      Prod sidebar    attendance + seasonal (get)
-  /bangkhen1, /bangkhen2      CertificateGenerator1/2        Prod sidebar    (form client)
   /user-department            UserDepartmentManager          Prod sidebar    userDepartments, attendance
   /permission-catalog         PermissionCatalogPage          Prod sidebar    (catalog tĩnh JS)
 
@@ -641,17 +640,6 @@ Tài liệu HR chi tiết (đã gộp trong file này):
     Không Firebase
 
 ────────────────────────────────────────────────────────────────────────────────
-8.15 BẰNG KHEN
-────────────────────────────────────────────────────────────────────────────────
-  Routes: /bangkhen1, /bangkhen2
-  Files:  CertificateGenerator1.jsx, CertificateGenerator2.jsx
-          CertificateGeneratorFormShell.jsx
-
-  Pipeline:
-    Form nhập liệu client → render certificate → export ảnh/PDF
-    adminOnly trên sidebar
-
-────────────────────────────────────────────────────────────────────────────────
 8.16 PHÂN QUYỀN USER & PERMISSION CATALOG
 ────────────────────────────────────────────────────────────────────────────────
   /user-department — UserDepartmentManager.jsx
@@ -863,13 +851,6 @@ Tài liệu HR chi tiết (đã gộp trong file này):
            │
            ▼
   qrcode lib ──► canvas (100% client, không Firebase)
-
-9.15 Bằng khen
-──────────────
-  CertificateGenerator1/2
-           │
-           ▼
-  Form state (client) ──► render certificate ──► export ảnh/PDF
 
 9.16 Phân quyền
 ───────────────

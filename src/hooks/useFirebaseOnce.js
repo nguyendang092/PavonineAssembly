@@ -26,6 +26,8 @@ export function useFirebaseOnce(path, deps = [], options = {}) {
   } = options;
 
   const [data, setData] = useState(undefined);
+  /** Path ứng với `data` hiện tại — để caller biết dữ liệu còn thuộc path cũ. */
+  const [dataPath, setDataPath] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isRevalidating, setIsRevalidating] = useState(false);
@@ -41,6 +43,7 @@ export function useFirebaseOnce(path, deps = [], options = {}) {
   useEffect(() => {
     if (!path) {
       setData(undefined);
+      setDataPath(null);
       setLoading(false);
       setError(null);
       setIsRevalidating(false);
@@ -56,6 +59,7 @@ export function useFirebaseOnce(path, deps = [], options = {}) {
 
     if (cached?.data !== undefined) {
       setData(cached.data);
+      setDataPath(path);
       setError(null);
       if (cached.isFresh) {
         setLoading(false);
@@ -76,11 +80,15 @@ export function useFirebaseOnce(path, deps = [], options = {}) {
         const value = snapshot.val();
         if (effectiveCacheKey) setCached(effectiveCacheKey, value);
         setData(value);
+        setDataPath(path);
       })
       .catch((err) => {
         if (isFirebaseGenerationStale(myGeneration, generationRef)) return;
         setError(err?.message || String(err));
-        if (cached?.data === undefined) setData(undefined);
+        if (cached?.data === undefined) {
+          setData(undefined);
+          setDataPath(path);
+        }
       })
       .finally(() => {
         if (!isFirebaseGenerationStale(myGeneration, generationRef)) {
@@ -93,5 +101,5 @@ export function useFirebaseOnce(path, deps = [], options = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps mở rộng do caller
   }, [path, cacheKeyOption, ttlMs, skipCache, refreshToken, ...deps]);
 
-  return { data, loading, error, isRevalidating, refresh };
+  return { data, dataPath, loading, error, isRevalidating, refresh };
 }

@@ -101,6 +101,8 @@ export default function AnnualLeaveManager() {
   const todayKey = useTodayDateKeyLocal();
   const { yearData, yearLoading } = useAnnualLeaveYearData(year);
   const { active: dailySyncLockActive } = useAnnualLeaveDailySyncLock(year);
+  /** Đồng bộ hằng ngày (máy này hoặc máy khác) — chạy nền, không che bảng. */
+  const backgroundSyncing = !syncing && (dailySyncing || dailySyncLockActive);
 
   useEffect(() => {
     if (!canManage || !todayKey) return;
@@ -425,7 +427,7 @@ export default function AnnualLeaveManager() {
         actionsAnchorRef={actionsAnchorRef}
         actionsPanelRef={actionsPanelRef}
         fileInputRef={fileInputRef}
-        syncing={syncing}
+        syncing={syncing || backgroundSyncing}
         uploading={uploading}
         deleting={deleting}
         hasEntries={entries.length > 0}
@@ -439,6 +441,7 @@ export default function AnnualLeaveManager() {
       canManage,
       actionsOpen,
       syncing,
+      backgroundSyncing,
       uploading,
       deleting,
       entries.length,
@@ -512,19 +515,33 @@ export default function AnnualLeaveManager() {
             onDeptFilterChange={handleDeptFilterChange}
           />
 
+          {backgroundSyncing ? (
+            <div
+              className="annual-leave-bg-sync"
+              role="status"
+              aria-live="polite"
+            >
+              <span className="annual-leave-bg-sync__spinner" aria-hidden="true" />
+              {t("annualLeave.backgroundSyncing", {
+                defaultValue:
+                  "Đang cập nhật phép năm từ điểm danh ở chế độ nền — bạn vẫn xem và tra cứu bình thường.",
+              })}
+            </div>
+          ) : null}
+
           <div className="annual-leave-table-shell">
             <PayrollMonthGridLoadingOverlay
-              active={yearLoading || syncing || dailySyncing || dailySyncLockActive}
+              active={yearLoading || syncing}
               mode="overlay"
               message={
-                syncing || dailySyncing || dailySyncLockActive
+                syncing
                   ? t("annualLeave.recalculating", {
                       defaultValue: "Đang tính lại…",
                     })
                   : undefined
               }
               subtitle={
-                syncing || dailySyncing || dailySyncLockActive
+                syncing
                   ? t("annualLeave.recalculatingSubtitle", {
                       defaultValue:
                         "Đang đồng bộ phép năm từ điểm danh, vui lòng chờ…",

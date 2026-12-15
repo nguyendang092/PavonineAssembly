@@ -7,6 +7,7 @@ import {
   persistAnnualLeaveYearFromAttendance,
 } from "./annualLeaveAttendanceSync";
 import { createAnnualLeaveRunTransactionMock } from "./__testHelpers__/annualLeaveTransactionMock";
+import { createAnnualLeaveBatchUpdateMock } from "./__testHelpers__/annualLeaveBatchUpdateMock";
 
 const mockGet = vi.fn();
 const mockUpdate = vi.fn();
@@ -140,15 +141,9 @@ describe("applyAnnualLeaveDeductionDelta", () => {
       },
     );
 
-    mockUpdate.mockImplementation((_ref, updates) => {
-      for (const [path, value] of Object.entries(updates ?? {})) {
-        const match = /^annualLeave\/2026\/(emp_[^/]+)$/.exec(path);
-        if (match && value && typeof value === "object") {
-          annualLeaveStore[match[1]] = value;
-        }
-      }
-      return Promise.resolve();
-    });
+    mockUpdate.mockImplementation(
+      createAnnualLeaveBatchUpdateMock(annualLeaveStore),
+    );
 
     const { appliedCount } = await persistAnnualLeaveYearFromAttendance({}, {
       year: 2026,

@@ -8,12 +8,40 @@ import {
   filterEmployeesByComboDepartment,
 } from "./attendanceComboChartConfig";
 import { sortEmployeesStableAsc } from "./attendanceListSort";
-import { getAttendanceLeaveTypeColorClassNameForComboStatKey } from "./attendanceGioVaoTypeOptions";
 import { isSeasonalAttendanceRoot } from "./attendanceSeasonalStt";
-import AttendanceComboDeptChartCard from "./AttendanceComboDeptChartCard";
+import AttendanceComboDeptBoard, {
+  comboPresenceRate,
+  formatComboShare,
+} from "./AttendanceComboDeptBoard";
+import AttendanceComboDeptCard, {
+  COMBO_LEAVE_KEYS,
+  comboTint,
+  isComboLeaveKey,
+} from "./AttendanceComboDeptCard";
 import AttendanceComboStatDetailPanel from "./AttendanceComboStatDetailPanel";
 import AttendanceComboProductionDeptPicker from "./AttendanceComboProductionDeptPicker";
-import "../dashboard/dashboard.css";
+import {
+  LuChevronLeft,
+  LuChevronRight,
+  LuListOrdered,
+  LuX,
+  LuGitCompareArrows,
+  LuLayoutGrid,
+  LuUsers,
+  LuUserCheck,
+  LuUserX,
+  LuCalendarX2,
+  LuClock3,
+  LuTable2,
+} from "react-icons/lu";
+import { getAttendanceComboBarFillForMetricKey } from "./attendanceGioVaoTypeOptions";
+import {
+  getDateKeyByAddDays,
+  getDateKeyBySubtractDays,
+  getTodayDateKeyLocal,
+} from "@/utils/dateKey";
+import "./attendanceStatsDashboard.css";
+
 
 function AttendanceComboChartModal({
   open,
@@ -32,7 +60,6 @@ function AttendanceComboChartModal({
   comboChartData,
   comboChartBodyReady,
   comboChartRowsVisible,
-  comboChartCardsVisibleCount,
   comboChartDataOrdered,
   comboStatDetailKey,
   setComboStatDetailKey,
@@ -63,9 +90,19 @@ function AttendanceComboChartModal({
   const [productionDeptPickerDraft, setProductionDeptPickerDraft] = useState(
     [],
   );
-  const [showDetailTiles, setShowDetailTiles] = useState(false);
   const [comboStatDetailDepartment, setComboStatDetailDepartment] =
     useState(null);
+  const [statsView, setStatsView] = useState("cards");
+  const [cardOrder, setCardOrder] = useState("stt");
+  const cardRows = useMemo(
+    () =>
+      cardOrder === "low"
+        ? [...comboChartRowsVisible].sort(
+            (a, b) => comboPresenceRate(a) - comboPresenceRate(b),
+          )
+        : comboChartRowsVisible,
+    [comboChartRowsVisible, cardOrder],
+  );
 
   const handleCompareEmployeesClick = useCallback(() => {
     void onCompareEmployees?.();
@@ -84,10 +121,11 @@ function AttendanceComboChartModal({
     [setComboStatDetailKey],
   );
 
-  const openDeptAttendance = useCallback(
-    (department) => {
+  /** Mở danh sách NV theo bộ phận × chỉ số (`total` = cả bộ phận). */
+  const openDeptMetric = useCallback(
+    (department, key = "total") => {
       setComboStatDetailDepartment(department || null);
-      setComboStatDetailKey("total");
+      setComboStatDetailKey(key);
     },
     [setComboStatDetailKey],
   );
@@ -170,208 +208,366 @@ function AttendanceComboChartModal({
   if (!open) return null;
 
   const detailMetricLabel = comboStatDetailDepartment
-    ? `${comboStatDetailDepartment}${selectedDate ? ` · ${selectedDate}` : ""}`
+    ? [
+        comboStatDetailDepartment,
+        comboStatDetailKey && comboStatDetailKey !== "total"
+          ? comboStatLabelByKey[comboStatDetailKey]
+          : null,
+        selectedDate,
+      ]
+        .filter(Boolean)
+        .join(" · ")
     : comboStatDetailKey != null
       ? (comboStatLabelByKey[comboStatDetailKey] ?? "")
       : "";
 
+  const todayKey = getTodayDateKeyLocal();
+  const showPresence = comboDashboardTileKeySet.has("checkedIn");
+  /** Cột / chip: chỉ các chỉ số có phát sinh hôm nay (bảng gọn, không cột trống). */
+  const activeMetricKeys = COMBO_DASHBOARD_TILES.map((tile) => tile.key).filter(
+    (k) =>
+      k !== "checkedIn" &&
+      comboDashboardTileKeySet.has(k) &&
+      comboDashboardStats[k] > 0,
+  );
+  const totalStaff = comboDashboardStats.total;
+  const presentStaff = comboDashboardStats.checkedIn ?? 0;
+  const presentPct = totalStaff > 0 ? Math.min(100, (presentStaff / totalStaff) * 100) : 0;
+  const notCheckedStaff = Math.max(0, totalStaff - presentStaff);
+  const hasLeaveColumns = comboGroupMetricKeys.some(isComboLeaveKey);
+  const sumKeys = (keys) => keys.reduce((n, k) => n + (comboDashboardStats[k] ?? 0), 0);
+  const leaveCount = sumKeys(COMBO_LEAVE_KEYS);
+  const anomalyCount = sumKeys(
+    comboGroupMetricKeys.filter((k) => k !== "checkedIn" && !isComboLeaveKey(k)),
+  );
+  /** Bộ phận có tỷ lệ chấm công thấp nhất (trên toàn bộ dữ liệu, không chỉ phần đã hiện). */
+  let lowestDept = null;
+  for (const row of comboChartData) {
+    if (!row?.total) continue;
+    if (!lowestDept || comboPresenceRate(row) < comboPresenceRate(lowestDept)) lowestDept = row;
+  }
+  const metricLabel = (k) =>
+    k === "nonStandardTimeIn"
+      ? tl("nonStandardTimeInShort", "≠ HH:MM")
+      : (comboStatLabelByKey[k] ?? k);
+  const groupOptions = [
+    { id: "production", label: tl("comboDashboardGroupProduction", "Sản xuất") },
+    { id: "hr", label: tl("comboDashboardGroupHr", "Nhân sự") },
+  ];
+
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-black/70 p-2 backdrop-blur-sm sm:p-4"
+      className="asd-backdrop"
       style={{ zIndex: "var(--z-modal-backdrop, 1200)" }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="asd-title"
     >
-      <div className="dashboard-chart-panel relative flex h-[94vh] w-[min(100vw,1700px)] max-w-none flex-col overflow-hidden rounded-2xl border border-slate-300/90 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
-        <div className="border-b border-slate-300/80 bg-slate-200/95 px-4 pb-3 pt-5 sm:pt-4 dark:border-slate-800 dark:bg-slate-950 ">
-          <div className="flex items-start justify-between gap-3">
+      <div className="asd-panel">
+        <header className="asd-header">
+          <div className="asd-header__top">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-400">
-                {tl("comboChartBadge", "Dashboard điểm danh nhân viên")}
-              </p>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-50 sm:text-xl">
-                {tl(
-                  "comboChartTitle",
-                  "Thống kê toàn bộ nhân viên theo bộ phận",
-                )}
+              <h3 id="asd-title" className="asd-title">
+                {tl("comboChartTitle", "Thống kê điểm danh theo bộ phận")}
               </h3>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-300/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+              className="asd-icon-btn asd-icon-btn--ghost"
               aria-label={t("attendanceList.close")}
             >
-              ✕
+              <LuX aria-hidden />
             </button>
           </div>
-          <div className="mt-3 grid grid-cols-2 items-stretch gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setComboDashboardGroup("production")}
-              className={`flex h-8 min-w-0 w-full items-center justify-center overflow-hidden whitespace-nowrap rounded-lg border px-0.5 py-1 text-[7px] font-bold uppercase tracking-tight transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/55 sm:w-auto sm:px-3 sm:text-xs sm:tracking-wide ${
-                comboDashboardGroup === "production"
-                  ? "border-amber-500 bg-amber-500/15 text-amber-950 shadow-sm dark:border-amber-400 dark:bg-amber-500/15 dark:text-amber-100"
-                  : "border-slate-300/90 bg-white/70 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-400 dark:hover:bg-slate-800"
-              }`}
-            >
-              {tl("comboDashboardGroupProduction", "Sản xuất")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setComboDashboardGroup("hr")}
-              className={`flex h-8 min-w-0 w-full items-center justify-center overflow-hidden whitespace-nowrap rounded-lg border px-0.5 py-1 text-[7px] font-bold uppercase tracking-tight transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/55 sm:w-auto sm:px-3 sm:text-xs sm:tracking-wide ${
-                comboDashboardGroup === "hr"
-                  ? "border-sky-500 bg-sky-500/15 text-sky-900 shadow-sm dark:border-sky-400 dark:bg-sky-500/20 dark:text-sky-100"
-                  : "border-slate-300/90 bg-white/70 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-400 dark:hover:bg-slate-800"
-              }`}
-            >
-              {tl("comboDashboardGroupHr", "Nhân sự")}
-            </button>
-            <div
-              className={`${
-                comboDashboardGroup === "production"
-                  ? "col-span-1"
-                  : "col-span-2"
-              } sm:col-span-1`}
-            >
-              <label className="flex h-8 w-full min-w-0 items-center gap-1 rounded-lg border border-slate-300/90 bg-white/70 px-1 text-[7px] font-bold uppercase tracking-tight text-slate-700 shadow-sm transition focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/35 sm:rounded-md sm:border-slate-300 sm:bg-white sm:px-2 sm:text-xs sm:font-semibold sm:normal-case sm:tracking-normal dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-100 sm:dark:bg-slate-900">
-                <input
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[7px] font-bold uppercase tracking-tight text-slate-700 outline-none [appearance:textfield] sm:text-xs sm:font-semibold sm:normal-case sm:tracking-normal dark:text-slate-100"
-                />
-              </label>
+
+          <div className="asd-toolbar">
+            <div className="asd-segmented" role="tablist">
+              {groupOptions.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={comboDashboardGroup === opt.id}
+                  onClick={() => setComboDashboardGroup(opt.id)}
+                  className={`asd-segmented__btn${comboDashboardGroup === opt.id ? " is-active" : ""}`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
-            {comboDashboardGroup === "production" ? (
+
+            <div className="asd-datenav">
               <button
                 type="button"
-                onClick={openProductionDeptPicker}
-                className="col-span-1 flex h-8 min-w-0 w-full items-center justify-center overflow-hidden whitespace-nowrap rounded-lg border border-emerald-600/85 px-1 py-1 text-[8px] font-bold uppercase tracking-tight text-emerald-950 shadow-sm transition hover:bg-emerald-500/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/55 sm:col-span-1 sm:w-auto sm:px-3 sm:text-xs sm:tracking-wide dark:border-emerald-500/60 dark:bg-emerald-500/10 dark:text-emerald-100 dark:hover:bg-emerald-500/20"
+                className="asd-icon-btn"
+                onClick={() => setSelectedDate(getDateKeyBySubtractDays(selectedDate, 1))}
+                aria-label={tl("dailyReportPrevDay", "Ngày trước")}
+                title={tl("dailyReportPrevDay", "Ngày trước")}
               >
-                {tl("comboProductionDeptPickerButton", "STT")}
+                <LuChevronLeft aria-hidden />
               </button>
-            ) : null}
-            {comboDashboardGroup === "production" ? (
+              <input
+                type="date"
+                value={selectedDate}
+                max={todayKey}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="asd-date"
+                aria-label={tl("dailyReportDateLabel", "Ngày")}
+              />
               <button
                 type="button"
-                onClick={handleCompareEmployeesClick}
-                disabled={compareEmployeesBusy}
-                className="col-span-2 flex h-8 min-w-0 w-full items-center justify-center overflow-hidden whitespace-nowrap rounded-lg border border-indigo-300 bg-indigo-600 px-1 py-1 text-[8px] font-bold uppercase tracking-tight text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-1 sm:w-auto sm:px-3 sm:text-xs sm:tracking-wide dark:border-indigo-700 dark:bg-indigo-700 dark:hover:bg-indigo-600"
+                className="asd-icon-btn"
+                onClick={() => setSelectedDate(getDateKeyByAddDays(selectedDate, 1))}
+                disabled={selectedDate >= todayKey}
+                aria-label={tl("dailyReportNextDay", "Ngày sau")}
+                title={tl("dailyReportNextDay", "Ngày sau")}
               >
-                {tl("compareEmployeesButton", "So sánh")}
+                <LuChevronRight aria-hidden />
               </button>
-            ) : null}
-          </div>
+            </div>
 
-          <div className="mt-2 flex w-full items-center justify-end">
-            <button
-              type="button"
-              onClick={() => setShowDetailTiles((v) => !v)}
-              className="rounded-lg border border-slate-300/90 bg-white/75 px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-slate-700 transition hover:bg-slate-100 sm:text-[10px] dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-300 dark:hover:bg-slate-700"
-            >
-              {showDetailTiles
-                ? tl("collapseDetailTiles", "Thu gọn")
-                : tl("expandDetailTiles", "Xem chi tiết")}
-            </button>
-          </div>
-
-          {showDetailTiles ? (
-            <div className="mt-2 flex gap-1 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-              {comboDashboardGroup === "production" &&
-              comboDashboardStats.total > 0 ? (
+            {comboDashboardGroup === "production" ? (
+              <div className="asd-toolbar__actions">
+                <button type="button" onClick={openProductionDeptPicker} className="asd-btn">
+                  <LuListOrdered aria-hidden />
+                  {tl("comboProductionDeptPickerButton", "STT")}
+                </button>
                 <button
                   type="button"
-                  onClick={() => openMetricDetail("total")}
-                  className="min-w-[118px] shrink-0 rounded-lg border border-slate-300/80 bg-slate-50/90 px-1.5 py-1.5 text-left shadow-sm transition hover:ring-2 hover:ring-sky-500/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/55 sm:min-w-[100px] sm:max-w-[156px] sm:flex-1 sm:basis-[108px] dark:border-slate-700/90 dark:bg-slate-900/95"
+                  onClick={handleCompareEmployeesClick}
+                  disabled={compareEmployeesBusy}
+                  className="asd-btn asd-btn--primary"
                 >
-                  <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-600 sm:text-[10px] dark:text-slate-400">
-                    {tl("totalEmployees", "Tổng số nhân viên")}
-                  </p>
-                  <p className="text-sm font-bold text-slate-900 sm:text-base dark:text-slate-50">
-                    {comboDashboardStats.total}
-                  </p>
+                  <LuGitCompareArrows aria-hidden />
+                  {tl("compareEmployeesButton", "So sánh")}
                 </button>
-              ) : null}
-              {COMBO_DASHBOARD_TILES.filter((tile) =>
-                comboDashboardTileKeySet.has(tile.key),
-              ).map((tile) => {
-                const v = comboDashboardStats[tile.key];
-                if (!v || v <= 0) return null;
-                const label = comboStatLabelByKey[tile.key] ?? tile.key;
-                return (
-                  <button
-                    key={tile.key}
-                    type="button"
-                    onClick={() => openMetricDetail(tile.key)}
-                    className="min-w-[118px] shrink-0 rounded-lg border border-slate-300/80 bg-slate-50/90 px-1.5 py-1.5 text-left shadow-sm transition hover:ring-2 hover:ring-sky-500/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/55 sm:min-w-[100px] sm:max-w-[156px] sm:flex-1 sm:basis-[108px] dark:border-slate-700/90 dark:bg-slate-900/95"
-                  >
-                    <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-600 sm:text-[10px] dark:text-slate-400">
-                      {label}
-                    </p>
-                    <p
-                      className={`text-sm font-bold sm:text-base ${getAttendanceLeaveTypeColorClassNameForComboStatKey(tile.key)}`}
-                    >
-                      {v}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
+              </div>
+            ) : null}
+          </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-200/35 p-3 dark:bg-black/35 sm:p-5">
+        </header>
+
+        <div className="asd-body">
           {comboChartData.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center text-sm text-slate-600 dark:text-slate-400">
-              {tl("noData", "Không có dữ liệu")}
-            </div>
-          ) : !comboChartBodyReady ||
-            (comboChartRowsVisible.length === 0 &&
-              comboChartData.length > 0) ? (
-            <div
-              className="flex min-h-0 flex-1 flex-col"
-              aria-busy="true"
-              aria-live="polite"
-            >
-              <p className="mb-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                {tl("comboChartLoading", "Đang tải biểu đồ theo bộ phận…")}
-              </p>
-              <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={`combo-skel-${i}`}
-                    className="animate-pulse rounded-xl border border-slate-300/60 bg-slate-100/90 p-2 dark:border-slate-700/80 dark:bg-slate-900/80"
-                  >
-                    <div className="mb-2 h-3 w-2/3 rounded bg-slate-300 dark:bg-slate-600" />
-                    <div className="h-[180px] rounded-lg bg-slate-200/80 dark:bg-slate-800/80 sm:h-[190px]" />
-                  </div>
-                ))}
-              </div>
-            </div>
+            <div className="asd-empty">{tl("noData", "Không có dữ liệu")}</div>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto pr-1 transition-opacity duration-200">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {comboChartRowsVisible.map((row) => (
-                  <AttendanceComboDeptChartCard
-                    key={row.department}
-                    row={row}
-                    comboDashboardGroup={comboDashboardGroup}
-                    getComboProductionDeptChartRank={
-                      getComboProductionDeptChartRank
-                    }
-                    activeComboMetricKeys={comboGroupMetricKeys}
-                    comboStatLabelByKey={comboStatLabelByKey}
-                    tl={tl}
-                    onOpenDeptAttendance={openDeptAttendance}
-                  />
-                ))}
-              </div>
-              {comboChartCardsVisibleCount < comboChartDataOrdered.length ? (
-                <div className="flex justify-center py-3 text-xs text-slate-500 dark:text-slate-400">
-                  {tl("comboChartLoadingMore", "Đang tải thêm biểu đồ…")}
+            <>
+              <section className="asd-stats" aria-label={tl("comboSummaryAria", "Tổng hợp chỉ số")}>
+                <div className="asd-stat asd-stat--brand">
+                  <p className="asd-stat__label">
+                    <span className="asd-stat__icon" aria-hidden><LuUsers /></span>
+                    {tl("comboPeopleUnitLong", "Nhân viên")}
+                  </p>
+                  <p className="asd-stat__value">{totalStaff}</p>
+                  <p className="asd-stat__meta">
+                    {tl("comboStatDeptCount", "{{count}} bộ phận", { count: comboChartData.length })}
+                    <button
+                      type="button"
+                      className="asd-link-btn"
+                      onClick={() => openMetricDetail("total")}
+                    >
+                      {tl("comboViewAllStaff", "Xem danh sách")}
+                    </button>
+                  </p>
                 </div>
+                <div className="asd-stat asd-stat--success">
+                  <p className="asd-stat__label">
+                    <span className="asd-stat__icon" aria-hidden><LuUserCheck /></span>
+                    {comboStatLabelByKey.checkedIn}
+                  </p>
+                  <p className="asd-stat__value">
+                    {presentStaff}
+                    <span className="asd-stat__unit">{formatComboShare(presentStaff, totalStaff)}</span>
+                  </p>
+                  <span
+                    className="asd-presence-bar asd-stat__bar"
+                    role="meter"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(presentPct)}
+                    aria-label={comboStatLabelByKey.checkedIn}
+                  >
+                    <span style={{ width: `${presentPct}%` }} />
+                  </span>
+                </div>
+                <div className="asd-stat asd-stat--warning">
+                  <p className="asd-stat__label">
+                    <span className="asd-stat__icon" aria-hidden><LuUserX /></span>
+                    {tl("comboStatNotChecked", "Chưa chấm công")}
+                  </p>
+                  <p className="asd-stat__value">
+                    {notCheckedStaff}
+                    <span className="asd-stat__unit">{formatComboShare(notCheckedStaff, totalStaff)}</span>
+                  </p>
+                  <p className="asd-stat__meta">
+                    {lowestDept ? (
+                      <>
+                        {tl("comboStatLowestShort", "Thấp nhất:")}
+                        <button
+                          type="button"
+                          className="asd-link-btn asd-link-btn--truncate"
+                          onClick={() => openDeptMetric(lowestDept.department, "total")}
+                          title={lowestDept.department}
+                        >
+                          {lowestDept.department}{" "}
+                          {formatComboShare(lowestDept.checkedIn ?? 0, lowestDept.total)}
+                        </button>
+                      </>
+                    ) : null}
+                  </p>
+                </div>
+                <div className={`asd-stat ${hasLeaveColumns ? "asd-stat--danger" : "asd-stat--violet"}`}>
+                  {hasLeaveColumns ? (
+                    <>
+                      <p className="asd-stat__label">
+                        <span className="asd-stat__icon" aria-hidden><LuCalendarX2 /></span>
+                        {tl("comboStatLeave", "Nghỉ trong ngày")}
+                      </p>
+                      <p className="asd-stat__value">{leaveCount}</p>
+                      <p className="asd-stat__meta">
+                        {(comboDashboardStats.noPermit ?? 0) > 0 ? (
+                          <button
+                            type="button"
+                            className="asd-link-btn"
+                            onClick={() => openMetricDetail("noPermit")}
+                          >
+                            {tl("comboStatNoPermit", "{{count}} không phép", {
+                              count: comboDashboardStats.noPermit,
+                            })}
+                          </button>
+                        ) : (
+                          tl("comboStatNoPermitNone", "Không có ai nghỉ không phép")
+                        )}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="asd-stat__label">
+                        <span className="asd-stat__icon" aria-hidden><LuClock3 /></span>
+                        {tl("comboStatAnomaly", "Giờ vào bất thường")}
+                      </p>
+                      <p className="asd-stat__value">{anomalyCount}</p>
+                      <p className="asd-stat__meta">
+                        {tl("comboStatAnomalyHint", "Lượt ghi nhận cần kiểm tra")}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </section>
+
+              {activeMetricKeys.length > 0 ? (
+                <section className="asd-records" aria-label={tl("comboRecordsLabel", "Ghi nhận trong ngày")}>
+                  <p className="asd-records__label">{tl("comboRecordsLabel", "Ghi nhận trong ngày")}</p>
+                  <ul className="asd-records__list">
+                    {activeMetricKeys.map((k) => {
+                      const color = getAttendanceComboBarFillForMetricKey(k);
+                      return (
+                        <li key={k}>
+                          <button
+                            type="button"
+                            className="asd-tchip"
+                            style={{ background: comboTint(color, 16), borderColor: comboTint(color, 45) }}
+                            onClick={() => openMetricDetail(k)}
+                          >
+                            <span className="asd-tchip__dot" style={{ background: color }} aria-hidden />
+                            {metricLabel(k)}
+                            <strong>{comboDashboardStats[k]}</strong>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
               ) : null}
-            </div>
+
+              <div className="asd-viewbar">
+                <h4 className="asd-viewbar__title">
+                  {tl("comboDeptSectionTitle", "Theo bộ phận")}
+                  <span>{comboChartData.length}</span>
+                </h4>
+                {statsView === "cards" ? (
+                  <div className="asd-segmented asd-segmented--sm" role="group" aria-label={tl("comboSortLabel", "Sắp xếp")}>
+                    {[
+                      { id: "stt", label: tl("comboOrderDefault", "Theo STT") },
+                      { id: "low", label: tl("comboOrderLowFirst", "Chấm công thấp trước") },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={cardOrder === opt.id}
+                        className={`asd-segmented__btn${cardOrder === opt.id ? " is-active" : ""}`}
+                        onClick={() => setCardOrder(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                <div className="asd-segmented asd-segmented--sm asd-viewbar__views" role="group" aria-label={tl("comboViewLabel", "Kiểu xem")}>
+                  {[
+                    { id: "cards", label: tl("comboViewCards", "Thẻ"), Icon: LuLayoutGrid },
+                    { id: "table", label: tl("comboViewTable", "Bảng"), Icon: LuTable2 },
+                  ].map(({ id, label, Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={statsView === id}
+                      className={`asd-segmented__btn${statsView === id ? " is-active" : ""}`}
+                      onClick={() => setStatsView(id)}
+                    >
+                      <Icon aria-hidden />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {!comboChartBodyReady ? (
+                <div className="asd-cardgrid asd-cardgrid--skeleton" aria-busy="true" aria-live="polite">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              ) : statsView === "cards" ? (
+                <div className="asd-cardgrid">
+                  {cardRows.map((row) => (
+                    <AttendanceComboDeptCard
+                      key={row.department}
+                      row={row}
+                      rank={
+                        comboDashboardGroup === "production"
+                          ? (getComboProductionDeptChartRank?.(row.department) ?? null)
+                          : null
+                      }
+                      metricKeys={activeMetricKeys}
+                      labelFor={metricLabel}
+                      presenceLabel={comboStatLabelByKey.checkedIn ?? "checkedIn"}
+                      tl={tl}
+                      onOpen={openDeptMetric}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <section className="asd-card asd-card--table">
+                  <AttendanceComboDeptBoard
+                    rows={comboChartRowsVisible}
+                    metricKeys={activeMetricKeys}
+                    showPresence={showPresence}
+                    labelFor={metricLabel}
+                    presenceLabel={comboStatLabelByKey.checkedIn ?? "checkedIn"}
+                    tl={tl}
+                    getRank={
+                      comboDashboardGroup === "production"
+                        ? getComboProductionDeptChartRank
+                        : undefined
+                    }
+                    onOpenCell={openDeptMetric}
+                  />
+                </section>
+              )}
+            </>
           )}
         </div>
 

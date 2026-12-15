@@ -10,15 +10,12 @@ export const PRODUCTION_LAYOUT_PATHS = [
   "/r9j-production-report",
   "/performance",
   "/stock-variance",
-  "/inventory-audit",
   "/mc-defect-report",
   "/attendance-daily-report",
   "/attendance-list",
   "/seasonal-staff-attendance",
   "/attendance-salary",
   "/annual-leave",
-  "/bangkhen1",
-  "/bangkhen2",
   "/user-department",
   "/permission-catalog",
 ];
@@ -29,10 +26,14 @@ export function isProductionLayoutPath(pathname) {
   );
 }
 
-/** Mục sidebar — `labelKey` = i18n (navbar.* hoặc attendanceList.*). */
+/**
+ * Mục sidebar — `labelKey` = i18n (navbar.* hoặc attendanceList.*).
+ * `tone` của section = màu nhận diện nhóm (tiêu đề + vạch phân cách).
+ */
 export const PRODUCTION_SIDEBAR_SECTIONS = [
   {
     sectionKey: "productionSidebar.sectionReports",
+    tone: "blue",
     sectionDefault: "Tổng hợp báo cáo",
     items: [
       {
@@ -82,6 +83,7 @@ export const PRODUCTION_SIDEBAR_SECTIONS = [
   },
   {
     sectionKey: "productionSidebar.sectionManagement",
+    tone: "orange",
     sectionDefault: "Quản lý sản xuất",
     items: [
       {
@@ -112,6 +114,7 @@ export const PRODUCTION_SIDEBAR_SECTIONS = [
   },
   {
     sectionKey: "productionSidebar.sectionHr",
+    tone: "emerald",
     sectionDefault: "Nhân sự",
     items: [
       {
@@ -151,6 +154,7 @@ export const PRODUCTION_SIDEBAR_SECTIONS = [
   },
   {
     sectionKey: "productionSidebar.sectionInventory",
+    tone: "teal",
     sectionDefault: "Kiểm kê",
     items: [
       {
@@ -159,36 +163,11 @@ export const PRODUCTION_SIDEBAR_SECTIONS = [
         labelDefault: "Báo cáo chênh lệch kiểm kê",
         tone: "teal",
       },
-      {
-        path: "/inventory-audit",
-        labelKey: "navbar.inventoryAudit",
-        labelDefault: "Bảng kiểm toán tồn kho",
-        tone: "rose",
-      },
-    ],
-  },
-  {
-    sectionKey: "productionSidebar.sectionOther",
-    sectionDefault: "Khác",
-    items: [
-      {
-        path: "/bangkhen1",
-        labelKey: "navbar.certificate1",
-        labelDefault: "Bằng khen ưu tú nhất",
-        tone: "violet",
-        adminOnly: true,
-      },
-      {
-        path: "/bangkhen2",
-        labelKey: "navbar.certificate2",
-        labelDefault: "Bằng khen ưu tú",
-        tone: "rose",
-        adminOnly: true,
-      },
     ],
   },
   {
     sectionKey: "productionSidebar.sectionSystem",
+    tone: "violet",
     sectionDefault: "Hệ thống",
     items: [
       {

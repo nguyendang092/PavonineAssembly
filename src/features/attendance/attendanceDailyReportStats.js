@@ -6,6 +6,8 @@ import {
 } from "./attendanceGioVaoTypeOptions";
 import { isNightShiftCaLamViec } from "./attendanceWorkingHours";
 import { pickAttendanceEmployeeDayFields } from "./attendanceEmployeeFields";
+import { isAttendanceDayMetaKey } from "./attendanceDayMeta";
+import { sanitizeAttendanceDayNodeForUi } from "@/utils/attendanceEmployeeRecord";
 import {
   ATTENDANCE_DAILY_REPORT_PROCESSES,
   getDailyReportRemarkLabels,
@@ -202,9 +204,9 @@ function isEmployeeAbsentForDailyReport(category) {
   return category === "onLeave" || category === "absent" || category === "nightPending";
 }
 
-function classifyEmployeeShift(emp) {
+/** `flags` đã tính sẵn trong `classifyAttendanceDashboardEmployee` — không tính lại. */
+function classifyEmployeeShift(emp, flags = getAttendanceComboFlags(emp)) {
   const day = pickAttendanceEmployeeDayFields(emp);
-  const flags = getAttendanceComboFlags(emp);
   return isNightShiftCaLamViec(day.shiftCode) || flags.nightShift ? "night" : "day";
 }
 
@@ -231,33 +233,116 @@ function addEmployeeToCell(cell, category, remarkKey, flags, emp) {
   bumpRemarkCount(cell.remarkCounts, remarkKey);
 }
 
+/** Đưa 1 NV (đã chuẩn hoá) vào ô công đoạn × loại × ca. */
+function ingestNormalizedEmployee(grid, normalized, workerType) {
+  const processId = resolveDailyReportEmployeeProcessId(normalized);
+  if (!processId || !grid.has(processId)) return;
+
+  const { category, flags } = classifyAttendanceDashboardEmployee(normalized);
+  const shift = classifyEmployeeShift(normalized, flags);
+  const remarkKey = resolveRemarkKey(flags, category);
+  const bucket = grid.get(processId)[workerType][shift];
+  addEmployeeToCell(bucket, category, remarkKey, flags, normalized);
+}
+
 /** Gom NV theo công đoạn × loại (정규직/일용직) × ca (주간/야간). */
 export function buildAttendanceDailyReportGrid(
   regularEmployees = [],
   seasonalEmployees = [],
   options = {},
 ) {
-  const locale = options.locale ?? "vi-VN";
   const grid = createReportGrid();
+  for (const emp of regularEmployees) {
+    ingestNormalizedEmployee(grid, normalizeAttendanceDayRecord(emp), "regular");
+  }
+  for (const emp of seasonalEmployees) {
+    ingestNormalizedEmployee(grid, normalizeAttendanceDayRecord(emp), "seasonal");
+  }
+  return finalizeReportGrid(grid, options.locale ?? "vi-VN");
+}
 
-  const ingest = (employees, workerType) => {
-    for (const emp of employees) {
-      const normalized = normalizeAttendanceDayRecord(emp);
-      const processId = resolveDailyReportEmployeeProcessId(normalized);
-      if (!processId || !grid.has(processId)) continue;
-
-      const { category, flags } =
-        classifyAttendanceDashboardEmployee(normalized);
-      const shift = classifyEmployeeShift(normalized);
-      const remarkKey = resolveRemarkKey(flags, category);
-      const bucket = grid.get(processId)[workerType][shift];
-      addEmployeeToCell(bucket, category, remarkKey, flags, normalized);
+function ingestRawDayNode(grid, rawData, workerType) {
+  if (!rawData || typeof rawData !== "object") return;
+  for (const id of Object.keys(rawData)) {
+    if (isAttendanceDayMetaKey(id)) continue;
+    const normalized = normalizeAttendanceDayRecord(
+      sanitizeAttendanceDayNodeForUi(rawData[id], id),
+    );
+    if (normalized && typeof normalized === "object") {
+      ingestNormalizedEmployee(grid, normalized, workerType);
     }
-  };
+  }
+}
 
-  ingest(regularEmployees, "regular");
-  ingest(seasonalEmployees, "seasonal");
+/** @type {WeakMap<object, { seasonalRaw: unknown, locale: string, report: object }>} */
+const reportCacheByRegularRaw = new WeakMap();
 
+/**
+ * Báo cáo trực tiếp từ snapshot RTDB `attendance/{ngày}` + `seasonalAttendance/{ngày}`.
+ * Nhanh hơn đường mảng: chuẩn hoá mỗi NV đúng 1 lần, không sắp xếp, không dựng
+ * hàng UI; kết quả được nhớ theo snapshot (quay lại ngày cũ / SWR không tính lại).
+ */
+export function buildAttendanceDailyReportFromRaw(
+  regularRaw,
+  seasonalRaw,
+  options = {},
+) {
+  const locale = options.locale ?? "vi-VN";
+  const cacheable = regularRaw != null && typeof regularRaw === "object";
+  if (cacheable) {
+    const hit = reportCacheByRegularRaw.get(regularRaw);
+    if (hit && hit.seasonalRaw === seasonalRaw && hit.locale === locale) {
+      return hit.report;
+    }
+  }
+  const grid = createReportGrid();
+  ingestRawDayNode(grid, regularRaw, "regular");
+  ingestRawDayNode(grid, seasonalRaw, "seasonal");
+  const report = finalizeReportGrid(grid, locale);
+  if (cacheable) {
+    reportCacheByRegularRaw.set(regularRaw, { seasonalRaw, locale, report });
+  }
+  return report;
+}
+
+/**
+ * Tổng theo công đoạn (cả 2 loại NV × 2 ca) — dữ liệu cho biểu đồ tổng quan.
+ * @returns {{ processId: string, labelKo: string, labelEn: string, total: number, present: number, absent: number, pending: number, absentRate: number | null, tier: string }[]}
+ */
+export function buildDailyReportProcessOverview(rows = []) {
+  return rows.map((row) => {
+    const cells = [
+      row.regular.day,
+      row.regular.night,
+      row.seasonal.day,
+      row.seasonal.night,
+    ];
+    let total = 0;
+    let present = 0;
+    let absent = 0;
+    let pending = 0;
+    for (const cell of cells) {
+      total += cell.total;
+      present += cell.present;
+      absent += cell.absent;
+      pending += cell.pendingAttendance ?? 0;
+    }
+    const absentRate = total > 0 ? (absent / total) * 100 : null;
+    return {
+      processId: row.processId,
+      labelKo: row.labelKo,
+      labelEn: row.labelEn,
+      total,
+      present,
+      absent,
+      pending,
+      absentRate,
+      tier: getDailyReportAndonTier(getDailyReportProcessMaxAbsentRate(row)),
+    };
+  });
+}
+
+function finalizeReportGrid(grid, locale) {
   const rows = ATTENDANCE_DAILY_REPORT_PROCESSES.map((process) => {
     const entry = grid.get(process.id);
     return {

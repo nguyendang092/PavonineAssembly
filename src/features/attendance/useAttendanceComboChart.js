@@ -3,7 +3,6 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
-  startTransition,
 } from "react";
 import {
   CHART_ORDER_KIND,
@@ -12,7 +11,7 @@ import {
 } from "@/utils/chartOrderStorage";
 import {
   normalizeTextValue,
-  getAttendanceComboFlags,
+  getAttendanceComboFlagsCached,
 } from "./attendanceComboStats";
 import {
   COMBO_CHART_METRIC_KEYS,
@@ -35,7 +34,6 @@ export function useAttendanceComboChart({
   showComboChartModal,
   comboChartBodyReady,
   setComboChartBodyReady,
-  comboChartCardsVisibleCount,
   setComboChartCardsVisibleCount,
   comboStatDetailKey,
   setComboStatDetailKey,
@@ -143,12 +141,13 @@ export function useAttendanceComboChart({
   const comboChartData = useMemo(() => {
     if (!showComboChartModal) return [];
     const map = new Map();
+    const unknownLabel = tl("unknownDepartment", "Chưa phân bộ phận");
     deferredFilteredForComboStats.forEach((emp) => {
-      const flags = getAttendanceComboFlags(emp);
+      const flags = getAttendanceComboFlagsCached(emp);
       const department = resolveComboChartDepartmentLabel(
         normalizeDepartment,
         emp.boPhan,
-        tl("unknownDepartment", "Chưa phân bộ phận"),
+        unknownLabel,
       );
       const row = map.get(department) || {
         department,
@@ -196,10 +195,12 @@ export function useAttendanceComboChart({
     return stats;
   }, [comboChartData, showComboChartModal]);
 
-  const comboChartRowsVisible = useMemo(
-    () => comboChartDataOrdered.slice(0, comboChartCardsVisibleCount),
-    [comboChartDataOrdered, comboChartCardsVisibleCount],
-  );
+  /**
+   * Thẻ / bảng bộ phận giờ là HTML nhẹ (không còn biểu đồ SVG) → hiện hết một lần.
+   * Bỏ cơ chế nạp theo đợt: bộ đếm đợt từng bị ghi đè về 0 khi đổi Sản xuất ↔ Nhân sự
+   * (thứ tự useEffect / useLayoutEffect trong cùng commit) và màn kẹt ở «Đang tải thêm…».
+   */
+  const comboChartRowsVisible = comboChartDataOrdered;
 
   const comboStatDetailEmployees = useMemo(() => {
     if (!showComboChartModal || !comboStatDetailKey) return [];
@@ -207,7 +208,7 @@ export function useAttendanceComboChart({
     if (comboStatDetailKey === "total") return list;
     const out = [];
     for (const emp of list) {
-      const flags = getAttendanceComboFlags(emp);
+      const flags = getAttendanceComboFlagsCached(emp);
       if (flags[comboStatDetailKey]) out.push(emp);
     }
     return out;
@@ -234,61 +235,26 @@ export function useAttendanceComboChart({
       setComboChartCardsVisibleCount(0);
       return;
     }
-    setComboChartBodyReady(false);
-    setComboChartCardsVisibleCount(0);
-    let cancelled = false;
-    const raf = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (cancelled) return;
-        startTransition(() => {
-          if (!cancelled) setComboChartBodyReady(true);
-        });
-      });
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
-    };
+    // Bảng bộ phận là HTML nhẹ → hiện ngay, không cần chờ 2 frame như khi còn vẽ
+    // biểu đồ SVG (đợi rAF còn làm kẹt khung chờ nếu tab đang ẩn).
+    // KHÔNG đặt lại số thẻ về 0 ở đây: effect này chạy SAU useLayoutEffect nạp thẻ bên dưới
+    // trong cùng một lần commit, nên khi đổi Sản xuất ↔ Nhân sự nó ghi đè số thẻ vừa nạp về 0
+    // và màn kẹt ở «Đang tải thêm biểu đồ…». Việc nạp lại theo dữ liệu mới do useLayoutEffect lo.
+    setComboChartBodyReady(true);
+    return undefined;
   }, [
     showComboChartModal,
-    comboDashboardGroup,
     setComboStatDetailKey,
     setComboChartBodyReady,
     setComboChartCardsVisibleCount,
   ]);
 
+  // Giữ `comboChartCardsVisibleCount` khớp tổng (prop cũ còn được truyền xuống) — chỉ để đọc,
+  // không còn điều khiển việc hiện thẻ.
   useLayoutEffect(() => {
-    if (!showComboChartModal || !comboChartBodyReady) return;
-    const total = comboChartDataOrdered.length;
-    if (total === 0) {
-      setComboChartCardsVisibleCount(0);
-      return undefined;
-    }
-    const batch = 6;
-    let count = Math.min(batch, total);
-    setComboChartCardsVisibleCount(count);
-    if (count >= total) return undefined;
-    let cancelled = false;
-    const ric =
-      typeof window !== "undefined" && window.requestIdleCallback
-        ? window.requestIdleCallback.bind(window)
-        : (cb) => setTimeout(cb, 48);
-    const tick = () => {
-      if (cancelled) return;
-      count = Math.min(count + batch, total);
-      setComboChartCardsVisibleCount(count);
-      if (count < total) ric(tick, { timeout: 120 });
-    };
-    ric(tick, { timeout: 120 });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    showComboChartModal,
-    comboChartBodyReady,
-    comboChartDataOrdered,
-    setComboChartCardsVisibleCount,
-  ]);
+    if (!showComboChartModal) return;
+    setComboChartCardsVisibleCount(comboChartDataOrdered.length);
+  }, [showComboChartModal, comboChartDataOrdered, setComboChartCardsVisibleCount]);
 
   useEffect(() => {
     if (!showComboChartModal) return;

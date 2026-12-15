@@ -9,6 +9,22 @@ export function isAttendanceGioVaoClockTime(value) {
   return /^\d{1,2}:\d{2}(:\d{2})?$/.test(String(value ?? "").trim());
 }
 
+/*
+ * Cache hàm thuần theo chuỗi: điểm danh vài nghìn NV/ngày nhưng chỉ vài chục giá trị
+ * giờ vào / loại phép khác nhau → khớp alias (bỏ dấu, regex) chỉ chạy 1 lần mỗi chuỗi.
+ * Giới hạn kích thước để không phình bộ nhớ khi gặp chuỗi tự do.
+ */
+const PURE_STRING_CACHE_MAX = 2000;
+/** @type {Map<string, object | null>} */
+const loaiPhepMatchCache = new Map();
+/** @type {Map<string, string>} */
+const foldGioVaoCache = new Map();
+
+function rememberBounded(map, key, value) {
+  if (map.size >= PURE_STRING_CACHE_MAX) map.clear();
+  map.set(key, value);
+}
+
 export const ATTENDANCE_LOAI_PHEP_OPTIONS = [
   /** Bù giờ công / BGC — `comboStatKey` dùng xuyên suốt thống kê & lương. */
   { value: "Bù giờ công", shortLabel: "BGC", comboStatKey: "buGioCong" },
@@ -277,11 +293,14 @@ function matchAttendanceLoaiPhepAliasOption(raw) {
 export function matchAttendanceLoaiPhepOptionIncludingAliases(raw) {
   const t = String(raw ?? "").trim();
   if (!t) return null;
+  const cached = loaiPhepMatchCache.get(t);
+  if (cached !== undefined) return cached;
   const direct = ATTENDANCE_GIO_VAO_OPTIONS_BY_VALUE_LENGTH.find((o) =>
     rawMatchesAttendanceTypeOption(t, o),
   );
-  if (direct) return direct;
-  return matchAttendanceLoaiPhepAliasOption(t);
+  const result = direct ?? matchAttendanceLoaiPhepAliasOption(t);
+  rememberBounded(loaiPhepMatchCache, t, result);
+  return result;
 }
 
 /**
@@ -303,7 +322,11 @@ export function isAttendanceLoaiPhepAllowsClockTimes(raw) {
 
 /** Gập dấu / khoảng trắng — dùng khớp nhập tay, Excel, NBSP */
 export function foldGioVaoCompare(s) {
-  return String(s ?? "")
+  const input = String(s ?? "");
+  if (!input) return "";
+  const cached = foldGioVaoCache.get(input);
+  if (cached !== undefined) return cached;
+  const folded = input
     .trim()
     .replace(/\u00a0/g, " ")
     .normalize("NFKC")
@@ -312,6 +335,8 @@ export function foldGioVaoCompare(s) {
     .toUpperCase()
     .replace(/\s+/g, " ")
     .trim();
+  rememberBounded(foldGioVaoCache, input, folded);
+  return folded;
 }
 
 /** Ưu tiên khớp chuỗi dài trước (vd. «1/2 Phép năm» trước «Phép năm»). */
@@ -780,33 +805,36 @@ export function getAttendanceLeaveTypeBadgeClassNameForComboStatKey(metricKey) {
 }
 
 /** Màu fill cột Bar (Recharts) — đồng bộ TS / PN / NV / đỏ / … */
+/**
+ * Màu nhận diện từng loại ghi nhận trong «Thống kê điểm danh» (biểu đồ, chip, ô màu).
+ * Mỗi loại một sắc riêng, chia họ theo nghĩa: xanh lá = có mặt; lam/tím/hồng = nghỉ có phép;
+ * đỏ/hổ phách = nghỉ không phép / không lương; cam/vàng/cyan = bất thường giờ vào.
+ */
+const COMBO_METRIC_COLORS = {
+  checkedIn: "#10b981",
+  annualLeave: "#3b82f6",
+  halfAnnualLeave: "#38bdf8",
+  sickLeave: "#8b5cf6",
+  maternity: "#ec4899",
+  weddingLeave: "#d946ef",
+  funeralLeave: "#64748b",
+  recuperationLeave: "#14b8a6",
+  laborAccident: "#be123c",
+  noPermit: "#ef4444",
+  unpaidLeave: "#f59e0b",
+  resignedLeave: "#475569",
+  late: "#f97316",
+  nonStandardTimeIn: "#06b6d4",
+  timeInHashHHMM: "#eab308",
+  wrongDepartment: "#e11d48",
+  buGioCong: "#a16207",
+  nightShift: "#6366f1",
+};
+
 export function getAttendanceComboBarFillForMetricKey(metricKey) {
-  if (metricKey === "buGioCong") return "#d97706";
-  const opt = ATTENDANCE_LOAI_PHEP_OPTIONS.find(
-    (o) => o.comboStatKey === metricKey,
-  );
-  if (opt) {
-    const sl = opt.shortLabel;
-    if (sl === "TS") return "#2563eb";
-    if (sl === "PN" || sl === "1/2PN") return "#16a34a";
-    if (sl === "NV") return "#64748b";
-    return "#dc2626";
-  }
-  switch (metricKey) {
-    case "checkedIn":
-      return "#10b981";
-    case "nonStandardTimeIn":
-      return "#06b6d4";
-    case "timeInHashHHMM":
-      return "#f97316";
-    case "nightShift":
-      return "#6366f1";
-    case "wrongDepartment":
-      return "#e11d48";
-    default:
-      return "#94a3b8";
-  }
+  return COMBO_METRIC_COLORS[metricKey] ?? "#94a3b8";
 }
+
 
 /** Giá trị đã gập dấu (để khớp dữ liệu nhập tay / Excel). */
 const FOLDED_OPTION_VALUES = ATTENDANCE_LOAI_PHEP_OPTIONS.map((o) =>
