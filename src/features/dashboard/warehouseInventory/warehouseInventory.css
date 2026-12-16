@@ -2051,3 +2051,13 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ── Căn theo Design System (12/2026): nhãn chữ thường câu, thẻ KPI phẳng, không viền màu trang trí ── */
+.wah-inv-month-picks .wah-inv-field__label,
+.wah-inv-field__label,
+.wah-inv-toolbar__label,
+.wah-inv-kpi__label,
+.wah-inv-table thead th {
+  text-transform: none;
+  letter-spacing: 0;
+}

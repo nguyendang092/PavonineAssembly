@@ -1,6 +1,12 @@
 import React, { useRef, useState, useEffect } from "react";
+import { LuCopy, LuDownload, LuPrinter } from "react-icons/lu";
 import QRCode from "qrcode";
 import { toast } from "./toast";
+
+const QR_BTN_BASE =
+  "inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900";
+const QR_BTN_PRIMARY = `${QR_BTN_BASE} bg-brand-600 text-white hover:bg-brand-700`;
+const QR_BTN_SECONDARY = `${QR_BTN_BASE} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800`;
 
 function QRCodeGenerator() {
   const [qrValue, setQrValue] = useState("BN96-63323A DZ9M");
@@ -137,12 +143,12 @@ function QRCodeGenerator() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-8 dark:bg-slate-950 sm:px-6 lg:px-8">
+    <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 sm:text-3xl">
-              PAVONINE QR Code Creator
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+              Tạo mã QR
             </h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Tạo code xe dành cho bộ phận Assembly.
@@ -150,11 +156,12 @@ function QRCodeGenerator() {
           </div>
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => {
                 setQrValue("BN96-63323A DZ9M");
                 showToast("Mẫu được đặt lại", "success");
               }}
-              className="rounded-lg border bg-white px-3 py-2 text-sm shadow-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className={QR_BTN_SECONDARY}
             >
               Mẫu nhanh
             </button>
@@ -163,15 +170,16 @@ function QRCodeGenerator() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Controls area (span 2 on large) */}
-          <section className="rounded-2xl bg-white p-6 shadow dark:bg-slate-900 dark:ring-1 dark:ring-slate-700 lg:col-span-2">
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900 lg:col-span-2">
+            <label htmlFor="qr-value" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
               Nội dung
             </label>
             <textarea
+              id="qr-value"
               value={qrValue}
               onChange={(e) => setQrValue(e.target.value)}
               placeholder="Nhập URL, văn bản hoặc dữ liệu..."
-              className="min-h-[140px] w-full resize-y rounded-lg border border-slate-200 p-4 font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-200 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-sky-500/40"
+              className="min-h-[140px] w-full resize-y rounded-lg border border-slate-200 p-4 font-mono text-sm text-slate-900 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
             />
 
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -186,7 +194,7 @@ function QRCodeGenerator() {
                   step="10"
                   value={qrSize}
                   onChange={(e) => setQrSize(Number(e.target.value))}
-                  className="w-full mt-2"
+                  className="mt-2 w-full accent-brand-600"
                 />
                 <div className="flex justify-between text-xs text-slate-400 mt-1">
                   <span>50</span>
@@ -202,7 +210,7 @@ function QRCodeGenerator() {
                   <div>
                     <div className="text-xs text-slate-500 mb-1">Màu trước</div>
                     <div className="flex items-center">
-                      <div className="flex items-center border rounded-md overflow-hidden w-full">
+                      <div className="flex w-full items-center overflow-hidden rounded-lg border border-slate-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/30 dark:border-slate-600">
                         <input
                           type="color"
                           value={fgColor}
@@ -216,7 +224,7 @@ function QRCodeGenerator() {
                           onChange={(e) =>
                             setFgColor(validateHexColor(e.target.value))
                           }
-                          className="flex-1 px-3 py-2 h-10 border-0 font-mono text-sm"
+                          className="h-10 min-w-0 flex-1 border-0 bg-transparent px-3 font-mono text-sm text-slate-900 focus:outline-none dark:text-slate-100"
                         />
                       </div>
                     </div>
@@ -224,7 +232,7 @@ function QRCodeGenerator() {
                   <div>
                     <div className="text-xs text-slate-500 mb-1">Màu nền</div>
                     <div className="flex items-center">
-                      <div className="flex items-center border rounded-md overflow-hidden w-full">
+                      <div className="flex w-full items-center overflow-hidden rounded-lg border border-slate-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/30 dark:border-slate-600">
                         <input
                           type="color"
                           value={bgColor}
@@ -238,7 +246,7 @@ function QRCodeGenerator() {
                           onChange={(e) =>
                             setBgColor(validateHexColor(e.target.value))
                           }
-                          className="flex-1 px-3 py-2 h-10 border-0 font-mono text-sm"
+                          className="h-10 min-w-0 flex-1 border-0 bg-transparent px-3 font-mono text-sm text-slate-900 focus:outline-none dark:text-slate-100"
                         />
                       </div>
                     </div>
@@ -247,34 +255,34 @@ function QRCodeGenerator() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               <button
-                onClick={copyToClipboard}
-                className="w-full sm:w-auto px-4 py-2 bg-slate-900 text-white rounded-lg"
-              >
-                📋 Sao chép
-              </button>
-              <button
+                type="button"
                 onClick={() => handleDownloadQR("png")}
-                className="w-full sm:w-auto px-4 py-2 bg-emerald-600 text-white rounded-lg"
+                className={QR_BTN_PRIMARY}
               >
-                ⬇ PNG
+                <LuDownload className="h-4 w-4" aria-hidden />
+                Tải PNG
               </button>
               <button
+                type="button"
                 onClick={() => handleDownloadQR("svg")}
-                className="w-full sm:w-auto px-4 py-2 bg-amber-500 text-white rounded-lg"
+                className={QR_BTN_SECONDARY}
               >
-                ⬇ SVG
+                <LuDownload className="h-4 w-4" aria-hidden />
+                Tải SVG
               </button>
-              <button
-                onClick={handlePrintQR}
-                className="w-full sm:w-auto px-4 py-2 bg-indigo-600 text-white rounded-lg"
-              >
-                🖨 In
+              <button type="button" onClick={handlePrintQR} className={QR_BTN_SECONDARY}>
+                <LuPrinter className="h-4 w-4" aria-hidden />
+                In
               </button>
-              <div className="ml-auto text-xs text-slate-500">
-                Mã lỗi:{" "}
-                <span className="font-medium text-slate-700">
+              <button type="button" onClick={copyToClipboard} className={QR_BTN_SECONDARY}>
+                <LuCopy className="h-4 w-4" aria-hidden />
+                Sao chép nội dung
+              </button>
+              <div className="ml-auto text-xs text-slate-500 dark:text-slate-400">
+                Mức sửa lỗi{" "}
+                <span className="font-medium text-slate-700 dark:text-slate-200">
                   {ERROR_LEVEL}
                 </span>
               </div>
@@ -282,7 +290,7 @@ function QRCodeGenerator() {
           </section>
 
           {/* Preview sidebar */}
-          <aside className="flex flex-col items-center gap-4 rounded-2xl bg-white p-6 shadow dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
+          <aside className="flex flex-col items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
             <div className="w-full flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-6 h-6 rounded-full border bg-white flex items-center justify-center overflow-hidden p-0.5">
@@ -305,7 +313,7 @@ function QRCodeGenerator() {
                 </span>
               </div>
               <div className="text-xs text-slate-400">
-                {qrValue ? "Preview" : "Trống"}
+                {qrValue ? "Xem trước" : "Trống"}
               </div>
             </div>
 

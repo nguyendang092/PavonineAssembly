@@ -29,6 +29,12 @@ function SidebarItemContent({ icon, label, tone }) {
 }
 
 const ICONS = {
+  home: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </svg>
+  ),
   temperature: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
       <path d="M14 4v8.5a4 4 0 1 1-4 0V4a2 2 0 1 1 4 0Z" />
@@ -136,6 +142,7 @@ const ICONS = {
 };
 
 const ITEM_ICONS = {
+  "/": ICONS.home,
   "/nhietdo": ICONS.temperature,
   "/mold": ICONS.mold,
   "/qr-code-generator": ICONS.qr,
@@ -183,7 +190,9 @@ function ProductionSidebarShell({ children }) {
     }`;
 
   const isPathActive = (path) =>
-    pathname === path || pathname.startsWith(`${path}/`);
+    path === "/"
+      ? pathname === "/"
+      : pathname === path || pathname.startsWith(`${path}/`);
 
   const resolveTo = (item) => {
     if (item.resolvePayrollPath) {
@@ -256,13 +265,15 @@ function ProductionSidebarShell({ children }) {
         <nav className="attendance-with-sidebar__links production-with-sidebar__links">
           {visibleSections.map((section) => (
             <div
-              key={section.sectionKey}
+              key={section.sectionKey ?? "home"}
               className="production-with-sidebar__group"
               data-tone={section.tone}
             >
-              <p className="production-with-sidebar__group-title">
-                {t(section.sectionKey, section.sectionDefault)}
-              </p>
+              {section.sectionKey ? (
+                <p className="production-with-sidebar__group-title">
+                  {t(section.sectionKey, section.sectionDefault)}
+                </p>
+              ) : null}
               {section.items.map((item) => {
                 if (item.action === "openAttendanceStatistics") {
                   const statisticsActive = Boolean(statisticsHandler?.isOpen);

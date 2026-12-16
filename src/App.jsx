@@ -94,8 +94,6 @@ const LoginRoute = lazyImport(() => import("@/auth/LoginRoute"));
 const NotFoundPage = lazyImport(() => import("@/components/ui/NotFoundPage"));
 
 const AUTH_PATHS = new Set(["/login"]);
-const NAVBAR_SCROLLED_CLASS =
-  "bg-indigo-100/90 backdrop-blur-md border-b border-indigo-200 shadow-md dark:bg-slate-900/85 dark:border-slate-700";
 const ROUTE_COMPONENTS = {
   WorkplaceDashboardNormal,
   S90DProductionReportPage,
@@ -146,9 +144,7 @@ function NavbarShell({ isScrolled }) {
   if (AUTH_PATHS.has(pathname)) return null;
   return (
     <div
-      className={`fixed top-0 left-0 w-full transition-all duration-300 ${
-        isScrolled ? NAVBAR_SCROLLED_CLASS : "bg-transparent"
-      }`}
+      className={`app-header-shell${isScrolled ? " is-scrolled" : ""}`}
       style={{ zIndex: "var(--z-navbar)" }}
     >
       <Navbar user={user} setUser={setUser} userRole={userRole} />
@@ -221,7 +217,7 @@ const App = () => {
   return (
     <UserProvider>
       <Router>
-        <div className="min-h-screen flex flex-col bg-gray-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+        <div className="app-root min-h-screen flex flex-col transition-colors duration-200">
           <NavbarShell isScrolled={isScrolled} />
 
           <MainScrollShell mainScrollRef={mainScrollRef}>

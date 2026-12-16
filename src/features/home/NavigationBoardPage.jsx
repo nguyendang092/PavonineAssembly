@@ -7,6 +7,8 @@ import {
   NAVIGATION_BOARD_CATEGORIES,
   NAVIGATION_BOARD_TOOLS,
 } from "@/config/navigationBoardTools";
+import { LuArrowUpRight } from "react-icons/lu";
+import { getAppNavIcon } from "@/components/layout/appShell/appNavIcons";
 import "./navigationBoard.css";
 
 const STATUS_STYLE = {
@@ -28,7 +30,6 @@ const STATUS_STYLE = {
 const BASE_CARD_STYLE = {
   card:
     "border-slate-200 bg-white hover:border-brand-200 hover:shadow-card dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-500/50",
-  idText: "text-slate-400 dark:text-slate-500",
   categoryChip:
     "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
   title: "text-slate-900 dark:text-slate-50",
@@ -100,45 +101,41 @@ const NavigationBoardToolCard = memo(function NavigationBoardToolCard({
   title,
   description,
   statusLabel,
-  openLabel,
   categoryLabel,
 }) {
   const status = STATUS_STYLE[tool.status ?? "active"] ?? STATUS_STYLE.active;
   const cat = getCategoryStyle(tool.category);
+  const Icon = getAppNavIcon(tool.path);
+  const showStatus = (tool.status ?? "active") !== "active";
   return (
     <Link
       to={tool.path}
-      className={`group relative flex min-h-[148px] flex-col overflow-hidden rounded-lg border p-4 shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${cat.card}`}
+      aria-label={categoryLabel ? `${title} — ${categoryLabel}` : title}
+      className={`group relative flex min-h-[132px] flex-col rounded-xl border p-4 transition-[border-color,box-shadow,transform] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-safe:hover:-translate-y-px ${cat.card}`}
     >
       <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <span
-            className={`font-mono text-[11px] font-medium tracking-wide ${cat.idText}`}
-          >
-            {tool.id}
-          </span>
-          <span
-            className={`inline-flex w-fit whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-medium ${cat.categoryChip}`}
-          >
-            {categoryLabel}
-          </span>
-        </div>
-        <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium ${cat.statusBadge}`}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
-          {statusLabel}
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-200">
+          <Icon className="h-[18px] w-[18px]" aria-hidden />
         </span>
+        {showStatus ? (
+          <span
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium ${cat.statusBadge}`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} aria-hidden />
+            {statusLabel}
+          </span>
+        ) : null}
       </div>
-      <h2 className={`text-[15px] font-semibold leading-snug ${cat.title}`}>{title}</h2>
-      <p className={`mt-1.5 flex-1 text-xs leading-relaxed ${cat.desc}`}>
+      <h2 className={`flex items-center gap-1 text-[15px] font-semibold leading-snug ${cat.title}`}>
+        <span className="min-w-0">{title}</span>
+        <LuArrowUpRight
+          className="h-4 w-4 shrink-0 text-slate-400 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          aria-hidden
+        />
+      </h2>
+      <p className={`mt-1 flex-1 text-[13px] leading-relaxed ${cat.desc}`}>
         {description}
       </p>
-      <span
-        className={`mt-4 text-sm font-semibold transition ${cat.link}`}
-      >
-        {openLabel} →
-      </span>
     </Link>
   );
 });
@@ -196,13 +193,7 @@ export default function NavigationBoardPage() {
         <header className="navigation-board-top border-b border-slate-200/80 pb-3 dark:border-slate-700">
           <div className="navigation-board-top-main">
             <div className="navigation-board-brand">
-              <span className="navigation-board-brand-mark" aria-hidden>
-                P
-              </span>
               <div className="navigation-board-title-block">
-                <p className="navigation-board-kicker">
-                  {t("navigationBoard.kicker")}
-                </p>
                 <h1 className="navigation-board-title">
                   {t("navigationBoard.title")}
                 </h1>
@@ -239,7 +230,7 @@ export default function NavigationBoardPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("navigationBoard.searchPlaceholder")}
-              className="w-full rounded-md border border-slate-300 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+              className="w-full rounded-md border border-slate-300 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
             />
           </label>
           <div className="flex flex-wrap gap-2">
@@ -295,7 +286,7 @@ export default function NavigationBoardPage() {
                       {group.tools.length}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
                     {group.tools.map((tool) => (
                       <NavigationBoardToolCard
                         key={tool.id}
@@ -309,7 +300,6 @@ export default function NavigationBoardPage() {
                             STATUS_STYLE.active
                           ).labelKey,
                         )}
-                        openLabel={t("navigationBoard.open")}
                       />
                     ))}
                   </div>

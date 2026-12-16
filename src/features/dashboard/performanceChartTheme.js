@@ -3,22 +3,32 @@ import {
   calculateTotal,
 } from "@/utils/performanceChartData";
 
-/** Command board palette — 60-30-10 */
+/**
+ * Command board palette — 60-30-10. Giá trị là biến CSS (định nghĩa trong
+ * performanceChart.css) để bảng tự theo theme sáng / tối của app.
+ */
 export const PERF_THEME = {
-  bg: "#0F1720",
-  panel: "#16212C",
-  panelHeader: "#1C2A37",
-  border: "#2A3947",
-  text: "#E9EEF2",
-  textMuted: "#8CA0B0",
-  accent: "#3FA9E0",
-  good: "#3FBF7F",
-  goodDim: "#1E3D32",
-  warn: "#E0A83F",
-  warnDim: "#3D3420",
-  bad: "#E0623F",
-  badDim: "#4A241E",
+  bg: "var(--perf-bg)",
+  panel: "var(--perf-panel)",
+  panelHeader: "var(--perf-panel-2)",
+  border: "var(--perf-border)",
+  text: "var(--perf-text)",
+  textMuted: "var(--perf-muted)",
+  accent: "var(--perf-accent)",
+  good: "var(--perf-good)",
+  goodDim: "var(--perf-good-dim)",
+  warn: "var(--perf-warn)",
+  warnDim: "var(--perf-warn-dim)",
+  bad: "var(--perf-bad)",
+  badDim: "var(--perf-bad-dim)",
 };
+
+/** Màu thật (hex/rgb) của một biến PERF_THEME — cho chỗ không hiểu var(), như xuất PNG. */
+export function resolvePerfColor(value, el = document.documentElement) {
+  const m = /^var\((--[\w-]+)\)$/.exec(String(value || ""));
+  if (!m || typeof window === "undefined") return value;
+  return getComputedStyle(el).getPropertyValue(m[1]).trim() || value;
+}
 
 export function resolveAchievementStatus(pct) {
   const value = Number(pct);

@@ -1,4 +1,22 @@
-.perf-board {
+/* Bảng màu theo theme: sáng mặc định, tối dưới html.dark (trước đây luôn tối).
+   Khai báo ở :root để tooltip / khối nổi render ngoài .perf-board vẫn đọc được. */
+:root {
+  --perf-bg: var(--app-page-bg, #f4f6f9);
+  --perf-panel: var(--app-surface, #ffffff);
+  --perf-panel-2: #f1f5f9;
+  --perf-border: var(--app-border, #e2e8f0);
+  --perf-text: var(--app-text, #0f172a);
+  --perf-muted: var(--app-text-muted, #64748b);
+  --perf-accent: var(--brand-600, #1d64b5);
+  --perf-good: #15803d;
+  --perf-good-dim: #dcfce7;
+  --perf-warn: #b45309;
+  --perf-warn-dim: #fef3c7;
+  --perf-bad: #c2410c;
+  --perf-bad-dim: #ffedd5;
+}
+
+html.dark {
   --perf-bg: #0f1720;
   --perf-panel: #16212c;
   --perf-panel-2: #1c2a37;
@@ -12,7 +30,9 @@
   --perf-warn-dim: #3d3420;
   --perf-bad: #e0623f;
   --perf-bad-dim: #4a241e;
+}
 
+.perf-board {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   min-height: calc(100dvh - var(--app-navbar-height, 4rem));
@@ -460,4 +480,51 @@
   .perf-board__sidebar {
     display: none;
   }
+}
+
+/* ── Căn theo Design System (12/2026): chữ thường câu, số tabular sans, card phẳng ── */
+.perf-board__sidebar-title,
+.perf-board__year-badge,
+.perf-board__eyebrow,
+.perf-board__kpi-label,
+.perf-board__panel-title,
+.perf-board__table th,
+.perf-board__badge {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.perf-board__sidebar-title {
+  color: var(--perf-text);
+}
+
+.perf-board__eyebrow {
+  color: var(--perf-muted);
+  font-weight: 500;
+}
+
+.perf-board__kpi-label,
+.perf-board__table th {
+  color: var(--perf-muted);
+  font-weight: 500;
+}
+
+.perf-board__year-btn,
+.perf-board__kpi-value,
+.perf-board__input--mono,
+.perf-board__num,
+.perf-board__pct-value {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.perf-board__kpi-card {
+  border-left-width: 1px;
+  border-left-color: var(--perf-border);
+  border-radius: var(--radius-lg, 12px);
+}
+
+.perf-board__kpi-value {
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }

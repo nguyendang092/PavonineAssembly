@@ -55,6 +55,8 @@
   --app-primary-hover: var(--brand-700);
   --app-primary-soft: var(--brand-50);
   --app-focus-ring: 0 0 0 3px rgba(29, 100, 181, 0.22);
+  /* Nền rê chuột cho mục menu / nút trơn — thấy được trên cả nền trắng lẫn nền trang */
+  --app-hover: color-mix(in srgb, var(--ink-900) 6%, transparent);
 
   /* Bảng dữ liệu */
   --table-head-bg: var(--ink-50);
@@ -106,6 +108,7 @@ html.dark {
   --app-primary-hover: #6aa8e6;
   --app-primary-soft: rgba(75, 147, 220, 0.14);
   --app-focus-ring: 0 0 0 3px rgba(75, 147, 220, 0.35);
+  --app-hover: rgba(255, 255, 255, 0.06);
 
   --table-head-bg: #172236;
   --table-head-text: #cbd5e1;

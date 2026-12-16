@@ -18,8 +18,8 @@ import {
   startAt,
 } from "@/services/firebase";
 import { useFirebaseValue } from "@/hooks/useFirebaseValue";
+import { LuEye, LuInfo, LuPencil, LuPlus, LuSave, LuTrash2 } from "react-icons/lu";
 import AlertMessage from "@/components/ui/AlertMessage";
-import { useToastWhen } from "@/hooks/useToastWhen";
 
 /** Số ngày điểm danh gần nhất dùng để gom danh sách bộ phận. */
 const DEPARTMENT_LOOKBACK_DAYS = 90;
@@ -96,12 +96,6 @@ function UserDepartmentManager() {
   }, [userDeptsRaw]);
 
   const canManageMappings = canManageUserDepartmentMappings(user, userRole);
-  useToastWhen(
-    user && !canManageMappings ? t("userDeptManager.viewOnlyBanner") : "",
-    "warning",
-    user && !canManageMappings ? "user-dept-view-only" : "",
-  );
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -147,7 +141,7 @@ function UserDepartmentManager() {
       setAlert({
         show: true,
         type: "success",
-        message: editing ? "✅ Cập nhật thành công" : "✅ Thêm mới thành công",
+        message: editing ? "Đã cập nhật mapping" : "Đã thêm mapping",
       });
 
       setForm({
@@ -162,7 +156,7 @@ function UserDepartmentManager() {
       setAlert({
         show: true,
         type: "error",
-        message: "❌ Lỗi khi lưu dữ liệu",
+        message: "Không lưu được mapping. Kiểm tra kết nối rồi thử lại.",
       });
     }
   };
@@ -196,14 +190,14 @@ function UserDepartmentManager() {
       setAlert({
         show: true,
         type: "success",
-        message: "✅ Xóa thành công",
+        message: "Đã xóa mapping",
       });
     } catch (err) {
       console.error("Delete error:", err);
       setAlert({
         show: true,
         type: "error",
-        message: "❌ Xóa thất bại",
+        message: "Không xóa được mapping. Thử lại sau.",
       });
     }
   };
@@ -241,175 +235,181 @@ function UserDepartmentManager() {
     );
   }
 
+  const inputCls =
+    "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
+  const labelCls =
+    "mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300";
+  const thCls =
+    "whitespace-nowrap px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400";
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4 dark:bg-slate-950">
-      <div className="mx-auto max-w-6xl">
+    <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-6">
         <AlertMessage
           alert={alert}
           onClose={() => setAlert((a) => ({ ...a, show: false }))}
         />
 
-        {/* Header */}
-        <div className="mb-6 rounded-lg bg-white p-6 shadow-md dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
-          <h1 className="mb-2 text-3xl font-bold text-gray-800 dark:text-slate-100">
+        <header>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
             {t("userDeptManager.title")}
           </h1>
-          <p className="text-gray-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {t("userDeptManager.description")}
           </p>
-        </div>
+        </header>
+
+        {!canManageMappings && (
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+          >
+            <LuEye className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <p>{t("userDeptManager.viewOnlyBanner")}</p>
+          </div>
+        )}
 
         {/* Form — chỉ admin */}
         {canManageMappings && (
-        <div className="mb-6 rounded-lg bg-white p-6 shadow-md dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
-          <form onSubmit={handleSubmit}>
-            <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-4">
-              {/* Email */}
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-300">
-                  {t("userDeptManager.emailLabel")}
-                </label>
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="pavo_press@gmail.com"
-                  className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
-                  required
-                />
-              </div>
+          <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+            <form onSubmit={handleSubmit}>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
+                <div>
+                  <label htmlFor="udm-email" className={labelCls}>
+                    {t("userDeptManager.emailLabel")}
+                  </label>
+                  <input
+                    id="udm-email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="pavo_press@gmail.com"
+                    className={inputCls}
+                    required
+                  />
+                </div>
 
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-300">
-                  {t("userDeptManager.roleLabel")}
-                </label>
-                <select
-                  value={form.role}
-                  onChange={(e) =>
-                    setForm({ ...form, role: e.target.value })
-                  }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
-                >
-                  <option value={ROLES.ADMIN}>{t("userDeptManager.roleAdmin")}</option>
-                  <option value={ROLES.HR}>{t("userDeptManager.roleHR")}</option>
-                  <option value={ROLES.MANAGER}>
-                    {t("userDeptManager.roleManager")}
-                  </option>
-                  <option value={ROLES.STAFF}>{t("userDeptManager.roleStaff")}</option>
-                </select>
-                <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
-                  {t("userDeptManager.roleHelp")}
-                </p>
-              </div>
-
-              {/* Buttons */}
-              <div className="flex gap-2 items-end">
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap"
-                >
-                  {editing
-                    ? t("userDeptManager.btnUpdate")
-                    : t("userDeptManager.btnAdd")}
-                </button>
-                {editing && (
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    className="px-3 py-2 bg-gray-400 text-white font-semibold rounded-lg hover:bg-gray-500 transition-colors"
-                    title="Hủy chỉnh sửa"
+                <div>
+                  <label htmlFor="udm-role" className={labelCls}>
+                    {t("userDeptManager.roleLabel")}
+                  </label>
+                  <select
+                    id="udm-role"
+                    value={form.role}
+                    onChange={(e) => setForm({ ...form, role: e.target.value })}
+                    className={inputCls}
                   >
-                    ❌
-                  </button>
-                )}
-              </div>
+                    <option value={ROLES.ADMIN}>{t("userDeptManager.roleAdmin")}</option>
+                    <option value={ROLES.HR}>{t("userDeptManager.roleHR")}</option>
+                    <option value={ROLES.MANAGER}>
+                      {t("userDeptManager.roleManager")}
+                    </option>
+                    <option value={ROLES.STAFF}>{t("userDeptManager.roleStaff")}</option>
+                  </select>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t("userDeptManager.roleHelp")}
+                  </p>
+                </div>
 
-              {/* Bộ phận */}
-              <div className="md:col-span-4">
-                <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-300">
-                  {t("userDeptManager.deptLabel", {
-                    count: form.departments.length,
-                  })}
-                </label>
-                <div className="max-h-40 overflow-y-auto rounded-lg border border-gray-300 bg-gray-50 p-2 dark:border-slate-600 dark:bg-slate-900/60">
-                  {availableDepartments.length === 0 ? (
-                    <p className="p-2 text-xs italic text-gray-500 dark:text-slate-400">
-                      {t("userDeptManager.loadingDepts")}
-                    </p>
-                  ) : (
-                    <div className="grid grid-cols-7 gap-3">
-                      {availableDepartments.map((dept) => (
-                        <label
-                          key={dept}
-                          className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-blue-100 dark:hover:bg-slate-800"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={form.departments.includes(dept)}
-                            onChange={() => toggleDepartment(dept)}
-                            className="h-4 w-4 rounded"
-                          />
-                          <span className="text-xs text-gray-700 dark:text-slate-300">
-                            {dept}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                <div className="flex items-start gap-2 md:pt-[1.625rem]">
+                  <button
+                    type="submit"
+                    className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                  >
+                    {editing ? (
+                      <LuSave className="h-4 w-4" aria-hidden />
+                    ) : (
+                      <LuPlus className="h-4 w-4" aria-hidden />
+                    )}
+                    {editing
+                      ? t("userDeptManager.btnUpdate")
+                      : t("userDeptManager.btnAdd")}
+                  </button>
+                  {editing && (
+                    <button
+                      type="button"
+                      onClick={handleCancel}
+                      className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      Hủy
+                    </button>
                   )}
                 </div>
-                {normalizeRole(form.role) === ROLES.MANAGER &&
-                  form.departments.length === 0 && (
-                    <p className="text-xs text-red-500 mt-1">
-                      {t("userDeptManager.minOneDeptManager")}
-                    </p>
-                  )}
+
+                {/* Bộ phận */}
+                <fieldset className="md:col-span-3">
+                  <legend className={labelCls}>
+                    {t("userDeptManager.deptLabel", {
+                      count: form.departments.length,
+                    })}
+                  </legend>
+                  <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-slate-700">
+                    {availableDepartments.length === 0 ? (
+                      <p className="p-2 text-sm text-slate-500 dark:text-slate-400">
+                        {t("userDeptManager.loadingDepts")}
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-6">
+                        {availableDepartments.map((dept) => (
+                          <label
+                            key={dept}
+                            className="flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={form.departments.includes(dept)}
+                              onChange={() => toggleDepartment(dept)}
+                              className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                            />
+                            <span className="truncate">{dept}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {normalizeRole(form.role) === ROLES.MANAGER &&
+                    form.departments.length === 0 && (
+                      <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+                        {t("userDeptManager.minOneDeptManager")}
+                      </p>
+                    )}
+                </fieldset>
               </div>
-            </div>
-          </form>
-        </div>
+            </form>
+          </section>
         )}
 
         {/* Table */}
-        <div className="overflow-hidden rounded-lg bg-white shadow-md dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
-          <div className="border-b border-gray-200 p-6 dark:border-slate-700">
-            <h2 className="text-xl font-bold text-gray-800 dark:text-slate-100">
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+          <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t("userDeptManager.tableTitle", {
                 count: mappings.length,
               })}
             </h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-100 dark:bg-slate-800">
+            <table className="w-full min-w-[720px]">
+              <thead className="bg-slate-50 dark:bg-slate-800/60">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-200">
-                    {t("userDeptManager.colEmail")}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-200">
-                    {t("userDeptManager.colRole")}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-200">
-                    {t("userDeptManager.colDept")}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-200">
-                    {t("userDeptManager.colDesc")}
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-200">
-                    {t("userDeptManager.colUpdatedBy")}
-                  </th>
+                  <th scope="col" className={thCls}>{t("userDeptManager.colEmail")}</th>
+                  <th scope="col" className={thCls}>{t("userDeptManager.colRole")}</th>
+                  <th scope="col" className={thCls}>{t("userDeptManager.colDept")}</th>
+                  <th scope="col" className={thCls}>{t("userDeptManager.colDesc")}</th>
+                  <th scope="col" className={thCls}>{t("userDeptManager.colUpdatedBy")}</th>
                   {canManageMappings && (
-                    <th className="px-6 py-3 text-center text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-slate-200">
+                    <th scope="col" className={`${thCls} text-right`}>
                       {t("userDeptManager.colActions")}
                     </th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-slate-700 dark:bg-slate-900">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {mappings.length === 0 ? (
                   <tr>
                     <td
                       colSpan={canManageMappings ? 6 : 5}
-                      className="px-6 py-8 text-center italic text-gray-500 dark:text-slate-400"
+                      className="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400"
                     >
                       {canManageMappings
                         ? t("userDeptManager.noMappings")
@@ -418,62 +418,62 @@ function UserDepartmentManager() {
                   </tr>
                 ) : (
                   mappings.map((dept) => (
-                    <tr key={dept.id} className="hover:bg-gray-50 dark:hover:bg-slate-800/80">
-                      <td className="whitespace-nowrap px-6 py-4">
-                        <span className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-                          {dept.email}
-                        </span>
+                    <tr
+                      key={dept.id}
+                      className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    >
+                      <td className="whitespace-nowrap px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100">
+                        {dept.email}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="px-2 py-1 bg-slate-100 text-slate-800 text-xs font-bold rounded">
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                           {inferRoleFromMapping(dept)}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
-                          {Array.isArray(dept.departments) &&
+                          {(Array.isArray(dept.departments) &&
                           dept.departments.length > 0
-                            ? dept.departments.map((d) => (
-                                <span
-                                  key={d}
-                                  className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded"
-                                >
-                                  {d}
-                                </span>
-                              ))
-                            : dept.department && (
-                                <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded">
-                                  {dept.department}
-                                </span>
-                              )}
+                            ? dept.departments
+                            : dept.department
+                              ? [dept.department]
+                              : []
+                          ).map((d) => (
+                            <span
+                              key={d}
+                              className="inline-flex rounded-md bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-500/15 dark:text-brand-200"
+                            >
+                              {d}
+                            </span>
+                          ))}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="text-sm text-gray-600">
-                          {dept.description || "--"}
-                        </span>
+                      <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-400">
+                        {dept.description || "—"}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-xs text-gray-500">
-                          {dept.updatedBy || "--"}
-                        </span>
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+                        {dept.updatedBy || "—"}
                       </td>
                       {canManageMappings && (
-                        <td className="px-6 py-4 whitespace-nowrap text-center">
-                          <div className="flex items-center justify-center gap-2">
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => handleEdit(dept)}
-                              className="px-3 py-1 bg-yellow-500 text-white text-xs font-semibold rounded hover:bg-yellow-600 transition-colors"
+                              aria-label={`Sửa ${dept.email}`}
+                              title="Sửa"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                             >
-                              ✏️ Sửa
+                              <LuPencil className="h-4 w-4" aria-hidden />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDelete(dept.id)}
-                              className="px-3 py-1 bg-red-500 text-white text-xs font-semibold rounded hover:bg-red-600 transition-colors"
+                              aria-label={`Xóa ${dept.email}`}
+                              title="Xóa"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-slate-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                             >
-                              🗑️ Xóa
+                              <LuTrash2 className="h-4 w-4" aria-hidden />
                             </button>
                           </div>
                         </td>
@@ -484,33 +484,34 @@ function UserDepartmentManager() {
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        {/* Info Box */}
-        <div className="bg-blue-50 border-l-4 border-blue-500 p-6 mt-6 rounded-lg">
-          <h3 className="text-lg font-bold text-blue-900 mb-2">
-            ℹ️ Hướng dẫn sử dụng
+        {/* Hướng dẫn */}
+        <section className="rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-900/60">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <LuInfo className="h-4 w-4 text-brand-600 dark:text-brand-200" aria-hidden />
+            Hướng dẫn sử dụng
           </h3>
-          <ul className="space-y-2 text-sm text-blue-800">
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-600 marker:text-slate-400 dark:text-slate-400">
             <li>
-              • <strong>Vai trò admin:</strong> toàn quyền (và mở trang phân
+              <strong className="font-medium text-slate-800 dark:text-slate-200">Vai trò admin:</strong> toàn quyền (và mở trang phân
               quyền này).
             </li>
             <li>
-              • <strong>Vai trò manager:</strong> xem và sửa chấm công chỉ
+              <strong className="font-medium text-slate-800 dark:text-slate-200">Vai trò manager:</strong> xem và sửa chấm công chỉ
               trong các bộ phận đã chọn (arena); không xóa dòng điểm danh / hồ
               sơ (chỉ Admin/HR).
             </li>
             <li>
-              • <strong>Vai trò staff:</strong> chỉ xem, không sửa dữ liệu chấm
+              <strong className="font-medium text-slate-800 dark:text-slate-200">Vai trò staff:</strong> chỉ xem, không sửa dữ liệu chấm
               công.
             </li>
             <li>
-              • <strong>Bộ phận:</strong> phải khớp cột &quot;Bộ phận&quot;
+              <strong className="font-medium text-slate-800 dark:text-slate-200">Bộ phận:</strong> phải khớp cột &quot;Bộ phận&quot;
               trong dữ liệu chấm công; manager bắt buộc chọn ít nhất một bộ phận.
             </li>
           </ul>
-        </div>
+        </section>
       </div>
     </div>
   );

@@ -1055,3 +1055,13 @@ html.dark .tm-table td {
   white-space: nowrap;
   border: 0;
 }
+
+/* ── Căn theo Design System (12/2026): nhãn chữ thường câu, thẻ KPI phẳng, không viền màu trang trí ── */
+.tm-topbar__control-label,
+.tm-area-card__head,
+.tm-nav__head,
+.tm-table thead th,
+.tm-insight-card__title {
+  text-transform: none;
+  letter-spacing: 0;
+}

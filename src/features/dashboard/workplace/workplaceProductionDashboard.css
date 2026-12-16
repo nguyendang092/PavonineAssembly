@@ -714,3 +714,33 @@
     overflow: visible;
   }
 }
+
+/* ── Căn theo Design System (12/2026): nhãn chữ thường câu, thẻ KPI phẳng, không viền màu trang trí ── */
+.wpd-sidebar__block-title,
+.wpd-topbar__eyebrow,
+.wpd-kpi-card__label,
+.wpd-chart-foot__label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.wpd-kpi-card {
+  border: 1px solid var(--app-border);
+  box-shadow: none;
+  border-radius: var(--radius-lg, 12px);
+}
+
+.wpd-kpi-card::before {
+  display: none;
+}
+
+.wpd-viewport {
+  --wpd-font-mono: var(--font-sans);
+}
+
+.wpd-kpi-card__value,
+.wpd-grand-total strong,
+.wpd-chart-foot__value,
+.wpd-week-pill {
+  font-variant-numeric: tabular-nums;
+}

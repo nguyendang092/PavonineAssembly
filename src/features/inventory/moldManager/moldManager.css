@@ -1725,3 +1725,41 @@ html.dark .mold-image-lightbox-img {
   background: #020617;
   border-color: #475569;
 }
+
+/* ── Căn theo Design System (12/2026): nhãn chữ thường câu, thẻ KPI phẳng, không viền màu trang trí ── */
+.mold-sidebar-plate-title,
+.mold-sidebar-group-label,
+.mold-topbar-title,
+.mold-kpi-label,
+.mold-table-headbar-title,
+.mold-table thead th,
+.mold-modal-title,
+.mold-detail-eyebrow,
+.mold-detail-title,
+.mold-detail-section-head h3,
+.mold-detail-field-label,
+.mold-detail-shot-label,
+.mold-form-section-head h3,
+.mold-form-field-label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.mold-topbar-subtitle,
+.mold-table-headbar-meta,
+.mold-table-foot-info,
+.mold-page-btn {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.mold-kpi-card {
+  border-left-width: 1px;
+  border-left-color: var(--mold-border);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: none;
+}
+
+.mold-kpi-rivet {
+  display: none;
+}

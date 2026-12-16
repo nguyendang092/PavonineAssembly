@@ -19,7 +19,7 @@ import {
   PerformanceBarChartCard,
   buildChartRows,
 } from "./PerformanceChartParts";
-import { PERF_THEME } from "./performanceChartTheme";
+import { PERF_THEME, resolvePerfColor } from "./performanceChartTheme";
 import "./performanceChart.css";
 
 function ymdStamp() {
@@ -135,7 +135,7 @@ export default function PerformanceChart() {
     void import("html-to-image")
       .then(({ toPng }) =>
         toPng(node, {
-          backgroundColor: PERF_THEME.bg,
+          backgroundColor: resolvePerfColor(PERF_THEME.bg, node),
           pixelRatio: Math.max(2, window.devicePixelRatio || 1),
           cacheBust: true,
           filter: (n) => !(n.dataset && n.dataset.noExport === "true"),

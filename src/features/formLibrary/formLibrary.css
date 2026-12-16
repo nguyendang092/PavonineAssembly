@@ -535,3 +535,12 @@
     display: none;
   }
 }
+
+/* ── Căn theo Design System (12/2026): nhãn chữ thường câu, thẻ KPI phẳng, không viền màu trang trí ── */
+.form-library-kicker,
+.form-library-kpi dt,
+.form-library-table th,
+.form-library-field span {
+  text-transform: none;
+  letter-spacing: 0;
+}

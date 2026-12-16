@@ -21,13 +21,13 @@ const Footer = () => {
           <span>KCN Mỹ Xuân B1 – Tiến Hùng, Phú Mỹ, TP.HCM</span>
           <a
             href="tel:+842546504369"
-            className="hover:text-brand-600 dark:hover:text-brand-200"
+            className="inline-block py-1 hover:text-brand-600 dark:hover:text-brand-200"
           >
             02546 504 369
           </a>
           <a
             href="mailto:hr.pavonine@gmail.com"
-            className="hover:text-brand-600 dark:hover:text-brand-200"
+            className="inline-block py-1 hover:text-brand-600 dark:hover:text-brand-200"
           >
             hr.pavonine@gmail.com
           </a>

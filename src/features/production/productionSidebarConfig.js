@@ -1,5 +1,6 @@
 /** Route dùng layout sidebar Sản xuất (menu ứng dụng thống nhất). */
 export const PRODUCTION_LAYOUT_PATHS = [
+  "/",
   "/nhietdo",
   "/mold",
   "/qr-code-generator",
@@ -21,16 +22,29 @@ export const PRODUCTION_LAYOUT_PATHS = [
 ];
 
 export function isProductionLayoutPath(pathname) {
-  return PRODUCTION_LAYOUT_PATHS.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  return PRODUCTION_LAYOUT_PATHS.some((path) =>
+    path === "/"
+      ? pathname === "/"
+      : pathname === path || pathname.startsWith(`${path}/`),
   );
 }
 
 /**
  * Mục sidebar — `labelKey` = i18n (navbar.* hoặc attendanceList.*).
- * `tone` của section = màu nhận diện nhóm (tiêu đề + vạch phân cách).
+ * Section không có `sectionKey` thì không có tiêu đề (mục Trang chủ đứng đầu).
+ * `tone` của section / mục = màu nhận diện (tiêu đề nhóm, icon) trong sidebar.
  */
 export const PRODUCTION_SIDEBAR_SECTIONS = [
+  {
+    items: [
+      {
+        path: "/",
+        labelKey: "appShell.home",
+        labelDefault: "Trang chủ",
+        tone: "blue",
+      },
+    ],
+  },
   {
     sectionKey: "productionSidebar.sectionReports",
     tone: "blue",

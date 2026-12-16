@@ -31,6 +31,10 @@ Modal.setAppElement("#root");
 const ChartView = lazy(() => import("@/features/dashboard/ChartView"));
 
 const emptyData = () => ({ temperature: {}, humidity: {} });
+// Tham chiếu cố định khi chưa có dữ liệu: `areasRaw || {}` tạo object mới mỗi lần render
+// làm các effect phụ thuộc `areas` chạy lại liên tục (Maximum update depth exceeded).
+const EMPTY_AREAS = Object.freeze({});
+const EMPTY_MACHINES = Object.freeze([]);
 
 const TemperatureMonitor = () => {
   const { user } = useUserIdentity();
@@ -41,7 +45,7 @@ const TemperatureMonitor = () => {
   const [selectedMachine, setSelectedMachine] = useState(null);
   const [searchMachine, setSearchMachine] = useState("");
   const { data: areasRaw, loading: areasLoading } = useFirebaseValue("areas");
-  const areas = areasRaw || {};
+  const areas = areasRaw || EMPTY_AREAS;
   const [selectedMonth, setSelectedMonth] = useState(() =>
     format(new Date(), "yyyy-MM"),
   );
@@ -61,7 +65,8 @@ const TemperatureMonitor = () => {
   const deferredSearchMachine = useDeferredValue(searchMachine);
   const areaKeys = useMemo(() => Object.keys(areas), [areas]);
   const selectedAreaMachines = useMemo(
-    () => (selectedArea ? areas[selectedArea]?.machines || [] : []),
+    () =>
+      (selectedArea ? areas[selectedArea]?.machines : null) || EMPTY_MACHINES,
     [areas, selectedArea],
   );
 
