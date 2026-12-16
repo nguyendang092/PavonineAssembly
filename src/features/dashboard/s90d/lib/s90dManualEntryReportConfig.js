@@ -79,7 +79,7 @@ export const S95H_PROCESSES = Object.freeze([
   "ASSEMBLY",
 ]);
 
-/** R9J: 3 loại 65 / 75 / 85, chuỗi công đoạn bắt đầu từ HAIRLINE. */
+/** R9J: 4 loại 65 / 75 / 85 / 98, chuỗi công đoạn bắt đầu từ HAIRLINE. */
 export const R9J_PROCESSES = Object.freeze([
   "HAIRLINE",
   "PRESS",
@@ -92,13 +92,17 @@ export const R9J_SUMMARY_VIEW_GROUPS = Object.freeze([
   { id: "65", label: "R9J65" },
   { id: "75", label: "R9J75" },
   { id: "85", label: "R9J85" },
+  { id: "98", label: "R9J98" },
 ]);
 
 export const R9J_BOARD_SPECS = Object.freeze([
   { id: "r9j65", label: "R9J65", productCode: "R9J65", viewGroup: "65" },
   { id: "r9j75", label: "R9J75", productCode: "R9J75", viewGroup: "75" },
   { id: "r9j85", label: "R9J85", productCode: "R9J85", viewGroup: "85" },
+  { id: "r9j98", label: "R9J98", productCode: "R9J98", viewGroup: "98" },
 ]);
+/** Mỗi loại R9J chia hai Type: TOP và BOTTOM (bảng riêng mỗi Type). */
+export const R9J_CODE_SLOTS = Object.freeze(["TOP", "BOTTOM"]);
 
 export function resolveProcessBoardSpecs(process, config) {
   if (shouldApplyFixedBoardSpecs(process, config)) {
@@ -153,6 +157,7 @@ export function createManualEntryConfig({
   summaryViewGroups = null,
   summaryBoardSpecs = null,
   yieldChainProcesses = null,
+  excelTypeColumn = false,
 } = {}) {
   return Object.freeze({
     defaultProductCode,
@@ -168,6 +173,8 @@ export function createManualEntryConfig({
     // Có giá trị → hiệu suất nối chuỗi đúng theo thứ tự này (công đoạn đầu = gốc);
     // null → giữ cách tính cũ (chuỗi bắt đầu từ PRESS).
     yieldChainProcesses,
+    // true → file Excel nhập liệu có cột "Type" (mẫu riêng của R9J: TOP / BOTTOM).
+    excelTypeColumn: Boolean(excelTypeColumn),
   });
 }
 
@@ -207,6 +214,9 @@ export const R9J_MANUAL_ENTRY_CONFIG = createManualEntryConfig({
   fixedBoardSpecsAllProcesses: true,
   summaryViewGroups: R9J_SUMMARY_VIEW_GROUPS,
   yieldChainProcesses: R9J_PROCESSES,
+  usesProductSubCodes: true,
+  codeSlots: R9J_CODE_SLOTS,
+  excelTypeColumn: true,
 });
 
 export function resolveManualEntryConfig(input) {
@@ -248,6 +258,7 @@ export function manualEntryConfigFromReportConfig(reportConfig = {}) {
     summaryViewGroups: reportConfig.summaryViewGroups ?? null,
     summaryBoardSpecs: reportConfig.summaryBoardSpecs ?? null,
     yieldChainProcesses: reportConfig.yieldChainProcesses ?? null,
+    excelTypeColumn: reportConfig.excelTypeColumn ?? false,
   });
 }
 

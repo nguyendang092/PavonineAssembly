@@ -319,7 +319,7 @@ describe("buildS90dFromManual", () => {
       ngQty: 0,
       defects: {},
     };
-    dayEntry.HAIRLINE.boards[1].shifts["08~10"] = {
+    dayEntry.HAIRLINE.boards[2].shifts["08~10"] = {
       okQty: 80,
       ngQty: 20,
       defects: { scratch: 20 },
@@ -329,7 +329,7 @@ describe("buildS90dFromManual", () => {
       ngQty: 5,
       defects: { scratch: 5 },
     };
-    dayEntry.PRESS.boards[1].shifts["08~10"] = {
+    dayEntry.PRESS.boards[2].shifts["08~10"] = {
       okQty: 72,
       ngQty: 8,
       defects: { scratch: 8 },
@@ -339,7 +339,7 @@ describe("buildS90dFromManual", () => {
       ngQty: 10,
       defects: { scratch: 10 },
     };
-    dayEntry.CNC.boards[1].shifts["08~10"] = {
+    dayEntry.CNC.boards[2].shifts["08~10"] = {
       okQty: 60,
       ngQty: 20,
       defects: { scratch: 20 },
@@ -449,7 +449,7 @@ describe("buildS90dFromManual", () => {
       ngQty: 0,
       defects: {},
     };
-    dayEntry.HAIRLINE.boards[1].shifts["08~10"] = {
+    dayEntry.HAIRLINE.boards[2].shifts["08~10"] = {
       okQty: 80,
       ngQty: 20,
       defects: { scratch: 20 },
@@ -459,7 +459,7 @@ describe("buildS90dFromManual", () => {
       ngQty: 5,
       defects: { scratch: 5 },
     };
-    dayEntry.ASSEMBLY.boards[1].shifts["08~10"] = {
+    dayEntry.ASSEMBLY.boards[2].shifts["08~10"] = {
       okQty: 70,
       ngQty: 10,
       defects: { scratch: 10 },

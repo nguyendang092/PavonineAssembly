@@ -171,7 +171,14 @@ function findLegacyBoardForEntrySpec(normalizedBoards, spec, config) {
 
   const slots = resolveCodeSlots(config);
   if (spec.codeSlot !== slots[0]) return null;
-  if (specGroup && specGroup !== "65") return null;
+  if (specGroup && specGroup !== "65") {
+    // Cấu hình không phải S90D (VD R9J TOP/BOTTOM): bảng cũ chưa chia Type → dồn vào slot đầu.
+    if (slots[0] === "D") return null;
+    const exactParent = normalizedBoards.find(
+      (board) => board.id === spec.parentBoardId && !board.codeSlot,
+    );
+    return exactParent ?? null;
+  }
 
   const legacyParent = normalizedBoards.find(
     (board) =>
@@ -505,10 +512,12 @@ export function updateManualProductCode(
   process,
   productCode,
   boardId = DEFAULT_BOARD_ID,
+  configInput = DEFAULT_PRODUCT_CODE,
 ) {
+  const config = resolveManualEntryConfig(configInput);
   const next = { ...store };
-  const day = { ...ensureDayEntry(next, dateKey) };
-  const processDayEntry = cloneProcessDayEntry(day[process], process);
+  const day = { ...ensureDayEntry(next, dateKey, config) };
+  const processDayEntry = cloneProcessDayEntry(day[process], process, config);
   const boardIndex = findBoardIndex(processDayEntry.boards, boardId);
   const targetIndex = boardIndex >= 0 ? boardIndex : 0;
 
@@ -578,6 +587,8 @@ export function ensureProcessBoardAtIndex(
   const next = cloneProcessDayEntry(processDayEntry, process, config);
 
   if (shouldApplyFixedBoardSpecs(process, config)) {
+    // Mã chia Type (S90D D/E, R9J TOP/BOTTOM): bảng cố định đã được dựng theo spec × Type.
+    if (config.usesProductSubCodes) return next;
     return { boards: normalizeFixedBoards(next.boards, config, process) };
   }
 

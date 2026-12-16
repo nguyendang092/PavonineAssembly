@@ -15,6 +15,8 @@ import {
   updateManualShiftField,
 } from "./s90dManualEntries";
 import { S90D_SHIFT_SLOTS, resolveShiftSlotKey } from "./s90dShiftSlots";
+import { formatS90dTypeSlotLabel, orderBoardsByCodeSlot } from "./s90dEntryBoardSpecs";
+import { resolveManualEntryConfig } from "./s90dManualEntryReportConfig";
 
 const BASE_HEADERS = Object.freeze([
   "Ngày",
@@ -25,8 +27,19 @@ const BASE_HEADERS = Object.freeze([
   "SL đạt",
 ]);
 
-export function buildS90dExcelHeaders() {
-  return [...BASE_HEADERS, ...S90D_DEFECT_COLUMNS.map(({ vi }) => vi)];
+/** Cột "Type" (TOP / BOTTOM) chỉ có ở mẫu bật `excelTypeColumn` (R9J), đứng sau "Mã hàng". */
+const TYPE_HEADER = "Type";
+
+function configHasTypeColumn(config) {
+  return Boolean(config?.excelTypeColumn);
+}
+
+export function buildS90dExcelHeaders(configInput = null) {
+  const config = configInput ? resolveManualEntryConfig(configInput) : null;
+  const base = configHasTypeColumn(config)
+    ? [...BASE_HEADERS.slice(0, 5), TYPE_HEADER, ...BASE_HEADERS.slice(5)]
+    : BASE_HEADERS;
+  return [...base, ...S90D_DEFECT_COLUMNS.map(({ vi }) => vi)];
 }
 
 async function loadXlsx() {
@@ -154,6 +167,7 @@ function buildHeaderIndexMap(headerRow) {
     shiftSlot: -1,
     productCode: -1,
     okQty: -1,
+    codeSlot: -1,
     defects: Object.fromEntries(S90D_DEFECT_COLUMNS.map(({ key }) => [key, -1])),
     legacyTape: -1,
   };
@@ -180,6 +194,10 @@ function buildHeaderIndexMap(headerRow) {
     }
     if (["ma hang", "product code", "productcode"].includes(header)) {
       map.productCode = index;
+      return;
+    }
+    if (header === "type" || header === "loai") {
+      map.codeSlot = index;
       return;
     }
     if (["sl dat", "ok", "ok qty", "so luong dat"].includes(header)) {
@@ -238,18 +256,35 @@ function buildHeaderIndexMap(headerRow) {
   return map;
 }
 
+/**
+ * Dữ liệu nhập theo từng bảng (không gộp): mã chia Type thì mỗi Type một dòng riêng,
+ * có cột "Type". Dùng đúng công đoạn + bảng của cấu hình báo cáo (S90D, R9J…).
+ */
 export function buildS90dExcelRowsFromStore(store, monthDayKeys, options = {}) {
-  const { processFilter = null } = options;
+  const {
+    processFilter = null,
+    config: configInput = DEFAULT_PRODUCT_CODE,
+    // VD S90D ["E", "D"]: dòng Type E xuất trước Type D (giống tab nhập liệu).
+    codeSlotDisplayOrder = null,
+  } = options;
+  const config = resolveManualEntryConfig(configInput);
+  const allProcesses = config.processes?.length ? config.processes : S90D_PROCESSES;
   const processes = processFilter
-    ? S90D_PROCESSES.filter((process) => process === processFilter)
-    : S90D_PROCESSES;
+    ? allProcesses.filter((process) => process === processFilter)
+    : allProcesses;
+  const withType = configHasTypeColumn(config);
+  const fallbackCode = config.defaultProductCode || DEFAULT_PRODUCT_CODE;
 
   const rows = [];
   monthDayKeys.forEach((dateKey) => {
     processes.forEach((process) => {
-      const processDayEntry = getProcessEntry(store, dateKey, process);
-      resolveProcessBoards(processDayEntry, process, DEFAULT_PRODUCT_CODE).forEach(
-        (board, boardIndex) => {
+      const processDayEntry = getProcessEntry(store, dateKey, process, config);
+      const boards = resolveProcessBoards(processDayEntry, process, config);
+      // Cột "Bảng" giữ số thứ tự lưu (D = 1, E = 2) để file cũ / mới nhập lại đều đúng bảng;
+      // chỉ thứ tự dòng đổi theo thứ tự hiển thị.
+      orderBoardsByCodeSlot(boards, codeSlotDisplayOrder).forEach(
+        (board) => {
+          const boardIndex = boards.indexOf(board);
           S90D_SHIFT_SLOTS.forEach((shiftSlot) => {
             const shift = board.shifts[shiftSlot];
             rows.push([
@@ -257,7 +292,10 @@ export function buildS90dExcelRowsFromStore(store, monthDayKeys, options = {}) {
               process,
               boardIndex + 1,
               shiftSlot.replace(/~/g, "-"),
-              board.productCode || DEFAULT_PRODUCT_CODE,
+              board.productCode || fallbackCode,
+              ...(withType
+                ? [formatS90dTypeSlotLabel(board.codeSlot, config) || ""]
+                : []),
               shift?.okQty ?? 0,
               ...S90D_DEFECT_COLUMNS.map(({ key }) => shift?.defects?.[key] ?? 0),
             ]);
@@ -277,15 +315,26 @@ export async function exportS90dManualMonthToExcel({
   processFilter = null,
   sheetName = "S90D_Nhap",
   filePrefix = "S90D",
+  config: configInput = DEFAULT_PRODUCT_CODE,
+  codeSlotDisplayOrder = null,
 }) {
   const XLSX = await loadXlsx();
-  const headers = buildS90dExcelHeaders();
-  const rows = buildS90dExcelRowsFromStore(store, monthDayKeys, { processFilter });
+  const config = resolveManualEntryConfig(configInput);
+  const headers = buildS90dExcelHeaders(config);
+  const rows = buildS90dExcelRowsFromStore(store, monthDayKeys, {
+    processFilter,
+    config,
+    codeSlotDisplayOrder,
+  });
+  const processList = config.processes?.length ? config.processes : S90D_PROCESSES;
   const guideRows = [
     [`Huong dan nhap Excel ${filePrefix}`],
     ["Ngay: yyyy-MM-dd hoac dd/MM/yyyy"],
-    [`Cong doan: ${S90D_PROCESSES.join(", ")}`],
+    [`Cong doan: ${processList.join(", ")}`],
     ["Bang: 1, 2, ... (neu mot ngay co nhieu bang du lieu)"],
+    ...(configHasTypeColumn(config)
+      ? [["Type: chi de doc, vi tri bang do cot Bang quyet dinh (giu nguyen khi nhap lai)"]]
+      : []),
     [`Ca: ${S90D_SHIFT_SLOTS.map((slot) => slot.replace(/~/g, "-")).join(", ")}`],
     ["SL dat + tong cot loi = SL NG tu dong khi luu tren web"],
   ];
@@ -300,7 +349,8 @@ export async function exportS90dManualMonthToExcel({
   XLSX.writeFile(wb, `${filePrefix}_${monthKey}${suffix}.xlsx`);
 }
 
-export function parseS90dManualExcelRows(sheetRows, workbook) {
+export function parseS90dManualExcelRows(sheetRows, workbook, options = {}) {
+  const processes = options.processes?.length ? options.processes : S90D_PROCESSES;
   if (!sheetRows?.length) return [];
 
   const headerRowIndex = sheetRows.findIndex((row) =>
@@ -322,7 +372,7 @@ export function parseS90dManualExcelRows(sheetRows, workbook) {
   for (let i = headerRowIndex + 1; i < sheetRows.length; i += 1) {
     const row = sheetRows[i] ?? [];
     const dateKey = parseExcelDate(row[headerMap.dateKey], workbook);
-    const process = normalizeExcelProcess(row[headerMap.process]);
+    const process = normalizeExcelProcess(row[headerMap.process], processes);
     const shiftSlot = normalizeExcelShiftSlot(row[headerMap.shiftSlot]);
     const boardIndex =
       headerMap.boardIndex >= 0
@@ -368,7 +418,7 @@ export function parseS90dManualExcelRows(sheetRows, workbook) {
 
 export async function readS90dManualExcelFile(
   file,
-  { preferredSheetName = "S90D_Nhap" } = {},
+  { preferredSheetName = "S90D_Nhap", processes = null } = {},
 ) {
   const XLSX = await loadXlsx();
   const buffer = await file.arrayBuffer();
@@ -384,7 +434,7 @@ export async function readS90dManualExcelFile(
     raw: true,
   });
 
-  return parseS90dManualExcelRows(sheetRows, workbook);
+  return parseS90dManualExcelRows(sheetRows, workbook, { processes });
 }
 
 export function mergeImportedRowsIntoStore(
@@ -421,6 +471,7 @@ export function mergeImportedRowsIntoStore(
         process,
         productCode,
         boardId,
+        configInput,
       );
       next = updateManualShiftField(
         next,

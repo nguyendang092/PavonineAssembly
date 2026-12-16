@@ -38,9 +38,13 @@ describe("parseManualEntriesSnapshot", () => {
     );
 
     const boards = store["2026-08-01"]?.ASSEMBLY?.boards ?? [];
-    expect(boards.find((board) => board.id === "r9j65")?.shifts["08~10"].okQty).toBe(
-      88,
-    );
+    // Bảng cũ chưa chia Type (r9j65) được dồn vào R9J65 · TOP; BOTTOM bắt đầu trống.
+    expect(
+      boards.find((board) => board.id === "r9j65-codetop")?.shifts["08~10"].okQty,
+    ).toBe(88);
+    expect(
+      boards.find((board) => board.id === "r9j65-codebottom")?.shifts["08~10"].okQty,
+    ).toBe(0);
   });
 });
 

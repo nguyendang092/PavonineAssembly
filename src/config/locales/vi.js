@@ -164,7 +164,7 @@ const vi = {
     descS95hProductionReport:
       "Báo cáo sản lượng S95H65 & S95H55 (Deco, Chassis) theo công đoạn và theo ngày.",
     descR9jProductionReport:
-      "Báo cáo sản lượng R9J65, R9J75, R9J85 theo công đoạn (HAIRLINE → PRESS → CNC → ANODIZING → ASSEMBLY) và theo ngày.",
+      "Báo cáo sản lượng R9J65, R9J75, R9J85, R9J98 (Type TOP / BOTTOM) theo công đoạn (HAIRLINE → PRESS → CNC → ANODIZING → ASSEMBLY) và theo ngày.",
     descPerformance: "Biểu đồ và báo cáo cải tiến sản xuất.",
     descTemperature: "Giám sát nhiệt độ thiết bị và khu vực sản xuất.",
     descMold: "Quản lý khuôn, vòng đời và trạng thái sử dụng.",
@@ -911,6 +911,7 @@ const vi = {
     summaryView_65: "R9J65",
     summaryView_75: "R9J75",
     summaryView_85: "R9J85",
+    summaryView_98: "R9J98",
   },
 
   workplaceChart: {

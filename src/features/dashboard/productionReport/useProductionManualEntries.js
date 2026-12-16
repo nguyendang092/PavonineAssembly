@@ -49,6 +49,7 @@ export function useProductionManualEntries(config) {
     excelSheetName,
     excelFilePrefix,
     defaultProductCode,
+    entryCodeSlotDisplayOrder = null,
   } = config;
 
   const manualEntryConfig = useMemo(
@@ -308,9 +309,18 @@ export function useProductionManualEntries(config) {
         processFilter,
         sheetName: excelSheetName,
         filePrefix: excelFilePrefix,
+        config: manualEntryConfig,
+        codeSlotDisplayOrder: entryCodeSlotDisplayOrder,
       });
     },
-    [monthDayKeys, selectedMonthKey, excelSheetName, excelFilePrefix],
+    [
+      monthDayKeys,
+      selectedMonthKey,
+      excelSheetName,
+      excelFilePrefix,
+      manualEntryConfig,
+      entryCodeSlotDisplayOrder,
+    ],
   );
 
   const importMonthFromExcel = useCallback(
@@ -320,6 +330,7 @@ export function useProductionManualEntries(config) {
       try {
         const rows = await readS90dManualExcelFile(file, {
           preferredSheetName: excelSheetName,
+          processes: manualEntryConfig.processes,
         });
         if (!rows.length) {
           throw new Error("EMPTY_IMPORT");

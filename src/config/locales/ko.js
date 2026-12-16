@@ -163,7 +163,7 @@ const ko = {
     descS95hProductionReport:
       "S95H65·S95H55(Deco·Chassis) 공정·교대·일별 생산 실적 입력(S90D와 동일 형식).",
     descR9jProductionReport:
-      "R9J65·R9J75·R9J85 공정(HAIRLINE → PRESS → CNC → ANODIZING → ASSEMBLY)·일별 생산 실적 입력.",
+      "R9J65·R9J75·R9J85·R9J98(TOP/BOTTOM) 공정(HAIRLINE → PRESS → CNC → ANODIZING → ASSEMBLY)·일별 생산 실적 입력.",
     descPerformance: "개선 제안 차트 및 보고.",
     descTemperature: "설비·구역 온도 모니터링.",
     descMold: "금형 관리 및 사용 상태.",
@@ -907,6 +907,7 @@ const ko = {
     summaryView_65: "R9J65",
     summaryView_75: "R9J75",
     summaryView_85: "R9J85",
+    summaryView_98: "R9J98",
   },
 
   workplaceChart: {

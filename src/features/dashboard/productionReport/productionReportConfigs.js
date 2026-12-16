@@ -6,6 +6,7 @@ import {
   S95H_PROCESSES,
   S95H_SUMMARY_VIEW_GROUPS,
   R9J_BOARD_SPECS,
+  R9J_CODE_SLOTS,
   R9J_PROCESSES,
   R9J_SUMMARY_VIEW_GROUPS,
 } from "../s90d/lib/s90dManualEntryReportConfig";
@@ -21,6 +22,8 @@ export const S90D_PRODUCTION_REPORT_CONFIG = Object.freeze({
   fixedBoardSpecsAllProcesses: false,
   usesFixedBoardSpecs: true,
   usesProductSubCodes: true,
+  // Tab nhập liệu: bảng Type E hiển thị trên Type D (chỉ đổi thứ tự vẽ, dữ liệu giữ nguyên).
+  entryCodeSlotDisplayOrder: Object.freeze(["E", "D"]),
   summaryViewGroups: S90D_SUMMARY_VIEW_GROUPS,
   summaryBoardSpecs: S90D_SIZE_BOARD_SPECS,
   firebaseRoot: WORKPLACE_PRODUCTION_PATHS_S90D.manualEntriesRoot,
@@ -55,6 +58,11 @@ export const R9J_PRODUCTION_REPORT_CONFIG = Object.freeze({
   fixedBoardSpecs: R9J_BOARD_SPECS,
   fixedBoardSpecsAllProcesses: true,
   usesFixedBoardSpecs: true,
+  // Mỗi loại R9J tách hai bảng Type: TOP / BOTTOM.
+  usesProductSubCodes: true,
+  codeSlots: R9J_CODE_SLOTS,
+  // File Excel nhập liệu R9J có cột Type (TOP / BOTTOM); S90D, S95H giữ mẫu riêng không có cột này.
+  excelTypeColumn: true,
   summaryViewGroups: R9J_SUMMARY_VIEW_GROUPS,
   firebaseRoot: "r9j/manualEntries",
   storageKey: "r9j-manual-entries-v1",

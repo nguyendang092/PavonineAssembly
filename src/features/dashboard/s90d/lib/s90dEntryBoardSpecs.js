@@ -33,12 +33,15 @@ export function codeSlotToIdSuffix(codeSlot) {
     .replace(/\s+/g, "");
 }
 
+/** Slot luôn được nhận kể cả khi gọi không kèm config (S90D D/E, R95D size, R9J TOP/BOTTOM). */
+const LEGACY_TRACKED_CODE_SLOTS = new Set(["D", "E", "65", "75", "85", "55", "TOP", "BOTTOM"]);
+
 export function isTrackedCodeSlot(codeSlot, config) {
   const slot = String(codeSlot ?? "").trim();
   if (!slot) return false;
   const slots = resolveCodeSlots(config);
   if (slots.includes(slot)) return true;
-  return slot === "D" || slot === "E" || slot === "65" || slot === "75" || slot === "85" || slot === "55";
+  return LEGACY_TRACKED_CODE_SLOTS.has(slot);
 }
 
 export function formatS90dTypeSlotLabel(codeSlot, config) {
@@ -51,8 +54,8 @@ export function formatS90dTypeSlotLabel(codeSlot, config) {
 
 export function codeSlotCssTone(codeSlot) {
   const slot = String(codeSlot ?? "").trim();
-  if (slot === "D" || slot === "65") return "d";
-  if (slot === "E" || slot === "75") return "e";
+  if (slot === "D" || slot === "65" || slot === "TOP") return "d";
+  if (slot === "E" || slot === "75" || slot === "BOTTOM") return "e";
   if (slot === "85") return "f";
   return "";
 }
@@ -200,6 +203,40 @@ export function resolveDisplayBoardGroupKey(board) {
     .trim()
     .replace(/-code-?[a-z0-9]+$/i, "");
   return inferredParent || String(board?.productCode ?? "").trim();
+}
+
+/**
+ * Sắp lại thứ tự HIỂN THỊ các bảng trong cùng một nhóm (cùng mã/size) theo `slotOrder`
+ * (VD S90D: ["E", "D"] → Type E đứng trên Type D). Không đổi dữ liệu lưu, chỉ đổi thứ tự vẽ;
+ * thứ tự giữa các nhóm và bảng không có Type giữ nguyên.
+ */
+export function orderBoardsByCodeSlot(boards = [], slotOrder = null) {
+  if (!Array.isArray(slotOrder) || slotOrder.length < 2 || boards.length < 2) return boards;
+  const rankOf = (board) => {
+    const rank = slotOrder.indexOf(String(board?.codeSlot ?? "").trim());
+    return rank < 0 ? slotOrder.length : rank;
+  };
+  // Nhóm = id bảng bỏ đuôi "-code<slot>" (press-codee / press-coded → "press";
+  // press-75-codee → "press-75"), vì parentBoardId của S90D có thể khác nhau giữa các Type.
+  const groupKeyOf = (board) =>
+    String(board?.id ?? "")
+      .trim()
+      .replace(/-code-?[a-z0-9]+$/i, "") || resolveDisplayBoardGroupKey(board);
+  const groupFirstIndex = new Map();
+  boards.forEach((board, index) => {
+    const key = groupKeyOf(board);
+    if (!groupFirstIndex.has(key)) groupFirstIndex.set(key, index);
+  });
+  return boards
+    .map((board, index) => ({ board, index }))
+    .sort(
+      (a, b) =>
+        groupFirstIndex.get(groupKeyOf(a.board)) -
+          groupFirstIndex.get(groupKeyOf(b.board)) ||
+        rankOf(a.board) - rankOf(b.board) ||
+        a.index - b.index,
+    )
+    .map(({ board }) => board);
 }
 
 export function shouldShowProductBoardRows(process, configInput = DEFAULT_PRODUCT_CODE) {

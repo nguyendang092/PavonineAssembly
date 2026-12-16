@@ -22,6 +22,7 @@ import {
   updateProcessMonthShiftField,
 } from "../lib/s90dManualEntries";
 import { filterSpecsBySummaryViewGroup } from "../lib/s90dManualEntryReportConfig";
+import { orderBoardsByCodeSlot } from "../lib/s90dEntryBoardSpecs";
 import S90dProcessDayBar from "./S90dProcessDayBar";
 import S90dProcessShiftTable from "./S90dProcessShiftTable";
 import S90dStatStrip from "./S90dStatStrip";
@@ -108,8 +109,11 @@ export default function S90dProcessTabPanel({
   jumpNonce = 0,
 }) {
   const rt = useReportT();
-  const { defaultProductCode, usesFixedBoardSpecs = false } =
-    useProductionReportContext();
+  const {
+    defaultProductCode,
+    usesFixedBoardSpecs = false,
+    entryCodeSlotDisplayOrder = null,
+  } = useProductionReportContext();
   const [localByDate, setLocalByDate] = useState({});
   // Các ngày đã sửa mà chưa lưu: state để lịch/trạng thái hiển thị, ref để
   // effect & lưu đọc giá trị mới nhất mà không phải đăng ký lại.
@@ -233,8 +237,12 @@ export default function S90dProcessTabPanel({
     [defaultProductCode, localByDate, process, selectedDateKey],
   );
   const visibleBoards = useMemo(
-    () => filterSpecsBySummaryViewGroup(selectedBoards, viewGroup),
-    [selectedBoards, viewGroup],
+    () =>
+      orderBoardsByCodeSlot(
+        filterSpecsBySummaryViewGroup(selectedBoards, viewGroup),
+        entryCodeSlotDisplayOrder,
+      ),
+    [entryCodeSlotDisplayOrder, selectedBoards, viewGroup],
   );
 
   const updateShiftField = useCallback(
