@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useUserIdentity } from "@/contexts/UserContext";
 import { db } from "@/services/firebase";
 import HrTablePagination from "@/components/ui/HrTablePagination";
-import PayrollMonthGridLoadingOverlay from "@/features/payroll/PayrollMonthGridLoadingOverlay";
+import PayrollMonthGridLoadingOverlay from "@/features/payroll/timesheet/PayrollMonthGridLoadingOverlay";
 import { useHrTablePagination } from "@/hooks/useHrTablePagination";
 import AnnualLeaveManagerTableRow from "./AnnualLeaveManagerTableRow";
 import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";

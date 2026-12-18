@@ -1,6 +1,6 @@
 /**
  * Header khung app 64px (logo, ô tìm trang, ngôn ngữ, sáng/tối, tài khoản).
- * Sidebar dùng bản nhiều màu: features/attendance/attendanceSidebar.css + productionSidebar.css.
+ * Sidebar dùng bản nhiều màu: components/layout/sidebar/sidebar.css + appSidebar.css.
  * Màu chỉ lấy token trong src/styles/tokens.css.
  */
 

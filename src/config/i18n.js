@@ -57,8 +57,6 @@ i18n.use(initReactI18next).init({
   partialBundledLanguages: true,
   lng: initialLanguage,
   fallbackLng: FALLBACK_LANGUAGE,
-  /** Tắt dòng console.info quảng cáo Locize (i18next v25). */
-  showSupportNotice: false,
   interpolation: {
     escapeValue: false,
   },
@@ -71,5 +69,3 @@ export const i18nReady = Promise.all([
     ? ensureLanguageBundle(initialLanguage)
     : null,
 ]).then(() => i18n);
-
-export default i18n;

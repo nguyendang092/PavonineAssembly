@@ -1,6 +1,6 @@
 import { ref, runTransaction, update } from "@/services/firebase";
 
-export const ANNUAL_LEAVE_DAILY_SYNC_ROOT = "annualLeaveDailySync";
+const ANNUAL_LEAVE_DAILY_SYNC_ROOT = "annualLeaveDailySync";
 
 export const ANNUAL_LEAVE_DAILY_SYNC_CLAIM_STALE_MS = 4 * 60 * 1000;
 

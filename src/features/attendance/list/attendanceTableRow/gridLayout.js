@@ -1,0 +1,105 @@
+import { getPayrollColWidthPercents } from "@/features/payroll/payrollColumnWidths";
+import {
+  normalizePercents,
+  dropSalaryHoursWidths,
+  insertAttendanceOffDayColumnWidths,
+} from "./gridColumnHelpers";
+
+/** Bảng HTML: luôn render đủ cột + cuộn ngang — tránh lệch colgroup khi ẩn `td`. */
+export function cellClsForAttendanceTable(s) {
+  return s
+    .replace(/hidden md:table-cell/g, "table-cell")
+    .replace(/hidden lg:table-cell/g, "table-cell")
+    .trim();
+}
+
+/** % cột — khớp `SeasonalStaffAttendance` / điểm danh (colgroup/grid). */
+const WIDTHS_WITH_ACTIONS = [
+  2, 4, 4, 13, 4, 7, 4, 4, 7, 6, 6, 6, 6, 6, 3, 3, 5, 4, 4, 4, 4, 3, 6,
+];
+const WIDTHS_NO_ACTIONS = [
+  2, 4, 4, 16, 4, 4, 4, 3, 7, 6, 6, 6, 6, 5, 3, 3, 4, 4, 4, 4, 3, 7,
+];
+/** Bỏ mã BP — compact (870–1279). */
+const WIDTHS_WITH_ACTIONS_COMPACT = [
+  8, 6, 6, 10, 6, 14, 11, 5, 6, 5, 11, 3, 3, 5, 5, 4, 4, 4, 3, 7,
+];
+const WIDTHS_NO_ACTIONS_COMPACT = [
+  8, 6, 6, 16, 6, 14, 11, 5, 7, 5, 5, 3, 3, 5, 4, 4, 4, 3, 11,
+];
+/** Thêm bỏ bộ phận — narrow (820–869). */
+const WIDTHS_NARROW_WITH_ACTIONS = [
+  9, 7, 7, 14, 7, 4, 7, 5, 13, 5, 5, 3, 3, 5, 4, 4, 4, 3, 9,
+];
+const WIDTHS_NARROW_NO_ACTIONS = [
+  9, 7, 7, 21, 7, 4, 8, 5, 5, 5, 3, 3, 5, 4, 4, 4, 3, 14,
+];
+/** Chỉ MNV, họ tên, giờ vào, ca, (hành động) — &lt;820px. */
+const WIDTHS_MINIMAL_WITH_ACTIONS = [
+  9, 24, 12, 5, 5, 8, 3, 3, 8, 5, 5, 4, 3, 8,
+];
+const WIDTHS_MINIMAL_NO_ACTIONS = [12, 24, 14, 5, 5, 8, 3, 3, 5, 5, 4, 3, 14];
+
+/**
+ * @param {"full"|"compact"|"narrow"|"minimal"} [columnPlan="full"]
+ * @param {{ seasonalOmitWorkStatus?: boolean, seasonalAttendanceLayout?: boolean }} [layoutOptions]
+ */
+export function getAttendanceColWidthPercents(
+  showRowModalActions,
+  columnPlan = "full",
+  tableVariant = "attendance",
+  layoutOptions = {},
+) {
+  if (tableVariant === "payroll") {
+    return getPayrollColWidthPercents(showRowModalActions, columnPlan);
+  }
+  let base;
+  if (columnPlan === "minimal") {
+    base = showRowModalActions
+      ? WIDTHS_MINIMAL_WITH_ACTIONS
+      : WIDTHS_MINIMAL_NO_ACTIONS;
+  } else if (columnPlan === "narrow") {
+    base = showRowModalActions
+      ? WIDTHS_NARROW_WITH_ACTIONS
+      : WIDTHS_NARROW_NO_ACTIONS;
+  } else if (columnPlan === "compact") {
+    base = showRowModalActions
+      ? WIDTHS_WITH_ACTIONS_COMPACT
+      : WIDTHS_NO_ACTIONS_COMPACT;
+  } else {
+    base = showRowModalActions ? WIDTHS_WITH_ACTIONS : WIDTHS_NO_ACTIONS;
+  }
+  const stripped = dropSalaryHoursWidths(base, showRowModalActions);
+  let result = insertAttendanceOffDayColumnWidths(
+    stripped,
+    showRowModalActions,
+    columnPlan,
+  );
+  if (
+    layoutOptions?.seasonalOmitWorkStatus &&
+    tableVariant === "attendance" &&
+    columnPlan === "full" &&
+    result.length > 6
+  ) {
+    const copy = [...result];
+    /** Trùng `FULL_ATTENDANCE_ONLY` cột 7 — `workStatus` — thời vụ không render. */
+    copy.splice(6, 1);
+    result = normalizePercents(copy);
+  }
+  if (
+    layoutOptions?.seasonalAttendanceLayout &&
+    tableVariant === "attendance" &&
+    columnPlan === "full" &&
+    result.length > 7
+  ) {
+    const copy = [...result];
+    /** Cột «Mã BP» (`deptCode`) — index 7 trong full attendance. */
+    copy[7] = (copy[7] ?? 0) + 5;
+    copy[3] = Math.max(2, (copy[3] ?? 0) - 1);
+    copy[5] = Math.max(2, (copy[5] ?? 0) - 1);
+    copy[6] = Math.max(2, (copy[6] ?? 0) - 1);
+    copy[8] = Math.max(2, (copy[8] ?? 0) - 1);
+    result = normalizePercents(copy);
+  }
+  return result;
+}

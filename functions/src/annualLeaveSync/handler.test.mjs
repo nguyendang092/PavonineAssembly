@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { handleAttendanceEmpAnnualLeaveSync } from "./handler.mjs";
 import { ANNUAL_LEAVE_EMP } from "./fields.mjs";
 import { ATTENDANCE_LEAVE_AGG_EMP } from "./fields.mjs";

@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { FiCheck, FiFolder, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";

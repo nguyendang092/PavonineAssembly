@@ -1,18 +1,34 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "vite": true,
-  "paths": {
-    "@/*": ["./src/*"]
+  "workspaces": {
+    ".": {
+      "vite": true,
+      "paths": {
+        "@/*": [
+          "./src/*"
+        ]
+      },
+      "entry": [
+        "src/**/*.test.js",
+        "server/**/*.test.mjs"
+      ],
+      "project": [
+        "src/**/*.{js,jsx}",
+        "server/**/*.mjs"
+      ]
+    },
+    "functions": {
+      "entry": [
+        "index.js",
+        "**/*.test.mjs"
+      ],
+      "project": [
+        "**/*.{js,mjs}"
+      ]
+    }
   },
-  "entry": [
-    "src/**/*.test.js",
-    "server/**/*.test.mjs",
-    "functions/**/*.test.mjs",
-    "functions/index.js"
-  ],
-  "project": [
-    "src/**/*.{js,jsx}",
-    "server/**/*.mjs",
-    "functions/**/*.{js,mjs}"
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": [
+    "firebase"
   ]
 }

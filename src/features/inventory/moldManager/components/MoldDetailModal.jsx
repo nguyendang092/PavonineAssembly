@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { FiEdit2, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { MOLD_SHOT_MAINTENANCE_THRESHOLD } from "../lib/moldConstants";

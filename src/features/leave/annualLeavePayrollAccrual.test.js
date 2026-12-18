@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildPayrollMonthDayChunkFromRaw } from "@/features/payroll/buildPayrollDayFromRaw";
+import { buildPayrollMonthDayChunkFromRaw } from "@/domain/hr/buildPayrollDayFromRaw";
 import {
   buildMonthlyRuleSummary,
   pickPayrollMonthlyTimesheetTotalWorkColumns,
   payrollMonthlyJoinMonthMeetsAnnualLeaveAccrual,
-} from "@/features/payroll/payrollMonthlyRuleSummary";
+} from "@/features/payroll/timesheet/payrollMonthlyRuleSummary";
 import {
   buildAnnualLeaveMonthWorkSummary,
   buildAnnualLeaveMonthWorkSummaryByEmpKey,

@@ -7,10 +7,10 @@ import {
   annualLeavePathForDateKey,
   payrollPathForDateKey,
 } from "@/features/leave/annualLeaveCrossLinks";
-import { PRODUCTION_SIDEBAR_SECTIONS } from "@/features/production/productionSidebarConfig";
+import { APP_NAV_SECTIONS } from "@/components/layout/sidebar/navConfig";
 
 /** Link thật của một mục (một số mục gắn ngày hôm nay vào URL). */
-export function resolveNavItemTo(item, todayKey) {
+function resolveNavItemTo(item, todayKey) {
   if (item.resolvePayrollPath) return payrollPathForDateKey(todayKey);
   if (item.resolveAnnualLeavePath) return annualLeavePathForDateKey(todayKey);
   if (item.appendTodayDate) {
@@ -19,15 +19,9 @@ export function resolveNavItemTo(item, todayKey) {
   return item.path;
 }
 
-export function isNavPathActive(pathname, path) {
-  if (!path) return false;
-  if (path === "/") return pathname === "/";
-  return pathname === path || pathname.startsWith(`${path}/`);
-}
-
 /**
  * Menu chung của khung app: sidebar, ngăn kéo mobile và ô tìm trang dùng cùng một nguồn
- * (`PRODUCTION_SIDEBAR_SECTIONS`), đã lọc quyền admin và dịch nhãn.
+ * (`APP_NAV_SECTIONS`), đã lọc quyền admin và dịch nhãn.
  */
 export default function useAppNavSections() {
   const { t } = useTranslation();
@@ -38,7 +32,7 @@ export default function useAppNavSections() {
 
   return useMemo(
     () =>
-      PRODUCTION_SIDEBAR_SECTIONS.map((section) => ({
+      APP_NAV_SECTIONS.map((section) => ({
         key: section.sectionKey ?? "home",
         title: section.sectionKey
           ? t(section.sectionKey, section.sectionDefault)

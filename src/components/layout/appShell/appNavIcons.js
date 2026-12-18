@@ -20,7 +20,7 @@ import {
 } from "react-icons/lu";
 
 /** Icon Lucide cho từng mục menu (theo path, hoặc theo action). */
-export const APP_NAV_ICONS = {
+const APP_NAV_ICONS = {
   "/": LuHouse,
   "/normal": LuGauge,
   "/s90d-production-report": LuChartColumn,

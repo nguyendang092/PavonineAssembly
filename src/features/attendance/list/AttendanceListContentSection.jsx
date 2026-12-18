@@ -1,0 +1,197 @@
+import { memo, lazy, Suspense, useCallback, useEffect } from "react";
+import LoadingBlock from "@/components/ui/LoadingBlock";
+import HrTablePagination from "@/components/ui/HrTablePagination";
+import { useHrTablePagination } from "@/hooks/useHrTablePagination";
+import AttendanceListTableSection from "./AttendanceListTableSection";
+import AttendanceListSummary from "./AttendanceListSummary";
+import {
+  useAttendanceListContentBranch,
+  useAttendanceListComboBranch,
+} from "./attendanceListBranchContexts";
+import { loadAttendanceEmployeeFormModal } from "../form/loadAttendanceEmployeeFormModal";
+
+const AttendanceOffDaysModal = lazy(() => import("../AttendanceOffDaysModal"));
+const AttendanceComboChartModal = lazy(
+  () => import("../stats/AttendanceComboChartModal"),
+);
+
+/**
+ * Modals + biểu đồ combo + bảng + tóm tắt (một content context — tránh lệch dữ liệu bảng).
+ */
+function AttendanceListContentSection() {
+  const {
+    selectedDate,
+    setSelectedDate,
+    employees,
+    user,
+    userRole,
+    attendanceRootPath,
+    setAlert,
+    isCompensatoryDay,
+    offDaysModalOpen,
+    setOffDaysModalOpen,
+    refreshMonthOffDays,
+    tl,
+    t,
+    showComboChartModal,
+    setShowComboChartModal,
+    comboDashboardGroup,
+    setComboDashboardGroup,
+    columnPlan,
+    deferredFilteredEmployees,
+    showRowModalActions,
+    canDeleteDayRecord,
+    canEditEmployee,
+    handleEdit,
+    handleDelete,
+    isOffDay,
+    isHolidayDay,
+  } = useAttendanceListContentBranch();
+
+  const tablePagination = useHrTablePagination(deferredFilteredEmployees, {
+    resetDeps: [selectedDate, deferredFilteredEmployees.length],
+  });
+
+  const {
+    comboProductionDeptCatalog,
+    comboProductionDeptOrder,
+    persistComboProductionDeptOrder,
+    getComboProductionDeptChartRank,
+    comboDashboardStats,
+    comboChartData,
+    comboChartBodyReady,
+    comboChartRowsVisible,
+    comboChartCardsVisibleCount,
+    comboChartDataOrdered,
+    comboStatDetailKey,
+    setComboStatDetailKey,
+    comboStatLabelByKey,
+    comboStatDetailEmployees,
+    compareEmployeesBusy,
+    handleOpenCompareEmployees,
+    normalizeDepartment,
+  } = useAttendanceListComboBranch();
+
+  useEffect(() => {
+    if (!showComboChartModal) return;
+    void loadAttendanceEmployeeFormModal();
+  }, [showComboChartModal]);
+
+  const closeOffDaysModal = useCallback(() => {
+    setOffDaysModalOpen(false);
+  }, [setOffDaysModalOpen]);
+
+  const closeComboChartModal = useCallback(() => {
+    setShowComboChartModal(false);
+  }, [setShowComboChartModal]);
+
+  return (
+    <>
+      {offDaysModalOpen ? (
+        <Suspense fallback={null}>
+          <AttendanceOffDaysModal
+            open
+            onClose={closeOffDaysModal}
+            selectedDate={selectedDate}
+            user={user}
+            userRole={userRole}
+            tl={tl}
+            onSaved={refreshMonthOffDays}
+            onAlert={setAlert}
+            attendanceRootPath={attendanceRootPath}
+          />
+        </Suspense>
+      ) : null}
+
+      {showComboChartModal ? (
+        <Suspense
+          fallback={
+            <LoadingBlock
+              message={tl(
+                "comboChartLoading",
+                "Đang tải biểu đồ theo bộ phận…",
+              )}
+            />
+          }
+        >
+          <AttendanceComboChartModal
+            open
+            onClose={closeComboChartModal}
+            comboDashboardGroup={comboDashboardGroup}
+            setComboDashboardGroup={setComboDashboardGroup}
+            comboProductionDeptCatalog={comboProductionDeptCatalog}
+            comboProductionDeptOrder={comboProductionDeptOrder}
+            onPersistComboProductionDeptOrder={persistComboProductionDeptOrder}
+            getComboProductionDeptChartRank={getComboProductionDeptChartRank}
+            selectedDate={selectedDate}
+            setSelectedDate={setSelectedDate}
+            tl={tl}
+            t={t}
+            comboDashboardStats={comboDashboardStats}
+            comboChartData={comboChartData}
+            comboChartBodyReady={comboChartBodyReady}
+            comboChartRowsVisible={comboChartRowsVisible}
+            comboChartCardsVisibleCount={comboChartCardsVisibleCount}
+            comboChartDataOrdered={comboChartDataOrdered}
+            comboStatDetailKey={comboStatDetailKey}
+            setComboStatDetailKey={setComboStatDetailKey}
+            comboStatLabelByKey={comboStatLabelByKey}
+            comboStatDetailEmployees={comboStatDetailEmployees}
+            attendanceRootPath={attendanceRootPath}
+            normalizeDepartment={normalizeDepartment}
+            onEditEmployee={handleEdit}
+            canEditEmployee={canEditEmployee}
+            compareEmployeesBusy={compareEmployeesBusy}
+            onCompareEmployees={handleOpenCompareEmployees}
+          />
+        </Suspense>
+      ) : null}
+
+      <div className="attendance-list-table-panel">
+        <div className="relative">
+          <AttendanceListTableSection
+            columnPlan={columnPlan}
+            deferredFilteredEmployees={tablePagination.pagedItems}
+            rowIndexOffset={tablePagination.rowIndexOffset}
+            virtualizeRows={false}
+            showRowModalActions={showRowModalActions}
+            canDeleteDayRecord={canDeleteDayRecord}
+            tl={tl}
+            user={user}
+            canEditEmployee={canEditEmployee}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            isOffDay={isOffDay}
+            isHolidayDay={isHolidayDay}
+            isCompensatoryDay={isCompensatoryDay}
+            t={t}
+            attendanceRootPath={attendanceRootPath}
+            selectedDate={selectedDate}
+          />
+        </div>
+
+        <div className="attendance-list-pagination">
+          <HrTablePagination
+            rangeStart={tablePagination.rangeStart}
+            rangeEnd={tablePagination.rangeEnd}
+            totalItems={tablePagination.totalItems}
+            page={tablePagination.page}
+            totalPages={tablePagination.totalPages}
+            pageNumbers={tablePagination.pageNumbers}
+            pageSize={tablePagination.pageSize}
+            onPageChange={tablePagination.setPage}
+            onPageSizeChange={tablePagination.setPageSize}
+          />
+        </div>
+
+        <AttendanceListSummary
+          deferredFilteredEmployees={deferredFilteredEmployees}
+          employeesCount={employees.length}
+          tl={tl}
+        />
+      </div>
+    </>
+  );
+}
+
+export default memo(AttendanceListContentSection);

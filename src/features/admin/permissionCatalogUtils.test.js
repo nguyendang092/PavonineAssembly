@@ -46,9 +46,9 @@ describe("permissionCatalogUtils", () => {
 
   it("splitModulePath separates directory and filename", () => {
     expect(
-      splitModulePath("features/attendance/AttendanceList.jsx"),
+      splitModulePath("features/attendance/list/AttendanceList.jsx"),
     ).toEqual({
-      dir: "features/attendance/",
+      dir: "features/attendance/list/",
       name: "AttendanceList.jsx",
     });
     expect(splitModulePath("authRoles.js")).toEqual({

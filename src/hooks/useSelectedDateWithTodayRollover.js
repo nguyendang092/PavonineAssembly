@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getTodayDateKeyLocal } from "@/utils/dateKey";
-import { ISO_DATE_KEY_RE } from "@/features/attendance/attendanceListShared";
+import { getTodayDateKeyLocal, ISO_DATE_KEY_RE } from "@/utils/dateKey";
 import { useTodayDateKeyLocal } from "./useTodayDateKeyLocal";
 
 /**

@@ -10,7 +10,7 @@ import {
 } from "./annualLeaveCalculated";
 
 /** Chỉ số tháng (0 = Jan) — từ tháng 6 trở đi lấy phép từ điểm danh. */
-export const ANNUAL_LEAVE_ATTENDANCE_MONTH_START_INDEX = 5;
+const ANNUAL_LEAVE_ATTENDANCE_MONTH_START_INDEX = 5;
 
 /** Phép đã dùng trong tháng (kể cả tháng thử nghiệm chỉ hiển thị). */
 export function resolveAnnualLeaveMonthUsageValue(monthDetail) {
@@ -22,7 +22,7 @@ export function resolveAnnualLeaveMonthUsageValue(monthDetail) {
   return visual > 0 ? roundAnnualLeaveHours(visual) : 0;
 }
 
-export function buildAttendanceMonthlyValuesFromUsageDetail(
+function buildAttendanceMonthlyValuesFromUsageDetail(
   detail,
   yearMonths,
 ) {
@@ -132,7 +132,7 @@ export function sumAnnualLeaveMonthlyUsageValues(monthValues) {
 }
 
 /** Tổng phép đã dùng lũy kế từ Jan đến `throughMonthIndex` (0=Jan). */
-export function sumAnnualLeaveMonthlyUsageValuesThroughMonth(
+function sumAnnualLeaveMonthlyUsageValuesThroughMonth(
   monthValues,
   throughMonthIndex,
 ) {
@@ -228,7 +228,7 @@ export function computeLiveAnnualLeaveState(
 }
 
 /** Phép đã dùng khi hiển thị từ Firebase — ưu tiên cột tháng đã merge, không bỏ qua Jun–Dec. */
-export function resolveStoredAnnualLeaveUsed({
+function resolveStoredAnnualLeaveUsed({
   raw,
   storedMonths,
   monthlyUsed,

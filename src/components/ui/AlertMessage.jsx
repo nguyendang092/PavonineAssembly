@@ -10,12 +10,7 @@ function mapAlertType(type) {
  * Cầu nối thông báo cũ → Toast góc màn hình.
  * `alert={{ show, type, message }}` hoặc `message` + `onClose`.
  */
-function AlertMessage({
-  alert: alertProp,
-  message,
-  onClose,
-  autoHideMs,
-}) {
+function AlertMessage({ alert: alertProp, message, onClose, autoHideMs }) {
   const alert = useMemo(() => {
     if (alertProp != null) return alertProp;
     return {

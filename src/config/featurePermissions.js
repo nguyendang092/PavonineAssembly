@@ -53,8 +53,8 @@ export const PERMISSION_CATALOG = Object.freeze([
       "Trên trang giờ công, mở lưới tháng theo từng nhân viên; bấm ô từng ngày để sửa giờ vào/ra, loại phép và ca làm việc của ngày đó.",
     routes: ["/attendance-salary"],
     modules: [
-      "features/payroll/PayrollMonthlyTimesheetModal.jsx",
-      "features/payroll/PayrollMonthlyTimeInOutModal.jsx",
+      "features/payroll/timesheet/PayrollMonthlyTimesheetModal.jsx",
+      "features/payroll/timesheet/PayrollMonthlyTimeInOutModal.jsx",
     ],
     authRolesHelpers: [
       "canEditPayrollMonthTimesheetGridCell",
@@ -69,9 +69,9 @@ export const PERMISSION_CATALOG = Object.freeze([
       "Danh sách điểm danh theo ngày: xem, lọc, tìm kiếm nhân viên; mở form sửa từng dòng; upload Excel; in và xuất báo cáo.",
     routes: ["/attendance-list"],
     modules: [
-      "features/attendance/AttendanceList.jsx",
-      "features/attendance/useAttendanceListSetup.js",
-      "features/attendance/useAttendanceListMutations.js",
+      "features/attendance/list/AttendanceList.jsx",
+      "features/attendance/list/useAttendanceListSetup.js",
+      "features/attendance/list/useAttendanceListMutations.js",
     ],
     authRolesHelpers: [
       "isAdminAccess",
@@ -86,8 +86,8 @@ export const PERMISSION_CATALOG = Object.freeze([
       "Xem báo cáo điểm danh chi tiết theo ngày và bộ phận; xuất Excel và in báo cáo.",
     routes: ["/attendance-daily-report"],
     modules: [
-      "features/attendance/AttendanceDailyReportPage.jsx",
-      "features/attendance/useAttendanceDailyReportData.js",
+      "features/attendance/dailyReport/AttendanceDailyReportPage.jsx",
+      "features/attendance/dailyReport/useAttendanceDailyReportData.js",
     ],
     authRolesHelpers: ["canViewAttendanceDailyReport"],
   },
@@ -102,9 +102,9 @@ export const PERMISSION_CATALOG = Object.freeze([
       "/seasonal-staff-attendance",
     ],
     modules: [
-      "features/attendance/AttendanceEmployeeFormModal.jsx",
-      "utils/attendanceEmployeeRecord.js",
-      "config/annualLeaveClientSync.js",
+      "features/attendance/form/AttendanceEmployeeFormModal.jsx",
+      "domain/hr/employeeRecord.js",
+      "features/leave/annualLeaveClientSync.js",
       "features/leave/annualLeaveClientDaySync.js",
     ],
     authRolesHelpers: [
@@ -119,9 +119,9 @@ export const PERMISSION_CATALOG = Object.freeze([
       "Xóa toàn bộ bản ghi điểm danh của một nhân viên trong ngày đang chọn.",
     routes: ["/attendance-list"],
     modules: [
-      "features/attendance/AttendanceList.jsx",
-      "features/attendance/useAttendanceListMutations.js",
-      "features/attendance/useAttendanceListSetup.js",
+      "features/attendance/list/AttendanceList.jsx",
+      "features/attendance/list/useAttendanceListMutations.js",
+      "features/attendance/list/useAttendanceListSetup.js",
     ],
     authRolesHelpers: ["canDeleteEmployeeData"],
   },
@@ -136,11 +136,11 @@ export const PERMISSION_CATALOG = Object.freeze([
       "/attendance-salary",
     ],
     modules: [
-      "features/attendance/AttendanceListDateOffToolbar.jsx",
+      "features/attendance/list/AttendanceListDateOffToolbar.jsx",
       "features/attendance/AttendanceOffDaysModal.jsx",
       "features/attendance/AttendanceOffHolidayDaysControl.jsx",
       "features/payroll/PayrollSalaryCalculator.jsx",
-      "features/payroll/PayrollMonthlyTimesheetModal.jsx",
+      "features/payroll/timesheet/PayrollMonthlyTimesheetModal.jsx",
     ],
     authRolesHelpers: ["canManageAttendanceOffHolidayDays"],
   },
@@ -172,7 +172,7 @@ export const PERMISSION_CATALOG = Object.freeze([
     quyTac:
       "Biểu đồ cải tiến sản xuất: xem và cập nhật dữ liệu performance trên dashboard.",
     routes: ["/performance"],
-    modules: ["features/dashboard/PerformanceChart.jsx"],
+    modules: ["features/performance/PerformanceChart.jsx"],
     authRolesHelpers: ["isAdminAccess"],
   },
   {
@@ -185,17 +185,21 @@ export const PERMISSION_CATALOG = Object.freeze([
       "features/admin/PermissionCatalogPage.jsx",
       "features/admin/PermissionCatalogCard.jsx",
       "features/admin/permissionCatalogUtils.js",
-      "components/layout/navbar/NavbarUserMenu.jsx",
+      "components/layout/appShell/AppUserMenu.jsx",
     ],
     authRolesHelpers: ["isAdminAccess"],
   },
   {
     id: PERMISSION_IDS.NAVBAR_ADMIN_MENU,
-    labelVi: "Menu điều hướng — nhóm chỉ Admin/HR (vd. bằng khen)",
+    labelVi: "Menu điều hướng — mục chỉ Admin/HR",
     quyTac:
-      "Ẩn/hiện các nhóm menu navbar chỉ dành Admin/HR (ví dụ nhóm bằng khen), theo cấu hình menuConfig.",
+      "Ẩn/hiện các mục sidebar và kết quả tìm trang chỉ dành Admin/HR (cờ adminOnly trong navConfig).",
     routes: [],
-    modules: ["components/layout/navbar/Navbar.jsx", "config/menuConfig.js"],
+    modules: [
+      "components/layout/sidebar/navConfig.js",
+      "components/layout/sidebar/AppSidebar.jsx",
+      "components/layout/appShell/useAppNavSections.js",
+    ],
     authRolesHelpers: ["isAdminAccess"],
   },
   {
@@ -209,7 +213,7 @@ export const PERMISSION_CATALOG = Object.freeze([
       "features/leave/AnnualLeaveManagerTablePanel.jsx",
       "features/leave/annualLeaveAttendanceSync.js",
       "features/leave/annualLeaveClientDaySync.js",
-      "config/annualLeaveClientSync.js",
+      "features/leave/annualLeaveClientSync.js",
     ],
     authRolesHelpers: ["canManageAnnualLeave"],
   },
@@ -227,18 +231,6 @@ export const PERMISSION_CATALOG = Object.freeze([
     authRolesHelpers: ["canManageFormLibrary"],
   },
 ]);
-
-/** In ra console (vd. gọi từ DevTools) để xem catalog dạng bảng. */
-export function debugPrintPermissionCatalog() {
-  console.table(
-    PERMISSION_CATALOG.map((r) => ({
-      id: r.id,
-      labelVi: r.labelVi,
-      routes: r.routes.join(", "),
-      modules: r.modules.join(", "),
-    })),
-  );
-}
 
 /** Kho biểu mẫu — Admin/HR tải lên và xóa; mọi user đăng nhập vẫn xem/tải về. */
 export function canManageFormLibrary(user, userRole) {

@@ -3,7 +3,7 @@ import { parseLocalDateKey } from "@/utils/dateKey";
 import {
   formatPayrollTableWorkingHoursCell,
   roundHoursToTenths,
-} from "@/features/attendance/attendanceWorkingHours";
+} from "@/domain/hr/workingHours";
 import {
   formatPayrollTableDayShiftOvertimeCellFromEmp,
   formatPayrollTableHolidayDayWorkingCellFromEmp,
@@ -18,9 +18,9 @@ import {
 import {
   formatAttendanceLeaveTypeColumnForEmployee,
   formatAttendanceTimeInColumnDisplay,
-} from "@/features/attendance/attendanceGioVaoTypeOptions";
-import { employeeRegimeWorkingHoursFlags } from "@/features/attendance/employeeRegime";
-import { PAYROLL_EMP } from "@/features/payroll/payrollEmployeeFields";
+} from "@/domain/hr/gioVaoTypeOptions";
+import { employeeRegimeWorkingHoursFlags } from "@/domain/hr/employeeRegime";
+import { PAYROLL_EMP } from "@/domain/hr/payrollEmployeeFields";
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 
 /** Một ngày & nhiều ngày: 3 cột (ngày / tháng / năm) + 25 cột bảng. */
@@ -386,7 +386,7 @@ function finalizePayrollWorksheetColumns(worksheet) {
  * Xuất Excel bảng lương (một ngày): ba cột Ngày / Tháng / Năm + đủ cột giống bảng desktop, cùng layout với xuất nhiều ngày.
  * @param {{ employees: object[], selectedDate: string, isPayrollOffLikeDay: boolean, isOffDay?: boolean, isHolidayDay?: boolean, isCompensatoryDay?: boolean, tlTable: function, sheetTitle: string, earlyOtPaperworkById?: Record<string, boolean>, lateOtExcludedById?: Record<string, boolean> }} opts
  */
-export async function buildPayrollSalaryExcelWorkbook({
+async function buildPayrollSalaryExcelWorkbook({
   employees,
   selectedDate,
   isPayrollOffLikeDay,

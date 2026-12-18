@@ -1,6 +1,6 @@
 // Component: UnifiedModal
 // Chức năng: Component modal đồng nhất về màu sắc và design cho toàn bộ ứng dụng
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 
 /**
  * UnifiedModal - Component modal tái sử dụng với màu sắc đồng nhất
@@ -106,7 +106,11 @@ const UnifiedModal = ({
         >
           <div className="flex items-center gap-2 min-w-0">
             {displayIcon && (
-              <span className="text-2xl shrink-0" role="img" aria-label={variant}>
+              <span
+                className="text-2xl shrink-0"
+                role="img"
+                aria-label={variant}
+              >
                 {displayIcon}
               </span>
             )}

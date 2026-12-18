@@ -1,6 +1,6 @@
-export const HTML_TO_IMAGE_MAX_EDGE = 8192;
+const HTML_TO_IMAGE_MAX_EDGE = 8192;
 
-export function waitForPaint() {
+function waitForPaint() {
   return new Promise((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(resolve));
   });

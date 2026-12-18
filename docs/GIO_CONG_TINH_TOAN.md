@@ -6,16 +6,16 @@ Tài liệu tham chiếu để **kiểm tra thủ công** logic giờ công hi�
 
 | File                                                       | Nội dung                                        |
 | ---------------------------------------------------------- | ----------------------------------------------- |
-| `src/features/attendance/attendanceWorkingHours.js`        | GC, TC, làm tròn, cột bảng lương, off/lễ, 1/2PN |
-| `src/features/payroll/payrollEarlyOvertimeWindows.js`      | Mốc khung TC sớm (có giấy) ca ngày & ca đêm     |
-| `src/features/payroll/payrollMonthlyCoefficientBuckets.js` | Hệ số × giờ trên bảng chấm công tháng           |
-| `src/features/attendance/employeeRegime.js`                | Cờ chế độ Tạp vụ / Thai sản / Tài xế            |
-| `src/features/attendance/attendanceGioVaoTypeOptions.js`   | Loại phép, PN, BGC, …                           |
+| `src/domain/hr/workingHours.js`        | Cửa công khai GC, TC, làm tròn, cột bảng lương, off/lễ, 1/2PN — code nằm trong `workingHours/` (core, nightShift, specialRegimes, dailyHours, paperworkOvertime, overtime, cellHelpers, payrollCells, dailyTotals) |
+| `src/domain/hr/earlyOvertimeWindows.js`      | Mốc khung TC sớm (có giấy) ca ngày & ca đêm     |
+| `src/features/payroll/timesheet/payrollMonthlyCoefficientBuckets.js` | Hệ số × giờ trên bảng chấm công tháng           |
+| `src/domain/hr/employeeRegime.js`                | Cờ chế độ Tạp vụ / Thai sản / Tài xế            |
+| `src/domain/hr/gioVaoTypeOptions.js`   | Loại phép, PN, BGC, …                           |
 
-**Test tự động:** `src/features/attendance/attendanceWorkingHours.test.js`
+**Test tự động:** `src/domain/hr/workingHours.test.js`
 
 ```bash
-npm test -- attendanceWorkingHours.test.js
+npm test -- workingHours.test.js
 ```
 
 ---

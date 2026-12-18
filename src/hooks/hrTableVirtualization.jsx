@@ -5,7 +5,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 export const HR_TABLE_VIRTUAL_THRESHOLD = 50;
 
 /** Overscan vừa đủ scroll nhanh (~8 hàng), không render dư quá nhiều. */
-export const HR_TABLE_VIRTUAL_OVERSCAN = 8;
+const HR_TABLE_VIRTUAL_OVERSCAN = 8;
 
 export const HR_TABLE_VIRTUAL_MAX_HEIGHT = "min(70vh, 720px)";
 

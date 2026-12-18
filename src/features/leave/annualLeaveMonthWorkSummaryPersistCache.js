@@ -1,11 +1,11 @@
-import { PAYROLL_MONTH_CACHE_TTL_MS } from "@/features/payroll/payrollMonthCache";
+import { PAYROLL_MONTH_CACHE_TTL_MS } from "@/features/payroll/timesheet/payrollMonthCache";
 import { indexAnnualLeaveYearByEmpKey } from "./annualLeaveEmpKey";
 import { buildAnnualLeaveMonthWorkSummaryForEmpKey } from "./annualLeavePayrollAccrual";
 
 /** @type {Map<string, { fetchedAt: number, byEmpKey: Record<string, object | null> }>} */
 const buckets = new Map();
 
-export function buildAnnualLeaveMonthWorkSummaryPersistCacheKey(
+function buildAnnualLeaveMonthWorkSummaryPersistCacheKey(
   year,
   attendanceRootPath = "attendance",
 ) {

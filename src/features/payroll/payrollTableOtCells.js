@@ -8,7 +8,7 @@ import {
   formatPayrollTableOffDayTcCell,
   formatPayrollTableTotalDayGcCell,
   formatPayrollTableTotalNightGcCell,
-} from "@/features/attendance/attendanceWorkingHours";
+} from "@/domain/hr/workingHours";
 import {
   payrollOtDayParamsFromEmp,
   payrollOtDayParamsFromEmpWithMaps,

@@ -41,8 +41,7 @@ function HrTablePagination({
   const goNext = () => onPageChange(Math.min(totalPages, page + 1));
   const goLast = () => onPageChange(totalPages);
 
-  const resolvedUnit =
-    unitLabel ?? tp("unitEmployees", "nhân viên");
+  const resolvedUnit = unitLabel ?? tp("unitEmployees", "nhân viên");
 
   return (
     <div
@@ -64,7 +63,10 @@ function HrTablePagination({
         </span>
       </p>
 
-      <div className="hr-table-pagination__controls" aria-label={tp("pageNav", "Điều hướng trang")}>
+      <div
+        className="hr-table-pagination__controls"
+        aria-label={tp("pageNav", "Điều hướng trang")}
+      >
         <NavButton
           label={tp("firstPage", "Trang đầu")}
           disabled={page <= 1}

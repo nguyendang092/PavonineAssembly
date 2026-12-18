@@ -8,25 +8,22 @@ import {
 } from "react";
 import { db, onValue, ref } from "@/services/firebase";
 import {
-  departmentsArrayEqual,
   resolveUserPermissionFromDepartmentsData,
   userPermissionStateEqual,
 } from "@/contexts/userPermissionFromSnapshot";
 
-export const UserIdentityContext = createContext({
+const UserIdentityContext = createContext({
   user: null,
   setUser: () => {},
 });
 
-export const UserPermissionContext = createContext({
+const UserPermissionContext = createContext({
   userDepartments: [],
   /** Resolved: admin | hr | manager | staff (null when logged out) */
   userRole: null,
 });
 
 /** @deprecated Dùng UserIdentityContext / UserPermissionContext — giữ cho tương thích import cũ. */
-export const UserContext = UserIdentityContext;
-
 export function useUserIdentity() {
   return useContext(UserIdentityContext);
 }
@@ -157,9 +154,16 @@ export function UserProvider({ children }) {
     }
 
     const userDeptsRef = ref(db, "userDepartments");
-    const unsubscribe = onValue(userDeptsRef, (snapshot) => {
-      syncPermissionFromSnapshot(snapshot.val());
-    });
+    const unsubscribe = onValue(
+      userDeptsRef,
+      (snapshot) => {
+        syncPermissionFromSnapshot(snapshot.val());
+      },
+      // Giữ quyền hiện có (không hạ về rỗng) — chỉ ghi log để biết listener đã bị huỷ.
+      (err) => {
+        console.warn("[UserContext] listener userDepartments bị huỷ", err);
+      },
+    );
     return () => unsubscribe();
   }, [user, syncPermissionFromSnapshot]);
 
@@ -172,4 +176,3 @@ export function UserProvider({ children }) {
   );
 }
 
-export { departmentsArrayEqual, readSessionUser };

@@ -13,14 +13,9 @@ import {
   releaseAnnualLeaveDailySyncClaim,
 } from "./annualLeaveDailySyncLock";
 
-export {
-  ANNUAL_LEAVE_DAILY_SYNC_CLAIM_STALE_MS,
-  annualLeaveDailySyncLockPath,
-  isAnnualLeaveDailySyncLockActive,
-  resolveAnnualLeaveDailySyncClaim,
-} from "./annualLeaveDailySyncLock";
+export { ANNUAL_LEAVE_DAILY_SYNC_CLAIM_STALE_MS, annualLeaveDailySyncLockPath, resolveAnnualLeaveDailySyncClaim } from "./annualLeaveDailySyncLock";
 
-export function annualLeaveYearMetaPath(year) {
+function annualLeaveYearMetaPath(year) {
   return `${ANNUAL_LEAVE_RTDB_ROOT}/${year}/${ANNUAL_LEAVE_META_KEY}`;
 }
 

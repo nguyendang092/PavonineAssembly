@@ -94,7 +94,7 @@ function resolveMainScrollEl(scrollContainerRef) {
  * Wheel trên vùng overflow-x (bảng rộng) thường không bubble lên scroll dọc cha.
  * Chuyển tiếp wheel vào vùng scroll chính khi không có scroller dọc lồng nhau.
  */
-export function installAppWheelScrollForwarding(getScrollRoot) {
+function installAppWheelScrollForwarding(getScrollRoot) {
   if (typeof document === "undefined") return () => {};
 
   const onWheel = (event) => {

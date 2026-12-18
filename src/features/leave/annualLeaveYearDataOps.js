@@ -7,7 +7,7 @@ import { indexAnnualLeaveYearByEmpKey } from "./annualLeaveEmpKey";
 import { parseAnnualLeaveNumber } from "./annualLeaveCalculated";
 
 /** Trường điểm danh / HR đã tính — không ghi đè khi upload Excel. */
-export const ANNUAL_LEAVE_UPLOAD_PRESERVE_KEYS = Object.freeze([
+const ANNUAL_LEAVE_UPLOAD_PRESERVE_KEYS = Object.freeze([
   ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_ADJUSTMENT,
   ANNUAL_LEAVE_EMP.HR_ANNUAL_LEAVE_USED,
   ANNUAL_LEAVE_EMP.ATTENDANCE_ANNUAL_LEAVE_USED,
@@ -46,7 +46,7 @@ function stripDerivedUsageFromNewEmployee(incoming) {
 }
 
 /** Gộp 1 NV: NV mới thì thêm; NV cũ giữ phép đã dùng / điều chỉnh / tháng. */
-export function mergeAnnualLeaveUploadEmployee(existing, incoming) {
+function mergeAnnualLeaveUploadEmployee(existing, incoming) {
   const record = incoming && typeof incoming === "object" ? incoming : {};
   if (!existing || typeof existing !== "object") {
     return stripDerivedUsageFromNewEmployee(record);

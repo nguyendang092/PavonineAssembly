@@ -1,6 +1,6 @@
 import { MOLD_COLUMNS, MOLD_COLUMN_TRANSLATION_KEYS } from "./moldConstants";
 
-export const toSafeKey = (col) => col.replace(/[^a-zA-Z0-9_]/g, "_");
+const toSafeKey = (col) => col.replace(/[^a-zA-Z0-9_]/g, "_");
 
 export const fromSafeKey = (key, columns = MOLD_COLUMNS) => {
   const map = {};

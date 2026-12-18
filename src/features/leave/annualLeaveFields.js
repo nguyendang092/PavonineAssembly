@@ -33,7 +33,7 @@ export const ANNUAL_LEAVE_META_MIGRATED = "migrated";
  * Ngày bắt đầu tính PN/1/2PN từ điểm danh — theo năm.
  * 2026: từ 01/06 (tháng trước là thử nghiệm). Các năm sau: từ 01/01.
  */
-export const ANNUAL_LEAVE_ATTENDANCE_COUNT_START_BY_YEAR = {
+const ANNUAL_LEAVE_ATTENDANCE_COUNT_START_BY_YEAR = {
   2026: "2026-06-01",
 };
 
@@ -193,4 +193,10 @@ export function listAnnualLeaveDetailRecentMonths(
   limit = 3,
 ) {
   return listAnnualLeaveDetailHistoryMonths(year, throughDateKey).slice(0, limit);
+}
+
+export function annualLeaveYearFromDateKey(dateKey) {
+  if (!dateKey || typeof dateKey !== "string") return new Date().getFullYear();
+  const y = Number(dateKey.slice(0, 4));
+  return Number.isFinite(y) ? y : new Date().getFullYear();
 }

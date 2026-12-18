@@ -7,7 +7,7 @@ import { resolveStoredMonthlyLeaveUsage } from "./annualLeaveDerived";
 import { normalizeAnnualLeaveRawProfile } from "./annualLeaveRawProfile";
 
 /** Dòng nhẹ cho lọc / phân trang — chưa tính balance live. */
-export function buildAnnualLeaveManagerEntry(empKey, raw) {
+function buildAnnualLeaveManagerEntry(empKey, raw) {
   if (!raw || typeof raw !== "object") return null;
   const profiledRaw = normalizeAnnualLeaveRawProfile(raw, empKey);
   return {
@@ -22,10 +22,6 @@ export function buildAnnualLeaveManagerEntry(empKey, raw) {
       profiledRaw[ANNUAL_LEAVE_EMP.SUB_DEPARTMENT],
     _raw: profiledRaw,
   };
-}
-
-export function buildAnnualLeaveManagerEntriesFromYearData(yearData) {
-  return buildAnnualLeaveManagerRowCatalog(yearData).entries;
 }
 
 /** Một lần quét yearData → entries + dept index + danh sách bộ phận. */

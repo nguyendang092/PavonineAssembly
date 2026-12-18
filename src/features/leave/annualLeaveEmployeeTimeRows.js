@@ -1,12 +1,12 @@
 import {
   isAttendanceDayMetaKey,
   isCompensatoryNbVisibleForDayContext,
-} from "@/features/attendance/attendanceDayMeta";
-import { pickAttendanceEmployeeDayFields } from "@/features/attendance/attendanceEmployeeFields";
+} from "@/domain/hr/dayMeta";
+import { pickAttendanceEmployeeDayFields } from "@/domain/hr/employeeFields";
 import {
   formatAttendanceLeaveTypeColumnForEmployee,
   formatAttendanceTimeInColumnDisplay,
-} from "@/features/attendance/attendanceGioVaoTypeOptions";
+} from "@/domain/hr/gioVaoTypeOptions";
 import { attendanceMnvKeyFromDayRecord } from "./annualLeaveBalanceLookup";
 import { annualLeaveEmpFirebaseKey } from "./annualLeaveEmpKey";
 

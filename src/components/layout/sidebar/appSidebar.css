@@ -1,0 +1,162 @@
+/* Sidebar Sản xuất — kế thừa layout HR; mỗi nhóm một màu nhận diện. */
+
+.production-with-sidebar .attendance-with-sidebar__nav {
+  z-index: 35;
+}
+
+.production-with-sidebar__links {
+  gap: 0.15rem;
+  overflow-y: auto;
+  padding-bottom: 0.25rem;
+}
+
+.production-with-sidebar__group + .production-with-sidebar__group {
+  margin-top: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--att-sb-divider, var(--app-border));
+}
+
+.production-with-sidebar__group {
+  position: relative;
+  padding-top: calc(var(--att-sb-group-title-height, 0.95rem) + 0.1rem);
+}
+
+.production-with-sidebar__group-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  min-height: var(--att-sb-group-title-height, 0.95rem);
+  margin: 0;
+  padding-left: calc(var(--att-sb-inset-x, 0.4rem) + 0.15rem);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sb-group-tone, var(--app-text-subtle));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1023px) {
+  .production-with-sidebar__links {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+    overflow-y: hidden;
+    overflow-x: auto;
+    padding-bottom: 0;
+  }
+
+  .production-with-sidebar__group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .production-with-sidebar__group + .production-with-sidebar__group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .production-with-sidebar__group-title {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .production-with-sidebar__group + .production-with-sidebar__group {
+    margin-top: 0.08rem;
+    padding-top: calc(var(--att-sb-group-title-height, 0.95rem) + 0.1rem);
+    border-top: none;
+  }
+
+  .production-with-sidebar__group-title {
+    padding-left: 0;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: none;
+    transition: color 0.15s ease;
+  }
+
+  .attendance-with-sidebar--force-collapsed
+    .production-with-sidebar__group-title,
+  .attendance-with-sidebar__nav:not(:hover):not(:focus-within)
+    .production-with-sidebar__group-title {
+    justify-content: center;
+    color: transparent;
+  }
+
+  .attendance-with-sidebar--force-collapsed
+    .production-with-sidebar__group-title::before,
+  .attendance-with-sidebar__nav:not(:hover):not(:focus-within)
+    .production-with-sidebar__group-title::before {
+    content: "";
+    width: calc(var(--att-sb-icon) + var(--att-sb-item-px) * 0.35);
+    height: 2px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sb-group-tone, #64748b) 55%, transparent);
+  }
+
+  .attendance-with-sidebar:not(.attendance-with-sidebar--force-collapsed)
+    .attendance-with-sidebar__nav:hover
+    .production-with-sidebar__group-title,
+  .attendance-with-sidebar:not(.attendance-with-sidebar--force-collapsed)
+    .attendance-with-sidebar__nav:focus-within
+    .production-with-sidebar__group-title {
+    justify-content: flex-start;
+    padding-left: calc(var(--att-sb-text-left) - var(--att-sb-inset-x));
+    color: var(--sb-group-tone, #64748b);
+    pointer-events: auto;
+  }
+
+  .attendance-with-sidebar:not(.attendance-with-sidebar--force-collapsed)
+    .attendance-with-sidebar__nav:hover
+    .production-with-sidebar__group-title::before,
+  .attendance-with-sidebar:not(.attendance-with-sidebar--force-collapsed)
+    .attendance-with-sidebar__nav:focus-within
+    .production-with-sidebar__group-title::before {
+    display: none;
+  }
+}
+
+/* Màu nhận diện từng nhóm (`data-tone` từ navConfig). */
+.production-with-sidebar__group { --sb-group-tone: var(--att-sb-text-muted, #64748b); }
+.production-with-sidebar__group[data-tone="blue"] { --sb-group-tone: #60a5fa; }
+.production-with-sidebar__group[data-tone="orange"] { --sb-group-tone: #fb923c; }
+.production-with-sidebar__group[data-tone="emerald"] { --sb-group-tone: #34d399; }
+.production-with-sidebar__group[data-tone="teal"] { --sb-group-tone: #2dd4bf; }
+.production-with-sidebar__group[data-tone="violet"] { --sb-group-tone: #a78bfa; }
+
+.production-with-sidebar__group-title {
+  gap: 0.4rem;
+}
+
+/* Chấm màu trước tên nhóm (khi sidebar mở rộng) */
+.production-with-sidebar__group-title::after {
+  content: "";
+  order: -1;
+  flex: 0 0 auto;
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: var(--sb-group-tone);
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .attendance-with-sidebar--force-collapsed
+    .production-with-sidebar__group-title::after,
+  .attendance-with-sidebar__nav:not(:hover):not(:focus-within)
+    .production-with-sidebar__group-title::after {
+    display: none;
+  }
+}

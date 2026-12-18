@@ -1,6 +1,9 @@
-import { persistSingleEmployeeAnnualLeaveFromAttendance } from "./annualLeaveAttendanceSync";
+/*
+ * Hàng đợi debounce ghi phép năm. Hàm ghi được truyền vào (không import ngược
+ * annualLeaveAttendanceSync) để tránh vòng phụ thuộc giữa hai module.
+ */
 
-/** @type {Map<string, object>} */
+/** @type {Map<string, { db: unknown, persist: (db: unknown, params: object) => Promise<unknown>, [key: string]: unknown }>} */
 const pendingByKey = new Map();
 let flushTimer = null;
 let flushChain = Promise.resolve();
@@ -25,9 +28,9 @@ async function flushPendingAnnualLeavePersists() {
   const batch = [...pendingByKey.values()];
   pendingByKey.clear();
 
-  for (const params of batch) {
+  for (const { persist, ...params } of batch) {
     try {
-      await persistSingleEmployeeAnnualLeaveFromAttendance(params.db, params);
+      await persist(params.db, params);
     } catch (error) {
       console.error("annualLeavePersistQueue flush failed", error);
     }
@@ -36,10 +39,13 @@ async function flushPendingAnnualLeavePersists() {
 
 /**
  * Debounce ghi phép năm 1 NV — gom sửa điểm danh liên tiếp.
+ * @param {unknown} db
+ * @param {{ year: number | string, empKey: string, [key: string]: unknown }} params
+ * @param {(db: unknown, params: object) => Promise<unknown>} persist hàm ghi thật (chạy khi flush)
  */
-export function queueSingleEmployeeAnnualLeavePersist(db, params) {
+export function queueSingleEmployeeAnnualLeavePersist(db, params, persist) {
   const key = queueKey(params);
-  pendingByKey.set(key, { db, ...params });
+  pendingByKey.set(key, { db, ...params, persist });
   scheduleFlush();
   return flushChain;
 }

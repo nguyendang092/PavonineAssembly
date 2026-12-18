@@ -1,13 +1,7 @@
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
-export const DEBOUNCED_SEARCH_DELAY_MS = 220;
+const DEBOUNCED_SEARCH_DELAY_MS = 220;
 
 /**
  * Ô tìm kiếm — draft local, parent nhận `onDebouncedChange` sau delayMs.

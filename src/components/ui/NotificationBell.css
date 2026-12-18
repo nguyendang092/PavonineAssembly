@@ -10,7 +10,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .noti-bell-trigger:hover {
@@ -144,7 +147,9 @@
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
-  transition: transform 0.16s ease, filter 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
 }
 
 .noti-bell-btn:hover {

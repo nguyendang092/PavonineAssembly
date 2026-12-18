@@ -19,7 +19,7 @@ Mục lục
 ================================================================================
 
 Route:     /annual-leave?year=2026&month=01
-Menu:      navbar.annualLeave (menuConfig.js)
+Menu:      navbar.annualLeave (routeConfig.js)
 Trang:     src/features/leave/AnnualLeaveManager.jsx
 
 URL params:

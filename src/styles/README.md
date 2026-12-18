@@ -11,11 +11,12 @@ Use Tailwind utilities for component-local styling by default. Keep plain CSS on
 
 ## Feature CSS
 
-- `components/layout/navbar.css`: navbar-specific layout and responsive rules.
-- `features/dashboard/dashboard.css`: shared dashboard/print/report rules.
+- `components/layout/appShell/appShell.css`: header (logo, tìm trang, menu người dùng).
+- `components/layout/sidebar/*.css`: sidebar nhiều màu và khung trang.
+- `styles/dashboard.css`: shared dashboard/print/report rules.
 - `features/payroll/payrollTableCompact.css`: scoped payroll table density overrides.
 - `components/ui/NotificationBell.css`: scoped notification bell styles.
-- `public/css/auth.css`: auth modal styles loaded only with the lazy `SignIn` chunk.
+- `src/auth/auth.css`: auth modal styles loaded only with the lazy `SignIn` chunk.
 
 When adding new CSS, prefer a narrowly scoped class prefix for the feature. Avoid adding generic selectors to `index.css`.
 

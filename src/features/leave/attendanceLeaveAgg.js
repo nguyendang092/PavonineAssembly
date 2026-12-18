@@ -1,5 +1,5 @@
 import { get, ref, runTransaction, set } from "@/services/firebase";
-import { isAttendanceDayMetaKey } from "@/features/attendance/attendanceDayMeta";
+import { isAttendanceDayMetaKey } from "@/domain/hr/dayMeta";
 import {
   attendanceAnnualLeaveDeductionForLoaiPhep,
   attendanceEffectiveLoaiPhepFromRaw,
@@ -19,11 +19,11 @@ import {
   ATTENDANCE_LEAVE_AGG_ROOT,
 } from "./attendanceLeaveAggFields";
 
-export function attendanceLeaveAggYearPath(year) {
+function attendanceLeaveAggYearPath(year) {
   return `${ATTENDANCE_LEAVE_AGG_ROOT}/${year}`;
 }
 
-export function attendanceLeaveAggEmpPath(year, empKey) {
+function attendanceLeaveAggEmpPath(year, empKey) {
   return `${attendanceLeaveAggYearPath(year)}/${empKey}`;
 }
 
@@ -115,7 +115,7 @@ export function resolveLeaveAggMonthlyValuesForEmp(yearAggData, empKey) {
   return leaveAggMonthMapToMonthlyArray(monthMap);
 }
 
-export function computeDayLeaveDeductionForRecord(dateKey, year, _empKey, rawEmp) {
+function computeDayLeaveDeductionForRecord(dateKey, year, _empKey, rawEmp) {
   if (!rawEmp || typeof rawEmp !== "object") return 0;
   if (!dateKey?.startsWith(`${year}-`)) return 0;
 
@@ -146,7 +146,7 @@ export function collectAnnualLeaveEmpKeysFromAttendanceDay(dayData) {
 }
 
 /** Map `emp_{mnv}` → tổng trừ phép trong một ngày điểm danh. */
-export function computeDayLeaveDeductionsByEmpKey(dateKey, year, dayData) {
+function computeDayLeaveDeductionsByEmpKey(dateKey, year, dayData) {
   const map = {};
   if (!dayData || typeof dayData !== "object") return map;
 

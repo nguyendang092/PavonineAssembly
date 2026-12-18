@@ -32,7 +32,7 @@ function legacySafeUserSegment(email) {
  * Firebase không cho `. # $ [ ]` trong path.
  */
 function safeUserSegment(email) {
-  return legacySafeUserSegment(email).replace(/[.#$\[\]]/g, "_");
+  return legacySafeUserSegment(email).replace(/[.#$[\]]/g, "_");
 }
 
 function localStorageKey(email, kind) {
@@ -146,7 +146,7 @@ export const CHART_DRAG_MIME = "application/x-pavonine-chart-key";
 /**
  * @param {string[]} keys — danh sách key hiện có (vd. tên bộ phận / khu vực)
  * @param {string[]} savedOrder — thứ tự đã lưu
- * @param {(a: string, b: string) => number} [restSort] — sort phần còn lại (chưa có trong savedOrder)
+ * @param {(a: string, b: string) => number} [restSort] - sort phần còn lại (chưa có trong savedOrder)
  */
 export function applySavedKeyOrder(keys, savedOrder, restSort) {
   if (!keys?.length) return [];

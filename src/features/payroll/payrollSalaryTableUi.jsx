@@ -2,11 +2,10 @@
  * Bảng lương: bọc cùng layout với điểm danh nhưng `tableVariant="payroll"`
  * (cột Giờ công, Giờ TC, TC off). Tách file để cập nhật màn lương không đụng AttendanceList.
  */
-import React from "react";
 import AttendanceTableRow, {
   AttendanceTableColgroup,
   AttendanceTableThead,
-} from "@/features/attendance/attendanceTableRow";
+} from "@/features/attendance/list/attendanceTableRow";
 
 const PAYROLL = { tableVariant: "payroll" };
 

@@ -2,9 +2,9 @@ export const annualLeaveTableThClass =
   "annual-leave-th text-center leading-tight";
 
 /** Chỉ 3 cột cố định khi cuộn ngang: STT, MNV (+ MVT), Họ tên. */
-export const ANNUAL_LEAVE_MANAGER_STICKY_COLUMN_INDICES = new Set([0, 1, 2]);
+const ANNUAL_LEAVE_MANAGER_STICKY_COLUMN_INDICES = new Set([0, 1, 2]);
 
-export const ANNUAL_LEAVE_MANAGER_STICKY_EDGE_COLUMN = 2;
+const ANNUAL_LEAVE_MANAGER_STICKY_EDGE_COLUMN = 2;
 
 export function annualLeaveStickyColClass(
   colIndex,

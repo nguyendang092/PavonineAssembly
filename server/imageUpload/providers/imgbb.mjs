@@ -57,15 +57,3 @@ export async function uploadViaImgbb(payload) {
   };
 }
 
-/** @deprecated */
-export async function uploadImageToImgbbServer(body = {}) {
-  const { parseUploadRequest } = await import("../validateUploadRequest.mjs");
-  const payload = parseUploadRequest(body);
-  const result = await uploadViaImgbb(payload);
-  return {
-    url: result.url,
-    displayUrl: result.displayUrl,
-    viewerUrl: result.viewerUrl,
-    deleteUrl: result.deleteUrl,
-  };
-}

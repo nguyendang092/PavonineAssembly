@@ -104,7 +104,7 @@ Skip sync phép (chỉ ghi attendance):
 2. ĐIỀU KIỆN BỎ QUA SYNC PHÉP NĂM
 ================================================================================
 
-File: src/features/attendance/attendanceSeasonalStt.js
+File: src/domain/hr/seasonalStt.js
 
   shouldSkipAnnualLeaveForAttendanceRoot(attendanceRootPath)
     → true nếu root là seasonalAttendance
@@ -174,7 +174,7 @@ Quyền:  canEditAttendanceForEmployee() — Admin/HR mọi NV; manager chỉ b�
     maBoPhan, boPhan, gioVao, gioRa, caLamViec, loaiPhep, boPhanChuaDung,
     hoVaTenNenVang, loaiPhepCheck, linkHinhPhepNam, linkGiayTangCa, …
 
-  Build logic: src/utils/attendanceEmployeeRecord.js
+  Build logic: src/domain/hr/employeeRecord.js
     buildEmployeeAttendanceDayDocument()
     mergeAttendanceDayNodeForPersist()
 
@@ -241,7 +241,7 @@ Quyền:  canEditAttendanceForEmployee() — Admin/HR mọi NV; manager chỉ b�
 4. LUỒNG B — XÓA ĐIỂM DANH
 ================================================================================
 
-Hook: src/features/attendance/useAttendanceListMutations.js
+Hook: src/features/attendance/list/useAttendanceListMutations.js
 
 4.1 Xóa một nhân viên (handleDelete)
 ─────────────────────────────────────
@@ -286,7 +286,7 @@ Hook: src/features/attendance/useAttendanceListMutations.js
 5. LUỒNG C — UPLOAD EXCEL ĐIỂM DANH
 ================================================================================
 
-File: src/features/attendance/AttendanceUploadHandler.js
+File: src/features/attendance/upload/AttendanceUploadHandler.js
       handleUploadExcel({ db, selectedDate, attendanceRootPath, user, … })
 
 5.1 Chuỗi xử lý
@@ -724,16 +724,16 @@ File: src/features/leave/annualLeavePersistQueue.js
 ================================================================================
 
   Điểm danh — ghi
-    src/features/attendance/AttendanceEmployeeFormModal.jsx
-    src/features/attendance/useAttendanceListMutations.js
-    src/features/attendance/AttendanceUploadHandler.js
+    src/features/attendance/form/AttendanceEmployeeFormModal.jsx
+    src/features/attendance/list/useAttendanceListMutations.js
+    src/features/attendance/upload/AttendanceUploadHandler.js
     src/features/attendance/AttendanceOffDaysModal.jsx
-    src/utils/attendanceEmployeeRecord.js
-    src/features/attendance/attendanceEmployeeFields.js
-    src/features/attendance/attendanceDayMeta.js
+    src/domain/hr/employeeRecord.js
+    src/domain/hr/employeeFields.js
+    src/domain/hr/dayMeta.js
 
   Skip sync / root
-    src/features/attendance/attendanceSeasonalStt.js
+    src/domain/hr/seasonalStt.js
 
   Phép năm — sync & persist
     src/features/leave/annualLeaveAttendanceSync.js
@@ -768,7 +768,7 @@ File: src/features/leave/annualLeavePersistQueue.js
   src/features/leave/QUAN_LY_PHEP_NAM_HUONG_DAN.txt
     — Công thức accrual/usage/balance; mục 7 trigger ghi Firebase
 
-  src/features/payroll/LUOI_THANG_GIO_CONG_HUONG_DAN.txt
+  src/features/payroll/timesheet/LUOI_THANG_GIO_CONG_HUONG_DAN.txt
     — Lưới giờ công (nguồn accrual ½ ngày công cho phép năm)
 
   docs/FIREBASE_DATABASE.md
@@ -855,7 +855,7 @@ File: src/features/leave/annualLeavePersistQueue.js
     persistAnnualLeaveMonthFromAttendance (tháng của ngày upload)
 
   File:
-    src/config/annualLeaveClientSync.js
+    src/features/leave/annualLeaveClientSync.js
     src/features/leave/attendanceLeaveScope.js
     src/features/leave/annualLeaveClientDaySync.js
     persistAnnualLeaveMonthFromAttendance trong annualLeaveAttendanceSync.js

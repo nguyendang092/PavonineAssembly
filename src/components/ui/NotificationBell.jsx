@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FiBell } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import ReactDOM from "react-dom";

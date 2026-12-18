@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useCallback } from "react";
+import { useMemo, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { MOLD_PAGE_SIZE } from "../lib/moldConstants";
 import {
@@ -112,7 +112,7 @@ function MoldPagination({ page, totalPages, onPageChange, t }) {
   const pages = [];
   const maxButtons = 5;
   let start = Math.max(1, page - 2);
-  let end = Math.min(totalPages, start + maxButtons - 1);
+  const end = Math.min(totalPages, start + maxButtons - 1);
   start = Math.max(1, end - maxButtons + 1);
 
   for (let i = start; i <= end; i += 1) pages.push(i);

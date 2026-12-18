@@ -1,5 +1,5 @@
-import { PAYROLL_EMP } from "@/features/payroll/payrollEmployeeFieldKeys";
-import { mnvFromEmpFirebaseKey } from "@/utils/attendanceEmployeeRecord";
+import { PAYROLL_EMP } from "@/domain/hr/employeeFieldKeys";
+import { mnvFromEmpFirebaseKey } from "@/domain/hr/employeeRecord";
 import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";
 
 function pickNonEmpty(...values) {
@@ -86,7 +86,7 @@ export function normalizeAnnualLeaveRawProfile(raw, empKey = "") {
 }
 
 /** Hồ sơ đủ hiển thị lưới — không cần quét điểm danh bổ sung. */
-export function annualLeaveRawProfileComplete(raw) {
+function annualLeaveRawProfileComplete(raw) {
   if (!raw || typeof raw !== "object") return false;
   return Boolean(
     String(raw[ANNUAL_LEAVE_EMP.FULL_NAME] ?? "").trim() &&

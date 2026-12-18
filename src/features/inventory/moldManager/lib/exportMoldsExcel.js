@@ -101,7 +101,7 @@ async function convertBufferToPngDataUrl(buffer, mime) {
   }
 }
 
-export async function loadMoldImageForExcel(src) {
+async function loadMoldImageForExcel(src) {
   if (!src) return null;
   try {
     if (String(src).startsWith("data:image/")) {

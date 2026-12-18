@@ -22,7 +22,7 @@ export function parseAnnualLeaveAdjustment(value) {
   return roundAnnualLeaveHours(parseAnnualLeaveNumber(value));
 }
 
-export function resolveAnnualLeaveAdjustment(row) {
+function resolveAnnualLeaveAdjustment(row) {
   return parseAnnualLeaveAdjustment(
     row?.[ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_ADJUSTMENT],
   );
@@ -94,7 +94,7 @@ function parseAnnualLeaveStartWorkingDate(value) {
 }
 
 /** Ngày chốt thâm niên cho phép năm của `year` (năm hiện tại → hôm nay). */
-export function resolveAnnualLeaveTenureAsOfDateKey(year) {
+function resolveAnnualLeaveTenureAsOfDateKey(year) {
   const y = Number(year);
   if (!Number.isFinite(y)) return null;
 

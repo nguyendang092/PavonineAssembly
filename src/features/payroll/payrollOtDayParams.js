@@ -1,8 +1,8 @@
-import { employeeRegimeWorkingHoursFlags } from "@/features/attendance/employeeRegime";
-import { PAYROLL_EMP } from "@/features/payroll/payrollEmployeeFields";
-import { resolveEffectivePayrollEarlyOtPaperwork } from "@/features/payroll/payrollEarlyOtMeta";
-import { resolveEffectivePayrollNightOtPaperwork } from "@/features/payroll/payrollNightOtMeta";
-import { resolveTaiXeTongEffectiveIsOffDay } from "@/features/payroll/taiXeTongPayrollDay";
+import { employeeRegimeWorkingHoursFlags } from "@/domain/hr/employeeRegime";
+import { PAYROLL_EMP } from "@/domain/hr/payrollEmployeeFields";
+import { resolveEffectivePayrollEarlyOtPaperwork } from "@/domain/hr/earlyOtMeta";
+import { resolveEffectivePayrollNightOtPaperwork } from "@/domain/hr/nightOtMeta";
+import { resolveTaiXeTongEffectiveIsOffDay } from "@/domain/hr/taiXeTongPayrollDay";
 
 /**
  * Tham số ngày cho tính TC / hệ số lương — một nguồn từ dòng NV + ngữ cảnh ngày.

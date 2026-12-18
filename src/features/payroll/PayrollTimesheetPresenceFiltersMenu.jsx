@@ -1,13 +1,13 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
-import { useCloseDropdownOnScroll } from "@/features/attendance/useCloseDropdownOnScroll";
+import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
 import { PayrollTimesheetPresenceFilterFields } from "@/features/payroll/PayrollTimesheetPresenceFilters";
 import {
   countActivePayrollTimesheetPresenceFilters,
   PAYROLL_SHORT_HOURS_FILTER,
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
-} from "@/features/payroll/payrollMonthTimesheetFilters";
+} from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
 
 function PayrollTimesheetPresenceFiltersMenu({
   workHoursFilter,

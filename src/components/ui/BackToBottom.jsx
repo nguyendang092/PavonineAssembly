@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FaArrowCircleDown } from "react-icons/fa";
 import { getAppScrollContainer, scrollAppToBottom } from "@/utils/appScroll";
 

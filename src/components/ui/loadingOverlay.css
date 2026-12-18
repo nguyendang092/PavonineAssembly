@@ -1,0 +1,81 @@
+/* Lớp phủ đang tải toàn màn (LoadingBlock): nội dung phía sau tối + mờ nhẹ, thẻ ở giữa. */
+.app-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loading, 1400);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--ink-900, #0f172a) 28%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  /* Lần tải rất nhanh thì gần như không thấy — tránh nháy. */
+  animation: app-loading-in 0.25s ease 0.12s both;
+}
+html.dark .app-loading-overlay {
+  background: rgba(2, 6, 23, 0.5);
+}
+.app-loading-overlay__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(22rem, 100%);
+  padding: 12px 32px 24px;
+  border: 1px solid var(--app-border, #e2e8f0);
+  border-radius: 20px;
+  background: var(--app-surface, #fff);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  color: var(--app-text, #0f172a);
+  text-align: center;
+  animation: app-loading-card 0.3s ease 0.12s both;
+}
+.app-loading-overlay__card .al-scene {
+  margin-bottom: 8px;
+}
+.app-loading-overlay__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.app-loading-overlay__sub {
+  margin: 0;
+  color: var(--app-text-muted, #475569);
+  font-size: 0.875rem;
+}
+.app-loading-overlay__dots {
+  margin-top: 6px;
+  color: var(--app-text-subtle, #64748b);
+}
+
+.app-loading-overlay__tip {
+  display: inline-block;
+  animation: app-loading-tip 0.4s ease both;
+}
+@keyframes app-loading-tip {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes app-loading-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+  }
+}
+@keyframes app-loading-card {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-loading-overlay,
+  .app-loading-overlay__card,
+  .app-loading-overlay__tip {
+    animation: none;
+  }
+}

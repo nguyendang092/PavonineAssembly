@@ -1,9 +1,9 @@
-import React, { memo, useMemo } from "react";
+import { useMemo } from "react";
 import {
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
   PAYROLL_SHORT_HOURS_FILTER,
   buildPayrollMonthLeaveTypeFilterOptions,
-} from "@/features/payroll/payrollMonthTimesheetFilters";
+} from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
 
 const selectClass =
   "h-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
@@ -240,37 +240,4 @@ function PayrollTimesheetPresenceFilterFields({
   );
 }
 
-function PayrollTimesheetPresenceFilters({
-  workHoursFilter,
-  leaveTypeFilter,
-  overtimeFilter,
-  shortHoursFilter,
-  onWorkHoursFilterChange,
-  onLeaveTypeFilterChange,
-  onOvertimeFilterChange,
-  onShortHoursFilterChange,
-  tl,
-  disabled = false,
-  layout = "inline",
-  leaveTypeFilterMode = "presence",
-}) {
-  return (
-    <PayrollTimesheetPresenceFilterFields
-      workHoursFilter={workHoursFilter}
-      leaveTypeFilter={leaveTypeFilter}
-      overtimeFilter={overtimeFilter}
-      shortHoursFilter={shortHoursFilter}
-      onWorkHoursFilterChange={onWorkHoursFilterChange}
-      onLeaveTypeFilterChange={onLeaveTypeFilterChange}
-      onOvertimeFilterChange={onOvertimeFilterChange}
-      onShortHoursFilterChange={onShortHoursFilterChange}
-      tl={tl}
-      disabled={disabled}
-      layout={layout}
-      leaveTypeFilterMode={leaveTypeFilterMode}
-    />
-  );
-}
-
 export { PayrollTimesheetPresenceFilterFields };
-export default memo(PayrollTimesheetPresenceFilters);

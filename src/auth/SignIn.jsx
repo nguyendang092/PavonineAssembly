@@ -1,4 +1,4 @@
-import React, {
+import {
   useState,
   useEffect,
   useRef,
@@ -15,7 +15,7 @@ import { auth } from "@/services/firebase";
 import { logUserAction } from "@/utils/userLog";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/components/ui/toast";
-import "../../public/css/auth.css";
+import "./auth.css";
 
 /** Ký tự placeholder “vô hình” để CSS dùng :not(:placeholder-shown) — nhãn nổi không phụ thuộc :valid (tránh đè chữ khi gõ email dở). */
 const FLOAT_LABEL_PLACEHOLDER = "\u00a0";
@@ -161,8 +161,11 @@ export default function SignIn({ onSignIn, onClose }) {
     }));
   };
 
-  // Auto login if session exists
+  // Auto login if session exists — chỉ chạy một lần khi mở; callback đọc qua ref.
+  const autoLoginCallbacksRef = useRef({ onSignIn, onClose });
+  autoLoginCallbacksRef.current = { onSignIn, onClose };
   useEffect(() => {
+    const { onSignIn, onClose } = autoLoginCallbacksRef.current;
     try {
       const loginData = localStorage.getItem("userLogin");
       if (loginData) {

@@ -12,10 +12,7 @@ import {
   resolveAnnualLeaveYearAsOfDateKey,
 } from "./annualLeaveCalculated";
 import { sumAnnualLeaveMonthlyUsageValues } from "./annualLeaveDerived";
-import {
-  ANNUAL_LEAVE_EXCEL_COL,
-  isAnnualLeaveExcelMonthHeader,
-} from "./annualLeaveExcelTemplate";
+import { isAnnualLeaveExcelMonthHeader } from "./annualLeaveExcelTemplate";
 
 function trimCell(value) {
   return value === undefined || value === null ? "" : String(value).trim();
@@ -154,7 +151,7 @@ function parseAnnualLeaveExcelMonthCell(value) {
   return parseAnnualLeaveNumber(value);
 }
 
-export function readMonthlyLeaveUsageFromRow(row, monthIndices) {
+function readMonthlyLeaveUsageFromRow(row, monthIndices) {
   if (!Array.isArray(monthIndices) || monthIndices.length !== 12) return null;
   return monthIndices.map((idx) => parseAnnualLeaveExcelMonthCell(row[idx]));
 }
@@ -378,10 +375,4 @@ export async function parseAnnualLeaveExcelFile(file, options = {}) {
   return { records, errors };
 }
 
-export {
-  findAnnualLeaveHeaderLayout,
-  normalizeHeader,
-  isAnnualLeaveExcelMonthHeader,
-  findMonthColumnIndices,
-  ANNUAL_LEAVE_EXCEL_COL,
-};
+export { findAnnualLeaveHeaderLayout };

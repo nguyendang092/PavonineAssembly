@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useUserIdentity, useUserPermissions } from "@/contexts/UserContext";
 import {
@@ -18,19 +18,16 @@ import {
   startAt,
 } from "@/services/firebase";
 import { useFirebaseValue } from "@/hooks/useFirebaseValue";
+import { getDateKeyBySubtractDays, getTodayDateKeyLocal } from "@/utils/dateKey";
 import { LuEye, LuInfo, LuPencil, LuPlus, LuSave, LuTrash2 } from "react-icons/lu";
 import AlertMessage from "@/components/ui/AlertMessage";
+import { useUserRoleIndexSync } from "./useUserRoleIndexSync";
 
-/** Số ngày điểm danh gần nhất dùng để gom danh sách bộ phận. */
-const DEPARTMENT_LOOKBACK_DAYS = 90;
-
-function dateKeyDaysAgo(days) {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
+/**
+ * Số ngày điểm danh gần nhất dùng để gom danh sách bộ phận. Mọi bộ phận đang hoạt động đều có
+ * người điểm danh hằng ngày nên một tháng là đủ (trước đây 90 ngày — tải rất nặng).
+ */
+const DEPARTMENT_LOOKBACK_DAYS = 31;
 
 /**
  * Đọc một lần các ngày điểm danh gần đây (không nghe realtime toàn bộ `attendance`
@@ -41,7 +38,9 @@ async function loadRecentDepartments() {
     query(
       ref(db, "attendance"),
       orderByKey(),
-      startAt(dateKeyDaysAgo(DEPARTMENT_LOOKBACK_DAYS)),
+      startAt(
+        getDateKeyBySubtractDays(getTodayDateKeyLocal(), DEPARTMENT_LOOKBACK_DAYS),
+      ),
     ),
   );
   const depts = new Set();
@@ -74,7 +73,44 @@ function UserDepartmentManager() {
   const [alert, setAlert] = useState({ show: false, type: "", message: "" });
 
   const [availableDepartments, setAvailableDepartments] = useState([]);
+
+  const {
+    data: userDeptsRaw,
+    loading: userDeptsLoading,
+    error: userDeptsError,
+  } = useFirebaseValue("userDepartments");
+  const mappings = useMemo(() => {
+    if (!userDeptsRaw || typeof userDeptsRaw !== "object") return [];
+    return Object.entries(userDeptsRaw).map(([id, dept]) => ({
+      id,
+      ...dept,
+    }));
+  }, [userDeptsRaw]);
+
+  /** Bộ phận gần đây + bộ phận đã gán trong mapping (sửa mapping cũ không mất lựa chọn). */
+  const departmentOptions = useMemo(() => {
+    const all = new Set(availableDepartments);
+    for (const m of mappings) {
+      for (const d of m.departments ?? (m.department ? [m.department] : [])) {
+        if (d) all.add(d);
+      }
+    }
+    return Array.from(all).sort((a, b) => a.localeCompare(b));
+  }, [availableDepartments, mappings]);
+
+  const canManageMappings = canManageUserDepartmentMappings(user, userRole);
+
+  // Security Rules phân quyền ghi theo `userRoleIndex` — Admin giữ nó khớp với bảng mapping.
+  useUserRoleIndexSync({
+    enabled: canManageMappings,
+    userDepartmentsData: userDeptsRaw,
+    userDepartmentsLoading: userDeptsLoading,
+    userDepartmentsError: userDeptsError,
+  });
+
+  // Danh sách bộ phận chỉ phục vụ form thêm/sửa — người chỉ xem không cần tải.
   useEffect(() => {
+    if (!canManageMappings) return undefined;
     let cancelled = false;
     loadRecentDepartments()
       .then((depts) => {
@@ -84,18 +120,7 @@ function UserDepartmentManager() {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const { data: userDeptsRaw } = useFirebaseValue("userDepartments");
-  const mappings = useMemo(() => {
-    if (!userDeptsRaw || typeof userDeptsRaw !== "object") return [];
-    return Object.entries(userDeptsRaw).map(([id, dept]) => ({
-      id,
-      ...dept,
-    }));
-  }, [userDeptsRaw]);
-
-  const canManageMappings = canManageUserDepartmentMappings(user, userRole);
+  }, [canManageMappings]);
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -344,13 +369,13 @@ function UserDepartmentManager() {
                     })}
                   </legend>
                   <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-slate-700">
-                    {availableDepartments.length === 0 ? (
+                    {departmentOptions.length === 0 ? (
                       <p className="p-2 text-sm text-slate-500 dark:text-slate-400">
                         {t("userDeptManager.loadingDepts")}
                       </p>
                     ) : (
                       <div className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-6">
-                        {availableDepartments.map((dept) => (
+                        {departmentOptions.map((dept) => (
                           <label
                             key={dept}
                             className="flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"

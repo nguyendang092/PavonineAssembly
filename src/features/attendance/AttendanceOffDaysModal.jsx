@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { db, ref, get, update } from "@/services/firebase";
 import { canManageAttendanceOffHolidayDays } from "@/config/authRoles";
-import { mergeAttendanceDayMeta } from "@/features/attendance/attendanceDayMeta";
+import { mergeAttendanceDayMeta } from "@/domain/hr/dayMeta";
 import { fetchOffAndHolidayDateKeysInMonth } from "@/features/attendance/attendanceMonthOffDays";
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;

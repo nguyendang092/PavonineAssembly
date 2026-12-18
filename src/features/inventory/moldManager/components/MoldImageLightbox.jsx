@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FiMaximize2, FiMinimize2, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";

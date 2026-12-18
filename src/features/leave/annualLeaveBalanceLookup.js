@@ -1,30 +1,29 @@
-import { attendanceMnvStorageKey, mnvFromEmpFirebaseKey } from "@/utils/attendanceEmployeeRecord";
+import { attendanceMnvStorageKey, mnvFromEmpFirebaseKey } from "@/domain/hr/employeeRecord";
 import {
   canonicalAttendanceLoaiPhepValue,
   getAttendanceLeaveTypeRaw,
-} from "@/features/attendance/attendanceGioVaoTypeOptions";
-import { isAttendanceDayMetaKey } from "@/features/attendance/attendanceDayMeta";
+} from "@/domain/hr/gioVaoTypeOptions";
+import { isAttendanceDayMetaKey } from "@/domain/hr/dayMeta";
 import {
   isAttendanceDateCountedForAnnualLeave,
   isAttendanceDateDisplayOnlyForAnnualLeave,
   listAnnualLeaveDetailHistoryMonths,
   listAnnualLeavePreCountDisplayMonthKeys,
+  annualLeaveYearFromDateKey,
 } from "./annualLeaveFields";
 import {
   annualLeaveEmpFirebaseKey,
 } from "./annualLeaveEmpKey";
 import { roundAnnualLeaveHours } from "./annualLeaveCalculated";
 
+// Hàm nằm ở annualLeaveFields (nhẹ) để sidebar không kéo cả logic phép năm vào chunk khởi động.
+export { annualLeaveYearFromDateKey };
+
 /** Loại phép hiệu lực từ node ngày (loaiPhep, phepNam, chamCong…). */
 export function attendanceEffectiveLoaiPhepFromRaw(raw) {
   return getAttendanceLeaveTypeRaw(raw);
 }
 
-export function annualLeaveYearFromDateKey(dateKey) {
-  if (!dateKey || typeof dateKey !== "string") return new Date().getFullYear();
-  const y = Number(dateKey.slice(0, 4));
-  return Number.isFinite(y) ? y : new Date().getFullYear();
-}
 
 /** PN −1, 1/2PN −0.5. */
 export function attendanceAnnualLeaveDeductionForLoaiPhep(loaiPhep) {

@@ -1,4 +1,4 @@
-import { parsePayrollDayFromAttendanceRaw } from "@/features/payroll/buildPayrollDayFromRaw";
+import { parsePayrollDayFromAttendanceRaw } from "@/domain/hr/buildPayrollDayFromRaw";
 import {
   buildPayrollSalaryExcelWorkbookMultiDay,
   downloadPayrollSalaryExcel,
@@ -13,6 +13,10 @@ import {
   PAYROLL_TIMESHEET_EXPORT_FILTER_DEFAULTS,
 } from "@/features/payroll/payrollTimesheetExportFilters";
 import { enumerateDateKeysInclusive } from "@/utils/dateKey";
+import {
+  DEFAULT_FETCH_CONCURRENCY,
+  mapWithConcurrency,
+} from "@/utils/mapWithConcurrency";
 
 function payrollOffLikeDayMeta({ isOffDay, isHolidayDay, isCompensatoryDay }) {
   return isOffDay || isHolidayDay || isCompensatoryDay;
@@ -170,17 +174,8 @@ export async function executePayrollSalaryExcelExportRange({
 
   if (keys.length === 1) {
     const dateKey = keys[0];
-    let dayEmployees = [];
-    let dayMeta = buildDayMetaFromParsed(
-      {
-        isOffDay: false,
-        isHolidayDay: false,
-        isCompensatoryDay: false,
-        earlyOtPaperworkById: {},
-        lateOtExcludedById: {},
-        nightOtPaperworkById: {},
-      },
-    );
+    let dayEmployees;
+    let dayMeta;
 
     if (
       dateKey === selectedDate &&
@@ -269,15 +264,22 @@ export async function executePayrollSalaryExcelExportRange({
     };
   }
 
+  const usesCurrentDay = (dateKey) =>
+    dateKey === selectedDate &&
+    Array.isArray(currentDayEmployees) &&
+    currentDayEmployees.length > 0 &&
+    Boolean(currentDayMeta);
+  // Tải song song (giới hạn) các ngày chưa có sẵn trên màn hình; xử lý vẫn theo thứ tự ngày.
+  const dayRaws = await mapWithConcurrency(keys, DEFAULT_FETCH_CONCURRENCY, async (dateKey) =>
+    usesCurrentDay(dateKey)
+      ? null
+      : (await get(ref(db, `${attendanceRootPath}/${dateKey}`))).val(),
+  );
+
   const dayChunks = [];
-  for (const dateKey of keys) {
+  for (const [dayIndex, dateKey] of keys.entries()) {
     let parsed;
-    if (
-      dateKey === selectedDate &&
-      Array.isArray(currentDayEmployees) &&
-      currentDayEmployees.length &&
-      currentDayMeta
-    ) {
+    if (usesCurrentDay(dateKey)) {
       parsed = {
         baseEmployees: currentDayEmployees,
         isOffDay: currentDayMeta.isOffDay,
@@ -288,8 +290,7 @@ export async function executePayrollSalaryExcelExportRange({
         nightOtPaperworkById: currentDayMeta.nightOtPaperworkById || {},
       };
     } else {
-      const snap = await get(ref(db, `${attendanceRootPath}/${dateKey}`));
-      parsed = parsePayrollDayFromAttendanceRaw(snap.val(), [], [], {
+      parsed = parsePayrollDayFromAttendanceRaw(dayRaws[dayIndex], [], [], {
         attendanceRootPath,
       });
     }

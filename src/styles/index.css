@@ -116,7 +116,7 @@ html.dark table {
   border-color: #475569;
 }
 
-html.dark table:not(.adr-table):not(.asd-board__table) thead :is(th, td):not([class*="dark:bg"]):not(
+html.dark table:not(.adr-table):not(.asd-board__table):not(.hd-process-table) thead :is(th, td):not([class*="dark:bg"]):not(
     [class*="s90d-head-group"]
   ):not([class*="wah-inv-th-"]) {
   background-color: #1e293b !important;
@@ -124,8 +124,8 @@ html.dark table:not(.adr-table):not(.asd-board__table) thead :is(th, td):not([cl
   border-color: #475569 !important;
 }
 
-html.dark table:not(.adr-table):not(.asd-board__table) tbody :is(th, td):not([class*="dark:bg"]),
-html.dark table:not(.adr-table):not(.asd-board__table) tfoot :is(th, td):not([class*="dark:bg"]) {
+html.dark table:not(.adr-table):not(.asd-board__table):not(.hd-process-table) tbody :is(th, td):not([class*="dark:bg"]),
+html.dark table:not(.adr-table):not(.asd-board__table):not(.hd-process-table) tfoot :is(th, td):not([class*="dark:bg"]) {
   background-color: #0f172a !important;
   color: #e2e8f0 !important;
   border-color: #475569 !important;

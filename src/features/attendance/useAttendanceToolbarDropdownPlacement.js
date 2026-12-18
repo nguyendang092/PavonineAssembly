@@ -24,7 +24,7 @@ export function useAttendanceFilterDropdownPlacement(open, anchorRef) {
       if (!btn) return;
       const r = btn.getBoundingClientRect();
       const w = Math.min(320, window.innerWidth - 16);
-      let left =
+      const left =
         window.innerWidth < 640
           ? Math.max(8, Math.min(r.left, window.innerWidth - w - 8))
           : Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
@@ -56,7 +56,7 @@ function useToolbarMenuPlacement(open, anchorRef, onAutoClose, options = {}) {
         return;
       }
       const w = Math.min(maxWidth, window.innerWidth - 16);
-      let left =
+      const left =
         window.innerWidth < 640
           ? Math.max(8, Math.min(r.left, window.innerWidth - w - 8))
           : Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));

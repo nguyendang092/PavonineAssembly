@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 
 export const HR_TABLE_PAGE_SIZE_OPTIONS = [10, 25, 50];
-export const HR_TABLE_DEFAULT_PAGE_SIZE = 25;
+const HR_TABLE_DEFAULT_PAGE_SIZE = 25;
 
 /** Sinh dãy số trang + «…» cho thanh phân trang HR. */
-export function buildHrTablePageNumbers(currentPage, totalPages) {
+function buildHrTablePageNumbers(currentPage, totalPages) {
   const total = Math.max(1, Number(totalPages) || 1);
   const current = Math.min(Math.max(1, Number(currentPage) || 1), total);
   if (total <= 7) {
@@ -24,6 +24,11 @@ export function buildHrTablePageNumbers(currentPage, totalPages) {
   return result;
 }
 
+function sameDepsArray(a, b) {
+  if (a.length !== b.length) return false;
+  return a.every((v, i) => Object.is(v, b[i]));
+}
+
 /**
  * Phân trang client-side cho bảng HR (Điểm danh / Giờ công / Phép năm).
  * @param {unknown[]} items — danh sách đã lọc
@@ -38,9 +43,15 @@ export function useHrTablePagination(items, options = {}) {
   const totalItems = items?.length ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize) || 1);
 
-  useEffect(() => {
+  // Đổi pageSize hoặc một phần tử resetDeps → về trang 1 (so từng phần tử như deps của React).
+  const [prevReset, setPrevReset] = useState({ pageSize, resetDeps });
+  if (
+    prevReset.pageSize !== pageSize ||
+    !sameDepsArray(prevReset.resetDeps, resetDeps)
+  ) {
+    setPrevReset({ pageSize, resetDeps });
     setPage(1);
-  }, [pageSize, ...resetDeps]);
+  }
 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);

@@ -1,4 +1,4 @@
-import React, {
+import {
   useState,
   useEffect,
   useMemo,
@@ -24,10 +24,10 @@ import {
   parsePayrollDayFromAttendanceRaw,
   reconcilePayrollEmployeesFromBase,
   shallowStringRecordEqual,
-} from "@/features/payroll/buildPayrollDayFromRaw";
+} from "@/domain/hr/buildPayrollDayFromRaw";
 import {
   pickPayrollEmployeeDayFields,
-} from "@/features/payroll/payrollEmployeeFields";
+} from "@/domain/hr/payrollEmployeeFields";
 import { payrollTableWrapperMinWidthClass } from "@/features/payroll/payrollTableLayout";
 import HrDebouncedSearchField from "@/components/ui/HrDebouncedSearchField";
 import { useDebouncedSearchQuery } from "@/hooks/useDebouncedSearchQuery";
@@ -35,7 +35,7 @@ import PayrollSalaryTableRow, {
   PayrollSalaryTableColgroup,
   PayrollSalaryTableThead,
 } from "@/features/payroll/payrollSalaryTableUi";
-import { useAttendanceColumnPlan } from "@/features/attendance/useAttendanceBirthDeptColumns";
+import { useAttendanceColumnPlan } from "@/features/attendance/list/useAttendanceBirthDeptColumns";
 import {
   ATTENDANCE_DAY_META_KEY,
   ATTENDANCE_DAY_META_EARLY_OT_KEY,
@@ -44,17 +44,17 @@ import {
   normalizeEarlyOtPaperworkMap,
   normalizeLateOtPaperworkMap,
   normalizeNightOtPaperworkMap,
-} from "@/features/attendance/attendanceDayMeta";
+} from "@/domain/hr/dayMeta";
 import AlertMessage from "@/components/ui/AlertMessage";
 import HrTablePagination from "@/components/ui/HrTablePagination";
 import { useHrTablePagination } from "@/hooks/useHrTablePagination";
-import PayrollMonthGridLoadingOverlay from "@/features/payroll/PayrollMonthGridLoadingOverlay";
+import PayrollMonthGridLoadingOverlay from "@/features/payroll/timesheet/PayrollMonthGridLoadingOverlay";
 import PayrollToolsMenu from "@/features/payroll/PayrollToolsMenu";
 import AttendanceOffHolidayDaysControl from "@/features/attendance/AttendanceOffHolidayDaysControl";
 import {
   buildPayrollMonthCacheKey,
   invalidatePayrollMonthCache,
-} from "@/features/payroll/payrollMonthCache";
+} from "@/features/payroll/timesheet/payrollMonthCache";
 import { useSelectedDateWithTodayRollover } from "@/hooks/useSelectedDateWithTodayRollover";
 import { executePayrollSalaryExcelExportRange } from "@/features/payroll/payrollSalaryExcelExportRange";
 import {
@@ -62,7 +62,7 @@ import {
   isEarlyArrivalForPaperworkOvertime,
   isNightOtPaperworkEligible,
   isNightShiftCaLamViec,
-} from "@/features/attendance/attendanceWorkingHours";
+} from "@/domain/hr/workingHours";
 import { filterPayrollEmployeesForTimesheetExport } from "@/features/payroll/payrollTimesheetExportFilters";
 import {
   readEarlyOtSessionSuppressed,
@@ -73,14 +73,14 @@ import {
   PAYROLL_SHORT_HOURS_FILTER,
 } from "@/features/payroll/attendanceDayPresenceFilters";
 import AttendanceHrPageShell from "@/features/attendance/AttendanceHrPageShell";
-import { isSeasonalAttendanceRoot } from "@/features/attendance/attendanceSeasonalStt";
-import "@/features/attendance/attendanceToolbarFocus.css";
+import { isSeasonalAttendanceRoot } from "@/domain/hr/seasonalStt";
+import "@/features/attendance/list/attendanceToolbarFocus.css";
 import "@/features/attendance/hrPageCompact.css";
 import "./payrollTableCompact.css";
 import "./payrollSalaryPage.css";
 
 const AttendanceEmployeeFormModal = lazy(
-  () => import("@/features/attendance/AttendanceEmployeeFormModal"),
+  () => import("@/features/attendance/form/AttendanceEmployeeFormModal"),
 );
 const PayrollRangeExcelExportModal = lazy(
   () => import("@/features/payroll/PayrollRangeExcelExportModal"),
@@ -89,10 +89,10 @@ const PayrollEarlyOvertimePaperworkModal = lazy(
   () => import("@/features/payroll/PayrollEarlyOvertimePaperworkModal"),
 );
 const PayrollMonthlyTimesheetModal = lazy(
-  () => import("@/features/payroll/PayrollMonthlyTimesheetModal"),
+  () => import("@/features/payroll/timesheet/PayrollMonthlyTimesheetModal"),
 );
 const PayrollMonthlyTimeInOutModal = lazy(
-  () => import("@/features/payroll/PayrollMonthlyTimeInOutModal"),
+  () => import("@/features/payroll/timesheet/PayrollMonthlyTimeInOutModal"),
 );
 
 const noop = () => {};
@@ -881,7 +881,6 @@ export default function PayrollSalaryCalculator({
       }
     },
     [
-      db,
       displayLocale,
       tlPage,
       tlTable,
@@ -908,7 +907,7 @@ export default function PayrollSalaryCalculator({
 
   return (
     <>
-      <AttendanceHrPageShell contextDate={selectedDate}>
+      <AttendanceHrPageShell>
       <div className="payroll-salary-page payroll-salary-page-viewport hr-page-viewport hr-page-compact attendance-list-viewport w-full max-w-none">
         <div className="mb-1 shrink-0">
           <div className="w-full border-b border-slate-200 bg-white px-3 py-1.5 md:px-4 dark:border-slate-700 dark:bg-slate-900">

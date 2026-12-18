@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -33,7 +33,11 @@ function ToastViewport() {
   if (typeof document === "undefined" || items.length === 0) return null;
 
   return createPortal(
-    <div className="app-toast-viewport" aria-live="polite" aria-relevant="additions">
+    <div
+      className="app-toast-viewport"
+      aria-live="polite"
+      aria-relevant="additions"
+    >
       {items.map((item) => {
         const Icon = ICONS[item.type] || FiInfo;
         return (
@@ -44,7 +48,9 @@ function ToastViewport() {
           >
             <Icon className="app-toast__icon" aria-hidden="true" />
             <div className="app-toast__body">
-              <p className="app-toast__title">{titles[item.type] || titles.info}</p>
+              <p className="app-toast__title">
+                {titles[item.type] || titles.info}
+              </p>
               <p className="app-toast__message">{item.message}</p>
             </div>
             <button

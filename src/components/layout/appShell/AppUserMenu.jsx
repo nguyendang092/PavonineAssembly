@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LuBuilding2, LuKey, LuKeyRound, LuLogOut } from "react-icons/lu";
-import { useOutsideClick } from "@/components/layout/navbar/hooks/useOutsideClick";
+import { useOutsideClick } from "@/hooks/useOutsideClick";
 
 function initialsOf(name, email) {
   const words = String(name ?? "").trim().split(/\s+/).filter(Boolean);

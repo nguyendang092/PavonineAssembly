@@ -84,13 +84,18 @@
 }
 
 .hr-table-pagination__nav-btn:hover:not(:disabled),
-.hr-table-pagination__page-btn:hover:not(.hr-table-pagination__page-btn--active) {
+.hr-table-pagination__page-btn:hover:not(
+    .hr-table-pagination__page-btn--active
+  ) {
   background: rgb(241 245 249);
   border-color: rgb(148 163 184);
 }
 
 .dark .hr-table-pagination__nav-btn:hover:not(:disabled),
-.dark .hr-table-pagination__page-btn:hover:not(.hr-table-pagination__page-btn--active) {
+.dark
+  .hr-table-pagination__page-btn:hover:not(
+    .hr-table-pagination__page-btn--active
+  ) {
   background: rgb(51 65 85);
   border-color: rgb(100 116 139);
 }

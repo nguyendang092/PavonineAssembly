@@ -13,7 +13,7 @@ import { useUserIdentity, useUserPermissions } from "@/contexts/UserContext";
 import { canManageAnnualLeave } from "@/config/authRoles";
 import { db, ref, remove, update } from "@/services/firebase";
 import AlertMessage from "@/components/ui/AlertMessage";
-import PayrollMonthGridLoadingOverlay from "@/features/payroll/PayrollMonthGridLoadingOverlay";
+import PayrollMonthGridLoadingOverlay from "@/features/payroll/timesheet/PayrollMonthGridLoadingOverlay";
 import { buildAnnualLeaveManagerRowCatalog, resolveAnnualLeaveManagerTableEntries } from "./annualLeaveManagerFilter";
 import AnnualLeaveManagerActionsMenu from "./AnnualLeaveManagerActionsMenu";
 import AnnualLeaveManagerTableSection from "./AnnualLeaveManagerTableSection";
@@ -41,7 +41,7 @@ import { syncAnnualLeaveForLocalDayRollover } from "./annualLeaveDailyAttendance
 import AttendanceHrPageShell from "@/features/attendance/AttendanceHrPageShell";
 import { useDebouncedSearchQuery } from "@/hooks/useDebouncedSearchQuery";
 import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
-import "@/features/attendance/attendanceToolbarFocus.css";
+import "@/features/attendance/list/attendanceToolbarFocus.css";
 import "./annualLeaveManager.css";
 
 function currentYear() {
@@ -453,9 +453,7 @@ export default function AnnualLeaveManager() {
 
   if (!user) {
     return (
-      <AttendanceHrPageShell
-        contextDate={detailThroughDateKey}
-      >
+      <AttendanceHrPageShell>
         <div className="annual-leave-viewport w-full max-w-none">
           <div className="annual-leave-wrap">
             <p className="text-sm" style={{ color: "var(--ink-soft)" }}>
@@ -468,9 +466,7 @@ export default function AnnualLeaveManager() {
   }
 
   return (
-    <AttendanceHrPageShell
-      contextDate={detailThroughDateKey}
-    >
+    <AttendanceHrPageShell>
       <div className="annual-leave-viewport w-full max-w-none">
         <AlertMessage
           alert={alert}

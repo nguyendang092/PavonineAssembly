@@ -3,14 +3,14 @@ import {
   matchesPayrollMonthTimesheetPresenceFilter,
 } from "@/features/payroll/attendanceDayPresenceFilters";
 import { filterPayrollEmployeesByDepartments } from "@/features/payroll/payrollExportDepartmentFilter";
-import { resolveEffectivePayrollEarlyOtPaperwork } from "@/features/payroll/payrollEarlyOtMeta";
-import { resolveEffectivePayrollNightOtPaperwork } from "@/features/payroll/payrollNightOtMeta";
-import { PAYROLL_EMP } from "@/features/payroll/payrollEmployeeFields";
+import { resolveEffectivePayrollEarlyOtPaperwork } from "@/domain/hr/earlyOtMeta";
+import { resolveEffectivePayrollNightOtPaperwork } from "@/domain/hr/nightOtMeta";
+import { PAYROLL_EMP } from "@/domain/hr/payrollEmployeeFields";
 import {
   needsPayrollMonthTimesheetPresenceFlags,
   PAYROLL_SHORT_HOURS_FILTER,
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
-} from "@/features/payroll/payrollMonthTimesheetFilters";
+} from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
 
 export const PAYROLL_TIMESHEET_EXPORT_FILTER_DEFAULTS = Object.freeze({
   searchTerm: "",
@@ -77,7 +77,7 @@ export function filterPayrollEmployeesForTimesheetExport(
   const q = String(searchTerm ?? "").trim().toLowerCase();
   const departmentFilterKey = normalizeDepartment(departmentFilter);
 
-  let list = filterPayrollEmployeesByDepartments(
+  const list = filterPayrollEmployeesByDepartments(
     Array.isArray(employees) ? employees : [],
     exportDepartments,
     normalizeDepartment,

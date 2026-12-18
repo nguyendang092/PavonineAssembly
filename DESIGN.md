@@ -30,14 +30,14 @@ những gì ghi ở đây thắng mặc định của skill. Đổi quyết đ�
 
 ## Khung app (chốt 12/2026)
 
-- Mọi trang đăng nhập (kể cả `/`) nằm trong `ProductionPageShell` → `ProductionSidebarShell`.
-  Menu lấy từ `PRODUCTION_SIDEBAR_SECTIONS` (`productionSidebarConfig.js`); thêm trang thì thêm
-  path vào `PRODUCTION_LAYOUT_PATHS` + một mục ở đó; icon sidebar ở `ITEM_ICONS`
-  (`ProductionSidebarShell.jsx`), icon kết quả ô tìm trang ở `appShell/appNavIcons.js`.
+- Mọi trang đăng nhập (kể cả `/`) nằm trong `AppPageShell` → `AppSidebar`.
+  Menu lấy từ `APP_NAV_SECTIONS` (`navConfig.js`); thêm trang thì thêm
+  path vào `APP_LAYOUT_PATHS` + một mục ở đó; icon sidebar ở `ITEM_ICONS`
+  (`AppSidebar.jsx`), icon kết quả ô tìm trang ở `appShell/appNavIcons.js`.
 - Sidebar giữ **bản nhiều màu cũ** theo yêu cầu người dùng (12/2026): icon tô màu theo `tone`,
   đồng hồ, thu gọn còn cột icon và tự mở rộng khi rê chuột (desktop), thanh ngang dưới header
-  trên màn < 1024px. CSS ở `features/attendance/attendanceSidebar.css` + `productionSidebar.css`.
-- Header 64px (`components/layout/navbar/Navbar.jsx`): ô tìm trang (Ctrl K), VI/KO, sáng/tối,
+  trên màn < 1024px. CSS ở `components/layout/sidebar/sidebar.css` + `appSidebar.css`.
+- Header 64px (`components/layout/appShell/Navbar.jsx`): ô tìm trang (Ctrl K), VI/KO, sáng/tối,
   avatar + menu tài khoản. Không còn menu thả xuống ngang.
 - Header chạy toàn chiều ngang phía trên sidebar; CSS ở `components/layout/appShell/appShell.css`.
   Sidebar kiểu wireframe A (248px, ngăn kéo mobile) đã bỏ — không dựng lại khi chưa được hỏi.
@@ -50,7 +50,7 @@ những gì ghi ở đây thắng mặc định của skill. Đổi quyết đ�
 - **Mặc định: flat, Sắc Neutral** — nền trung tính, viền mảnh, bóng nhẹ, một màu thương hiệu,
   không gradient, không phát sáng. Bo 6px ô nhập / nút, 8px thẻ, 12px modal.
 - **Ngoại lệ đã duyệt:** modal "Thống kê điểm danh theo bộ phận"
-  (`src/features/attendance/attendanceStatsDashboard.css`) dùng **Sắc Vivid** theo yêu cầu người dùng.
+  (`src/features/attendance/stats/attendanceStatsDashboard.css`) dùng **Sắc Vivid** theo yêu cầu người dùng.
   Không lan sang màn khác nếu không được yêu cầu.
 - **Ngoại lệ đã duyệt:** trang báo cáo sản lượng S90D / S95H / R9J giữ header, tab, thẻ số liệu
   và bảng nhiều màu như cũ (xem mục Khung app).
@@ -72,10 +72,33 @@ những gì ghi ở đây thắng mặc định của skill. Đổi quyết đ�
 - **Badge:** bo 6px, `text-xs font-medium`; trung tính `slate-100`, thương hiệu `brand-50 / brand-700`.
 - **Trạng thái rỗng:** một câu nói rõ chuyện gì + việc cần làm (vd. "Chưa có dữ liệu. Tải file
   Excel ở cột bên trái để xem biểu đồ."). Không emoji.
-- **Trang chủ:** thẻ công cụ = icon (từ `appShell/appNavIcons.js`) + tên + mô tả; badge trạng thái
-  chỉ hiện khi khác "đang hoạt động".
+- **Trang chủ (`/`, 12/2026):** dashboard sản lượng + lỗi S90D / S95H / R9J
+  (`src/features/home/HomeDashboardPage.jsx`). **Ngoại lệ đã duyệt:** nền xanh đêm + thẻ kính,
+  thẻ KPI tô màu, luôn tối ở cả chế độ sáng — theo ảnh mẫu người dùng. CSS ở `homeDashboard.css`
+  (biến `--hd-*`). Màu mã hàng: S90D `#3b8cf0`, S95H `#10a898`, R9J `#a878f5` (đã kiểm phân biệt
+  được trên nền tối, kể cả mù màu) — khai báo ở `HOME_DASHBOARD_PRODUCTS`.
+  **Thời tiết** (chip dưới "Xin chào, tên" + lớp canvas đầu trang, `src/features/home/weather/`):
+  màu gắn với trạng thái thời tiết, khai báo một chỗ ở `WEATHER_THEMES` (`weatherCodes.js`) và đẩy
+  ra qua `--weather-accent` (icon, viền chip, nút bật hiệu ứng) / `--weather-overlay` (lớp phủ
+  toàn trang, alpha ≤ 0,26). Accent: nắng `#fbbf24`, đêm quang `#c7d2fe`, mây `#cbd5e1`,
+  mưa `#7dd3fc`, giông `#c4b5fd`, sương mù `#e2e8f0`, tuyết `#e0f2fe`. Canvas phủ cả khung nhìn
+  (dính theo khi cuộn); khi bật hiệu ứng, thẻ KPI / panel giảm độ mờ kính 14px → 2px
+  (`--hd-glass-blur`, class `hd-page--fx`) để thấy hiệu ứng phía sau. Không dùng màu thời tiết cho chữ nội dung.
+  **Màn chờ lần tải đầu** (`HomeLoadingScene.jsx`): cùng hình băng chuyền với toàn app, thêm dòng
+  trạng thái đổi dần; ghi đè biến `--al-*` cho nền xanh đêm. Chỉ hiện ở lần tải đầu; đổi khoảng
+  ngày / tải lại vẫn giữ nội dung cũ.
 - **`/performance`:** bảng màu `--perf-*` khai báo trong `performanceChart.css` (sáng ở `:root`,
   tối ở `html.dark`); `PERF_THEME` trong JS trỏ tới các biến này — không hard-code hex.
+
+## Đang tải (toàn app)
+
+Một kiểu duy nhất: `LoadingBlock` → **lớp phủ toàn màn** (nội dung phía sau tối + mờ 4px), giữa là thẻ
+hình `AssemblyLineScene` (băng chuyền chở ba hộp vào thùng carton mặt cười) + chữ + ba chấm. Tại chỗ đặt chỉ
+còn khối giữ chỗ (`className`). Nhiều khối cùng lúc chỉ hiện một lớp phủ (`loadingOverlayStore.js`). Không truyền `message` thì hiện "Bạn đợi một chút nhé / Đang tải dữ liệu…".
+Không tự dựng spinner hay khung xương mới cho khối / trang; spinner nhỏ trong nút dùng `LoadingSpinner`.
+Màu ở `src/components/ui/assemblyLineScene.css`: băng chuyền theo `--app-*` (sáng / `html.dark`), hộp
+= màu ba mã hàng (`#3b8cf0`, `#10a898`, `#a878f5`), thùng `#b7834f`, nắp `#9c6b3c`, mặt `#3b2614`,
+lấp lánh `#f59e0b` (sáng) / `#fde68a` (tối) — chỉ dùng trong hình này. Vùng có nền riêng ghi đè `--al-*`.
 
 ## Dark mode
 
@@ -92,12 +115,13 @@ những gì ghi ở đây thắng mặc định của skill. Đổi quyết đ�
 | Thông báo trong trang | `AlertMessage.jsx` |
 | Ô tìm kiếm | `DebouncedSearchInput.jsx` / `HrDebouncedSearchField.jsx` |
 | Phân trang bảng | `HrTablePagination.jsx` |
-| Đang tải | `LoadingBlock.jsx`, `LoadingSpinner.jsx` |
-| Nút xuất Excel | `ExportExcelButton.jsx` |
+| Đang tải | `LoadingBlock.jsx` (lớp phủ toàn màn, hình băng chuyền `AssemblyLineScene`); `LoadingSpinner.jsx` chỉ cho spinner nhỏ trong nút, thanh công cụ |
+| Lỗi render | `ErrorBoundary.jsx` — đã gắn ở gốc app, vùng nội dung trong khung sidebar và route ngoài khung; không tự bọc thêm từng trang |
+| Nút xuất Excel điểm danh | `features/attendance/export/AttendanceExportExcelButton.jsx` |
 
 ## Quy ước theo khu vực
 
-- **Báo cáo sản lượng** (`src/features/dashboard/productionReport`, `s90d/`): mỗi mã hàng là một
+- **Báo cáo sản lượng** (`src/features/productionReport`, `core/`): mỗi mã hàng là một
   config trong `productionReportConfigs.js` + `s90dManualEntryReportConfig.js`. Không viết nhánh
   `if (S90D)` trong component — thêm cờ vào config (VD `excelTypeColumn`,
   `entryCodeSlotDisplayOrder`). Excel nhập liệu mỗi báo cáo giữ đúng mẫu của mình.

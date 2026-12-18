@@ -995,12 +995,16 @@ export async function applyAnnualLeaveDeductionDelta(
       delta,
       updatedBy,
     });
-    queueSingleEmployeeAnnualLeavePersist(db, {
-      year,
-      empKey,
-      attendanceRootPath,
-      updatedBy,
-    });
+    queueSingleEmployeeAnnualLeavePersist(
+      db,
+      {
+        year,
+        empKey,
+        attendanceRootPath,
+        updatedBy,
+      },
+      persistSingleEmployeeAnnualLeaveFromAttendance,
+    );
     return {
       applied: true,
       reason: "queued",
@@ -1041,9 +1045,4 @@ export async function applyAnnualLeaveDeductionDelta(
   return { applied: false, reason: "no_target", delta };
 }
 
-export {
-  applyLeaveAggDeltasForDayChange,
-  rebuildLeaveAggYearFromAttendance,
-  runAnnualLeaveEmployeePersistTransaction,
-  invalidateAnnualLeaveMonthWorkSummaryPersistCache,
-};
+export { applyLeaveAggDeltasForDayChange, invalidateAnnualLeaveMonthWorkSummaryPersistCache };

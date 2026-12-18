@@ -6,7 +6,7 @@ import {
 import {
   PAYROLL_SHORT_HOURS_FILTER,
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
-} from "./payrollMonthTimesheetFilters";
+} from "./timesheet/payrollMonthTimesheetFilters";
 
 describe("payrollTimesheetExportFilters", () => {
   const rows = [

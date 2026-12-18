@@ -4,6 +4,7 @@ import App from "./App";
 import { LoadingProvider } from "./contexts/LoadingContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import ToastViewport from "./components/ui/ToastViewport";
+import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { initThemeFromStorage } from "./utils/theme";
 import { i18nReady } from "./config/i18n";
 import "./styles/index.css";
@@ -14,12 +15,14 @@ initThemeFromStorage();
 i18nReady.finally(() => {
   ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>
-      <ThemeProvider>
-        <LoadingProvider>
-          <App />
-          <ToastViewport />
-        </LoadingProvider>
-      </ThemeProvider>
+      <ErrorBoundary fullPage>
+        <ThemeProvider>
+          <LoadingProvider>
+            <App />
+            <ToastViewport />
+          </LoadingProvider>
+        </ThemeProvider>
+      </ErrorBoundary>
     </React.StrictMode>,
   );
 });

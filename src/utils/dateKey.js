@@ -2,6 +2,9 @@
  * Chuỗi YYYY-MM-DD từ <input type="date"> — không dùng new Date("YYYY-MM-DD") (parse UTC → lệch ngày theo múi giờ).
  */
 
+/** Khóa ngày dạng yyyy-MM-dd (chỉ kiểm hình thức). */
+export const ISO_DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 export function parseLocalDateKey(dateStr) {
   const m = String(dateStr ?? "")
     .trim()

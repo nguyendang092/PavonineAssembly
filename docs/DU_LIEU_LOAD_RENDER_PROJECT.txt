@@ -42,12 +42,12 @@ Luồng tổng quát mọi trang:
         → đọc localStorage.userLogin (phiên 30 phút)
         → onValue(userDepartments) → userRole, userDepartments
         → BrowserRouter
-            → Navbar (menu từ menuConfig.js)
+            → Navbar (menu từ routeConfig.js)
             → #app-main-scroll (vùng cuộn chính)
                 → Suspense (LoadingBlock)
                     → Routes
                         → ProtectedRoute (trừ /login)
-                        → ProductionPageShell (hầu hết route) HOẶC trang độc lập (/)
+                        → AppPageShell (hầu hết route) HOẶC trang độc lập (/)
                             → lazyImport() page component
                                 → hook load Firebase (onValue / get)
                                 → useMemo / derived state
@@ -60,7 +60,7 @@ Hai cách load Firebase chính:
      Dùng: dashboard kỳ, báo cáo ngày, lưới tháng giờ công, snapshot kiểm kê
 
 Hai layout sidebar:
-  - Production sidebar  — productionSidebarConfig.js (hầu hết route)
+  - Production sidebar  — navConfig.js (hầu hết route)
   - HR sidebar (legacy) — AttendanceListShell (chỉ khi route KHÔNG thuộc production layout)
 
 Tài liệu HR chi tiết (đã gộp trong file này):
@@ -155,7 +155,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
     if (!canXxx(user, userRole)) return <AlertMessage /> hoặc redirect;
 
   Một số menu ẩn theo role:
-    adminOnly trên productionSidebarConfig / menuConfig
+    adminOnly trên navConfig / menuConfig
 
 ================================================================================
 3. FIREBASE REALTIME DATABASE & STORAGE
@@ -230,7 +230,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 
 4.1 Cấu hình route
 ──────────────────
-  src/config/menuConfig.js
+  src/config/routeConfig.js
     menuConfig[]     — cây menu Navbar (dropdown lồng nhau)
     routeConfig[]    — { path, element } map tên component
     PUBLIC_ROUTE_PATHS — chỉ /login
@@ -247,10 +247,10 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 
 4.3 Hai nhóm route trong App.jsx
 ────────────────────────────────
-  NHÓM A — PRODUCTION_LAYOUT_PATHS (productionSidebarConfig.js):
+  NHÓM A — APP_LAYOUT_PATHS (navConfig.js):
     Nested under:
-      <ProtectedRoute><ProductionPageShell /></ProtectedRoute>
-    ProductionPageShell → ProductionSidebarShell → Suspense → Outlet
+      <ProtectedRoute><AppPageShell /></ProtectedRoute>
+    AppPageShell → AppSidebar → Suspense → Outlet
 
   NHÓM B — Còn lại (hiện chỉ "/"):
     <ProtectedRoute><RouteComponent /></ProtectedRoute>
@@ -279,8 +279,8 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   Lớp ngoài App.jsx:
     fallback = LoadingBlock min-h-[60vh]
 
-  Lớp trong ProductionPageShell:
-    fallback = ProductionRouteFallback (nhẹ hơn, trong layout sidebar)
+  Lớp trong AppPageShell:
+    fallback = RouteFallback (nhẹ hơn, trong layout sidebar)
 
 ================================================================================
 5. LAYOUT SHELL (NAVBAR, SIDEBAR, SCROLL)
@@ -295,37 +295,37 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 
 5.2 Production layout
 ─────────────────────
-  ProductionPageShell.jsx
+  AppPageShell.jsx
     html.production-page-active
     #app-main-scroll.production-page-scroll-root
     scroll top = 0 khi pathname đổi
 
-  ProductionSidebarShell.jsx
-    PRODUCTION_SIDEBAR_SECTIONS từ productionSidebarConfig.js
-    Collapse / pin / hover expand (attendanceSidebar.css + productionSidebar.css)
+  AppSidebar.jsx
+    APP_NAV_SECTIONS từ navConfig.js
+    Collapse / pin / hover expand (sidebar.css + appSidebar.css)
     Click link → navigate + collapse sidebar
     Prefetch chunk on hover
 
-  CSS: productionPageViewport.css, productionSidebar.css
+  CSS: pageViewport.css, appSidebar.css
 
 5.3 HR layout (dual-mode)
 ─────────────────────────
   AttendanceHrPageShell.jsx
     html.hr-page-active
 
-    Nếu route ∈ PRODUCTION_LAYOUT_PATHS:
+    Nếu route ∈ APP_LAYOUT_PATHS:
       Chỉ render <div className="hr-page-body">{children}</div>
       (sidebar production đã có sẵn)
 
     Nếu KHÔNG (legacy):
       AttendanceListShell — sidebar HR riêng (điểm danh, giờ công, phép, …)
 
-  CSS: hrPageViewport.css, attendanceSidebar.css, hrPageCompact.css
+  CSS: hrPageViewport.css, sidebar.css, hrPageCompact.css
 
 5.4 Trang chủ "/"
 ────────────────
-  Không sidebar — chỉ Navbar + NavigationBoardPage
-  Card công cụ từ src/config/navigationBoardTools.js (config tĩnh)
+  Trong AppPageShell (có sidebar) — HomeDashboardPage
+  Dashboard sản lượng + lỗi S90D / S95H / R9J (src/features/home)
 
 ================================================================================
 6. PATTERN CHUNG: LOAD → STATE → RENDER
@@ -348,7 +348,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 6.3 Context split (giảm re-render)
 ──────────────────────────────────
   AttendanceList — 5 context nhánh:
-    src/features/attendance/attendanceListBranchContexts.js
+    src/features/attendance/list/attendanceListBranchContexts.js
     Toolbar / Search / Content / FilteredData / ComboChart
 
   Production report S90D/S95H/R9J:
@@ -374,7 +374,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   LoadingBlock / LoadingSpinner — inline
   LoadingContext — overlay toàn app
   PayrollMonthGridLoadingOverlay — lưới tháng giờ công
-  Feature-specific skeleton trong ProductionRouteFallback
+  Feature-specific skeleton trong RouteFallback
 
 ================================================================================
 7. BẢNG ROUTE → LAYOUT → NGUỒN DỮ LIỆU
@@ -408,14 +408,17 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 ================================================================================
 
 ────────────────────────────────────────────────────────────────────────────────
-8.1 TRANG CHỦ — Navigation Board
+8.1 TRANG CHỦ — Dashboard sản lượng
 ────────────────────────────────────────────────────────────────────────────────
   Route:  /
-  File:   src/features/home/NavigationBoardPage.jsx
-  Config: src/config/navigationBoardTools.js
+  File:   src/features/home/HomeDashboardPage.jsx
+  Data:   src/features/home/useHomeDashboardData.js (+ homeDashboardData.js thuần)
 
-  Load:   Không Firebase — card link tĩnh theo quyền/feature
-  Render: Grid card → React Router Link
+  Load:   get() một lần theo tháng: s90d|s95h|r9j/manualEntries (orderByKey theo
+          khoảng ngày), cache theo phiên, nút Tải lại xóa cache
+  Tính:   normalizeManualStore → buildMonthDailySummariesFromManual (dùng chung
+          cache với trang báo cáo) → gộp theo khoảng ngày / mã hàng / công đoạn
+  Render: 4 thẻ KPI + biểu đồ xu hướng + theo mã hàng + lỗi theo loại / công đoạn
 
 ────────────────────────────────────────────────────────────────────────────────
 8.2 ĐIỂM DANH — AttendanceList, Thời vụ
@@ -450,10 +453,10 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 8.3 BÁO CÁO ĐIỂM DANH NGÀY
 ────────────────────────────────────────────────────────────────────────────────
   Route: /attendance-daily-report
-  File:  src/features/attendance/AttendanceDailyReportPage.jsx
+  File:  src/features/attendance/dailyReport/AttendanceDailyReportPage.jsx
 
   Pipeline:
-    ProductionPageShell (không AttendanceHrPageShell)
+    AppPageShell (không AttendanceHrPageShell)
     → useAttendanceDailyReportData(date)
          get() × 2: attendance + seasonalAttendance cho 1 ngày
     → buildAttendanceDailyReportGrid / attendanceDailyReportStats.js
@@ -557,7 +560,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
          S90dSummaryProcessTable, daily panels, process charts
     → useMemo summaries: buildS90dFromManual.js, s90dDefectColumns.js
 
-  S90D-specific: src/features/dashboard/s90d/
+  S90D-specific: src/features/productionReport/core/
   S95H / R9J: cùng pattern, config khác (firebaseRoot, i18n)
 
 ────────────────────────────────────────────────────────────────────────────────
@@ -568,7 +571,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
     PerformanceChart.jsx
     usePerformanceYearData.js — onValue(performanceData)
     PerformanceChartParts.jsx
-    utils/performanceChartData.js
+    features/performance/performanceChartData.js
 
   Pipeline:
     Chọn năm → listener performanceData
@@ -608,7 +611,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 8.12 QUẢN LÝ NHIỆT ĐỘ
 ────────────────────────────────────────────────────────────────────────────────
   Route: /nhietdo
-  File:  src/components/ui/TemperatureMonitor.jsx
+  File:  src/features/temperature/TemperatureMonitor.jsx
 
   Pipeline:
     onValue(areas/) — danh sách khu vực
@@ -633,7 +636,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 8.14 MÃ QR
 ────────────────────────────────────────────────────────────────────────────────
   Route: /qr-code-generator
-  File:  src/components/ui/QRCodeGenerator.jsx
+  File:  src/features/qrCode/QRCodeGenerator.jsx
 
   Pipeline:
     Hoàn toàn client — lib qrcode → canvas
@@ -656,10 +659,10 @@ Tài liệu HR chi tiết (đã gộp trong file này):
 
 9.1 Trang chủ (/)
 ─────────────────
-  navigationBoardTools.js (static config)
+  Firebase {s90d,s95h,r9j}/manualEntries (get theo tháng)
            │
            ▼
-  NavigationBoardPage ──filter theo quyền──► Grid card Link
+  useHomeDashboardData ──buildMonthDailySummariesFromManual──► HomeDashboardPage
            │
            └──► React Router navigate → route khác
 
@@ -873,7 +876,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   onValue(userDepartments) → userRole, userDepartments
            │
            ▼
-  Router → ProtectedRoute → ProductionPageShell? → Page
+  Router → ProtectedRoute → AppPageShell? → Page
 
 ================================================================================
 10. i18n (ĐA NGÔN NGỮ)
@@ -908,7 +911,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   ┌──────────────────────────┬─────────────────────────┬─────────────────────┐
   │ Class                    │ Set bởi                 │ CSS file            │
   ├──────────────────────────┼─────────────────────────┼─────────────────────┤
-  │ production-page-active   │ ProductionPageShell     │ productionPageViewport │
+  │ production-page-active   │ AppPageShell     │ productionPageViewport │
   │ hr-page-active           │ AttendanceHrPageShell   │ hrPageViewport      │
   │ mold-page-active         │ MoldManagerPage         │ moldManager.css     │
   │ dark (theme)             │ ThemeContext            │ Tailwind dark:      │
@@ -921,7 +924,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
     .production-with-sidebar — flex sidebar + main
 
   Sidebar width:
-    --att-sb-width-expanded: 17rem (attendanceSidebar.css)
+    --att-sb-width-expanded: 17rem (sidebar.css)
     Collapsed rail + hover expand + pin
 
   Compact HR: hrPageCompact.css, attendanceToolbarFocus.css
@@ -946,7 +949,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   Pattern D — Upload đọc Excel:
     @e965/xlsx — import tĩnh trong handler upload
 
-  Nút dùng chung: src/components/ui/ExportExcelButton.jsx
+  Nút xuất: src/features/attendance/export/AttendanceExportExcelButton.jsx
 
 ================================================================================
 13. BUILD, TEST, TÀI LIỆU LIÊN QUAN
@@ -972,11 +975,11 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   Tài liệu khác trong repo:
     docs/FIREBASE_DATABASE.md
     docs/GIO_CONG_TINH_TOAN.md
-    src/features/payroll/LUOI_THANG_GIO_CONG_HUONG_DAN.txt  (bản gốc = PHỤ LỤC B)
+    src/features/payroll/timesheet/LUOI_THANG_GIO_CONG_HUONG_DAN.txt  (bản gốc = PHỤ LỤC B)
     src/features/leave/QUAN_LY_PHEP_NAM_HUONG_DAN.txt       (bản gốc = PHỤ LỤC A)
-    src/features/dashboard/workplace/README.md
-    src/features/dashboard/mcDefectReport/README.md
-    src/features/dashboard/warehouseInventory/README.md
+    src/features/workplace/README.md
+    src/features/mcDefectReport/README.md
+    src/features/inventory/warehouseInventory/README.md
     MOBILE_BUILD.md
 
 ================================================================================
@@ -1000,7 +1003,7 @@ Tài liệu HR chi tiết (đã gộp trong file này):
                  │
                  ├─ "/" → NavigationBoard (static)
                  │
-                 └─ ProductionPageShell (hầu hết route)
+                 └─ AppPageShell (hầu hết route)
                        ├─ Sidebar + prefetchRouteChunk
                        └─ Suspense → Page Component
                              │
@@ -1020,8 +1023,8 @@ Tài liệu HR chi tiết (đã gộp trong file này):
   ─────────────────────────────────────────────────────────────────────────────
   Khi thêm trang mới — checklist:
     1. Thêm lazyImport + ROUTE_COMPONENTS trong App.jsx
-    2. Thêm routeConfig trong menuConfig.js
-    3. Nếu cần sidebar → PRODUCTION_LAYOUT_PATHS + PRODUCTION_SIDEBAR_SECTIONS
+    2. Thêm routeConfig trong routeConfig.js
+    3. Nếu cần sidebar → APP_LAYOUT_PATHS + APP_NAV_SECTIONS
     4. Thêm ROUTE_CHUNK_LOADERS cho prefetch
     5. Chọn onValue vs get; cleanup unsubscribe
     6. Gate quyền trong featurePermissions.js
@@ -1053,7 +1056,7 @@ A.1 ĐIỂM VÀO & CẤU TRÚC TRANG
 ────────────────────────────────────────────────────────────────────────────────
 
 Route:     /annual-leave?year=2026&month=01
-Menu:      navbar.annualLeave (menuConfig.js)
+Menu:      navbar.annualLeave (routeConfig.js)
 Trang:     src/features/leave/AnnualLeaveManager.jsx
 
 URL params:
@@ -1312,7 +1315,7 @@ A.9 TÓM TẮT NHANH
 
 ================================================================================
 PHỤ LỤC B — LƯỚI THÁNG GIỜ CÔNG (ĐẦY ĐỦ)
-Nguồn: src/features/payroll/LUOI_THANG_GIO_CONG_HUONG_DAN.txt
+Nguồn: src/features/payroll/timesheet/LUOI_THANG_GIO_CONG_HUONG_DAN.txt
 ================================================================================
 
   HƯỚNG DẪN: RENDER & LOAD DỮ LIỆU LƯỚI THÁNG — GIỜ CÔNG (PAYROLL)
@@ -1345,7 +1348,7 @@ B.1 TỔNG QUAN KIẾN TRÚC
 
   B) Lưới THÁNG (PayrollMonthlyTimesheetModal)
      Modal fullscreen | get() ONE-SHOT cả tháng
-     File: src/features/payroll/PayrollMonthlyTimesheetModal.jsx
+     File: src/features/payroll/timesheet/PayrollMonthlyTimesheetModal.jsx
 
   Luồng mở lưới tháng:
     /attendance-salary → PayrollToolsMenu → setMonthlyTimesheetOpen(true)
@@ -1633,7 +1636,7 @@ B.18 BUNDLE SPLITTING — LAZY CHUNK & PHÂN TÍCH KÍCH THƯỚC
   Quy tắc tránh leak vào main:
     import tĩnh exceljs/xlsx/jspdf/html-to-image CHỈ ở module lazy route
     Export handler → await import("exceljs") / import("html-to-image") / import("jspdf")
-    Đã chuyển dynamic: ExportExcelButton, AttendanceComboChartModal export,
+    Đã chuyển dynamic: AttendanceExportExcelButton, AttendanceComboChartModal export,
       useMcDefectDashboard export, PerformanceChart PNG, S90dDailyTabPanel, ChartView xlsx
 
   Không dùng manualChunks tùy ý (đã gây circular chunk + runtime error trước đây).

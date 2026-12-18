@@ -1,6 +1,6 @@
 import { inferRoleFromMapping, isAdminOrHR, ROLES } from "@/config/authRoles";
 
-export function normalizeUserEmail(email) {
+function normalizeUserEmail(email) {
   return String(email ?? "").trim().toLowerCase();
 }
 

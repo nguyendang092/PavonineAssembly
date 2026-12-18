@@ -1,4 +1,3 @@
-import React from "react";
 import { FiRefreshCw, FiSearch } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 

@@ -3,9 +3,8 @@ import {
   attendanceMnvStorageKey,
   isEmpFirebaseKey,
   resolveEmpFirebaseKeyFromEmployee,
-  resolveEmpFirebaseKeyFromPayrollMonthRowId,
   resolvePayrollMonthRowIdFromEmpKey,
-} from "@/utils/attendanceEmployeeRecord";
+} from "@/domain/hr/employeeRecord";
 import { ANNUAL_LEAVE_EMP, ANNUAL_LEAVE_META_KEY } from "./annualLeaveFields";
 
 function trimPart(value) {
@@ -27,10 +26,7 @@ export function resolvePayrollMonthRowIdFromAnnualLeaveEmpKey(empKey) {
   return resolvePayrollMonthRowIdFromEmpKey(empKey);
 }
 
-export {
-  resolveEmpFirebaseKeyFromEmployee,
-  resolveEmpFirebaseKeyFromPayrollMonthRowId,
-};
+export { resolveEmpFirebaseKeyFromEmployee };
 
 /**
  * Khóa `emp_{mnv}` từ MNV, `mnvPrefix`, `recordId` hoặc bản ghi NV.

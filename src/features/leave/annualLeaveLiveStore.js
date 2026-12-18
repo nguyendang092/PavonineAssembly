@@ -28,9 +28,6 @@ const annualLeaveYearEntries = new Map();
 const attendanceYearEntries = new Map();
 
 /** @type {Map<string, LiveEntry>} */
-const attendanceJoinMonthsEntries = new Map();
-
-/** @type {Map<string, LiveEntry>} */
 const leaveAggYearEntries = new Map();
 
 /** @type {Map<string, LiveEntry>} */
@@ -107,6 +104,16 @@ function attendanceYearQuery(attendanceRootPath, year, throughDateKey = null) {
 }
 
 /**
+ * Listener bị Firebase huỷ (thiếu quyền / mất phiên). Chỉ ghi log: KHÔNG coi là dữ liệu rỗng,
+ * vì luồng đồng bộ phép năm có thể ghi ngược số 0 đè dữ liệu thật.
+ */
+function warnListenCancelled(path) {
+  return (err) => {
+    console.warn(`[annualLeaveLiveStore] listener bị huỷ: ${path}`, err);
+  };
+}
+
+/**
  * Listener phép năm / aggregate luôn giữ kết nối, kể cả khi máy khác đang
  * đồng bộ: bản ghi được ghi theo từng trường nên RTDB chỉ đẩy phần thay đổi,
  * và debounce `LIVE_NOTIFY_DEBOUNCE_MS` gộp các lần cập nhật dồn dập.
@@ -115,68 +122,49 @@ function attendanceYearQuery(attendanceRootPath, year, throughDateKey = null) {
 function attachLeaveAggYear(entry, year) {
   const myGeneration = bumpFirebaseGeneration(entry.generationRef);
   const yearRef = ref(db, `${ATTENDANCE_LEAVE_AGG_ROOT}/${year}`);
-  return onValue(yearRef, (snapshot) => {
-    if (isFirebaseGenerationStale(myGeneration, entry.generationRef)) return;
-    const first = !entry.ready;
-    entry.data = snapshot.val();
-    entry.ready = true;
-    scheduleNotifyEntry(entry, first);
-  });
+  return onValue(
+    yearRef,
+    (snapshot) => {
+      if (isFirebaseGenerationStale(myGeneration, entry.generationRef)) return;
+      const first = !entry.ready;
+      entry.data = snapshot.val();
+      entry.ready = true;
+      scheduleNotifyEntry(entry, first);
+    },
+    warnListenCancelled(`${ATTENDANCE_LEAVE_AGG_ROOT}/${year}`),
+  );
 }
 
 function attachAnnualLeaveYear(entry, year) {
   const myGeneration = bumpFirebaseGeneration(entry.generationRef);
   const yearRef = ref(db, `${ANNUAL_LEAVE_RTDB_ROOT}/${year}`);
-  return onValue(yearRef, (snapshot) => {
-    if (isFirebaseGenerationStale(myGeneration, entry.generationRef)) return;
-    const first = !entry.ready;
-    entry.data = snapshot.val();
-    entry.ready = true;
-    scheduleNotifyEntry(entry, first);
-  });
-}
-
-function attendanceJoinMonthsEntryKey(attendanceRootPath, year, yearMonthsKey) {
-  return `${attendanceRootPath}:join:${year}:${yearMonthsKey}`;
-}
-
-function attendanceJoinMonthsQuery(attendanceRootPath, range) {
-  if (!range?.startAt || !range?.endAt) return null;
-  return query(
-    ref(db, attendanceRootPath),
-    orderByKey(),
-    startAt(range.startAt),
-    endAt(`${range.endAt}\uf8ff`),
+  return onValue(
+    yearRef,
+    (snapshot) => {
+      if (isFirebaseGenerationStale(myGeneration, entry.generationRef)) return;
+      const first = !entry.ready;
+      entry.data = snapshot.val();
+      entry.ready = true;
+      scheduleNotifyEntry(entry, first);
+    },
+    warnListenCancelled(`${ANNUAL_LEAVE_RTDB_ROOT}/${year}`),
   );
-}
-
-function attachAttendanceJoinMonths(entry, attendanceRootPath, range) {
-  const q = attendanceJoinMonthsQuery(attendanceRootPath, range);
-  if (!q) {
-    entry.data = {};
-    entry.ready = true;
-    scheduleNotifyEntry(entry, true);
-    return () => {};
-  }
-  const myGeneration = bumpFirebaseGeneration(entry.generationRef);
-  return onValue(q, (snapshot) => {
-    if (isFirebaseGenerationStale(myGeneration, entry.generationRef)) return;
-    const first = !entry.ready;
-    entry.data = snapshot.val();
-    entry.ready = true;
-    scheduleNotifyEntry(entry, first);
-  });
 }
 
 function attachDailySyncLock(entry, year) {
   const myGeneration = bumpFirebaseGeneration(entry.generationRef);
-  return onValue(ref(db, annualLeaveDailySyncLockPath(year)), (snapshot) => {
-    if (isFirebaseGenerationStale(myGeneration, entry.generationRef)) return;
-    const first = !entry.ready;
-    entry.data = snapshot.val();
-    entry.ready = true;
-    scheduleNotifyEntry(entry, first);
-  });
+  const lockPath = annualLeaveDailySyncLockPath(year);
+  return onValue(
+    ref(db, lockPath),
+    (snapshot) => {
+      if (isFirebaseGenerationStale(myGeneration, entry.generationRef)) return;
+      const first = !entry.ready;
+      entry.data = snapshot.val();
+      entry.ready = true;
+      scheduleNotifyEntry(entry, first);
+    },
+    warnListenCancelled(lockPath),
+  );
 }
 
 function attachAttendanceYear(
@@ -195,6 +183,7 @@ function attachAttendanceYear(
       entry.ready = true;
       scheduleNotifyEntry(entry, first);
     },
+    warnListenCancelled(`${attendanceRootPath}/${year}`),
   );
 }
 
@@ -261,56 +250,6 @@ export function subscribeAnnualLeaveYear(year, onChange) {
     annualLeaveYearEntries,
     String(year),
     (entry) => attachAnnualLeaveYear(entry, year),
-    onChange,
-  );
-}
-
-export function isAttendanceJoinMonthsSnapshotReady(
-  attendanceRootPath,
-  year,
-  yearMonthsKey,
-) {
-  const key = attendanceJoinMonthsEntryKey(
-    attendanceRootPath,
-    year,
-    yearMonthsKey,
-  );
-  const entry = attendanceJoinMonthsEntries.get(key);
-  return entry?.ready ?? false;
-}
-
-/** @returns {object | null} */
-export function getAttendanceJoinMonthsSnapshot(
-  attendanceRootPath,
-  year,
-  yearMonthsKey,
-) {
-  const key = attendanceJoinMonthsEntryKey(
-    attendanceRootPath,
-    year,
-    yearMonthsKey,
-  );
-  const entry = attendanceJoinMonthsEntries.get(key);
-  return entry?.ready ? entry.data : null;
-}
-
-/** @returns {() => void} */
-export function subscribeAttendanceJoinMonths(
-  attendanceRootPath,
-  year,
-  yearMonthsKey,
-  range,
-  onChange,
-) {
-  const key = attendanceJoinMonthsEntryKey(
-    attendanceRootPath,
-    year,
-    yearMonthsKey,
-  );
-  return subscribeMapEntry(
-    attendanceJoinMonthsEntries,
-    key,
-    (entry) => attachAttendanceJoinMonths(entry, attendanceRootPath, range),
     onChange,
   );
 }

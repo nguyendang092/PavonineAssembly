@@ -65,6 +65,9 @@ export function clearToasts() {
   emit();
 }
 
+/**
+ * @param {{ type?: "info" | "success" | "warning" | "error" | string, message?: unknown, duration?: number }} [options]
+ */
 export function showToast({ type = "info", message, duration } = {}) {
   const text = String(message ?? "").trim();
   if (!text) return null;

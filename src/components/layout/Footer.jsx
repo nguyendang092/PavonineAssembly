@@ -1,4 +1,3 @@
-import React from "react";
 
 /**
  * Chân trang gọn cho ứng dụng nội bộ: tên công ty, MST, liên hệ — một dòng,

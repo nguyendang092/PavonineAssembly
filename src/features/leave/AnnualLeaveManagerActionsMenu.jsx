@@ -1,9 +1,9 @@
-import { memo, useEffect } from "react";
+import { memo, useCallback, useEffect } from "react";
 import { FiSettings } from "react-icons/fi";
 import { createPortal } from "react-dom";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
-import { useCloseDropdownOnScroll } from "@/features/attendance/useCloseDropdownOnScroll";
+import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
 
 function AnnualLeaveManagerActionsMenu({
   t,
@@ -21,7 +21,10 @@ function AnnualLeaveManagerActionsMenu({
   onUpload,
   onDelete,
 }) {
-  const closeActionsMenu = () => setActionsOpen(false);
+  const closeActionsMenu = useCallback(
+    () => setActionsOpen(false),
+    [setActionsOpen],
+  );
   const actionsPlacement = useAttendanceFilterDropdownPlacement(
     actionsOpen,
     actionsAnchorRef,
@@ -57,7 +60,7 @@ function AnnualLeaveManagerActionsMenu({
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClickOutside);
     };
-  }, [actionsOpen, actionsAnchorRef, actionsPanelRef]);
+  }, [actionsOpen, actionsAnchorRef, actionsPanelRef, closeActionsMenu]);
 
   return (
     <div className="annual-leave-actions-menu relative shrink-0">

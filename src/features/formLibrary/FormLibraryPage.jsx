@@ -1,6 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FiDownload, FiFileText, FiSearch, FiTrash2, FiUpload } from "react-icons/fi";
+import {
+  FiDownload,
+  FiFileText,
+  FiSearch,
+  FiTrash2,
+  FiUpload,
+} from "react-icons/fi";
 import { useUserIdentity, useUserPermissions } from "@/contexts/UserContext";
 import { canManageFormLibrary } from "@/config/featurePermissions";
 import AlertMessage from "@/components/ui/AlertMessage";
@@ -41,9 +47,10 @@ export default function FormLibraryPage() {
   const { user } = useUserIdentity();
   const { userRole } = useUserPermissions();
   const canManage = canManageFormLibrary(user, userRole);
-  const { files, loading, busy, error, uploadFile, deleteFile } = useFormLibrary({
-    canManage,
-  });
+  const { files, loading, busy, error, uploadFile, deleteFile } =
+    useFormLibrary({
+      canManage,
+    });
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [title, setTitle] = useState("");
@@ -65,7 +72,8 @@ export default function FormLibraryPage() {
   const visibleFiles = useMemo(() => {
     if (typeFilter === "all") return searched;
     return searched.filter(
-      (item) => formLibraryKind(formLibraryExtension(item.fileName)) === typeFilter,
+      (item) =>
+        formLibraryKind(formLibraryExtension(item.fileName)) === typeFilter,
     );
   }, [searched, typeFilter]);
 
@@ -177,7 +185,10 @@ export default function FormLibraryPage() {
           canManage ? " form-library-layout--with-aside" : ""
         }`}
       >
-        <section className="form-library-panel" aria-label={t("formLibrary.title")}>
+        <section
+          className="form-library-panel"
+          aria-label={t("formLibrary.title")}
+        >
           <div className="form-library-toolbar">
             <label className="form-library-search">
               <FiSearch aria-hidden />
@@ -210,6 +221,7 @@ export default function FormLibraryPage() {
 
           {loading ? (
             <LoadingBlock
+              className="py-10"
               message={t("formLibrary.loading", {
                 defaultValue: "Đang tải danh sách…",
               })}
@@ -224,14 +236,28 @@ export default function FormLibraryPage() {
               <table className="form-library-table">
                 <thead>
                   <tr>
-                    <th>{t("formLibrary.colName", { defaultValue: "Biểu mẫu" })}</th>
-                    <th>{t("formLibrary.colType", { defaultValue: "Loại" })}</th>
-                    <th>{t("formLibrary.colSize", { defaultValue: "Dung lượng" })}</th>
-                    <th>{t("formLibrary.colUpdated", { defaultValue: "Cập nhật" })}</th>
+                    <th>
+                      {t("formLibrary.colName", { defaultValue: "Biểu mẫu" })}
+                    </th>
+                    <th>
+                      {t("formLibrary.colType", { defaultValue: "Loại" })}
+                    </th>
+                    <th>
+                      {t("formLibrary.colSize", { defaultValue: "Dung lượng" })}
+                    </th>
+                    <th>
+                      {t("formLibrary.colUpdated", {
+                        defaultValue: "Cập nhật",
+                      })}
+                    </th>
                     <th className="form-library-table__hide-sm">
                       {t("formLibrary.colBy", { defaultValue: "Người tải" })}
                     </th>
-                    <th>{t("formLibrary.colActions", { defaultValue: "Thao tác" })}</th>
+                    <th>
+                      {t("formLibrary.colActions", {
+                        defaultValue: "Thao tác",
+                      })}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -249,18 +275,26 @@ export default function FormLibraryPage() {
                               {ext.toUpperCase()}
                             </span>
                             <div>
-                              <p className="form-library-doc__title">{item.title}</p>
-                              <p className="form-library-doc__file">{item.fileName}</p>
+                              <p className="form-library-doc__title">
+                                {item.title}
+                              </p>
+                              <p className="form-library-doc__file">
+                                {item.fileName}
+                              </p>
                             </div>
                           </div>
                         </td>
                         <td>
-                          <span className={`form-library-kind form-library-kind--${kind}`}>
+                          <span
+                            className={`form-library-kind form-library-kind--${kind}`}
+                          >
                             {ext.toUpperCase()}
                           </span>
                         </td>
                         <td>{formatFormLibraryFileSize(item.size)}</td>
-                        <td>{formatUploadedAt(item.uploadedAt, i18n.language)}</td>
+                        <td>
+                          {formatUploadedAt(item.uploadedAt, i18n.language)}
+                        </td>
                         <td className="form-library-table__hide-sm">
                           {item.uploadedBy || "—"}
                         </td>
@@ -274,7 +308,9 @@ export default function FormLibraryPage() {
                               download={item.fileName}
                             >
                               <FiDownload aria-hidden />
-                              {t("formLibrary.download", { defaultValue: "Tải về" })}
+                              {t("formLibrary.download", {
+                                defaultValue: "Tải về",
+                              })}
                             </a>
                             {canManage ? (
                               <button
@@ -284,7 +320,9 @@ export default function FormLibraryPage() {
                                 onClick={() => void handleDelete(item)}
                               >
                                 <FiTrash2 aria-hidden />
-                                {t("formLibrary.delete", { defaultValue: "Xóa" })}
+                                {t("formLibrary.delete", {
+                                  defaultValue: "Xóa",
+                                })}
                               </button>
                             ) : null}
                           </div>
@@ -330,9 +368,9 @@ export default function FormLibraryPage() {
                 ref={fileInputRef}
                 type="file"
                 hidden
-                accept={FORM_LIBRARY_ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(
-                  ",",
-                )}
+                accept={FORM_LIBRARY_ALLOWED_EXTENSIONS.map(
+                  (ext) => `.${ext}`,
+                ).join(",")}
                 onChange={(ev) => void handleUpload(ev)}
               />
               <button
@@ -343,12 +381,17 @@ export default function FormLibraryPage() {
               >
                 <FiUpload aria-hidden />
                 {busy
-                  ? t("formLibrary.uploading", { defaultValue: "Đang tải lên…" })
-                  : t("formLibrary.upload", { defaultValue: "Chọn file để tải lên" })}
+                  ? t("formLibrary.uploading", {
+                      defaultValue: "Đang tải lên…",
+                    })
+                  : t("formLibrary.upload", {
+                      defaultValue: "Chọn file để tải lên",
+                    })}
               </button>
               <p className="form-library-formats">
                 {t("formLibrary.formatsHint", {
-                  defaultValue: "PDF, Word, Excel, PowerPoint, ảnh, TXT, ZIP · tối đa 25MB",
+                  defaultValue:
+                    "PDF, Word, Excel, PowerPoint, ảnh, TXT, ZIP · tối đa 25MB",
                 })}
               </p>
             </div>
