@@ -9,21 +9,15 @@ import {
   subscribeAttendanceYear,
 } from "./annualLeaveLiveStore";
 import "./annualLeaveLeaveDayDetailPopup.css";
+import ModalHeader from "@/components/ui/ModalHeader";
+import { cx, modalScrimClass, modalSurfaceClass } from "@/components/ui/uiClasses";
+import { LuCalendarDays } from "react-icons/lu";
 
 function formatDateKeyVi(dateKey) {
   if (!dateKey || typeof dateKey !== "string") return dateKey;
   const [y, m, d] = dateKey.split("-");
   if (!y || !m || !d) return dateKey;
   return `${d}/${m}/${y}`;
-}
-
-function CalendarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M8 3v4M16 3v4M3 11h18" />
-    </svg>
-  );
 }
 
 function ClockInIcon() {
@@ -167,44 +161,34 @@ export default function AnnualLeaveLeaveDayDetailPopup({
   const dayUnit = t("annualLeave.dayUnit", { defaultValue: "Ngày" });
 
   return createPortal(
-    <div className="al-day-detail-overlay" onClick={onClose} role="presentation">
+    <div
+      className={cx("al-day-detail-overlay", modalScrimClass)}
+      onClick={onClose}
+      role="presentation"
+    >
       <div
-        className="al-day-detail-popup"
+        className={cx("al-day-detail-popup", modalSurfaceClass)}
         role="dialog"
         aria-modal="true"
         aria-labelledby="al-day-detail-popup-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="al-day-detail-header">
-          <div className="al-day-detail-header-top">
-            <p className="al-day-detail-kicker">
-              {t("annualLeave.leaveDayDetailKicker", {
-                defaultValue: "Chi tiết ngày nghỉ",
-              })}
-            </p>
-            <button
-              type="button"
-              className="al-day-detail-close"
-              onClick={onClose}
-              aria-label={t("annualLeave.close", { defaultValue: "Đóng" })}
-            >
-              ✕
-            </button>
-          </div>
-          <h3 id="al-day-detail-popup-title" className="al-day-detail-employee-name">
-            {name || "—"}
-          </h3>
-          {mnv ? (
-            <p className="al-day-detail-mnv">
-              <span className="al-day-detail-mnv-label">MNV</span>
-              <span className="al-day-detail-mnv-value">{mnv}</span>
-            </p>
-          ) : null}
-          <p className="al-day-detail-date">
-            <CalendarIcon />
-            <span>{formatDateKeyVi(dateKey)}</span>
-          </p>
-        </header>
+        <ModalHeader
+          title={name || "—"}
+          titleId="al-day-detail-popup-title"
+          subtitle={[
+            t("annualLeave.leaveDayDetailKicker", {
+              defaultValue: "Chi tiết ngày nghỉ",
+            }),
+            mnv ? `MNV ${mnv}` : null,
+            formatDateKeyVi(dateKey),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          icon={LuCalendarDays}
+          tone="violet"
+          onClose={onClose}
+        />
 
         <div className="al-day-detail-body">
           {loading ? (

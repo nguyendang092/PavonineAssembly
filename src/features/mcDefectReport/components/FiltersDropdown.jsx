@@ -1,13 +1,16 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FiFilter } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
 import { MC_DEFECT_FILTER_ALL } from "../lib/constants";
+import { LuFilter } from "react-icons/lu";
+import {
+  buttonClass,
+  inputClass,
+} from "@/components/ui/uiClasses";
 
-const selectClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm dark:border-slate-600 dark:bg-slate-900";
+const selectClass = inputClass;
 
 function countActiveFilters({
   reportMonth,
@@ -127,7 +130,7 @@ function MCDefectReportFiltersDropdown({
         className="flex h-full min-h-[3.25rem] w-full flex-col justify-center rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-left transition hover:border-sky-300 hover:bg-sky-50 dark:border-slate-600 dark:bg-slate-800 dark:hover:border-sky-700 dark:hover:bg-slate-800/90 sm:min-w-[11rem]"
       >
         <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          <FiFilter size={11} aria-hidden />
+          <LuFilter size={11} aria-hidden />
           {tl("filtersTitle", "Bộ lọc")}
           {activeCount > 0 ? (
             <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-sky-600 px-1 text-[9px] font-extrabold leading-none text-white">
@@ -248,7 +251,7 @@ function MCDefectReportFiltersDropdown({
                     onResetFilters();
                     close();
                   }}
-                  className="w-full rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
+                  className={buttonClass({ variant: "primary", block: true })}
                 >
                   {tl("resetFilters", "Đặt lại bộ lọc")}
                 </button>

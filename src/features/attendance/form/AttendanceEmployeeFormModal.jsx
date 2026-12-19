@@ -55,6 +55,16 @@ import {
   getEmployeeRegimeSelectValue,
 } from "@/domain/hr/employeeRegime";
 import { ATTENDANCE_EMP } from "@/domain/hr/employeeFields";
+import Button from "@/components/ui/Button";
+import { LuEye, LuUserPen, LuUserPlus } from "react-icons/lu";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  cx,
+  inputClass,
+  labelSmClass,
+  modalBackdropClass,
+  modalPanel,
+} from "@/components/ui/uiClasses";
 
 /**
  * Map legacy `includeTsNvInWorkingHours` + chuẩn hóa `loaiPhep` khi mở form từ snapshot.
@@ -75,8 +85,11 @@ function applyLegacyIncludeTsNvAndCanonicalPhep(record) {
   }
   let gioVao = String(merged[ATTENDANCE_EMP.TIME_IN] ?? "").trim();
   let gioRa = String(merged[ATTENDANCE_EMP.TIME_OUT] ?? "").trim();
-  const loaiPhepCanon = canonicalAttendanceLoaiPhep(merged[ATTENDANCE_EMP.LEAVE_TYPE]);
-  const allowsClockWithLeave = isAttendanceLoaiPhepAllowsClockTimes(loaiPhepCanon);
+  const loaiPhepCanon = canonicalAttendanceLoaiPhep(
+    merged[ATTENDANCE_EMP.LEAVE_TYPE],
+  );
+  const allowsClockWithLeave =
+    isAttendanceLoaiPhepAllowsClockTimes(loaiPhepCanon);
   let loaiPhep = loaiPhepCanon;
   if (isAttendanceGioVaoClockTime(gioVao) && !allowsClockWithLeave) {
     loaiPhep = "";
@@ -132,13 +145,10 @@ const EMPTY_EMPLOYEE_FORM = {
   includeTaiXeTongInWorkingHours: "",
 };
 
-const employeeModalFieldClass =
-  "w-full min-h-9 rounded-lg border-2 border-blue-200 bg-white px-2 py-1 text-sm font-bold text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-300 dark:border-blue-800 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/40";
+const employeeModalFieldClass = cx(inputClass, "font-medium");
 const employeeModalSelectFieldClass = `${employeeModalFieldClass} appearance-none`;
-const employeeModalLabelClass =
-  "mb-0 block text-[11px] font-bold uppercase tracking-wide text-purple-600 dark:text-purple-400";
-const employeeModalOtRowFieldClass =
-  `${employeeModalFieldClass} box-border !h-9 w-full appearance-none !px-2.5 !py-0 leading-9 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`;
+const employeeModalLabelClass = labelSmClass;
+const employeeModalOtRowFieldClass = `${employeeModalFieldClass} box-border appearance-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`;
 const employeeModalOtRowColClass = "flex min-w-0 flex-col gap-0.5";
 const employeeModalClearTimeButtonClass =
   "shrink-0 min-w-[4.25rem] rounded-lg border-2 border-slate-300 bg-slate-100 px-2 py-1 text-[10px] font-bold leading-tight text-slate-700 transition hover:bg-slate-200 disabled:pointer-events-none disabled:opacity-40 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700";
@@ -361,7 +371,9 @@ export default function AttendanceEmployeeFormModal({
     [form, attendanceDayCtx],
   );
 
-  const otCheckOn = isHoVaTenYellowHighlight(form[ATTENDANCE_EMP.NAME_YELLOW_BG]);
+  const otCheckOn = isHoVaTenYellowHighlight(
+    form[ATTENDANCE_EMP.NAME_YELLOW_BG],
+  );
   const leaveTypeCheckOn = isLeaveTypeCheckHighlight(
     form[ATTENDANCE_EMP.LEAVE_TYPE_CHECK],
   );
@@ -421,34 +433,39 @@ export default function AttendanceEmployeeFormModal({
     }));
   }, []);
 
-  const handleLoaiPhepSelect = useCallback((e) => {
-    const v = e.target.value;
-    const loaiPhep = v === "" ? "" : canonicalAttendanceLoaiPhep(v);
-    setForm((prev) => {
-      const otOn = isHoVaTenYellowHighlight(prev[ATTENDANCE_EMP.NAME_YELLOW_BG]);
-      const next = {
-        ...prev,
-        [ATTENDANCE_EMP.LEAVE_TYPE]: loaiPhep,
-        ...(loaiPhep && !isAttendanceLoaiPhepAllowsClockTimes(loaiPhep)
-          ? {
-              [ATTENDANCE_EMP.TIME_IN]: "",
-              [ATTENDANCE_EMP.TIME_OUT]: "",
-            }
-          : {}),
-        ...(otOn && !String(loaiPhep ?? "").trim()
-          ? { [ATTENDANCE_EMP.LEAVE_TYPE_CHECK]: "" }
-          : {}),
-      };
-      if (
-        otOn &&
-        isAttendanceHalfPnLeaveType(loaiPhep) &&
-        !employeeHasPayrollOvertimeHours(next, attendanceDayCtx)
-      ) {
-        next[ATTENDANCE_EMP.NAME_YELLOW_BG] = "";
-      }
-      return next;
-    });
-  }, [attendanceDayCtx]);
+  const handleLoaiPhepSelect = useCallback(
+    (e) => {
+      const v = e.target.value;
+      const loaiPhep = v === "" ? "" : canonicalAttendanceLoaiPhep(v);
+      setForm((prev) => {
+        const otOn = isHoVaTenYellowHighlight(
+          prev[ATTENDANCE_EMP.NAME_YELLOW_BG],
+        );
+        const next = {
+          ...prev,
+          [ATTENDANCE_EMP.LEAVE_TYPE]: loaiPhep,
+          ...(loaiPhep && !isAttendanceLoaiPhepAllowsClockTimes(loaiPhep)
+            ? {
+                [ATTENDANCE_EMP.TIME_IN]: "",
+                [ATTENDANCE_EMP.TIME_OUT]: "",
+              }
+            : {}),
+          ...(otOn && !String(loaiPhep ?? "").trim()
+            ? { [ATTENDANCE_EMP.LEAVE_TYPE_CHECK]: "" }
+            : {}),
+        };
+        if (
+          otOn &&
+          isAttendanceHalfPnLeaveType(loaiPhep) &&
+          !employeeHasPayrollOvertimeHours(next, attendanceDayCtx)
+        ) {
+          next[ATTENDANCE_EMP.NAME_YELLOW_BG] = "";
+        }
+        return next;
+      });
+    },
+    [attendanceDayCtx],
+  );
 
   const notify = (alert) => {
     onAlert?.(alert);
@@ -560,7 +577,10 @@ export default function AttendanceEmployeeFormModal({
 
         const dayDoc = buildEmployeeAttendanceDayDocument({
           form: (() => {
-            const slice = formSliceForAttendanceDayDocument(form, sliceOverrides);
+            const slice = formSliceForAttendanceDayDocument(
+              form,
+              sliceOverrides,
+            );
             delete slice[ATTENDANCE_EMP.ANNUAL_LEAVE_IMAGE_URL];
             delete slice[ATTENDANCE_EMP.OT_PAPERWORK_IMAGE_URL];
             if (!allowFullEdit) {
@@ -590,7 +610,11 @@ export default function AttendanceEmployeeFormModal({
         }
         finishSaveSuccess(
           "attendanceList.updateSuccess",
-          { ...existingRaw, id: editAttendanceKey, mnv: form.mnv ?? existing.mnv },
+          {
+            ...existingRaw,
+            id: editAttendanceKey,
+            mnv: form.mnv ?? existing.mnv,
+          },
           loaiPhepToSave,
           {
             dateKey: selectedDate,
@@ -631,7 +655,9 @@ export default function AttendanceEmployeeFormModal({
           return;
         }
         const { firebaseKey } = firebaseKeyPreview;
-        const existingFromList = employees.find((row) => row.id === firebaseKey);
+        const existingFromList = employees.find(
+          (row) => row.id === firebaseKey,
+        );
         const existingRaw = existingFromList
           ? attendanceExistingRawFromListRow(existingFromList)
           : {};
@@ -644,7 +670,9 @@ export default function AttendanceEmployeeFormModal({
             const slice = formSliceForAttendanceDayDocument(form, {
               businessId: storageKey,
               [ATTENDANCE_EMP.LEAVE_TYPE]: loaiPhepToSave,
-              boPhanChuaDung: normalizeBoPhanChuaDungForForm(form.boPhanChuaDung),
+              boPhanChuaDung: normalizeBoPhanChuaDungForForm(
+                form.boPhanChuaDung,
+              ),
               ...(isSeasonalAttendance ? { sttThoiVu: form.stt } : {}),
             });
             delete slice[ATTENDANCE_EMP.ANNUAL_LEAVE_IMAGE_URL];
@@ -722,640 +750,675 @@ export default function AttendanceEmployeeFormModal({
 
   return (
     <div
-      className={`fixed inset-0 flex items-center justify-center overflow-hidden overscroll-none bg-black/45 p-3 sm:p-4${
-        overlayZIndex ? "" : " backdrop-blur-[2px]"
-      }`}
+      className={cx(modalBackdropClass, "overflow-hidden overscroll-none")}
       style={{
         zIndex: overlayZIndex || "var(--z-modal-backdrop, 1200)",
       }}
     >
       <div
-        className={`relative mx-auto w-full max-w-[40rem] max-h-[92vh] overflow-y-auto overflow-x-hidden rounded-2xl border bg-white px-3 py-2.5 shadow-xl sm:px-3.5 sm:py-3 dark:bg-slate-900 ${
-          isEditMode
-            ? "border-fuchsia-300/80 dark:border-fuchsia-700/70"
-            : "border-slate-200/90 dark:border-slate-700/80"
-        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="attendance-employee-form-title"
+        className={modalPanel("mx-auto max-h-[92vh] max-w-[40rem]")}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent p-0 text-lg font-bold leading-none text-purple-400 transition-colors hover:bg-purple-100 hover:text-purple-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-400 dark:text-purple-500 dark:hover:bg-purple-950 dark:hover:text-purple-200 dark:focus-visible:ring-purple-600"
-          aria-label="Đóng"
-        >
-          ×
-        </button>
-        <h2 className="mb-1 border-b border-slate-200 pb-1 text-center text-lg font-bold text-slate-900 dark:border-slate-700 dark:text-slate-50 sm:text-xl">
-          {isViewOnly
-            ? tl("viewEmployeeAttendance", "Xem điểm danh")
-            : isEditMode
-              ? tl("updateEmployee", "Cập nhật nhân viên")
-              : tl("addEmployee", "Thêm nhân viên mới")}
-        </h2>
-        {formattedAttendanceDate ? (
-          <p
-            className="mb-1.5 rounded-lg border border-indigo-200/80 bg-indigo-50/90 px-2 py-1 text-center text-xs font-bold text-slate-900 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-slate-100"
-            aria-label={tl("attendanceDateLabel", "Ngày điểm danh")}
-          >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-              {tl("attendanceDateLabel", "Ngày điểm danh")}
-            </span>
-            <span className="mx-1 text-indigo-400">·</span>
-            <span className="tabular-nums">{formattedAttendanceDate}</span>
-          </p>
-        ) : null}
-        {isViewOnly ? (
-          <p className="mb-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2 py-0.5 text-center text-[11px] font-semibold leading-snug text-sky-900 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-100">
-            {tl(
-              "viewOnlyAttendanceHint",
-              "Chế độ chỉ xem — không thể chỉnh sửa hoặc lưu.",
-            )}
-          </p>
-        ) : isRestrictedEdit ? (
-          <p className="mb-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-center text-[11px] font-semibold leading-snug text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100">
-            {tl(
-              canEditLunchOt
-                ? "restrictedEditManagerHintWithLunchOt"
-                : "restrictedEditManagerHint",
-              canEditLunchOt
-                ? "Bạn chỉ có thể sửa Loại phép, Ca làm việc, Chế độ nhân viên và Tăng ca trưa."
-                : "Bạn chỉ có thể sửa Loại phép, Ca làm việc và Chế độ nhân viên.",
-            )}
-          </p>
-        ) : null}
-        <form
-          onSubmit={handleSubmit}
-          className="grid grid-cols-1 gap-x-3 gap-y-1.5 sm:grid-cols-2"
-        >
-          <div className="sm:col-span-2">
-            <label className={employeeModalLabelClass}>
-              {tl("fullName", "Họ và tên")}
-            </label>
-            <input
-              type="text"
-              name="hoVaTen"
-              value={form.hoVaTen}
-              onChange={handleChange}
-              required
-              disabled={fieldsLocked}
-              className={employeeModalFieldClass}
-            />
-          </div>
-          <div className="sm:col-span-2 grid min-w-0 grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-3">
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("stt", "STT")}
-              </label>
-              <input
-                type="number"
-                name="stt"
-                value={form.stt}
-                onChange={handleChange}
-                disabled={fieldsLocked}
-                className={employeeModalFieldClass}
-              />
-            </div>
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("mnv", "MNV")} *
-              </label>
-              <input
-                type="text"
-                name="mnv"
-                value={form.mnv}
-                onChange={handleChange}
-                required
-                disabled={fieldsLocked}
-                className={employeeModalFieldClass}
-              />
-            </div>
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("mvt", "MVT")}
-              </label>
-              <input
-                type="text"
-                name="mvt"
-                value={form.mvt}
-                onChange={handleChange}
-                disabled={fieldsLocked}
-                className={employeeModalFieldClass}
-              />
-            </div>
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("gender", "Giới tính")}
-              </label>
-              <select
-                name="gioiTinh"
-                value={form.gioiTinh}
-                onChange={handleChange}
-                disabled={fieldsLocked}
-                className={employeeModalSelectFieldClass}
-              >
-                <option value="YES">
-                  {isSeasonalAttendance
-                    ? tl("femaleLabel", "Nữ")
-                    : t("attendanceList.female")}
-                </option>
-                <option value="NO">
-                  {isSeasonalAttendance
-                    ? tl("maleLabel", "Nam")
-                    : t("attendanceList.male")}
-                </option>
-              </select>
-            </div>
-          </div>
-          <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:col-span-2 sm:gap-3">
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("joinDate", "Ngày vào làm")}
-              </label>
-              <input
-                type="date"
-                name="ngayVaoLam"
-                value={form.ngayVaoLam}
-                onChange={handleChange}
-                disabled={fieldsLocked}
-                className={`${employeeModalFieldClass} appearance-none`}
-              />
-            </div>
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("contractDateColumn", "Ngày HĐ")}
-              </label>
-              <input
-                type="date"
-                name="ngayHopDong"
-                value={form.ngayHopDong}
-                onChange={handleChange}
-                disabled={fieldsLocked}
-                className={`${employeeModalFieldClass} appearance-none`}
-              />
-            </div>
-          </div>
-          <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:col-span-2 sm:grid-cols-3 sm:gap-3">
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("employeeRegimeField", "Chế độ nhân viên")}
-              </label>
-              <select
-                value={employeeRegimeSelectValue}
-                onChange={handleEmployeeRegimeChange}
-                className={employeeModalSelectFieldClass}
-                disabled={isViewOnly}
-              >
-                <option value="">
-                  {tl("employeeRegimePlaceholder", "— Chọn —")}
-                </option>
-                <option value={EMPLOYEE_REGIME.TAPVU}>
-                  {tl("employeeRegimeTapVu", "Tạp vụ")}
-                </option>
-                <option value={EMPLOYEE_REGIME.THAISAN}>
-                  {tl("employeeRegimeThaiSan", "Thai sản")}
-                </option>
-                <option value={EMPLOYEE_REGIME.TAIXE}>
-                  {tl("employeeRegimeTaiXe", "Tài xế")}
-                </option>
-                <option value={EMPLOYEE_REGIME.TAIXETONG}>
-                  {tl("employeeRegimeTaiXeTong", "Tài xế tổng")}
-                </option>
-              </select>
-            </div>
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("departmentCode", "Mã BP")}
-              </label>
-              <input
-                type="text"
-                name="maBoPhan"
-                value={form.maBoPhan}
-                onChange={handleChange}
-                disabled={fieldsLocked}
-                className={employeeModalFieldClass}
-              />
-            </div>
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("departmentRequired", "Bộ phận")}
-              </label>
-              <input
-                type="text"
-                name="boPhan"
-                value={form.boPhan}
-                onChange={handleChange}
-                required
-                disabled={fieldsLocked}
-                className={employeeModalFieldClass}
-              />
-            </div>
-          </div>
-          <div className="grid min-w-0 grid-cols-1 gap-x-3 gap-y-2 sm:col-span-2 sm:grid-cols-2">
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("timeIn", "Giờ vào")}
-              </label>
-              <div className="flex min-w-0 flex-nowrap items-stretch gap-1.5 sm:gap-2">
-                <input
-                  type="time"
-                  value={normalizeTimeForHtmlInput(form[ATTENDANCE_EMP.TIME_IN]) || ""}
-                  onChange={handleGioVaoTimeInput}
-                  disabled={fieldsLocked || clockTimesDisabled}
-                  className={`${employeeModalFieldClass} min-w-0 flex-1${
-                    clockTimesDisabled ? " cursor-not-allowed opacity-60" : ""
-                  }`}
-                  aria-disabled={fieldsLocked || clockTimesDisabled}
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      [ATTENDANCE_EMP.TIME_IN]: "",
-                    }))
-                  }
-                  disabled={
-                    fieldsLocked ||
-                    clockTimesDisabled ||
-                    !String(form[ATTENDANCE_EMP.TIME_IN] ?? "").trim()
-                  }
-                  className={employeeModalClearTimeButtonClass}
-                  title={tl("timeInClearHint", "Xóa giờ vào (để trống)")}
-                >
-                  {tl("clearTimeIn", "Xóa giờ vào")}
-                </button>
-              </div>
-              {clockTimesDisabled ? (
-                <p className="mt-0.5 text-[10px] leading-tight text-slate-600 dark:text-slate-400">
-                  {tl(
-                    "timeInDisabledWhenLeaveType",
-                    "Đã chọn loại phép — xóa loại phép để nhập giờ vào/ra (trừ 1/2PN).",
-                  )}
-                </p>
-              ) : null}
-            </div>
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("timeOut", "Giờ ra")}
-              </label>
-              <div className="flex min-w-0 flex-nowrap items-stretch gap-1.5 sm:gap-2">
-                <input
-                  type="time"
-                  name={ATTENDANCE_EMP.TIME_OUT}
-                  value={normalizeTimeForHtmlInput(form[ATTENDANCE_EMP.TIME_OUT]) || ""}
-                  onChange={(e) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      [ATTENDANCE_EMP.TIME_OUT]: e.target.value || "",
-                    }))
-                  }
-                  disabled={fieldsLocked || clockTimesDisabled}
-                  className={`${employeeModalFieldClass} min-w-0 flex-1${
-                    clockTimesDisabled ? " cursor-not-allowed opacity-60" : ""
-                  }`}
-                  aria-disabled={fieldsLocked || clockTimesDisabled}
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      [ATTENDANCE_EMP.TIME_OUT]: "",
-                    }))
-                  }
-                  disabled={
-                    fieldsLocked ||
-                    clockTimesDisabled ||
-                    !String(form[ATTENDANCE_EMP.TIME_OUT] ?? "").trim()
-                  }
-                  className={employeeModalClearTimeButtonClass}
-                  title={tl("timeOutClearHint", "Xóa thời gian ra (để trống)")}
-                >
-                  {tl("clearTimeOut", "Xóa giờ ra")}
-                </button>
-              </div>
-            </div>
-          </div>
-          <div
-            className={`grid min-w-0 items-end gap-1.5 sm:col-span-2 sm:gap-3 ${
-              showDriverOtMinutesField
-                ? "grid-cols-2 md:grid-cols-4"
-                : "grid-cols-1 sm:grid-cols-2"
-            }`}
-          >
-            <div className={employeeModalOtRowColClass}>
-              <label className={employeeModalLabelClass}>
-                {tl("lunchOvertimeHours", "Thời gian TC trưa")}
-              </label>
-              <select
-                name={ATTENDANCE_EMP.LUNCH_OT_HOURS}
-                value={
-                  form[ATTENDANCE_EMP.LUNCH_OT_HOURS] === "" || form[ATTENDANCE_EMP.LUNCH_OT_HOURS] == null
-                    ? ""
-                    : String(form[ATTENDANCE_EMP.LUNCH_OT_HOURS])
-                }
-                onChange={handleChange}
-                disabled={lunchOtLocked}
-                className={employeeModalOtRowFieldClass}
-              >
-                <option value="">
-                  {tl("lunchOvertimePlaceholder", "— Không chọn —")}
-                </option>
-                {LUNCH_OT_HOUR_OPTIONS.map((h) => (
-                  <option key={h} value={String(h)}>{h}</option>
-                ))}
-              </select>
-            </div>
-            {showDriverOtMinutesField ? (
-              <>
-                <div className={employeeModalOtRowColClass}>
-                  <label className={employeeModalLabelClass}>
-                    {tl("driverOvertimeMinutes", "Thời gian TC - ca ngày")}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    name={ATTENDANCE_EMP.DRIVER_OT_MINUTES}
-                    value={
-                      form[ATTENDANCE_EMP.DRIVER_OT_MINUTES] === "" ||
-                      form[ATTENDANCE_EMP.DRIVER_OT_MINUTES] == null
-                        ? ""
-                        : String(form[ATTENDANCE_EMP.DRIVER_OT_MINUTES])
-                    }
-                    onChange={handleChange}
-                    disabled={fieldsLocked}
-                    placeholder={tl("driverOvertimeMinutesPlaceholder", "VD: 60")}
-                    className={employeeModalOtRowFieldClass}
-                  />
-                </div>
-                <div className={employeeModalOtRowColClass}>
-                  <label className={employeeModalLabelClass}>
-                    {tl("driverNightOvertimeMinutes", "Thời gian TC - ca đêm")}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    name={ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES}
-                    value={
-                      form[ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES] === "" ||
-                      form[ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES] == null
-                        ? ""
-                        : String(form[ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES])
-                    }
-                    onChange={handleChange}
-                    disabled={fieldsLocked}
-                    placeholder={tl(
-                      "driverNightOvertimeMinutesPlaceholder",
-                      "VD: 60",
-                    )}
-                    className={employeeModalOtRowFieldClass}
-                  />
-                </div>
-              </>
-            ) : null}
-            <div className={employeeModalOtRowColClass}>
-              <label className={employeeModalLabelClass}>
-                {tl("leaveTypeColumn", "Loại phép")}
-              </label>
-              <select
-                value={String(form[ATTENDANCE_EMP.LEAVE_TYPE] ?? "").trim()}
-                onChange={handleLoaiPhepSelect}
-                disabled={isViewOnly}
-                className={employeeModalOtRowFieldClass}
-                style={{
-                  color:
-                    getAttendanceLeaveTypeColorCss(
-                      form[ATTENDANCE_EMP.LEAVE_TYPE],
-                    ) || undefined,
-                }}
-              >
-                <option value="" style={{ color: "#6b7280" }}>
-                  {tl("leaveTypePlaceholder", "— Không chọn —")}
-                </option>
-                {(() => {
-                  const raw = String(form[ATTENDANCE_EMP.LEAVE_TYPE] ?? "").trim();
-                  const isStd = Boolean(findGioVaoTypeOptionMatch(raw));
-                  return !isStd && raw ? (
-                    <option
-                      value={raw}
-                      style={{
-                        color: getAttendanceLeaveTypeColorCss(raw) || "#dc2626",
-                      }}
-                    >
-                      {raw} {tl("leaveTypeCurrentValue", "(giá trị hiện tại)")}
-                    </option>
-                  ) : null;
-                })()}
-                {LOAI_PHEP_OPTION_ELEMENTS}
-              </select>
-            </div>
-          </div>
-          {hasClockInTime &&
-          !isAttendanceLoaiPhepAllowsClockTimes(form[ATTENDANCE_EMP.LEAVE_TYPE]) ? (
-            <p className="sm:col-span-2 mt-0 text-[10px] leading-tight text-purple-700/90 dark:text-purple-300/90">
+        <ModalHeader
+          title={
+            isViewOnly
+              ? tl("viewEmployeeAttendance", "Xem điểm danh")
+              : isEditMode
+                ? tl("updateEmployee", "Cập nhật nhân viên")
+                : tl("addEmployee", "Thêm nhân viên mới")
+          }
+          titleId="attendance-employee-form-title"
+          icon={isViewOnly ? LuEye : isEditMode ? LuUserPen : LuUserPlus}
+          tone={isEditMode && !isViewOnly ? "violet" : "info"}
+          onClose={onClose}
+        />
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 sm:px-5">
+          {formattedAttendanceDate ? (
+            <p
+              className="mb-1.5 rounded-lg border border-indigo-200/80 bg-indigo-50/90 px-2 py-1 text-center text-xs font-bold text-slate-900 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-slate-100"
+              aria-label={tl("attendanceDateLabel", "Ngày điểm danh")}
+            >
+              <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                {tl("attendanceDateLabel", "Ngày điểm danh")}
+              </span>
+              <span className="mx-1 text-indigo-400">·</span>
+              <span className="tabular-nums">{formattedAttendanceDate}</span>
+            </p>
+          ) : null}
+          {isViewOnly ? (
+            <p className="mb-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2 py-0.5 text-center text-[11px] font-semibold leading-snug text-sky-900 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-100">
               {tl(
-                "loaiPhepClearsTimeInOnSelect",
-                "Đã có giờ vào — chọn loại phép (trừ VT, 1/2PN) sẽ xóa giờ vào/ra khi lưu.",
+                "viewOnlyAttendanceHint",
+                "Chế độ chỉ xem — không thể chỉnh sửa hoặc lưu.",
+              )}
+            </p>
+          ) : isRestrictedEdit ? (
+            <p className="mb-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-center text-[11px] font-semibold leading-snug text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100">
+              {tl(
+                canEditLunchOt
+                  ? "restrictedEditManagerHintWithLunchOt"
+                  : "restrictedEditManagerHint",
+                canEditLunchOt
+                  ? "Bạn chỉ có thể sửa Loại phép, Ca làm việc, Chế độ nhân viên và Tăng ca trưa."
+                  : "Bạn chỉ có thể sửa Loại phép, Ca làm việc và Chế độ nhân viên.",
               )}
             </p>
           ) : null}
-          <div className="sm:col-span-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-3">
-            <div className="min-w-0">
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 gap-x-3 gap-y-1.5 sm:grid-cols-2"
+          >
+            <div className="sm:col-span-2">
               <label className={employeeModalLabelClass}>
-                {tl("workShift", "Ca làm việc")}
-                <span className="ml-1 font-normal normal-case tracking-normal text-[10px] text-slate-500 dark:text-slate-400">
-                  (S1 ngày, S2 đêm)
-                </span>
+                {tl("fullName", "Họ và tên")}
               </label>
-              <select
-                name={ATTENDANCE_EMP.SHIFT}
-                value={form[ATTENDANCE_EMP.SHIFT] ?? ""}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    [ATTENDANCE_EMP.SHIFT]: e.target.value,
-                  }))
-                }
-                disabled={isViewOnly}
-                className={employeeModalSelectFieldClass}
-              >
-                <option value="">{tl("chooseShift", "Chọn ca")}</option>
-                {(() => {
-                  const raw = String(form[ATTENDANCE_EMP.SHIFT] ?? "").trim();
-                  const isStd = ATTENDANCE_CA_LAM_VIEC_OPTIONS.some(
-                    (o) => o.value === raw,
-                  );
-                  return !isStd && raw ? (
-                    <option value={raw}>
-                      {raw} {tl("shiftCurrentValue", "(giá trị hiện tại)")}
-                    </option>
-                  ) : null;
-                })()}
-                {ATTENDANCE_CA_LAM_VIEC_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+              <input
+                type="text"
+                name="hoVaTen"
+                value={form.hoVaTen}
+                onChange={handleChange}
+                required
+                disabled={fieldsLocked}
+                className={employeeModalFieldClass}
+              />
             </div>
-            <div className="min-w-0">
-              <label
-                htmlFor="departmentCheckConfirmed"
-                className={employeeModalLabelClass}
-              >
-                {tl("departmentCheckTitle", "Kiểm tra bộ phận")}
-              </label>
-              <select
-                id="departmentCheckConfirmed"
-                name="boPhanChuaDung"
-                value={isBoPhanChuaDung(form.boPhanChuaDung) ? "NO" : "YES"}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    boPhanChuaDung:
-                      e.target.value === "NO" ? "YES" : "",
-                  }))
-                }
-                disabled={isViewOnly}
-                className={employeeModalSelectFieldClass}
-              >
-                <option value="YES">{tl("departmentCheckYes", "ĐÚNG")}</option>
-                <option value="NO">{tl("departmentCheckNo", "SAI")}</option>
-              </select>
-            </div>
-            <div className="min-w-0">
-              <label className={employeeModalLabelClass}>
-                {tl("compensatoryLeaveField", "Nghỉ bù")}
-              </label>
-              <select
-                name="duocNghiBu"
-                value={
-                  !dayIsCompensatory
-                    ? ""
-                    : isDuocNghiBuExplicitlyNo(form.duocNghiBu)
-                      ? "NO"
-                      : "YES"
-                }
-                disabled={
-                  !dayIsCompensatory || isViewOnly || !canEditCompensatoryLeave
-                }
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    duocNghiBu: e.target.value === "NO" ? "NO" : "YES",
-                  }))
-                }
-                className={employeeModalSelectFieldClass}
-              >
-                <option value="NO">{tl("compensatoryLeaveNo", "Không")}</option>
-                <option value="YES">{tl("compensatoryLeaveYes", "Có")}</option>
-              </select>
-            </div>
-          </div>
-          <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:col-span-2 sm:gap-3">
-            <div className="min-w-0">
-              <label
-                htmlFor="hoVaTenNenVangCheck"
-                className={employeeModalLabelClass}
-              >
-                {tl("hoVaTenYellowBg", "Check tăng ca")}
-              </label>
-              <label
-                className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border-2 px-2 py-1 transition ${
-                  otCheckOn
-                    ? "border-amber-300 bg-amber-50 dark:border-amber-600/60 dark:bg-amber-950/30"
-                    : "border-blue-200 bg-white dark:border-blue-800 dark:bg-slate-950"
-                } ${isViewOnly || !canEditOtCheck || otCheckFieldDisabled ? "cursor-not-allowed opacity-60" : "hover:border-amber-300"}`}
-              >
+            <div className="sm:col-span-2 grid min-w-0 grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-3">
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("stt", "STT")}
+                </label>
                 <input
-                  id="hoVaTenNenVangCheck"
-                  type="checkbox"
-                  checked={otCheckOn}
-                  disabled={isViewOnly || !canEditOtCheck || otCheckFieldDisabled}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setForm((prev) => {
-                      const leaveType = String(
-                        prev[ATTENDANCE_EMP.LEAVE_TYPE] ?? "",
-                      ).trim();
-                      return {
-                        ...prev,
-                        [ATTENDANCE_EMP.NAME_YELLOW_BG]: checked ? "YES" : "",
-                        ...(checked && !leaveType
-                          ? { [ATTENDANCE_EMP.LEAVE_TYPE_CHECK]: "" }
-                          : {}),
-                      };
-                    });
-                  }}
-                  className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 accent-amber-500"
+                  type="number"
+                  name="stt"
+                  value={form.stt}
+                  onChange={handleChange}
+                  disabled={fieldsLocked}
+                  className={employeeModalFieldClass}
                 />
-                <span className="text-xs font-bold leading-tight text-slate-800 dark:text-slate-100">
-                  {otCheckOn
-                    ? tl("compensatoryLeaveYes", "Có")
-                    : tl("compensatoryLeaveNo", "Không")}
-                </span>
-              </label>
-            </div>
-            <div className="min-w-0">
-              <label htmlFor="loaiPhepCheck" className={employeeModalLabelClass}>
-                {tl("leaveTypeCheckLabel", "Check loại phép")}
-              </label>
-              <label
-                className={`flex min-h-9 items-center gap-2 rounded-lg border-2 px-2 py-1 transition ${
-                  leaveTypeCheckPurplePreview
-                    ? "border-violet-300 bg-violet-50 dark:border-violet-600/60 dark:bg-violet-950/30"
-                    : leaveTypeCheckOn
-                      ? "border-amber-300 bg-amber-50 dark:border-amber-600/60 dark:bg-amber-950/30"
-                      : "border-blue-200 bg-white dark:border-blue-800 dark:bg-slate-950"
-                } ${
-                  leaveTypeCheckDisabled
-                    ? "cursor-not-allowed opacity-60"
-                    : "cursor-pointer hover:border-violet-300"
-                }`}
-              >
+              </div>
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("mnv", "MNV")} *
+                </label>
                 <input
-                  id="loaiPhepCheck"
-                  type="checkbox"
-                  checked={leaveTypeCheckOn}
-                  disabled={leaveTypeCheckDisabled}
+                  type="text"
+                  name="mnv"
+                  value={form.mnv}
+                  onChange={handleChange}
+                  required
+                  disabled={fieldsLocked}
+                  className={employeeModalFieldClass}
+                />
+              </div>
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("mvt", "MVT")}
+                </label>
+                <input
+                  type="text"
+                  name="mvt"
+                  value={form.mvt}
+                  onChange={handleChange}
+                  disabled={fieldsLocked}
+                  className={employeeModalFieldClass}
+                />
+              </div>
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("gender", "Giới tính")}
+                </label>
+                <select
+                  name="gioiTinh"
+                  value={form.gioiTinh}
+                  onChange={handleChange}
+                  disabled={fieldsLocked}
+                  className={employeeModalSelectFieldClass}
+                >
+                  <option value="YES">
+                    {isSeasonalAttendance
+                      ? tl("femaleLabel", "Nữ")
+                      : t("attendanceList.female")}
+                  </option>
+                  <option value="NO">
+                    {isSeasonalAttendance
+                      ? tl("maleLabel", "Nam")
+                      : t("attendanceList.male")}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:col-span-2 sm:gap-3">
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("joinDate", "Ngày vào làm")}
+                </label>
+                <input
+                  type="date"
+                  name="ngayVaoLam"
+                  value={form.ngayVaoLam}
+                  onChange={handleChange}
+                  disabled={fieldsLocked}
+                  className={`${employeeModalFieldClass} appearance-none`}
+                />
+              </div>
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("contractDateColumn", "Ngày HĐ")}
+                </label>
+                <input
+                  type="date"
+                  name="ngayHopDong"
+                  value={form.ngayHopDong}
+                  onChange={handleChange}
+                  disabled={fieldsLocked}
+                  className={`${employeeModalFieldClass} appearance-none`}
+                />
+              </div>
+            </div>
+            <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:col-span-2 sm:grid-cols-3 sm:gap-3">
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("employeeRegimeField", "Chế độ nhân viên")}
+                </label>
+                <select
+                  value={employeeRegimeSelectValue}
+                  onChange={handleEmployeeRegimeChange}
+                  className={employeeModalSelectFieldClass}
+                  disabled={isViewOnly}
+                >
+                  <option value="">
+                    {tl("employeeRegimePlaceholder", "— Chọn —")}
+                  </option>
+                  <option value={EMPLOYEE_REGIME.TAPVU}>
+                    {tl("employeeRegimeTapVu", "Tạp vụ")}
+                  </option>
+                  <option value={EMPLOYEE_REGIME.THAISAN}>
+                    {tl("employeeRegimeThaiSan", "Thai sản")}
+                  </option>
+                  <option value={EMPLOYEE_REGIME.TAIXE}>
+                    {tl("employeeRegimeTaiXe", "Tài xế")}
+                  </option>
+                  <option value={EMPLOYEE_REGIME.TAIXETONG}>
+                    {tl("employeeRegimeTaiXeTong", "Tài xế tổng")}
+                  </option>
+                </select>
+              </div>
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("departmentCode", "Mã BP")}
+                </label>
+                <input
+                  type="text"
+                  name="maBoPhan"
+                  value={form.maBoPhan}
+                  onChange={handleChange}
+                  disabled={fieldsLocked}
+                  className={employeeModalFieldClass}
+                />
+              </div>
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("departmentRequired", "Bộ phận")}
+                </label>
+                <input
+                  type="text"
+                  name="boPhan"
+                  value={form.boPhan}
+                  onChange={handleChange}
+                  required
+                  disabled={fieldsLocked}
+                  className={employeeModalFieldClass}
+                />
+              </div>
+            </div>
+            <div className="grid min-w-0 grid-cols-1 gap-x-3 gap-y-2 sm:col-span-2 sm:grid-cols-2">
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("timeIn", "Giờ vào")}
+                </label>
+                <div className="flex min-w-0 flex-nowrap items-stretch gap-1.5 sm:gap-2">
+                  <input
+                    type="time"
+                    value={
+                      normalizeTimeForHtmlInput(form[ATTENDANCE_EMP.TIME_IN]) ||
+                      ""
+                    }
+                    onChange={handleGioVaoTimeInput}
+                    disabled={fieldsLocked || clockTimesDisabled}
+                    className={`${employeeModalFieldClass} min-w-0 flex-1${
+                      clockTimesDisabled ? " cursor-not-allowed opacity-60" : ""
+                    }`}
+                    aria-disabled={fieldsLocked || clockTimesDisabled}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        [ATTENDANCE_EMP.TIME_IN]: "",
+                      }))
+                    }
+                    disabled={
+                      fieldsLocked ||
+                      clockTimesDisabled ||
+                      !String(form[ATTENDANCE_EMP.TIME_IN] ?? "").trim()
+                    }
+                    className={employeeModalClearTimeButtonClass}
+                    title={tl("timeInClearHint", "Xóa giờ vào (để trống)")}
+                  >
+                    {tl("clearTimeIn", "Xóa giờ vào")}
+                  </button>
+                </div>
+                {clockTimesDisabled ? (
+                  <p className="mt-0.5 text-[10px] leading-tight text-slate-600 dark:text-slate-400">
+                    {tl(
+                      "timeInDisabledWhenLeaveType",
+                      "Đã chọn loại phép — xóa loại phép để nhập giờ vào/ra (trừ 1/2PN).",
+                    )}
+                  </p>
+                ) : null}
+              </div>
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("timeOut", "Giờ ra")}
+                </label>
+                <div className="flex min-w-0 flex-nowrap items-stretch gap-1.5 sm:gap-2">
+                  <input
+                    type="time"
+                    name={ATTENDANCE_EMP.TIME_OUT}
+                    value={
+                      normalizeTimeForHtmlInput(
+                        form[ATTENDANCE_EMP.TIME_OUT],
+                      ) || ""
+                    }
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        [ATTENDANCE_EMP.TIME_OUT]: e.target.value || "",
+                      }))
+                    }
+                    disabled={fieldsLocked || clockTimesDisabled}
+                    className={`${employeeModalFieldClass} min-w-0 flex-1${
+                      clockTimesDisabled ? " cursor-not-allowed opacity-60" : ""
+                    }`}
+                    aria-disabled={fieldsLocked || clockTimesDisabled}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        [ATTENDANCE_EMP.TIME_OUT]: "",
+                      }))
+                    }
+                    disabled={
+                      fieldsLocked ||
+                      clockTimesDisabled ||
+                      !String(form[ATTENDANCE_EMP.TIME_OUT] ?? "").trim()
+                    }
+                    className={employeeModalClearTimeButtonClass}
+                    title={tl(
+                      "timeOutClearHint",
+                      "Xóa thời gian ra (để trống)",
+                    )}
+                  >
+                    {tl("clearTimeOut", "Xóa giờ ra")}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div
+              className={`grid min-w-0 items-end gap-1.5 sm:col-span-2 sm:gap-3 ${
+                showDriverOtMinutesField
+                  ? "grid-cols-2 md:grid-cols-4"
+                  : "grid-cols-1 sm:grid-cols-2"
+              }`}
+            >
+              <div className={employeeModalOtRowColClass}>
+                <label className={employeeModalLabelClass}>
+                  {tl("lunchOvertimeHours", "Thời gian TC trưa")}
+                </label>
+                <select
+                  name={ATTENDANCE_EMP.LUNCH_OT_HOURS}
+                  value={
+                    form[ATTENDANCE_EMP.LUNCH_OT_HOURS] === "" ||
+                    form[ATTENDANCE_EMP.LUNCH_OT_HOURS] == null
+                      ? ""
+                      : String(form[ATTENDANCE_EMP.LUNCH_OT_HOURS])
+                  }
+                  onChange={handleChange}
+                  disabled={lunchOtLocked}
+                  className={employeeModalOtRowFieldClass}
+                >
+                  <option value="">
+                    {tl("lunchOvertimePlaceholder", "— Không chọn —")}
+                  </option>
+                  {LUNCH_OT_HOUR_OPTIONS.map((h) => (
+                    <option key={h} value={String(h)}>
+                      {h}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {showDriverOtMinutesField ? (
+                <>
+                  <div className={employeeModalOtRowColClass}>
+                    <label className={employeeModalLabelClass}>
+                      {tl("driverOvertimeMinutes", "Thời gian TC - ca ngày")}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      name={ATTENDANCE_EMP.DRIVER_OT_MINUTES}
+                      value={
+                        form[ATTENDANCE_EMP.DRIVER_OT_MINUTES] === "" ||
+                        form[ATTENDANCE_EMP.DRIVER_OT_MINUTES] == null
+                          ? ""
+                          : String(form[ATTENDANCE_EMP.DRIVER_OT_MINUTES])
+                      }
+                      onChange={handleChange}
+                      disabled={fieldsLocked}
+                      placeholder={tl(
+                        "driverOvertimeMinutesPlaceholder",
+                        "VD: 60",
+                      )}
+                      className={employeeModalOtRowFieldClass}
+                    />
+                  </div>
+                  <div className={employeeModalOtRowColClass}>
+                    <label className={employeeModalLabelClass}>
+                      {tl(
+                        "driverNightOvertimeMinutes",
+                        "Thời gian TC - ca đêm",
+                      )}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      name={ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES}
+                      value={
+                        form[ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES] === "" ||
+                        form[ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES] == null
+                          ? ""
+                          : String(form[ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES])
+                      }
+                      onChange={handleChange}
+                      disabled={fieldsLocked}
+                      placeholder={tl(
+                        "driverNightOvertimeMinutesPlaceholder",
+                        "VD: 60",
+                      )}
+                      className={employeeModalOtRowFieldClass}
+                    />
+                  </div>
+                </>
+              ) : null}
+              <div className={employeeModalOtRowColClass}>
+                <label className={employeeModalLabelClass}>
+                  {tl("leaveTypeColumn", "Loại phép")}
+                </label>
+                <select
+                  value={String(form[ATTENDANCE_EMP.LEAVE_TYPE] ?? "").trim()}
+                  onChange={handleLoaiPhepSelect}
+                  disabled={isViewOnly}
+                  className={employeeModalOtRowFieldClass}
+                  style={{
+                    color:
+                      getAttendanceLeaveTypeColorCss(
+                        form[ATTENDANCE_EMP.LEAVE_TYPE],
+                      ) || undefined,
+                  }}
+                >
+                  <option value="" className="text-slate-500">
+                    {tl("leaveTypePlaceholder", "— Không chọn —")}
+                  </option>
+                  {(() => {
+                    const raw = String(
+                      form[ATTENDANCE_EMP.LEAVE_TYPE] ?? "",
+                    ).trim();
+                    const isStd = Boolean(findGioVaoTypeOptionMatch(raw));
+                    return !isStd && raw ? (
+                      <option
+                        value={raw}
+                        style={{
+                          color:
+                            getAttendanceLeaveTypeColorCss(raw) || "#dc2626",
+                        }}
+                      >
+                        {raw}{" "}
+                        {tl("leaveTypeCurrentValue", "(giá trị hiện tại)")}
+                      </option>
+                    ) : null;
+                  })()}
+                  {LOAI_PHEP_OPTION_ELEMENTS}
+                </select>
+              </div>
+            </div>
+            {hasClockInTime &&
+            !isAttendanceLoaiPhepAllowsClockTimes(
+              form[ATTENDANCE_EMP.LEAVE_TYPE],
+            ) ? (
+              <p className="sm:col-span-2 mt-0 text-[10px] leading-tight text-purple-700/90 dark:text-purple-300/90">
+                {tl(
+                  "loaiPhepClearsTimeInOnSelect",
+                  "Đã có giờ vào — chọn loại phép (trừ VT, 1/2PN) sẽ xóa giờ vào/ra khi lưu.",
+                )}
+              </p>
+            ) : null}
+            <div className="sm:col-span-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-3">
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("workShift", "Ca làm việc")}
+                  <span className="ml-1 font-normal normal-case tracking-normal text-[10px] text-slate-500 dark:text-slate-400">
+                    (S1 ngày, S2 đêm)
+                  </span>
+                </label>
+                <select
+                  name={ATTENDANCE_EMP.SHIFT}
+                  value={form[ATTENDANCE_EMP.SHIFT] ?? ""}
                   onChange={(e) =>
                     setForm((prev) => ({
                       ...prev,
-                      [ATTENDANCE_EMP.LEAVE_TYPE_CHECK]: e.target.checked
-                        ? "YES"
-                        : "",
+                      [ATTENDANCE_EMP.SHIFT]: e.target.value,
                     }))
                   }
-                  className={`h-3.5 w-3.5 shrink-0 rounded border-slate-300 ${
-                    leaveTypeCheckPurplePreview
-                      ? "accent-violet-600"
-                      : "accent-amber-500"
-                  }`}
-                />
-                <span className="text-xs font-bold leading-tight text-slate-800 dark:text-slate-100">
-                  {leaveTypeCheckOn
-                    ? tl("compensatoryLeaveYes", "Có")
-                    : tl("compensatoryLeaveNo", "Không")}
-                </span>
-              </label>
+                  disabled={isViewOnly}
+                  className={employeeModalSelectFieldClass}
+                >
+                  <option value="">{tl("chooseShift", "Chọn ca")}</option>
+                  {(() => {
+                    const raw = String(form[ATTENDANCE_EMP.SHIFT] ?? "").trim();
+                    const isStd = ATTENDANCE_CA_LAM_VIEC_OPTIONS.some(
+                      (o) => o.value === raw,
+                    );
+                    return !isStd && raw ? (
+                      <option value={raw}>
+                        {raw} {tl("shiftCurrentValue", "(giá trị hiện tại)")}
+                      </option>
+                    ) : null;
+                  })()}
+                  {ATTENDANCE_CA_LAM_VIEC_OPTIONS.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="min-w-0">
+                <label
+                  htmlFor="departmentCheckConfirmed"
+                  className={employeeModalLabelClass}
+                >
+                  {tl("departmentCheckTitle", "Kiểm tra bộ phận")}
+                </label>
+                <select
+                  id="departmentCheckConfirmed"
+                  name="boPhanChuaDung"
+                  value={isBoPhanChuaDung(form.boPhanChuaDung) ? "NO" : "YES"}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      boPhanChuaDung: e.target.value === "NO" ? "YES" : "",
+                    }))
+                  }
+                  disabled={isViewOnly}
+                  className={employeeModalSelectFieldClass}
+                >
+                  <option value="YES">
+                    {tl("departmentCheckYes", "ĐÚNG")}
+                  </option>
+                  <option value="NO">{tl("departmentCheckNo", "SAI")}</option>
+                </select>
+              </div>
+              <div className="min-w-0">
+                <label className={employeeModalLabelClass}>
+                  {tl("compensatoryLeaveField", "Nghỉ bù")}
+                </label>
+                <select
+                  name="duocNghiBu"
+                  value={
+                    !dayIsCompensatory
+                      ? ""
+                      : isDuocNghiBuExplicitlyNo(form.duocNghiBu)
+                        ? "NO"
+                        : "YES"
+                  }
+                  disabled={
+                    !dayIsCompensatory ||
+                    isViewOnly ||
+                    !canEditCompensatoryLeave
+                  }
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      duocNghiBu: e.target.value === "NO" ? "NO" : "YES",
+                    }))
+                  }
+                  className={employeeModalSelectFieldClass}
+                >
+                  <option value="NO">
+                    {tl("compensatoryLeaveNo", "Không")}
+                  </option>
+                  <option value="YES">
+                    {tl("compensatoryLeaveYes", "Có")}
+                  </option>
+                </select>
+              </div>
             </div>
-          </div>
-          {!isViewOnly ? (
-            <button
-              type="submit"
-              disabled={saving}
-              aria-busy={saving}
-              className="sm:col-span-2 mt-0.5 w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-extrabold tracking-wide text-white shadow-lg transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 active:scale-95 disabled:cursor-wait disabled:opacity-70 dark:focus:ring-offset-slate-900"
-            >
-              {saving
-                ? tl("savingEmployee", "Đang lưu…")
-                : isEditMode
-                  ? t("attendanceList.btnUpdate")
-                  : t("attendanceList.btnAdd")}
-            </button>
-          ) : null}
-        </form>
+            <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:col-span-2 sm:gap-3">
+              <div className="min-w-0">
+                <label
+                  htmlFor="hoVaTenNenVangCheck"
+                  className={employeeModalLabelClass}
+                >
+                  {tl("hoVaTenYellowBg", "Check tăng ca")}
+                </label>
+                <label
+                  className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border-2 px-2 py-1 transition ${
+                    otCheckOn
+                      ? "border-amber-300 bg-amber-50 dark:border-amber-600/60 dark:bg-amber-950/30"
+                      : "border-blue-200 bg-white dark:border-blue-800 dark:bg-slate-950"
+                  } ${isViewOnly || !canEditOtCheck || otCheckFieldDisabled ? "cursor-not-allowed opacity-60" : "hover:border-amber-300"}`}
+                >
+                  <input
+                    id="hoVaTenNenVangCheck"
+                    type="checkbox"
+                    checked={otCheckOn}
+                    disabled={
+                      isViewOnly || !canEditOtCheck || otCheckFieldDisabled
+                    }
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setForm((prev) => {
+                        const leaveType = String(
+                          prev[ATTENDANCE_EMP.LEAVE_TYPE] ?? "",
+                        ).trim();
+                        return {
+                          ...prev,
+                          [ATTENDANCE_EMP.NAME_YELLOW_BG]: checked ? "YES" : "",
+                          ...(checked && !leaveType
+                            ? { [ATTENDANCE_EMP.LEAVE_TYPE_CHECK]: "" }
+                            : {}),
+                        };
+                      });
+                    }}
+                    className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 accent-amber-500"
+                  />
+                  <span className="text-xs font-bold leading-tight text-slate-800 dark:text-slate-100">
+                    {otCheckOn
+                      ? tl("compensatoryLeaveYes", "Có")
+                      : tl("compensatoryLeaveNo", "Không")}
+                  </span>
+                </label>
+              </div>
+              <div className="min-w-0">
+                <label
+                  htmlFor="loaiPhepCheck"
+                  className={employeeModalLabelClass}
+                >
+                  {tl("leaveTypeCheckLabel", "Check loại phép")}
+                </label>
+                <label
+                  className={`flex min-h-9 items-center gap-2 rounded-lg border-2 px-2 py-1 transition ${
+                    leaveTypeCheckPurplePreview
+                      ? "border-violet-300 bg-violet-50 dark:border-violet-600/60 dark:bg-violet-950/30"
+                      : leaveTypeCheckOn
+                        ? "border-amber-300 bg-amber-50 dark:border-amber-600/60 dark:bg-amber-950/30"
+                        : "border-blue-200 bg-white dark:border-blue-800 dark:bg-slate-950"
+                  } ${
+                    leaveTypeCheckDisabled
+                      ? "cursor-not-allowed opacity-60"
+                      : "cursor-pointer hover:border-violet-300"
+                  }`}
+                >
+                  <input
+                    id="loaiPhepCheck"
+                    type="checkbox"
+                    checked={leaveTypeCheckOn}
+                    disabled={leaveTypeCheckDisabled}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        [ATTENDANCE_EMP.LEAVE_TYPE_CHECK]: e.target.checked
+                          ? "YES"
+                          : "",
+                      }))
+                    }
+                    className={`h-3.5 w-3.5 shrink-0 rounded border-slate-300 ${
+                      leaveTypeCheckPurplePreview
+                        ? "accent-violet-600"
+                        : "accent-amber-500"
+                    }`}
+                  />
+                  <span className="text-xs font-bold leading-tight text-slate-800 dark:text-slate-100">
+                    {leaveTypeCheckOn
+                      ? tl("compensatoryLeaveYes", "Có")
+                      : tl("compensatoryLeaveNo", "Không")}
+                  </span>
+                </label>
+              </div>
+            </div>
+            {!isViewOnly ? (
+              <Button
+                type="submit"
+                variant="primary"
+                block
+                loading={saving}
+                className="mt-0.5 sm:col-span-2"
+              >
+                {saving
+                  ? tl("savingEmployee", "Đang lưu…")
+                  : isEditMode
+                    ? t("attendanceList.btnUpdate")
+                    : t("attendanceList.btnAdd")}
+              </Button>
+            ) : null}
+          </form>
+        </div>
       </div>
     </div>
   );

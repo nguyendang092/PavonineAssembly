@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
-import { FiDownload, FiRefreshCw, FiTrash2, FiUpload } from "react-icons/fi";
 import { downloadWarehouseInventoryTemplate } from "../lib/downloadWarehouseInventoryTemplate";
 import { useToastWhen } from "@/hooks/useToastWhen";
+import { LuDownload, LuRefreshCw, LuTrash2, LuUpload } from "react-icons/lu";
+import {
+  buttonClass,
+  cx,
+  fieldClass,
+  pageTitleClass,
+} from "@/components/ui/uiClasses";
+import EmptyState from "@/components/ui/EmptyState";
 
 export default function PageHeader({
   tl,
@@ -32,14 +39,14 @@ export default function PageHeader({
     <>
       <header className="dashboard-no-print wah-inv-page-header">
         <div className="wah-inv-page-header__copy">
-          <h1 className="wah-inv-page-header__title">
+          <h1 className={pageTitleClass}>
             {tl("pageTitle", "Báo cáo kiểm kê")}
           </h1>
         </div>
         <div className="wah-inv-header-tools">
           <div className="wah-inv-header-tools__file">
             <label className="wah-inv-btn wah-inv-btn--primary">
-              <FiUpload aria-hidden />
+              <LuUpload aria-hidden />
               {tl("uploadBtn", "Upload Excel")}
               <input
                 type="file"
@@ -52,9 +59,9 @@ export default function PageHeader({
             <button
               type="button"
               onClick={downloadWarehouseInventoryTemplate}
-              className="wah-inv-btn wah-inv-btn--ghost"
+              className={buttonClass()}
             >
-              <FiDownload aria-hidden />
+              <LuDownload aria-hidden />
               {tl("downloadTemplate", "Tải template")}
             </button>
             <button
@@ -62,9 +69,9 @@ export default function PageHeader({
               onClick={onRefreshCloud}
               disabled={loading && rows.length === 0}
               aria-busy={isRevalidatingCloud}
-              className="wah-inv-btn wah-inv-btn--ghost"
+              className={buttonClass()}
             >
-              <FiRefreshCw
+              <LuRefreshCw
                 className={isRevalidatingCloud ? "is-spinning" : ""}
                 aria-hidden
               />
@@ -76,7 +83,10 @@ export default function PageHeader({
           {rows.length > 0 ? (
             <div className="wah-inv-month-del">
               <select
-                className="wah-inv-month-del__select"
+                className={cx(
+                  "wah-inv-month-del__select",
+                  fieldClass({ size: "sm", inline: true }),
+                )}
                 value={deleteMonthKey}
                 onChange={(ev) => setDeleteMonthKey(ev.target.value)}
                 aria-label={tl("deleteMonthPick", "Chọn tháng")}
@@ -94,7 +104,7 @@ export default function PageHeader({
                 disabled={!deleteMonthKey || loading}
                 className="wah-inv-month-del__btn"
               >
-                <FiTrash2 aria-hidden />
+                <LuTrash2 aria-hidden />
                 {tl("deleteMonthBtn", "Xóa tháng")}
               </button>
             </div>
@@ -109,15 +119,14 @@ export default function PageHeader({
       ) : null}
 
       {rows.length === 0 && !loading ? (
-        <div className="dashboard-no-print wah-inv-empty">
-          <p>{tl("emptyTitle", "Chưa có dữ liệu")}</p>
-          <p>
-            {tl(
-              "emptyHint",
-              "Bấm «Upload Excel» để tải báo cáo, hoặc «Tải template» để lấy file mẫu.",
-            )}
-          </p>
-        </div>
+        <EmptyState
+          className="dashboard-no-print"
+          title={tl("emptyTitle", "Chưa có dữ liệu")}
+          hint={tl(
+            "emptyHint",
+            "Bấm «Upload Excel» để tải báo cáo, hoặc «Tải template» để lấy file mẫu.",
+          )}
+        />
       ) : null}
     </>
   );

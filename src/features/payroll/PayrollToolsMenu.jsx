@@ -1,5 +1,4 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { FiSliders } from "react-icons/fi";
 import { createPortal } from "react-dom";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
 import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
@@ -9,6 +8,8 @@ import {
   PAYROLL_SHORT_HOURS_FILTER,
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
 } from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
+import { LuSlidersHorizontal } from "react-icons/lu";
+import { buttonClass } from "@/components/ui/uiClasses";
 
 function ToolsMenuSection({ label, first = false, action = null }) {
   return (
@@ -177,9 +178,9 @@ function PayrollToolsMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-8 w-full max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-md bg-brand-600 px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-brand-700 sm:w-auto sm:text-sm"
+        className={buttonClass({ variant: "primary", size: "sm", className: "w-full sm:w-auto" })}
       >
-        <FiSliders aria-hidden className="h-3.5 w-3.5" />
+        <LuSlidersHorizontal aria-hidden />
         {t("attendanceList.toolsMenu", { defaultValue: "Công cụ" })}
         {activeFilterCount > 0 ? (
           <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-white/25 px-1 text-[10px] font-extrabold leading-none text-white">

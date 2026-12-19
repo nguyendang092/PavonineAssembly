@@ -2,6 +2,8 @@
 
 Quyết định giao diện chung của cả dự án. Skill `evon:ui-ux` đọc file này đầu tiên (tầng 0):
 những gì ghi ở đây thắng mặc định của skill. Đổi quyết định nào thì sửa ngay tại đây.
+Cách làm từng bước + công thức class (nút, ô nhập, thẻ, bảng, loading…) + script tự kiểm:
+skill `pavonine-ui` (`.claude/skills/pavonine-ui/`).
 
 ## Sản phẩm
 
@@ -34,7 +36,8 @@ những gì ghi ở đây thắng mặc định của skill. Đổi quyết đ�
   Menu lấy từ `APP_NAV_SECTIONS` (`navConfig.js`); thêm trang thì thêm
   path vào `APP_LAYOUT_PATHS` + một mục ở đó; icon sidebar ở `ITEM_ICONS`
   (`AppSidebar.jsx`), icon kết quả ô tìm trang ở `appShell/appNavIcons.js`.
-- Sidebar giữ **bản nhiều màu cũ** theo yêu cầu người dùng (12/2026): icon tô màu theo `tone`,
+- Sidebar giữ **bản nhiều màu cũ** theo yêu cầu người dùng (12/2026): icon tô màu theo `tone` **của nhóm**
+  (mọi mục trong một nhóm cùng một màu, 19/12/2026 — không đặt màu riêng cho từng mục),
   đồng hồ, thu gọn còn cột icon và tự mở rộng khi rê chuột (desktop), thanh ngang dưới header
   trên màn < 1024px. CSS ở `components/layout/sidebar/sidebar.css` + `appSidebar.css`.
 - Header 64px (`components/layout/appShell/Navbar.jsx`): ô tìm trang (Ctrl K), VI/KO, sáng/tối,
@@ -48,12 +51,25 @@ những gì ghi ở đây thắng mặc định của skill. Đổi quyết đ�
 ## Phong cách
 
 - **Mặc định: flat, Sắc Neutral** — nền trung tính, viền mảnh, bóng nhẹ, một màu thương hiệu,
-  không gradient, không phát sáng. Bo 6px ô nhập / nút, 8px thẻ, 12px modal.
+  không gradient, không phát sáng. Bo 8px ô nhập / nút, 12px thẻ và modal (xem Quy ước thành phần).
 - **Ngoại lệ đã duyệt:** modal "Thống kê điểm danh theo bộ phận"
   (`src/features/attendance/stats/attendanceStatsDashboard.css`) dùng **Sắc Vivid** theo yêu cầu người dùng.
   Không lan sang màn khác nếu không được yêu cầu.
 - **Ngoại lệ đã duyệt:** trang báo cáo sản lượng S90D / S95H / R9J giữ header, tab, thẻ số liệu
   và bảng nhiều màu như cũ (xem mục Khung app).
+- **Giữ kiểu riêng (vùng nền cố định):** trang Tra cứu phân quyền (`permissionCatalog.css`, luôn nền tối
+  kể cả light mode) và dải tiêu đề xuất ảnh của Báo cáo điểm danh ngày (`.adr-head`, nền thương hiệu, chữ trắng)
+  — không thay bằng `pageTitleClass` / `fieldClass`, vì các class đó viết cho nền sáng.
+- **Nút và popup: Sắc Vivid nhẹ (người dùng yêu cầu, 19/12/2026)** — áp cho cả app qua
+  `src/components/ui/uiClasses.js`:
+  - Nút có màu (primary / success / danger): nền chuyển nhẹ trên → dưới cùng một sắc, bóng cùng màu
+    (`shadow-*/30`), nhích lên 1px khi rê, nhún khi bấm (chỉ khi không tắt chuyển động). Nút viền và
+    nút trơn rê thì nhuộm `brand-50`.
+  - Popup: nền tối `slate-900/55` + mờ nền, khung bo 16px bóng nổi, bật lên (`animate-popIn`), thanh màu
+    4px ở mép trên, đầu popup nhuộm nhạt và ô icon màu đậm theo loại (info / success / warning / danger /
+    violet cho nghiệp vụ điểm danh). Thân popup và chân popup vẫn trung tính.
+  - Gradient chỉ được viết trong `uiClasses.js`; màn khác gọi hàm ở đó (`buttonClass`, `modalAccentBarClass`,
+    `modalHeadTintClass`, `modalIconChipClass`), không tự viết `bg-gradient-*`.
 - Số liệu giữ màu chữ (ink); màu gắn với dữ liệu / trạng thái, không trang trí.
 
 ### Quy ước thành phần (chốt 12/2026)
@@ -63,8 +79,9 @@ những gì ghi ở đây thắng mặc định của skill. Đổi quyết đ�
 - **Nhãn, tiêu đề cột, nhãn KPI:** chữ thường câu (sentence case), 12–13px, muted, medium.
   Không `uppercase` + `letter-spacing` (trừ bảng báo cáo sản lượng — ngoại lệ đã duyệt).
 - **Số:** font sans + `tabular-nums`. Mono chỉ cho mã (mã khuôn, mã QR, mã code).
-- **Nút:** cao 40px (`h-10`), bo 8px, icon Lucide 16px bên trái. Một nút chính `bg-brand-600`
-  mỗi vùng; còn lại là nút viền (`border-slate-300 bg-white`). Không nút nhiều màu, không emoji.
+- **Nút:** cao 40px (`h-10`), bo 8px, chữ semibold, icon Lucide 16px bên trái. Một nút chính
+  (primary xanh, hoặc success xanh lá cho duyệt / xác nhận, danger đỏ cho xoá) mỗi vùng; còn lại là
+  nút viền. Luôn dùng `Button` / `buttonClass()`, không tự viết class màu. Không emoji.
   Nút chỉ icon (sửa / xóa trong bảng) 32px, có `aria-label`; xóa hover đỏ.
 - **Thẻ / card:** viền 1px `slate-200` (tối `slate-700`), bo 12px, không bóng, không viền màu
   trái/trên trang trí. Thẻ KPI cũng vậy.
@@ -108,9 +125,22 @@ lấp lánh `#f59e0b` (sáng) / `#fde68a` (tối) — chỉ dùng trong hình n�
 
 ## Component dùng lại (không dựng bản thứ hai)
 
+Mọi kiểu nút / ô nhập / thẻ / badge sống ở **một chỗ**: `src/components/ui/uiClasses.js`. Không tự
+viết class nút hay ô nhập; thẻ HTML buộc phải dùng (vd `<label>` bọc ô chọn file) thì gọi
+`buttonClass()` / `inputClass`. Cách dùng chi tiết: skill `pavonine-ui` → `references/components.md`.
+
 | Cần | Dùng |
 | --- | --- |
+| Đầu trang | `PageHeader.jsx` |
+| Nút | `Button.jsx` (primary / secondary / success / danger / ghost; md 40px / sm 32px; `icon`, `loading`) |
+| Nút chỉ icon | `IconButton.jsx` (`label` bắt buộc; neutral / danger) |
+| Ô nhập, ô chọn, nhiều dòng | `Input.jsx` (`Input`, `Select`, `Textarea`) + `FormField.jsx` (nhãn, gợi ý, lỗi) |
+| Thẻ / khối | `Card.jsx` |
+| Nhãn trạng thái | `Badge.jsx` |
+| Trạng thái rỗng | `EmptyState.jsx` |
+| Xác nhận (xoá…) | `confirmDialog()` (`confirmDialog.js`, vẽ bởi `ConfirmDialogHost.jsx` gắn ở `main.jsx`) — cấm `window.confirm / prompt / alert` |
 | Modal / hộp thoại | `src/components/ui/UnifiedModal.jsx` (xem `UnifiedModal.README.md`) |
+| Popup tự dựng (nội dung đặc thù) | Khung `modalBackdropClass` + `modalPanel("max-w-…")` + `ModalHeader.jsx` (tiêu đề, icon, `tone`, nút X) + `modalFooterClass` |
 | Thông báo nổi | `src/components/ui/toast.js` + `ToastViewport.jsx` |
 | Thông báo trong trang | `AlertMessage.jsx` |
 | Ô tìm kiếm | `DebouncedSearchInput.jsx` / `HrDebouncedSearchField.jsx` |

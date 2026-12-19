@@ -29,6 +29,17 @@ describe("s90dDefectColumns", () => {
     expect(keys.indexOf("paintPeel")).toBe(keys.indexOf("color") + 1);
   });
 
+  it("adds Lỗi bề mặt DIA as the last column (old Excel files keep their positions)", () => {
+    const last = S90D_DEFECT_COLUMNS[S90D_DEFECT_COLUMNS.length - 1];
+    expect(last).toMatchObject({
+      key: "diaSurface",
+      vi: "Lỗi bề mặt DIA",
+      ko: "DIA 표면 불량",
+    });
+    expect(normalizeDefectCounts({ diaSurface: 4 }).diaSurface).toBe(4);
+    expect(normalizeDefectCounts({}).diaSurface).toBe(0);
+  });
+
   it("merges legacy nhuộm (tape) into loang màu (stain)", () => {
     const counts = normalizeDefectCounts({ tape: 3, stain: 2, scratch: 1 });
     expect(counts.stain).toBe(5);

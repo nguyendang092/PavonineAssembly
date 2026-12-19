@@ -12,6 +12,7 @@ import {
   splitWorkingDays,
   summarizeMachineMonth,
 } from "./temperatureMonitorUtils";
+import { buttonClass } from "@/components/ui/uiClasses";
 
 function TemperatureEntryPanel({
   machine,
@@ -160,7 +161,7 @@ function TemperatureEntryPanel({
         {canEdit ? (
           <button
             type="button"
-            className="tm-save-btn"
+            className={buttonClass({ variant: "primary" })}
             onClick={onSave}
             disabled={saving || dirtyCount === 0}
             title={t("temperatureMonitor.saveAllTitle", {

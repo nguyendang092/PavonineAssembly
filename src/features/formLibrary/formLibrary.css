@@ -126,24 +126,12 @@
 }
 
 .form-library-search {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 2.45rem;
-  border: 1px solid var(--fl-border);
-  border-radius: 0.55rem;
-  background: var(--fl-bg);
-  padding: 0 0.75rem;
-  color: var(--fl-muted);
+  position: relative;
+  display: block;
 }
 
 .form-library-search input {
   width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--fl-text);
-  font-size: 0.9rem;
-  outline: none;
 }
 
 .form-library-filters {
@@ -433,13 +421,7 @@
 }
 
 .form-library-field input {
-  height: 2.4rem;
-  border: 1px solid var(--fl-border);
-  border-radius: 0.5rem;
-  background: var(--fl-bg);
   padding: 0 0.7rem;
-  color: var(--fl-text);
-  font-size: 0.88rem;
 }
 
 .form-library-formats {
@@ -490,7 +472,6 @@
   color: #fda4af;
 }
 
-.dark .form-library-search,
 .dark .form-library-field input {
   background: #0f172a;
 }

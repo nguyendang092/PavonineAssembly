@@ -1,15 +1,19 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
+import Button from "@/components/ui/Button";
+import {
+  buttonClass,
+  cardClass,
+  cx,
+  inputClass,
+} from "@/components/ui/uiClasses";
+import { LuDownload, LuUpload } from "react-icons/lu";
 
-/** Ô nhập — luôn có chữ tối / nền sáng (tránh chữ trắng trên nền trắng). */
-const MC_DEFECT_FORM_FIELD =
-  "box-border h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 leading-normal placeholder:text-slate-400 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark]";
-
-const MC_DEFECT_BTN_PRIMARY =
-  "box-border flex h-10 flex-1 items-center justify-center rounded-lg border border-indigo-700 bg-indigo-600 px-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60";
-
-const MC_DEFECT_BTN_SECONDARY =
-  "box-border flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-400 bg-slate-200 px-4 text-sm font-semibold text-slate-900 hover:bg-slate-300 disabled:opacity-60 dark:border-slate-500 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600";
+/** Ô nhập — kiểu chung của app + `color-scheme` để ô ngày đúng màu ở chế độ tối. */
+const MC_DEFECT_FORM_FIELD = cx(
+  inputClass,
+  "[color-scheme:light] dark:[color-scheme:dark]",
+);
 
 const PaginationBar = memo(function PaginationBar({
   shown,
@@ -27,23 +31,13 @@ const PaginationBar = memo(function PaginationBar({
     <div className="mt-3 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
       <span>{tl("paginationShown", "Hiển thị {{shown}} / {{total}} dòng", { shown, total })}</span>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          disabled={page <= 1}
-          onClick={onPrev}
-          className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-        >
+        <Button size="sm" disabled={page <= 1} onClick={onPrev}>
           {tl("prev", "Trước")}
-        </button>
+        </Button>
         <span>{tl("pageOf", "Trang {{page}}/{{totalPages}}", { page, totalPages })}</span>
-        <button
-          type="button"
-          disabled={page >= totalPages}
-          onClick={onNext}
-          className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-        >
+        <Button size="sm" disabled={page >= totalPages} onClick={onNext}>
           {tl("next", "Sau")}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -74,7 +68,7 @@ export const MCDefectReportEntrySection = memo(function MCDefectReportEntrySecti
     t(`mcDefectReport.${key}`, { defaultValue, ...opts });
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+    <section className={cx(cardClass, "p-4 text-slate-900 dark:text-slate-100")}>
       <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100">
         {tl("entryTitle", "Nhập liệu + Import Excel (3-6 cột)")}
       </h3>
@@ -85,14 +79,17 @@ export const MCDefectReportEntrySection = memo(function MCDefectReportEntrySecti
               {tl("templateHint", "Tải template Excel để import dữ liệu.")}
             </p>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onDownloadTemplate}
-                className="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
-              >
+              <Button size="sm" icon={LuDownload} onClick={onDownloadTemplate}>
                 {tl("downloadTemplate", "Tải template")}
-              </button>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+              </Button>
+              <label
+                className={buttonClass({
+                  variant: "primary",
+                  size: "sm",
+                  className: "cursor-pointer",
+                })}
+              >
+                <LuUpload aria-hidden />
                 {saving ? tl("processing", "Đang xử lý...") : tl("importExcel", "Import Excel")}
                 <input
                   type="file"
@@ -191,26 +188,22 @@ export const MCDefectReportEntrySection = memo(function MCDefectReportEntrySecti
               {tl("actions", "Thao tác")}
             </span>
             <div className="flex h-10 items-stretch gap-2">
-              <button
+              <Button
                 type="submit"
-                className={MC_DEFECT_BTN_PRIMARY}
-                disabled={saving}
+                variant="primary"
+                loading={saving}
+                className="flex-1"
               >
                 {saving
                   ? tl("saving", "Đang lưu...")
                   : isEditing
                     ? tl("updateRecord", "Cập nhật")
                     : tl("addRecord", "Thêm bản ghi")}
-              </button>
+              </Button>
               {isEditing ? (
-                <button
-                  type="button"
-                  onClick={onCancelEdit}
-                  disabled={saving}
-                  className={MC_DEFECT_BTN_SECONDARY}
-                >
+                <Button onClick={onCancelEdit} disabled={saving}>
                   {tl("cancelEdit", "Hủy sửa")}
-                </button>
+                </Button>
               ) : null}
             </div>
           </div>
@@ -301,7 +294,7 @@ export const MCDefectReportEntrySection = memo(function MCDefectReportEntrySecti
                         type="button"
                         onClick={() => onEdit(row)}
                         disabled={saving}
-                        className="rounded bg-sky-100 px-2 py-1 text-xs font-semibold text-sky-800 hover:bg-sky-200 disabled:opacity-50 dark:bg-sky-950/50 dark:text-sky-200"
+                        className={buttonClass({ size: "sm" })}
                       >
                         {tl("edit", "Sửa")}
                       </button>
@@ -314,7 +307,7 @@ export const MCDefectReportEntrySection = memo(function MCDefectReportEntrySecti
                           })
                         }
                         disabled={saving}
-                        className="rounded bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-200 disabled:opacity-50"
+                        className={buttonClass({ variant: "dangerSoft", size: "sm" })}
                       >
                         {tl("delete", "Xóa")}
                       </button>
@@ -353,7 +346,7 @@ export const MCDefectReportPivotSection = memo(function MCDefectReportPivotSecti
     t(`mcDefectReport.${key}`, { defaultValue, ...opts });
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+    <section className={cx(cardClass, "p-4 text-slate-900 dark:text-slate-100")}>
       <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100">
         {tl("pivotTitle", "Bảng chi tiết tổng hợp (Pivot)")}
       </h3>

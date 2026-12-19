@@ -71,7 +71,7 @@ function AttendanceDepartmentFilterSection({
       <button
         type="button"
         onClick={toggleExpanded}
-        className="w-full flex items-center justify-between px-4 py-3 bg-orange-50 hover:bg-orange-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-orange-200"
+        className="w-full flex items-center justify-between px-4 py-3 bg-orange-50 hover:bg-orange-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-orange-200 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-slate-100 dark:hover:bg-orange-500/20"
       >
         <span className="flex items-center gap-2">
           <span className="text-orange-500 text-base">🏢</span>
@@ -88,7 +88,7 @@ function AttendanceDepartmentFilterSection({
             value={filterDepartmentSearch}
             onChange={(e) => setFilterDepartmentSearch(e.target.value)}
             placeholder={t("attendanceList.searchDepartment")}
-            className="w-full border-b border-orange-200 h-8 px-3 text-sm outline-none"
+            className="h-9 w-full border-b border-slate-200 bg-transparent px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-500 dark:border-slate-700 dark:text-slate-100"
           />
           <div className="max-h-80 overflow-y-auto">
             {departments.length === 0 ? (

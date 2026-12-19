@@ -37,8 +37,19 @@ module.exports = {
         fadeIn: "fadeIn 0.3s ease-out",
         slideDown: "slideDown 0.3s ease-out",
         slideUp: "slideUp 0.3s ease-out",
+        /** Popup bật lên — UnifiedModal, hộp xác nhận. */
+        popIn: "popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1)",
+        backdropIn: "backdropIn 0.18s ease-out",
       },
       keyframes: {
+        popIn: {
+          "0%": { opacity: 0, transform: "translateY(10px) scale(0.96)" },
+          "100%": { opacity: 1, transform: "translateY(0) scale(1)" },
+        },
+        backdropIn: {
+          "0%": { opacity: 0 },
+          "100%": { opacity: 1 },
+        },
         fadeIn: {
           "0%": { opacity: 0, transform: "scale(0.95)" },
           "100%": { opacity: 1, transform: "scale(1)" },

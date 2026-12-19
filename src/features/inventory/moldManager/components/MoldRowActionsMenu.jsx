@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { FiMoreHorizontal } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import { LuEllipsis } from "react-icons/lu";
 
 export default function MoldRowActionsMenu({
   onView,
@@ -38,7 +38,7 @@ export default function MoldRowActionsMenu({
         aria-label={t("moldManager.actions")}
         onClick={() => setOpen((v) => !v)}
       >
-        <FiMoreHorizontal size={16} />
+        <LuEllipsis size={16} />
       </button>
 
       {open ? (

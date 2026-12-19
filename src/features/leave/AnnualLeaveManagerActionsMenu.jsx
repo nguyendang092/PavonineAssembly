@@ -1,9 +1,10 @@
 import { memo, useCallback, useEffect } from "react";
-import { FiSettings } from "react-icons/fi";
 import { createPortal } from "react-dom";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
 import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
+import { LuSettings } from "react-icons/lu";
+import { buttonClass } from "@/components/ui/uiClasses";
 
 function AnnualLeaveManagerActionsMenu({
   t,
@@ -67,7 +68,7 @@ function AnnualLeaveManagerActionsMenu({
       <button
         ref={actionsAnchorRef}
         type="button"
-        className="annual-leave-actions-btn"
+        className={buttonClass()}
         onClick={() => setActionsOpen((open) => !open)}
         aria-expanded={actionsOpen}
         aria-haspopup="menu"
@@ -77,7 +78,7 @@ function AnnualLeaveManagerActionsMenu({
         {syncing ? (
           <LoadingSpinner size="xs" className="text-white" aria-label="" />
         ) : (
-          <FiSettings aria-hidden className="h-3.5 w-3.5" />
+          <LuSettings aria-hidden className="h-3.5 w-3.5" />
         )}
         {syncing
           ? t("annualLeave.recalculating", { defaultValue: "Đang tính lại…" })

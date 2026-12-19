@@ -9,7 +9,6 @@ import {
   LuBox,
   LuFileCheck,
   LuFileText,
-  LuGauge,
   LuHouse,
   LuKeyRound,
   LuQrCode,
@@ -22,7 +21,6 @@ import {
 /** Icon Lucide cho từng mục menu (theo path, hoặc theo action). */
 const APP_NAV_ICONS = {
   "/": LuHouse,
-  "/normal": LuGauge,
   "/s90d-production-report": LuChartColumn,
   "/s95h-production-report": LuChartColumn,
   "/r9j-production-report": LuChartColumn,

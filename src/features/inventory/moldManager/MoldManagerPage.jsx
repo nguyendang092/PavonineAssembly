@@ -26,6 +26,7 @@ import {
   normalizeMoldForSave,
 } from "./lib/moldUtils";
 import "./moldManager.css";
+import { buttonClass } from "@/components/ui/uiClasses";
 
 export default function MoldManagerPage() {
   const { t } = useTranslation();
@@ -467,14 +468,14 @@ export default function MoldManagerPage() {
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                className="mold-btn mold-btn--ghost"
+                className={buttonClass({ size: "sm" })}
                 onClick={() => setConfirmDelete({ show: false, id: null })}
               >
                 {t("moldManager.cancel")}
               </button>
               <button
                 type="button"
-                className="mold-btn"
+                className={buttonClass({ size: "sm" })}
                 style={{ background: "#c0392e", color: "#fff", borderColor: "#c0392e" }}
                 onClick={() => handleDelete(confirmDelete.id)}
               >

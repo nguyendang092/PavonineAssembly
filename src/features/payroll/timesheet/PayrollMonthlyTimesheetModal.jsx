@@ -77,6 +77,16 @@ import {
   parseLocalDateKey,
 } from "@/utils/dateKey";
 import { useFirebaseValue } from "@/hooks/useFirebaseValue";
+import Button from "@/components/ui/Button";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  badgeClass,
+  buttonClass,
+  cx,
+  fieldClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
+import { LuCalendarRange, LuRefreshCw } from "react-icons/lu";
 import { payrollMonthMainRowDashMark } from "@/domain/hr/dayMeta";
 import {
   getAttendanceLeaveTypeCompactBadgeClassName,
@@ -1581,59 +1591,50 @@ export default function PayrollMonthlyTimesheetModal({
   return createPortal(
     <>
       <div
-        className="fixed inset-0 flex flex-col overflow-hidden overscroll-none bg-black/50 p-0 backdrop-blur-[1px] sm:p-4"
+        className="fixed inset-0 flex flex-col overflow-hidden overscroll-none bg-slate-900/55 p-0 backdrop-blur-sm motion-safe:animate-backdropIn sm:p-4"
         style={{ zIndex: "var(--z-modal-backdrop, 1200)" }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="payroll-monthly-timesheet-title"
       >
         <div
-          className="mx-auto flex w-full flex-col overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-2xl dark:border-slate-600 dark:bg-slate-900"
+          className={cx("mx-auto flex w-full flex-col overflow-hidden", modalSurfaceClass)}
           style={{
             maxWidth: `min(calc(100vw - 1rem), ${modalMonthViewportWidth}px)`,
             maxHeight: "calc(100vh - 1rem)",
           }}
         >
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-indigo-600 px-3 py-2 dark:border-slate-700">
-            <div className="min-w-0">
-              <h2
-                id="payroll-monthly-timesheet-title"
-                className="truncate text-sm font-extrabold uppercase tracking-wide text-white sm:text-base"
-              >
-                {tlPage(timesheetTitleKey, timesheetTitleDefault)}
-                {` (${monthTitle})`}
-              </h2>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              {isRevalidating ? (
-                <span className="rounded bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white">
-                  {tlPage("monthlyTimesheetRevalidating", "Đang đồng bộ…")}
-                </span>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => void loadMonth({ force: true })}
-                disabled={loading}
-                className="rounded-lg border border-white/40 bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25 disabled:opacity-50"
-              >
-                {tlPage("monthlyTimesheetReload", "Tải lại")}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-lg border-2 border-white/80 bg-white px-3 py-1 text-xs font-bold text-indigo-700 shadow-sm hover:bg-indigo-50"
-              >
-                {tlPage("monthlyTimesheetClose", "Đóng")}
-              </button>
-            </div>
-          </div>
+          <ModalHeader
+            title={`${tlPage(timesheetTitleKey, timesheetTitleDefault)} (${monthTitle})`}
+            titleId="payroll-monthly-timesheet-title"
+            icon={LuCalendarRange}
+            onClose={onClose}
+            actions={
+              <>
+                {isRevalidating ? (
+                  <span className={badgeClass("brand")}>
+                    {tlPage("monthlyTimesheetRevalidating", "Đang đồng bộ…")}
+                  </span>
+                ) : null}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={LuRefreshCw}
+                  onClick={() => void loadMonth({ force: true })}
+                  disabled={loading}
+                >
+                  {tlPage("monthlyTimesheetReload", "Tải lại")}
+                </Button>
+              </>
+            }
+          />
 
           <div className="min-h-0 flex flex-1 flex-col p-2 sm:p-3">
             {hasRemoteUpdate ? (
               <div className="mb-2 flex flex-wrap justify-end">
                 <button
                   type="button"
-                  className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  className={buttonClass({ size: "sm" })}
                   onClick={() => {
                     setHasRemoteUpdate(false);
                     void loadMonth({ force: true });
@@ -1647,7 +1648,7 @@ export default function PayrollMonthlyTimesheetModal({
               <div className="mb-2 flex flex-wrap justify-end">
                 <button
                   type="button"
-                  className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  className={buttonClass({ size: "sm" })}
                   onClick={() => {
                     for (const ch of displayDayChunks) {
                       if (isPayrollMonthChunkFetchError(ch)) {
@@ -1692,7 +1693,7 @@ export default function PayrollMonthlyTimesheetModal({
                   "monthlyTimesheetFilterNamePlaceholder",
                   "Lọc theo tên / MNV / bộ phận",
                 )}
-                className="w-[220px] rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                className={fieldClass({ size: "sm", inline: true, className: "w-[220px]" })}
               />
               <PayrollTimesheetPresenceFiltersMenu
                 workHoursFilter={workHoursFilter}
@@ -1785,7 +1786,7 @@ export default function PayrollMonthlyTimesheetModal({
                   !sortedIds.length ||
                   !displayDayChunks.length
                 }
-                className="rounded-md border border-emerald-300 bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 shadow-sm hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-50"
+                className={buttonClass({ variant: "success", size: "sm" })}
               >
                 {tlPage("monthlyTimesheetExportExcel", "Xuất Excel")}
               </button>

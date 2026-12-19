@@ -1,12 +1,5 @@
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  FiDownload,
-  FiFileText,
-  FiSearch,
-  FiTrash2,
-  FiUpload,
-} from "react-icons/fi";
 import { useUserIdentity, useUserPermissions } from "@/contexts/UserContext";
 import { canManageFormLibrary } from "@/config/featurePermissions";
 import AlertMessage from "@/components/ui/AlertMessage";
@@ -21,6 +14,21 @@ import {
   formLibraryKind,
 } from "./formLibraryUtils";
 import "./formLibrary.css";
+import { confirmDialog } from "@/components/ui/confirmDialog";
+import {
+  LuDownload,
+  LuFileText,
+  LuSearch,
+  LuTrash2,
+  LuUpload,
+} from "react-icons/lu";
+import {
+  buttonClass,
+  fieldClass,
+  pageSubtitleClass,
+  pageTitleClass,
+} from "@/components/ui/uiClasses";
+import EmptyState from "@/components/ui/EmptyState";
 
 const TYPE_FILTERS = [
   { id: "all", labelKey: "formLibrary.typeAll", fallback: "Tất cả" },
@@ -114,12 +122,13 @@ export default function FormLibraryPage() {
   };
 
   const handleDelete = async (item) => {
-    const ok = window.confirm(
-      t("formLibrary.deleteConfirm", {
+    const ok = await confirmDialog({
+      message: t("formLibrary.deleteConfirm", {
         defaultValue: "Xóa form «{{name}}»?",
         name: item.title,
       }),
-    );
+      tone: "danger",
+    });
     if (!ok) return;
     try {
       await deleteFile(item);
@@ -155,13 +164,10 @@ export default function FormLibraryPage() {
 
       <header className="form-library-hero">
         <div className="form-library-hero__copy">
-          <p className="form-library-kicker">
-            {t("formLibrary.kicker", { defaultValue: "Tài liệu nội bộ" })}
-          </p>
-          <h1 className="form-library-title">
+          <h1 className={pageTitleClass}>
             {t("formLibrary.title", { defaultValue: "Kho biểu mẫu" })}
           </h1>
-          <p className="form-library-sub">
+          <p className={pageSubtitleClass}>
             {t("formLibrary.subtitle", {
               defaultValue:
                 "Kho form chuẩn của công ty — tìm, tải về và in để sử dụng.",
@@ -191,8 +197,12 @@ export default function FormLibraryPage() {
         >
           <div className="form-library-toolbar">
             <label className="form-library-search">
-              <FiSearch aria-hidden />
+              <LuSearch
+                aria-hidden
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              />
               <input
+                className={fieldClass({ className: "pl-9" })}
                 type="search"
                 value={query}
                 onChange={(ev) => setQuery(ev.target.value)}
@@ -227,10 +237,7 @@ export default function FormLibraryPage() {
               })}
             />
           ) : visibleFiles.length === 0 ? (
-            <div className="form-library-empty">
-              <FiFileText aria-hidden />
-              <p>{emptyHint}</p>
-            </div>
+            <EmptyState icon={LuFileText} title={emptyHint} />
           ) : (
             <div className="form-library-table-wrap">
               <table className="form-library-table">
@@ -307,7 +314,7 @@ export default function FormLibraryPage() {
                               rel="noreferrer"
                               download={item.fileName}
                             >
-                              <FiDownload aria-hidden />
+                              <LuDownload aria-hidden />
                               {t("formLibrary.download", {
                                 defaultValue: "Tải về",
                               })}
@@ -315,11 +322,14 @@ export default function FormLibraryPage() {
                             {canManage ? (
                               <button
                                 type="button"
-                                className="form-library-btn form-library-btn--danger"
+                                className={buttonClass({
+                                  variant: "dangerSoft",
+                                  size: "sm",
+                                })}
                                 disabled={busy}
                                 onClick={() => void handleDelete(item)}
                               >
-                                <FiTrash2 aria-hidden />
+                                <LuTrash2 aria-hidden />
                                 {t("formLibrary.delete", {
                                   defaultValue: "Xóa",
                                 })}
@@ -357,6 +367,7 @@ export default function FormLibraryPage() {
                   })}
                 </span>
                 <input
+                  className={fieldClass()}
                   value={title}
                   onChange={(ev) => setTitle(ev.target.value)}
                   placeholder={t("formLibrary.titlePlaceholder", {
@@ -375,11 +386,11 @@ export default function FormLibraryPage() {
               />
               <button
                 type="button"
-                className="form-library-btn form-library-btn--solid"
+                className={buttonClass({ variant: "primary" })}
                 disabled={busy}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <FiUpload aria-hidden />
+                <LuUpload aria-hidden />
                 {busy
                   ? t("formLibrary.uploading", {
                       defaultValue: "Đang tải lên…",

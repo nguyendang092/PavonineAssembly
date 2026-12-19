@@ -6,6 +6,15 @@ import { useLeaveAggYearExternal } from "./annualLeaveLiveExternalHooks";
 import { readAnnualLeaveUsageDetailFromLeaveAggEmp } from "./annualLeaveStoredUsageDetail";
 import { buildAnnualLeaveUsedDayRows } from "./annualLeaveUsedDaysRows";
 import "./annualLeaveUsedDaysPopup.css";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  cx,
+  fieldClass,
+  modalScrimClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
+import { LuCalendarCheck } from "react-icons/lu";
+import EmptyState from "@/components/ui/EmptyState";
 
 
 
@@ -262,11 +271,15 @@ export default function AnnualLeaveUsedDaysPopup({
 
   return createPortal(
 
-    <div className="al-used-days-overlay" onClick={onClose} role="presentation">
+    <div
+      className={cx("al-used-days-overlay", modalScrimClass)}
+      onClick={onClose}
+      role="presentation"
+    >
 
       <div
 
-        className="al-used-days-popup"
+        className={cx("al-used-days-popup", modalSurfaceClass)}
 
         role="dialog"
 
@@ -278,40 +291,20 @@ export default function AnnualLeaveUsedDaysPopup({
 
       >
 
-        <header className="al-used-days-header">
-          <div className="al-used-days-header-top">
-            <p className="al-used-days-kicker">
-              {t("annualLeave.usedDaysPopupKicker", {
-                defaultValue: "Phép năm đã sử dụng",
-              })}
-            </p>
-            <button
-              type="button"
-              className="al-used-days-close"
-              onClick={onClose}
-              aria-label={t("annualLeave.close", { defaultValue: "Đóng" })}
-            >
-              ✕
-            </button>
-          </div>
-          <div className="al-used-days-employee">
-            <h3 id="al-used-days-popup-title" className="al-used-days-employee-name">
-              {name || "—"}
-            </h3>
-            <div className="al-used-days-employee-meta">
-              <span className="al-used-days-meta-chip">
-                <span className="al-used-days-meta-label">MNV</span>
-                <span className="al-used-days-meta-value">{mnv || "—"}</span>
-              </span>
-              <span className="al-used-days-meta-chip">
-                <span className="al-used-days-meta-label">
-                  {t("annualLeave.subDepartmentShort", { defaultValue: "BP" })}
-                </span>
-                <span className="al-used-days-meta-value">{dept || "—"}</span>
-              </span>
-            </div>
-          </div>
-        </header>
+        <ModalHeader
+          title={name || "—"}
+          titleId="al-used-days-popup-title"
+          subtitle={[
+            t("annualLeave.usedDaysPopupKicker", {
+              defaultValue: "Phép năm đã sử dụng",
+            }),
+            `MNV ${mnv || "—"}`,
+            `${t("annualLeave.subDepartmentShort", { defaultValue: "BP" })} ${dept || "—"}`,
+          ].join(" · ")}
+          icon={LuCalendarCheck}
+          tone="violet"
+          onClose={onClose}
+        />
 
 
 
@@ -333,7 +326,7 @@ export default function AnnualLeaveUsedDaysPopup({
 
               <select
 
-                className="al-used-days-metric-select"
+                className={cx("al-used-days-metric-select", fieldClass({ size: "sm", inline: true }))}
 
                 value={selectedYear}
 
@@ -375,7 +368,7 @@ export default function AnnualLeaveUsedDaysPopup({
 
               <select
 
-                className="al-used-days-metric-select"
+                className={cx("al-used-days-metric-select", fieldClass({ size: "sm", inline: true }))}
 
                 value={selectedMonth}
 
@@ -473,15 +466,11 @@ export default function AnnualLeaveUsedDaysPopup({
 
           ) : rows.length === 0 ? (
 
-            <p className="al-used-days-empty">
-
-              {t("annualLeave.usedDaysEmpty", {
+            <EmptyState compact title={t("annualLeave.usedDaysEmpty", {
 
                 defaultValue: "Chưa có ngày nghỉ phép năm",
 
-              })}
-
-            </p>
+              })} />
 
           ) : (
 

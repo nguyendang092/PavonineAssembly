@@ -14,6 +14,7 @@ import AppUserMenu from "@/components/layout/appShell/AppUserMenu";
 import { useNavbarHeight } from "./useNavbarHeight";
 import { getNavbarUserDisplayName, getNavbarUserRoleLabel } from "./userDisplay";
 import "@/components/layout/appShell/appShell.css";
+import { buttonClass } from "@/components/ui/uiClasses";
 
 const SignIn = lazyImport(() => import("@/auth/SignIn"));
 const ChangePasswordModal = lazyImport(
@@ -142,7 +143,7 @@ export default function Navbar({ user, setUser, userRole }) {
           ) : (
             <button
               type="button"
-              className="app-btn app-btn--primary"
+              className={buttonClass({ variant: "primary", size: "sm" })}
               onClick={() => setSignInOpen(true)}
             >
               {t("navbar.dangNhap", "Đăng nhập")}

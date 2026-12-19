@@ -2,6 +2,7 @@ import { Component } from "react";
 import { useTranslation } from "react-i18next";
 import { LuRefreshCw, LuTriangleAlert } from "react-icons/lu";
 import { isChunkLoadError } from "@/utils/lazyImport";
+import Button from "./Button";
 
 /**
  * Màn báo lỗi thay cho vùng bị hỏng. Không dùng context (theme, router, user) để vẫn
@@ -36,22 +37,15 @@ function ErrorFallback({ error, onRetry, fullPage }) {
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
         {!chunk && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900"
-          >
-            {t("common.errorBoundaryRetry")}
-          </button>
+          <Button onClick={onRetry}>{t("common.errorBoundaryRetry")}</Button>
         )}
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          icon={LuRefreshCw}
           onClick={() => window.location.reload()}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
         >
-          <LuRefreshCw className="h-4 w-4" aria-hidden />
           {t("common.errorBoundaryReload")}
-        </button>
+        </Button>
       </div>
       {detail && !chunk && (
         <details className="mt-6 w-full text-left text-xs text-slate-500 dark:text-slate-400">

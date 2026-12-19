@@ -1,8 +1,17 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
-import { FiCheck, FiFolder, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { MOLD_STATUS_OPTIONS } from "../lib/moldConstants";
+import { LuCheck, LuFolder, LuPencil, LuPlus } from "react-icons/lu";
+import Button from "@/components/ui/Button";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  badgeClass,
+  cx,
+  fieldClass,
+  modalScrimClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
 
 const MOLD_FORM_ID = "mold-form-modal";
 
@@ -47,7 +56,7 @@ function FormField({
         value={value ?? ""}
         onChange={onChange}
         disabled={disabled}
-        className={`mold-form-input${mono ? " mold-form-input--mono" : ""}${
+        className={`${fieldClass({ inline: true })} mold-form-input${mono ? " mold-form-input--mono" : ""}${
           disabled ? " mold-form-input--disabled" : ""
         }`}
       />
@@ -63,7 +72,7 @@ function FormSelect({ name, label, value, onChange, options, hint }) {
         name={name}
         value={value ?? ""}
         onChange={onChange}
-        className="mold-form-input mold-form-select"
+        className={cx("mold-form-input mold-form-select", fieldClass({ inline: true }))}
       >
         {options.map((opt) => (
           <option key={opt.value || "auto"} value={opt.value}>
@@ -90,7 +99,7 @@ function FileField({ label, fileName, onPick, emptyLabel, pickLabel }) {
           onClick={() => inputRef.current?.click()}
           title={pickLabel}
         >
-          <FiFolder size={14} aria-hidden="true" />
+          <LuFolder size={14} aria-hidden="true" />
         </button>
         <span
           className={`mold-form-file-name${
@@ -148,35 +157,31 @@ export default function MoldFormModal({
   }));
 
   return createPortal(
-    <div className="mold-modal-backdrop mold-form-backdrop" onClick={onClose}>
+    <div
+      className={cx("mold-modal-backdrop mold-form-backdrop", modalScrimClass)}
+      onClick={onClose}
+    >
       <div
-        className="mold-form-modal"
+        className={cx("mold-form-modal", modalSurfaceClass)}
         role="dialog"
         aria-modal="true"
         aria-labelledby="mold-form-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="mold-detail-hero mold-form-hero">
-          <div className="mold-detail-hero-text">
-            <p className="mold-detail-eyebrow">{eyebrow}</p>
-            <h2 id="mold-form-title" className="mold-detail-title">
-              {title}
-            </h2>
-          </div>
-          <div className="mold-detail-hero-actions">
-            {moldCode ? (
-              <span className="mold-detail-code-badge">{moldCode}</span>
-            ) : null}
-            <button
-              type="button"
-              className="mold-detail-close"
-              onClick={onClose}
-              aria-label={t("moldManager.close")}
-            >
-              <FiX size={18} />
-            </button>
-          </div>
-        </header>
+        <ModalHeader
+          title={title}
+          titleId="mold-form-title"
+          subtitle={eyebrow}
+          icon={moldCode ? LuPencil : LuPlus}
+          onClose={onClose}
+          actions={
+            moldCode ? (
+              <span className={badgeClass("brand", "mr-1 font-mono")}>
+                {moldCode}
+              </span>
+            ) : null
+          }
+        />
 
         <form
           id={MOLD_FORM_ID}
@@ -344,17 +349,18 @@ export default function MoldFormModal({
             {t("moldManager.formRequiredHint", "Các trường có * là bắt buộc")}
           </p>
           <div className="mold-form-foot-actions">
-            <button type="button" className="mold-btn mold-btn--ghost" onClick={onClose}>
+            <Button size="sm" onClick={onClose}>
               {t("moldManager.cancel", "Hủy")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               form={MOLD_FORM_ID}
-              className="mold-btn mold-btn--primary"
+              variant="primary"
+              size="sm"
+              icon={LuCheck}
             >
-              <FiCheck size={14} aria-hidden="true" />
               {submitLabel}
-            </button>
+            </Button>
           </div>
         </footer>
       </div>
@@ -362,4 +368,3 @@ export default function MoldFormModal({
     document.body,
   );
 }
-

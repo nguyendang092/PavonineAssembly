@@ -8,6 +8,7 @@ import {
   PAYROLL_SHORT_HOURS_FILTER,
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
 } from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
+import { buttonClass } from "@/components/ui/uiClasses";
 
 function PayrollTimesheetPresenceFiltersMenu({
   workHoursFilter,
@@ -79,11 +80,10 @@ function PayrollTimesheetPresenceFiltersMenu({
         ref={anchorRef}
         type="button"
         disabled={disabled}
-        className={`inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-xs font-bold shadow-sm transition disabled:opacity-50 ${
-          activeCount > 0
-            ? "border-indigo-400 bg-indigo-50 text-indigo-800 ring-2 ring-indigo-200 dark:border-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-100 dark:ring-indigo-900/50"
-            : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-        }`}
+        className={buttonClass({
+          variant: activeCount > 0 ? "primary" : "secondary",
+          size: "sm",
+        })}
         onClick={(event) => {
           event.stopPropagation();
           setOpen((prev) => !prev);

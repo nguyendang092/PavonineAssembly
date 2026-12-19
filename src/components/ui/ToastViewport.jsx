@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import {
-  FiAlertTriangle,
-  FiCheckCircle,
-  FiInfo,
-  FiX,
-  FiXCircle,
-} from "react-icons/fi";
 import { dismissToast, subscribeToasts } from "./toast";
 import "./toastViewport.css";
+import {
+  LuCircleCheck,
+  LuCircleX,
+  LuInfo,
+  LuTriangleAlert,
+  LuX,
+} from "react-icons/lu";
 
 const ICONS = {
-  success: FiCheckCircle,
-  error: FiXCircle,
-  warning: FiAlertTriangle,
-  info: FiInfo,
+  success: LuCircleCheck,
+  error: LuCircleX,
+  warning: LuTriangleAlert,
+  info: LuInfo,
 };
 
 function ToastViewport() {
@@ -39,7 +39,7 @@ function ToastViewport() {
       aria-relevant="additions"
     >
       {items.map((item) => {
-        const Icon = ICONS[item.type] || FiInfo;
+        const Icon = ICONS[item.type] || LuInfo;
         return (
           <div
             key={item.id}
@@ -59,7 +59,7 @@ function ToastViewport() {
               aria-label={t("toast.close", { defaultValue: "Đóng thông báo" })}
               onClick={() => dismissToast(item.id)}
             >
-              <FiX aria-hidden="true" />
+              <LuX aria-hidden="true" />
             </button>
           </div>
         );

@@ -22,6 +22,11 @@ import {
   buildPerformanceKpiSummary,
   resolveAchievementStatus,
 } from "./performanceChartTheme";
+import {
+  buttonClass,
+  cx,
+  fieldClass,
+} from "@/components/ui/uiClasses";
 
 function formatPct(value) {
   const n = Number(value);
@@ -219,13 +224,13 @@ export function PerformanceDataTable({
                   }
                 }}
                 placeholder={t("performanceChart.addTeamPlaceholder")}
-                className="perf-board__input"
+                className={cx("perf-board__input", fieldClass({ size: "sm", inline: true }))}
                 aria-label={t("performanceChart.addTeamPlaceholder")}
               />
               <button
                 type="button"
                 onClick={() => onAddTeam?.()}
-                className="perf-board__btn perf-board__btn--ghost"
+                className={buttonClass({ size: "sm" })}
               >
                 + Team
               </button>
@@ -235,7 +240,7 @@ export function PerformanceDataTable({
             type="button"
             onClick={onSave}
             disabled={!hasUnsavedChanges || saving || !canEdit}
-            className="perf-board__btn perf-board__btn--accent"
+            className={buttonClass({ variant: "primary", size: "sm" })}
             title={
               !canEdit
                 ? "Chỉ admin mới có quyền lưu dữ liệu"
@@ -310,7 +315,7 @@ export function PerformanceDataTable({
                         <button
                           type="button"
                           onClick={() => onRemoveTeam(i)}
-                          className="perf-board__btn perf-board__btn--ghost"
+                          className={buttonClass({ size: "sm" })}
                           style={{ padding: "2px 6px", minWidth: 0 }}
                           title="Xóa team"
                           aria-label={`Xóa team ${row.team}`}
@@ -328,7 +333,7 @@ export function PerformanceDataTable({
                         onChangeCell(i, "target", e.target.value)
                       }
                       disabled={!canEdit}
-                      className="perf-board__input perf-board__input--mono"
+                      className={cx("perf-board__input perf-board__input--mono", fieldClass({ size: "sm", inline: true }))}
                     />
                   </td>
                   <td className="text-center">
@@ -348,7 +353,7 @@ export function PerformanceDataTable({
                         onChangeCell(i, `W${prevWeek}`, e.target.value)
                       }
                       disabled={!canEdit}
-                      className="perf-board__input perf-board__input--mono"
+                      className={cx("perf-board__input perf-board__input--mono", fieldClass({ size: "sm", inline: true }))}
                     />
                   </td>
                 </tr>
@@ -401,7 +406,7 @@ export function PerformanceBarChartCard({
             type="button"
             onClick={onDownloadPng}
             data-no-export="true"
-            className="perf-board__btn perf-board__btn--ghost"
+            className={buttonClass({ size: "sm" })}
           >
             PNG
           </button>
@@ -409,7 +414,7 @@ export function PerformanceBarChartCard({
             type="button"
             onClick={onDownloadSvg}
             data-no-export="true"
-            className="perf-board__btn perf-board__btn--ghost"
+            className={buttonClass({ size: "sm" })}
           >
             SVG
           </button>

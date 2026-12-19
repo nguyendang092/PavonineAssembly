@@ -1,5 +1,4 @@
 import { memo, useCallback, useEffect, useMemo } from "react";
-import { FiSliders } from "react-icons/fi";
 import { createPortal } from "react-dom";
 import { isAdminAccess } from "@/config/authRoles";
 import AttendanceExportExcelButton from "../export/AttendanceExportExcelButton";
@@ -8,6 +7,21 @@ import { ATTENDANCE_LEAVE_FILTER_NONE } from "../attendanceListShared";
 import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
 import AttendanceDepartmentFilterSection from "./AttendanceDepartmentFilterSection";
 import { useAttendanceAdvancedFilterDraft } from "./useAttendanceAdvancedFilterDraft";
+import Button from "@/components/ui/Button";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  buttonClass,
+  cx,
+  inputClass,
+  modalBackdropClass,
+  modalPanelClass,
+} from "@/components/ui/uiClasses";
+import {
+  LuCheck,
+  LuListFilter,
+  LuSlidersHorizontal,
+  LuTrash2,
+} from "react-icons/lu";
 
 function ToolsMenuSection({ label, first = false }) {
   return (
@@ -195,13 +209,14 @@ function AttendanceListFilterMenus({
           ref={filterDropdownAnchorRef}
           type="button"
           onClick={() => setFilterMenuDropdownOpen(!filterMenuDropdownOpen)}
-          className={`inline-flex h-8 w-full max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-md px-2.5 text-xs font-medium shadow-sm transition-colors sm:w-auto sm:text-sm ${
-            hasAnyFilters
-              ? "bg-brand-700 text-white hover:bg-brand-800"
-              : "bg-brand-600 text-white hover:bg-brand-700"
-          }`}
+          className={buttonClass({
+            variant: "primary",
+            size: "sm",
+            className: "w-full sm:w-auto",
+          })}
         >
-          <FiSliders aria-hidden className="h-3.5 w-3.5" /> {tl("toolsMenu", "Công cụ")}
+          <LuSlidersHorizontal aria-hidden />
+          {tl("toolsMenu", "Công cụ")}
           {hasAnyFilters ? (
             <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white/25 px-1 text-[10px]">
               ✓
@@ -427,7 +442,7 @@ function AttendanceListFilterMenus({
         {filterOpen &&
           createPortal(
             <div
-              className="fixed inset-0 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm animate-fadeIn"
+              className={modalBackdropClass}
               style={{ zIndex: "var(--z-modal-content, 1210)" }}
               role="dialog"
               aria-modal="true"
@@ -435,33 +450,31 @@ function AttendanceListFilterMenus({
               onClick={() => setFilterOpen(false)}
             >
               <div
-                className="flex h-[min(620px,85vh)] w-full max-w-md min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl animate-slideUp dark:border-slate-600 dark:bg-slate-900 dark:shadow-black/40"
+                className={cx(
+                  modalPanelClass,
+                  "h-[min(620px,85vh)] min-h-0 max-w-md",
+                )}
                 onClick={(e) => e.stopPropagation()}
               >
-                {/* Header */}
-                <div className="shrink-0 border-b border-blue-100/80 bg-blue-500 px-4 py-2.5 relative overflow-hidden">
-                  <div className="absolute inset-0 bg-white opacity-10"></div>
-                  <div className="relative z-10">
-                    <h3
-                      id="attendance-advanced-filter-title"
-                      className="font-bold text-white text-lg flex items-center gap-1.5 leading-tight"
-                    >
-                      <span className="text-xl shrink-0">🔍</span>
-                      {t("attendanceList.advancedFilter")}
-                    </h3>
-                    <p className="text-[11px] text-blue-50/95 mt-1 font-medium leading-snug">
+                <ModalHeader
+                  title={t("attendanceList.advancedFilter")}
+                  titleId="attendance-advanced-filter-title"
+                  icon={LuListFilter}
+                  onClose={() => setFilterOpen(false)}
+                  subtitle={
+                    <>
                       {tl(
                         "advancedFilterSaveHint",
                         "Chọn điều kiện lọc • Bấm Lưu để áp dụng lên bảng",
                       )}
                       {draftDirty ? (
-                        <span className="ml-1 inline-flex rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                        <span className="ml-1.5 inline-flex rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
                           {tl("advancedFilterDraft", "Chưa lưu")}
                         </span>
                       ) : null}
-                    </p>
-                  </div>
-                </div>
+                    </>
+                  }
+                />
 
                 {/* Content — chiều cao cố định theo khung modal; cuộn bên trong */}
                 <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4">
@@ -487,7 +500,7 @@ function AttendanceListFilterMenus({
                           leaveType: !prev.leaveType,
                         }));
                       }}
-                      className="w-full flex items-center justify-between px-4 py-3 bg-green-50 hover:bg-green-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-green-200"
+                      className="w-full flex items-center justify-between px-4 py-3 bg-green-50 hover:bg-green-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-green-200 dark:border-green-500/30 dark:bg-green-500/10 dark:text-slate-100 dark:hover:bg-green-500/20"
                     >
                       <span className="flex items-center gap-2">
                         <span className="text-green-500 text-base">📋</span>
@@ -556,7 +569,9 @@ function AttendanceListFilterMenus({
                             >
                               <input
                                 type="checkbox"
-                                checked={draftLoaiPhepFilter.includes(opt.value)}
+                                checked={draftLoaiPhepFilter.includes(
+                                  opt.value,
+                                )}
                                 onChange={(e) => {
                                   if (e.target.checked) {
                                     setDraftLoaiPhepFilter((prev) => [
@@ -594,7 +609,7 @@ function AttendanceListFilterMenus({
                           joinDate: !prev.joinDate,
                         }));
                       }}
-                      className="w-full flex items-center justify-between px-4 py-3 bg-indigo-50 hover:bg-indigo-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-indigo-200"
+                      className="w-full flex items-center justify-between px-4 py-3 bg-indigo-50 hover:bg-indigo-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-indigo-200 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-slate-100 dark:hover:bg-indigo-500/20"
                     >
                       <span className="flex items-center gap-2">
                         <span className="text-indigo-500 text-base">📅</span>
@@ -625,7 +640,7 @@ function AttendanceListFilterMenus({
                               onChange={(e) => {
                                 setDraftJoinDateYearFilter(e.target.value);
                               }}
-                              className="w-full h-9 rounded-md border border-indigo-300 bg-white px-2 text-sm font-semibold text-indigo-900 shadow-sm outline-none transition"
+                              className={inputClass}
                             >
                               <option value="">
                                 {tl("joinDateAllYears", "Tất cả")}
@@ -648,11 +663,7 @@ function AttendanceListFilterMenus({
                                 setDraftJoinDateMonthFilter(e.target.value)
                               }
                               disabled={!draftJoinDateYearFilter}
-                              className={`w-full h-9 rounded-md border border-sky-300 bg-white px-2 text-sm font-semibold text-sky-900 shadow-sm outline-none transition ${
-                                !draftJoinDateYearFilter
-                                  ? "cursor-not-allowed opacity-55 bg-slate-100 text-slate-500 border-slate-300"
-                                  : ""
-                              }`}
+                              className={inputClass}
                             >
                               <option value="">
                                 {tl("joinDateAllMonths", "Tất cả")}
@@ -671,28 +682,29 @@ function AttendanceListFilterMenus({
                 </div>
 
                 {/* Footer — luôn một hàng (tránh sm:flex + w-full làm nút chồng dọc) */}
-                <div className="shrink-0 flex flex-row flex-nowrap items-stretch gap-2 border-t-2 border-gray-100 bg-gray-50 p-3 sm:gap-3 sm:p-5">
-                  <button
-                    type="button"
+                <div className="flex shrink-0 flex-row flex-nowrap items-stretch gap-2 border-t border-slate-200/80 bg-slate-50/80 px-5 py-3.5 dark:border-slate-700/80 dark:bg-slate-800/40">
+                  <Button
+                    variant="ghost"
+                    icon={LuTrash2}
                     onClick={clearAllFilters}
-                    className="min-w-0 flex-1 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-gray-700 shadow-sm transition-all duration-200 hover:shadow sm:px-3 sm:py-2.5 sm:text-sm rounded-lg border-2 border-gray-300 hover:border-red-400 hover:bg-red-50 hover:text-red-600"
+                    className="min-w-0 flex-1 px-2"
                   >
-                    🗑️ {tl("clearAll", "Xóa tất cả")}
-                  </button>
-                  <button
-                    type="button"
+                    {tl("clearAll", "Xóa tất cả")}
+                  </Button>
+                  <Button
                     onClick={handleCancelAdvancedFilter}
-                    className="min-w-0 flex-1 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-white shadow-md transition-all duration-200 hover:shadow-lg sm:px-3 sm:py-2.5 sm:text-sm rounded-lg bg-gray-500 hover:bg-gray-600 "
+                    className="min-w-0 flex-1 px-2"
                   >
-                    ✖️ {t("attendanceList.cancel", { defaultValue: "Hủy" })}
-                  </button>
-                  <button
-                    type="button"
+                    {t("attendanceList.cancel", { defaultValue: "Hủy" })}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    icon={LuCheck}
                     onClick={handleSaveAdvancedFilter}
-                    className="min-w-0 flex-1 px-1.5 py-2 text-center text-[11px] font-semibold leading-tight text-white shadow-md transition-all duration-200 hover:shadow-lg sm:px-3 sm:py-2.5 sm:text-sm rounded-lg bg-blue-500 hover:bg-blue-600 "
+                    className="min-w-0 flex-1 px-2"
                   >
-                    ✓ {tl("saveFilters", "Lưu")}
-                  </button>
+                    {tl("saveFilters", "Lưu")}
+                  </Button>
                 </div>
               </div>
             </div>,

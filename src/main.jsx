@@ -4,6 +4,7 @@ import App from "./App";
 import { LoadingProvider } from "./contexts/LoadingContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import ToastViewport from "./components/ui/ToastViewport";
+import ConfirmDialogHost from "./components/ui/ConfirmDialogHost";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { initThemeFromStorage } from "./utils/theme";
 import { i18nReady } from "./config/i18n";
@@ -20,6 +21,7 @@ i18nReady.finally(() => {
           <LoadingProvider>
             <App />
             <ToastViewport />
+            <ConfirmDialogHost />
           </LoadingProvider>
         </ThemeProvider>
       </ErrorBoundary>

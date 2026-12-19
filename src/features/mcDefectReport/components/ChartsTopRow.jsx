@@ -27,6 +27,7 @@ import {
   shouldShowMcDefectMonthOnAxis,
   toMonthKey,
 } from "../lib/dataAggregations";
+import { cardClass, cx } from "@/components/ui/uiClasses";
 
 function MCDefectReportTopChartsSection({
   byEmployeeData,
@@ -172,7 +173,7 @@ function MCDefectReportTopChartsSection({
 
   return (
     <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 xl:col-span-5">
+      <div className={cx(cardClass, "p-4 xl:col-span-5")}>
         <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-black">
           {tl("topEmployeeChartTitle", "Top nhân viên lỗi cao")}
         </h3>
@@ -222,7 +223,7 @@ function MCDefectReportTopChartsSection({
           </ResponsiveContainer>
         </div>
       </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 xl:col-span-7 xl:col-start-6">
+      <div className={cx(cardClass, "p-4 xl:col-span-7 xl:col-start-6")}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold uppercase tracking-wide text-black">
             {tl("dailyErrorChartTitle", "Biểu đồ tổng số lỗi theo ngày")}

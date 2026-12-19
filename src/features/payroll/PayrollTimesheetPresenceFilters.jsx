@@ -4,12 +4,14 @@ import {
   PAYROLL_SHORT_HOURS_FILTER,
   buildPayrollMonthLeaveTypeFilterOptions,
 } from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
+import {
+  fieldClass,
+  inputSmClass,
+} from "@/components/ui/uiClasses";
 
-const selectClass =
-  "h-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
+const selectClass = fieldClass({ size: "sm", inline: true });
 
-const toolsMenuSelectClass =
-  "h-7 w-full min-w-0 rounded-md border border-gray-300 bg-white px-2 text-xs font-medium text-gray-800 focus:border-[#1a73e8] focus:outline-none focus:ring-1 focus:ring-[#1a73e8]/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
+const toolsMenuSelectClass = inputSmClass;
 
 function PayrollTimesheetPresenceFilterFields({
   workHoursFilter,

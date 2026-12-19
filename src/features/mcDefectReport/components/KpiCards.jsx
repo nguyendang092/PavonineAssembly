@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
+import { cardClass, cx } from "@/components/ui/uiClasses";
 
 function MCDefectReportKpiSection({
   totalErrorCount,
@@ -14,13 +15,13 @@ function MCDefectReportKpiSection({
 
   return (
     <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <div className={cx(cardClass, "p-4")}>
         <p className="text-xs font-semibold text-slate-500">
           {tl("kpiTotalErrors", "Tổng lỗi trong tháng")}
         </p>
         <p className="mt-1 text-3xl font-black text-rose-600">{totalErrorCount}</p>
       </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <div className={cx(cardClass, "p-4")}>
         <p className="text-xs font-semibold text-slate-500">
           {tl("kpiEmployeesWithErrors", "Số nhân viên có lỗi")}
         </p>
@@ -28,7 +29,7 @@ function MCDefectReportKpiSection({
           {employeeWithErrors}
         </p>
       </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <div className={cx(cardClass, "p-4")}>
         <p className="text-xs font-semibold text-slate-500">
           {tl("kpiHighestDay", "Ngày phát sinh lỗi nhiều nhất")}
         </p>
@@ -36,7 +37,7 @@ function MCDefectReportKpiSection({
           {highestDay}
         </p>
       </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <div className={cx(cardClass, "p-4")}>
         <p className="text-xs font-semibold text-slate-500">
           {tl("kpiTopEmployee", "Nhân viên lỗi cao nhất")}
         </p>

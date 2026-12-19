@@ -12,9 +12,6 @@ const RTDB_ROOT = "userPreferences";
 
 export const CHART_ORDER_KIND = {
   ATTENDANCE_DEPT: "attendanceDept",
-  WORKPLACE_AREA: "workplaceArea",
-  /** Thứ tự khu vực biểu đồ S90D — tách khỏi báo cáo sản lượng thường. */
-  WORKPLACE_AREA_S90D: "workplaceAreaS90d",
   /** Thứ tự / tập BP sản xuất trong modal Thống kê (nhóm Sản xuất) — mã nội bộ, lưu theo user. */
   COMBO_PRODUCTION_DEPT_ORDER: "comboProductionDeptOrder",
 };
@@ -140,9 +137,6 @@ export async function persistChartOrder(userKey, kind, ids) {
   }
 }
 
-/** Kéo-thả HTML5 — MIME tránh trùng với text thường */
-export const CHART_DRAG_MIME = "application/x-pavonine-chart-key";
-
 /**
  * @param {string[]} keys — danh sách key hiện có (vd. tên bộ phận / khu vực)
  * @param {string[]} savedOrder — thứ tự đã lưu
@@ -179,14 +173,3 @@ export function applyOrderToAttendanceRows(rows, savedOrder) {
   return orderedKeys.map((k) => byDept.get(k)).filter(Boolean);
 }
 
-export function moveKeyBefore(list, fromKey, toKey) {
-  if (fromKey === toKey) return list;
-  const from = list.indexOf(fromKey);
-  const to = list.indexOf(toKey);
-  if (from < 0 || to < 0) return list;
-  const next = list.filter((k) => k !== fromKey);
-  const insertAt = next.indexOf(toKey);
-  if (insertAt < 0) return list;
-  next.splice(insertAt, 0, fromKey);
-  return next;
-}

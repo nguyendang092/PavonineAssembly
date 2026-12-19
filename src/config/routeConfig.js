@@ -4,7 +4,6 @@ export const PUBLIC_ROUTE_PATHS = new Set(["/login"]);
 // Cấu hình route cho App.jsx (route công khai /login khai báo trực tiếp trong App)
 export const routeConfig = [
   { path: "/", element: "HomeDashboardPage" },
-  { path: "/normal", element: "WorkplaceDashboardNormal" },
   { path: "/s90d-production-report", element: "S90DProductionReportPage" },
   { path: "/s95h-production-report", element: "S95HProductionReportPage" },
   { path: "/r9j-production-report", element: "R9JProductionReportPage" },

@@ -44,6 +44,12 @@ export const S90D_DEFECT_COLUMNS = Object.freeze([
   // Thêm 12/2026 — đặt cuối danh sách để Excel cũ (đọc theo vị trí / tiêu đề) vẫn nhập đúng.
   { key: "settingDefect", ko: "세팅 불량", vi: "Lỗi setting", shortVi: "Setting" },
   { key: "machineDefect", ko: "설비 불량", vi: "Lỗi máy", shortVi: "Máy" },
+  {
+    key: "diaSurface",
+    ko: "DIA 표면 불량",
+    vi: "Lỗi bề mặt DIA",
+    shortVi: "Bề mặt DIA",
+  },
 ]);
 
 export function createEmptyDefectCounts() {

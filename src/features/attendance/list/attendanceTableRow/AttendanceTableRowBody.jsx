@@ -42,6 +42,8 @@ import { PAYROLL_EMPTY_CELL, ATTENDANCE_EMPTY_CELL } from "./constants";
 import { cellClsForAttendanceTable } from "./gridLayout";
 import { propsAreEqual } from "./propsAreEqual";
 import "../attendanceRowCheckHighlight.css";
+import { iconButtonClass } from "@/components/ui/uiClasses";
+import { LuPencil, LuTrash2 } from "react-icons/lu";
 
 function AttendanceTableRow({
   emp,
@@ -703,19 +705,21 @@ function AttendanceTableRow({
               <button
                 type="button"
                 onClick={() => onEdit(emp)}
-                className="px-1 py-0.5 md:px-2 md:py-1 bg-blue-500 text-white rounded text-[9px] md:text-xs font-medium hover:bg-blue-600 transition-all shadow-sm hover:shadow-md"
+                className={iconButtonClass()}
+                aria-label="Chỉnh sửa"
                 title="Chỉnh sửa"
               >
-                ✏️
+                <LuPencil aria-hidden />
               </button>
               {canDeleteRow ? (
                 <button
                   type="button"
                   onClick={() => onDelete(emp.id)}
-                  className="px-1 py-0.5 md:px-2 md:py-1 bg-red-500 text-white rounded text-[9px] md:text-xs font-medium hover:bg-red-600 transition-all shadow-sm hover:shadow-md"
+                  className={iconButtonClass({ tone: "danger" })}
+                  aria-label="Xóa"
                   title="Xóa"
                 >
-                  🗑️
+                  <LuTrash2 aria-hidden />
                 </button>
               ) : null}
             </div>

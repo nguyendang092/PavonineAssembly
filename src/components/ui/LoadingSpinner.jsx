@@ -6,7 +6,8 @@ const SIZE_CLASSES = {
 };
 
 /**
- * Spinner SVG dùng chung — màu theo `currentColor` (mặc định xanh, có thể `className="text-white"`).
+ * Spinner SVG dùng chung — màu theo `currentColor` (mặc định xanh thương hiệu; truyền class `text-*`
+ * như `text-current` / `text-white` để đổi màu).
  */
 export default function LoadingSpinner({
   size = "md",
@@ -16,7 +17,9 @@ export default function LoadingSpinner({
   const dim = SIZE_CLASSES[size] || SIZE_CLASSES.md;
   return (
     <svg
-      className={`animate-spin ${dim} text-blue-600 dark:text-blue-400 ${className}`}
+      className={`animate-spin ${dim} ${
+        /\btext-/.test(className) ? "" : "text-brand-600 dark:text-brand-200"
+      } ${className}`}
       viewBox="0 0 24 24"
       aria-label={ariaLabel}
       role="status"

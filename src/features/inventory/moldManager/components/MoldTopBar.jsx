@@ -1,5 +1,10 @@
-import { FiDownload, FiPlus } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import { LuDownload, LuPlus } from "react-icons/lu";
+import {
+  buttonClass,
+  pageSubtitleClass,
+  pageTitleClass,
+} from "@/components/ui/uiClasses";
 
 function RulerIcon() {
   return (
@@ -42,26 +47,26 @@ export default function MoldTopBar({
       <div className="mold-topbar-title-wrap">
         <RulerIcon />
         <div>
-          <h1 className="mold-topbar-title">{t("moldManager.title")}</h1>
-          {subtitle ? <p className="mold-topbar-subtitle">{subtitle}</p> : null}
+          <h1 className={pageTitleClass}>{t("moldManager.title")}</h1>
+          {subtitle ? <p className={pageSubtitleClass}>{subtitle}</p> : null}
         </div>
       </div>
 
       <div className="mold-topbar-actions">
         <button
           type="button"
-          className="mold-btn mold-btn--ghost"
+          className={buttonClass()}
           onClick={onExport}
           disabled={exportDisabled}
         >
-          <FiDownload size={14} aria-hidden="true" />
+          <LuDownload size={14} aria-hidden="true" />
           {exporting
             ? t("moldManager.exportingExcel", { defaultValue: "Đang xuất Excel…" })
             : t("moldManager.exportExcel")}
         </button>
         {showAddButton ? (
-          <button type="button" className="mold-btn mold-btn--primary" onClick={onAddNew}>
-            <FiPlus size={14} aria-hidden="true" />
+          <button type="button" className={buttonClass({ variant: "primary" })} onClick={onAddNew}>
+            <LuPlus size={14} aria-hidden="true" />
             {t("moldManager.addNewLabel", "Thêm khuôn mới")}
           </button>
         ) : null}

@@ -57,6 +57,15 @@ import {
 } from "@/utils/dateKey";
 import "./payrollMonthlyTimeInOutModal.css";
 import { useToastWhen } from "@/hooks/useToastWhen";
+import Button from "@/components/ui/Button";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  buttonClass,
+  cx,
+  fieldClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
+import { LuClock, LuRefreshCw } from "react-icons/lu";
 
 const STICKY_COL_WIDTHS = [42, 200, 80, 56, 72];
 const STICKY_COL_COUNT = STICKY_COL_WIDTHS.length;
@@ -796,47 +805,37 @@ export default function PayrollMonthlyTimeInOutModal({
   return createPortal(
     <>
       <div
-        className="fixed inset-0 flex flex-col overflow-hidden overscroll-none bg-black/50 p-2 backdrop-blur-[1px] sm:p-4"
+        className="fixed inset-0 flex flex-col overflow-hidden overscroll-none bg-slate-900/55 p-2 backdrop-blur-sm motion-safe:animate-backdropIn sm:p-4"
         style={{ zIndex: "var(--z-modal-backdrop, 1200)" }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="payroll-monthly-time-in-out-title"
       >
         <div
-          className="mx-auto flex w-full flex-col overflow-hidden rounded-xl border border-teal-200 bg-white shadow-2xl dark:border-slate-600 dark:bg-slate-900"
+          className={cx("mx-auto flex w-full flex-col overflow-hidden", modalSurfaceClass)}
           style={{
             maxWidth: `min(calc(100vw - 1rem), ${modalWidth}px)`,
             maxHeight: "calc(100vh - 1rem)",
           }}
         >
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-teal-600 px-3 py-2 dark:border-slate-700">
-            <div className="min-w-0">
-              <h2
-                id="payroll-monthly-time-in-out-title"
-                className="truncate text-sm font-extrabold uppercase tracking-wide text-white sm:text-base"
-              >
-                {tlPage("monthlyTimeInOutTitle", "Giờ vào / ra tháng")}
-                {` (${monthTitle})`}
-              </h2>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
+          <ModalHeader
+            title={`${tlPage("monthlyTimeInOutTitle", "Giờ vào / ra tháng")} (${monthTitle})`}
+            titleId="payroll-monthly-time-in-out-title"
+            icon={LuClock}
+            tone="success"
+            onClose={onClose}
+            actions={
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={LuRefreshCw}
                 onClick={() => void loadMonth()}
                 disabled={loading}
-                className="rounded-lg border border-white/40 bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25 disabled:opacity-50"
               >
                 {tlPage("monthlyTimesheetReload", "Tải lại")}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-lg border-2 border-white/80 bg-white px-3 py-1 text-xs font-bold text-teal-700 shadow-sm hover:bg-teal-50"
-              >
-                {tlPage("monthlyTimesheetClose", "Đóng")}
-              </button>
-            </div>
-          </div>
+              </Button>
+            }
+          />
 
           <div className="min-h-0 flex flex-1 flex-col p-2 sm:p-3">
             <div className="pm-tio-toolbar mb-2">
@@ -857,7 +856,7 @@ export default function PayrollMonthlyTimeInOutModal({
                   "monthlyTimesheetFilterNamePlaceholder",
                   "Lọc theo tên / MNV / bộ phận",
                 )}
-                className="pm-tio-filter-input pm-tio-filter-input--search"
+                className={cx("pm-tio-filter-input pm-tio-filter-input--search", fieldClass({ size: "sm", inline: true }))}
               />
               <PayrollDepartmentMultiSelect
                 options={departmentOptions}
@@ -898,7 +897,7 @@ export default function PayrollMonthlyTimeInOutModal({
                     "monthlyTimeInOutFilterNightShift",
                     "Ca đêm",
                   )}
-                  className="pm-tio-filter-input pm-tio-filter-input--night-shift"
+                  className={cx("pm-tio-filter-input pm-tio-filter-input--night-shift", fieldClass({ size: "sm", inline: true }))}
                 >
                   <option value={PAYROLL_TIMESHEET_PRESENCE_FILTER.ALL}>
                     {tlPage("monthlyTimesheetFilterAll", "Tất cả")}
@@ -917,7 +916,7 @@ export default function PayrollMonthlyTimeInOutModal({
                     type="button"
                     onClick={() => bumpZoom(-1)}
                     disabled={zoomIdx <= 0}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold disabled:opacity-40"
+                    className={buttonClass({ size: "sm" })}
                     title={tlPage("monthlyTimesheetZoomOut", "Thu nhỏ")}
                   >
                     −
@@ -926,7 +925,7 @@ export default function PayrollMonthlyTimeInOutModal({
                     type="button"
                     onClick={() => bumpZoom(1)}
                     disabled={zoomIdx >= ZOOM_LEVELS.length - 1}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold disabled:opacity-40"
+                    className={buttonClass({ size: "sm" })}
                     title={tlPage("monthlyTimesheetZoomIn", "Phóng to")}
                   >
                     +

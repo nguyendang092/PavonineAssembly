@@ -22,6 +22,16 @@ import { getDateKeyBySubtractDays, getTodayDateKeyLocal } from "@/utils/dateKey"
 import { LuEye, LuInfo, LuPencil, LuPlus, LuSave, LuTrash2 } from "react-icons/lu";
 import AlertMessage from "@/components/ui/AlertMessage";
 import { useUserRoleIndexSync } from "./useUserRoleIndexSync";
+import { confirmDialog } from "@/components/ui/confirmDialog";
+import Button from "@/components/ui/Button";
+import PageHeader from "@/components/ui/PageHeader";
+import {
+  cardClass,
+  cx,
+  iconButtonClass,
+  inputClass,
+  labelClass,
+} from "@/components/ui/uiClasses";
 
 /**
  * Số ngày điểm danh gần nhất dùng để gom danh sách bộ phận. Mọi bộ phận đang hoạt động đều có
@@ -208,7 +218,13 @@ function UserDepartmentManager() {
       return;
     }
 
-    if (!window.confirm("Bạn có chắc muốn xóa mapping này?")) return;
+    if (
+      !(await confirmDialog({
+        message: t("userDeptManager.deleteConfirm", "Bạn có chắc muốn xóa mapping này?"),
+        tone: "danger",
+      }))
+    )
+      return;
 
     try {
       await remove(ref(db, `userDepartments/${id}`));
@@ -260,10 +276,8 @@ function UserDepartmentManager() {
     );
   }
 
-  const inputCls =
-    "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
-  const labelCls =
-    "mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300";
+  const inputCls = inputClass;
+  const labelCls = labelClass;
   const thCls =
     "whitespace-nowrap px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-slate-400";
 
@@ -275,14 +289,11 @@ function UserDepartmentManager() {
           onClose={() => setAlert((a) => ({ ...a, show: false }))}
         />
 
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-            {t("userDeptManager.title")}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {t("userDeptManager.description")}
-          </p>
-        </header>
+        <PageHeader
+          className="mb-0"
+          title={t("userDeptManager.title")}
+          subtitle={t("userDeptManager.description")}
+        />
 
         {!canManageMappings && (
           <div
@@ -296,7 +307,7 @@ function UserDepartmentManager() {
 
         {/* Form — chỉ admin */}
         {canManageMappings && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <section className={cx(cardClass, "p-5")}>
             <form onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
                 <div>
@@ -337,27 +348,19 @@ function UserDepartmentManager() {
                 </div>
 
                 <div className="flex items-start gap-2 md:pt-[1.625rem]">
-                  <button
+                  <Button
                     type="submit"
-                    className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                    variant="primary"
+                    icon={editing ? LuSave : LuPlus}
                   >
-                    {editing ? (
-                      <LuSave className="h-4 w-4" aria-hidden />
-                    ) : (
-                      <LuPlus className="h-4 w-4" aria-hidden />
-                    )}
                     {editing
                       ? t("userDeptManager.btnUpdate")
                       : t("userDeptManager.btnAdd")}
-                  </button>
+                  </Button>
                   {editing && (
-                    <button
-                      type="button"
-                      onClick={handleCancel}
-                      className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      Hủy
-                    </button>
+                    <Button onClick={handleCancel}>
+                      {t("common.cancel", "Hủy")}
+                    </Button>
                   )}
                 </div>
 
@@ -405,7 +408,7 @@ function UserDepartmentManager() {
         )}
 
         {/* Table */}
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+        <section className={cx(cardClass, "overflow-hidden")}>
           <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-700">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {t("userDeptManager.tableTitle", {
@@ -487,7 +490,7 @@ function UserDepartmentManager() {
                               onClick={() => handleEdit(dept)}
                               aria-label={`Sửa ${dept.email}`}
                               title="Sửa"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                              className={iconButtonClass()}
                             >
                               <LuPencil className="h-4 w-4" aria-hidden />
                             </button>
@@ -496,7 +499,7 @@ function UserDepartmentManager() {
                               onClick={() => handleDelete(dept.id)}
                               aria-label={`Xóa ${dept.email}`}
                               title="Xóa"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-slate-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                              className={iconButtonClass({ tone: "danger" })}
                             >
                               <LuTrash2 className="h-4 w-4" aria-hidden />
                             </button>

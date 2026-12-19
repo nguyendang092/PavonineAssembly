@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Link } from "react-router-dom";
+import { cx, pageTitleCompactClass } from "@/components/ui/uiClasses";
 
 function AttendanceListHeader({
   headerTitle,
@@ -14,7 +15,7 @@ function AttendanceListHeader({
       <div className="w-full border-b border-slate-200 bg-white px-3 py-1.5 md:px-4 dark:border-slate-700 dark:bg-slate-900">
         <div className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-1">
           <div className="min-w-0 text-left">
-            <h1 className="text-balance text-[15px] font-semibold leading-snug tracking-tight text-slate-900 md:text-lg dark:text-slate-50">
+            <h1 className={cx("text-balance", pageTitleCompactClass)}>
               {headerTitle ??
                 tl("activeEmployeesTitle", "DANH SÁCH NHÂN VIÊN HIỆN DIỆN")}
             </h1>

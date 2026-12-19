@@ -514,32 +514,6 @@ col.annual-leave-col-detail {
   padding: 1.25rem;
   overflow: hidden;
   overscroll-behavior: none;
-  background:
-    radial-gradient(circle at 20% 20%, rgb(14 165 233 / 0.18), transparent 45%),
-    radial-gradient(circle at 80% 80%, rgb(16 185 129 / 0.14), transparent 42%),
-    rgb(15 23 42 / 0.62);
-  backdrop-filter: blur(6px);
-  animation: annual-leave-detail-fade-in 0.2s ease-out;
-}
-
-@keyframes annual-leave-detail-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes annual-leave-detail-slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 .annual-leave-detail-modal {
@@ -548,19 +522,6 @@ col.annual-leave-col-detail {
   max-height: calc(100vh - 2.5rem);
   overflow-x: hidden;
   overflow-y: auto;
-  border: 1px solid rgb(148 163 184 / 0.45);
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.08) inset,
-    0 28px 56px -16px rgb(15 23 42 / 0.45),
-    0 12px 24px -12px rgb(15 23 42 / 0.25);
-  animation: annual-leave-detail-slide-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.dark .annual-leave-detail-modal {
-  border-color: rgb(71 85 105 / 0.8);
-  background: rgb(15 23 42);
 }
 
 .annual-leave-detail-header {
@@ -765,29 +726,13 @@ col.annual-leave-col-detail {
 
 .annual-leave-detail-year-select-input {
   min-width: 5.25rem;
-  min-height: 2rem;
-  padding: 0.25rem 1.5rem 0.25rem 0.625rem;
-  border: 1px solid rgb(203 213 225);
-  border-radius: 0.5rem;
-  background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 0.45rem center;
-  font-size: 0.875rem;
-  font-weight: 800;
-  color: #000;
   cursor: pointer;
-  appearance: none;
 }
 
 .dark .annual-leave-detail-year-select-input {
-  border-color: rgb(71 85 105);
-  background-color: rgb(15 23 42);
-  color: #5eead4;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235eead4' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .annual-leave-detail-year-select-input:focus {
-  outline: none;
 }
 
 .annual-leave-detail-year-select-input:focus-visible {
@@ -1294,7 +1239,6 @@ col.annual-leave-col-detail {
 
   .annual-leave-detail-modal {
     max-height: calc(100vh - 1.5rem);
-    border-radius: 0.875rem 0.875rem 0 0;
   }
 
   .annual-leave-detail-summary {

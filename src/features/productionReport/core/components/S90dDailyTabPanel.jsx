@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { FiDownload } from "react-icons/fi";
 import { useProductionReportContext } from "../../ProductionReportContext";
 import { useReportT } from "../../useReportTranslation";
 import { useProcessLabel } from "../../useProcessLabel";
@@ -33,6 +32,7 @@ import S90dLazyMount from "./S90dLazyMount";
 import S90dKpiCards from "./S90dKpiCards";
 import S90dStatStrip from "./S90dStatStrip";
 import S90dSummaryProcessTable from "./S90dSummaryProcessTable";
+import { LuDownload } from "react-icons/lu";
 
 function buildBoardExportFilename({
   reportCode,
@@ -235,7 +235,7 @@ const S90dDailyBoardCard = memo(function S90dDailyBoardCard({
             disabled={!hasData || exportingImage}
             onClick={handleDownloadBoardImage}
           >
-            <FiDownload className="s90d-btn-icon" aria-hidden="true" />
+            <LuDownload className="s90d-btn-icon" aria-hidden="true" />
             <span>
               {exportingImage
                 ? rt("boardImageExporting", "Đang tải…")

@@ -147,7 +147,6 @@ const ITEM_ICONS = {
   "/mold": ICONS.mold,
   "/qr-code-generator": ICONS.qr,
   "/form-library": ICONS.forms,
-  "/normal": ICONS.chart,
   "/s90d-production-report": ICONS.report,
   "/s95h-production-report": ICONS.report,
   "/r9j-production-report": ICONS.report,
@@ -275,17 +274,18 @@ function AppSidebar({ children }) {
                 </p>
               ) : null}
               {section.items.map((item) => {
+                const tone = item.tone ?? section.tone;
                 if (item.action === "openAttendanceStatistics") {
                   const statisticsActive = Boolean(statisticsHandler?.isOpen);
                   return (
                     <button
                       key={item.action}
                       type="button"
-                      className={itemClass(statisticsActive, item.tone)}
+                      className={itemClass(statisticsActive, tone)}
                       onClick={handleOpenAttendanceStatistics}
                     >
                       <SidebarItemContent
-                        tone={item.tone}
+                        tone={tone}
                         icon={ITEM_ICONS.openAttendanceStatistics}
                         label={t(item.labelKey, item.labelDefault)}
                       />
@@ -297,10 +297,10 @@ function AppSidebar({ children }) {
                   <SidebarNavLink
                     key={item.path}
                     to={resolveTo(item)}
-                    className={itemClass(isPathActive(item.path), item.tone)}
+                    className={itemClass(isPathActive(item.path), tone)}
                   >
                     <SidebarItemContent
-                      tone={item.tone}
+                      tone={tone}
                       icon={ITEM_ICONS[item.path]}
                       label={t(item.labelKey, item.labelDefault)}
                     />

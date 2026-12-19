@@ -8,6 +8,16 @@ import {
 import { auth } from "@/services/firebase";
 import { logUserAction } from "@/utils/userLog";
 import { toast } from "@/components/ui/toast";
+import Button from "@/components/ui/Button";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  cx,
+  inputClass,
+  labelClass,
+  modalBackdropClass,
+  modalPanelClass,
+} from "@/components/ui/uiClasses";
+import { LuKeyRound } from "react-icons/lu";
 
 export default function ChangePasswordModal({ onClose }) {
   const { t } = useTranslation();
@@ -57,66 +67,66 @@ export default function ChangePasswordModal({ onClose }) {
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+      className={modalBackdropClass}
       style={{ zIndex: "var(--z-modal-backdrop, 1200)" }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="relative w-full max-w-xs rounded-lg bg-white p-6 shadow-lg dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
-        <button
-          onClick={onClose}
-          className="absolute right-2 top-2 text-xl text-gray-400 hover:text-gray-700 dark:hover:text-slate-200"
-          aria-label="Đóng"
-        >
-          ×
-        </button>
-        <h2 className="mb-4 text-center text-xl font-bold text-slate-900 dark:text-slate-100">
-          Đổi mật khẩu
-        </h2>
-        <form onSubmit={handleChangePassword} className="space-y-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="change-password-title"
+        className={cx(modalPanelClass, "max-w-sm")}
+      >
+        <ModalHeader
+          title={t("changePassword.title")}
+          titleId="change-password-title"
+          icon={LuKeyRound}
+          onClose={onClose}
+        />
+        <form onSubmit={handleChangePassword} className="space-y-4 px-5 py-5">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className={labelClass}>
               {t("changePassword.currentPassword")}
             </label>
             <input
               type="password"
-              className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
+              className={inputClass}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               required
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className={labelClass}>
               {t("changePassword.newPassword")}
             </label>
             <input
               type="password"
-              className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
+              className={inputClass}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className={labelClass}>
               {t("changePassword.confirmPassword")}
             </label>
             <input
               type="password"
-              className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
+              className={inputClass}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
           </div>
-          <button
-            type="submit"
-            className="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700 transition"
-            disabled={loading}
-          >
+          <Button type="submit" variant="primary" block loading={loading}>
             {loading
               ? t("changePassword.changing")
               : t("changePassword.submit")}
-          </button>
+          </Button>
         </form>
       </div>
     </div>

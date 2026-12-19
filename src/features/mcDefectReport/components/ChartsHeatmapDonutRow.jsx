@@ -10,6 +10,7 @@ import {
   heatColor,
   mcDefectErrorTypeColor,
 } from "../lib/dataAggregations";
+import { cardClass, cx } from "@/components/ui/uiClasses";
 
 function MCDefectReportHeatmapDonutSection({
   heatmapData,
@@ -46,7 +47,7 @@ function MCDefectReportHeatmapDonutSection({
 
   return (
     <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 xl:col-span-8">
+      <div className={cx(cardClass, "min-w-0 p-4 xl:col-span-8")}>
         <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-black">
           {tl("heatmapTitle", "Lỗi theo ngày")}
         </h3>
@@ -143,7 +144,7 @@ function MCDefectReportHeatmapDonutSection({
           </table>
         </div>
       </div>
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 xl:col-span-4">
+      <div className={cx(cardClass, "p-4 xl:col-span-4")}>
         <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-black">
           {tl("errorTypeDistribution", "Phân bổ lỗi theo loại lỗi")}
         </h3>

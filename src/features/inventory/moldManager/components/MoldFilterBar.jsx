@@ -1,5 +1,6 @@
-import { FiRefreshCw, FiSearch } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import { LuRefreshCw, LuSearch } from "react-icons/lu";
+import { cx, fieldClass, iconButtonClass } from "@/components/ui/uiClasses";
 
 export default function MoldFilterBar({
   searchTerm,
@@ -19,8 +20,13 @@ export default function MoldFilterBar({
   return (
     <div className="mold-filter-bar">
       <div className="mold-filter-search">
-        <FiSearch className="mold-filter-search-icon" size={14} aria-hidden="true" />
+        <LuSearch
+          className="mold-filter-search-icon"
+          size={14}
+          aria-hidden="true"
+        />
         <input
+          className={fieldClass({ inline: true })}
           type="search"
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -32,7 +38,7 @@ export default function MoldFilterBar({
       </div>
 
       <select
-        className="mold-filter-select"
+        className={cx("mold-filter-select", fieldClass({ inline: true }))}
         value={subsidiaryFilter}
         onChange={(e) => onSubsidiaryChange(e.target.value)}
         aria-label={t("moldManager.columns.subsidiary")}
@@ -48,7 +54,7 @@ export default function MoldFilterBar({
       </select>
 
       <select
-        className="mold-filter-select"
+        className={cx("mold-filter-select", fieldClass({ inline: true }))}
         value={typeFilter}
         onChange={(e) => onTypeChange(e.target.value)}
         aria-label={t("moldManager.columns.type")}
@@ -64,7 +70,7 @@ export default function MoldFilterBar({
       </select>
 
       <select
-        className="mold-filter-select"
+        className={cx("mold-filter-select", fieldClass({ inline: true }))}
         value={statusFilter}
         onChange={(e) => onStatusChange(e.target.value)}
         aria-label={t("moldManager.filterStatus", "Trạng thái")}
@@ -85,12 +91,15 @@ export default function MoldFilterBar({
 
       <button
         type="button"
-        className="mold-btn mold-btn--ghost mold-btn--reset"
+        className={iconButtonClass({
+          size: "lg",
+          className: "border border-slate-300 bg-white",
+        })}
         onClick={onReset}
         title={t("moldManager.resetFilters", "Đặt lại")}
         aria-label={t("moldManager.resetFilters", "Đặt lại")}
       >
-        <FiRefreshCw size={14} aria-hidden="true" />
+        <LuRefreshCw size={14} aria-hidden="true" />
       </button>
     </div>
   );

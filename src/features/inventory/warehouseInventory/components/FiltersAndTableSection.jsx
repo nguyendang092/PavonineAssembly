@@ -7,6 +7,7 @@ import {
   InventoryQtyCell,
   InventoryWonCell,
 } from "./InventoryValueCells";
+import { cx, fieldClass } from "@/components/ui/uiClasses";
 
 function FilterField({ label, children, accent = "", compact = false }) {
   const cls = [
@@ -274,7 +275,7 @@ function FiltersAndTableSection(props) {
                 <select
                   value={yearFilter}
                   onChange={(ev) => setYearFilter(ev.target.value)}
-                  className="wah-inv-control"
+                  className={cx("wah-inv-control", fieldClass({ inline: true }))}
                 >
                   <option value="">{tl("filterAllYears", "Tất cả")}</option>
                   {(yearOptions ?? []).map((y) => (
@@ -294,7 +295,7 @@ function FiltersAndTableSection(props) {
                   <select
                     value={monthFilter}
                     onChange={(ev) => setMonthFilter(ev.target.value)}
-                    className="wah-inv-control"
+                    className={cx("wah-inv-control", fieldClass({ inline: true }))}
                   >
                     <option value="">
                       {tl("filterAllMonths", "Tất cả")}
@@ -312,7 +313,7 @@ function FiltersAndTableSection(props) {
               <select
                 value={whFilter}
                 onChange={(ev) => setWhFilter(ev.target.value)}
-                className="wah-inv-control"
+                className={cx("wah-inv-control", fieldClass({ inline: true }))}
               >
                 <option value="">{tl("filterWhAll", "Tất cả")}</option>
                 {warehouseOptions.map((w) => (
@@ -327,7 +328,7 @@ function FiltersAndTableSection(props) {
               <select
                 value={categoryFilter}
                 onChange={(ev) => setCategoryFilter(ev.target.value)}
-                className="wah-inv-control"
+                className={cx("wah-inv-control", fieldClass({ inline: true }))}
               >
                 <option value="">{tl("filterAll", "Tất cả")}</option>
                 {categoryOptions.map((c) => (
@@ -347,7 +348,7 @@ function FiltersAndTableSection(props) {
                 value={codeSearch}
                 onChange={(ev) => setCodeSearch(ev.target.value)}
                 placeholder={tl("searchCodePlaceholder", "CODE / ITEM")}
-                className="wah-inv-control"
+                className={cx("wah-inv-control", fieldClass({ inline: true }))}
               />
             </FilterField>
 
@@ -363,7 +364,7 @@ function FiltersAndTableSection(props) {
                   setSortBy(nextBy === "amount" ? "amount" : "qty");
                   setQtySort(nextDir === "asc" ? "asc" : "desc");
                 }}
-                className="wah-inv-control"
+                className={cx("wah-inv-control", fieldClass({ inline: true }))}
               >
                 <option value="qty-desc">
                   {tl("sortByQtyDesc", "Số lượng giảm dần")}
@@ -643,7 +644,7 @@ function FiltersAndTableSection(props) {
               <select
                 value={tablePageSize}
                 onChange={(ev) => setTablePageSize(Number(ev.target.value))}
-                className="wah-inv-control wah-inv-control--sm"
+                className={cx("wah-inv-control wah-inv-control--sm", fieldClass({ size: "sm", inline: true }))}
               >
                 {tablePageSizeOptions.map((size) => (
                   <option key={size} value={size}>

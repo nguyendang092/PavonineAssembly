@@ -21,6 +21,12 @@ import {
 } from "./PerformanceChartParts";
 import { PERF_THEME, resolvePerfColor } from "./performanceChartTheme";
 import "./performanceChart.css";
+import { confirmDialog } from "@/components/ui/confirmDialog";
+import {
+  buttonClass,
+  pageSubtitleClass,
+  pageTitleClass,
+} from "@/components/ui/uiClasses";
 
 function ymdStamp() {
   const now = new Date();
@@ -90,20 +96,25 @@ export default function PerformanceChart() {
   }, [user, userRole, selectedYear, newTeamName, data, setData]);
 
   const handleRemoveTeam = useCallback(
-    (index) => {
+    async (index) => {
       if (!isAdminAccess(user, userRole)) return;
       const row = data[index];
       if (!row || !isRemovableTeam(selectedYear, row.team)) return;
       if (
-        !confirm(
-          `Xóa team "${row.team}"? Dữ liệu tuần của team sẽ bị bỏ. Bấm Lưu để cập nhật Firebase.`,
-        )
+        !(await confirmDialog({
+          message: t("performanceChart.removeTeamConfirm", {
+            defaultValue:
+              'Xóa team "{{team}}"? Dữ liệu tuần của team sẽ bị bỏ. Bấm Lưu để cập nhật Firebase.',
+            team: row.team,
+          }),
+          tone: "danger",
+        }))
       )
         return;
       setData((prev) => prev.filter((_, i) => i !== index));
       setHasUnsavedChanges(true);
     },
-    [user, userRole, data, selectedYear, setData],
+    [user, userRole, data, selectedYear, setData, t],
   );
 
   const downloadChartAsSVG = useCallback(() => {
@@ -233,13 +244,10 @@ export default function PerformanceChart() {
           <>
             <header className="perf-board__topbar">
               <div className="perf-board__topbar-copy">
-                <p className="perf-board__eyebrow">
-                  {t("performanceChart.sidebarSubtitle")}
-                </p>
-                <h1 className="perf-board__title">
+                <h1 className={pageTitleClass}>
                   {t("performanceChart.pageTitle", { year: selectedYear })}
                 </h1>
-                <p className="perf-board__lead">
+                <p className={pageSubtitleClass}>
                   {t("performanceChart.pageSubtitle")}
                 </p>
               </div>
@@ -249,7 +257,7 @@ export default function PerformanceChart() {
                   onClick={refresh}
                   disabled={loading && data.length === 0}
                   aria-busy={isRefreshing}
-                  className="perf-board__btn perf-board__btn--ghost"
+                  className={buttonClass({ size: "sm" })}
                 >
                   {isRefreshing
                     ? t("performanceChart.refreshing", "Đang làm mới…")

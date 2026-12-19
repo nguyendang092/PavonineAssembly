@@ -286,18 +286,10 @@ html.dark {
 
 .perf-board__input {
   min-width: 8rem;
-  border: 1px solid var(--perf-border);
-  border-radius: 4px;
-  padding: 6px 8px;
   font-family: var(--font-sans);
-  font-size: 12px;
-  color: var(--perf-text);
-  background: var(--perf-bg);
 }
 
 .perf-board__input:focus {
-  outline: none;
-  border-color: var(--perf-accent);
 }
 
 .perf-board__input--mono {

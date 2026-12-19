@@ -112,12 +112,7 @@ function AttendanceComboStatDetailPanel({
     () => summarize(detailEmployees, metricLabels),
     [detailEmployees, metricLabels],
   );
-  /** Cột «Bộ phận» chỉ cần khi danh sách gồm nhiều bộ phận. */
-  const showDeptColumn = useMemo(
-    () => new Set(detailEmployees.map((e) => e.boPhan ?? "")).size > 1,
-    [detailEmployees],
-  );
-  const colCount = 5 + (showDeptColumn ? 1 : 0) + (showEditColumn ? 1 : 0);
+  const colCount = 6 + (showEditColumn ? 1 : 0);
 
   const metricKey =
     comboStatDetailKey && comboStatDetailKey !== "total"
@@ -307,9 +302,9 @@ function AttendanceComboStatDetailPanel({
                     <th className="asd-detail__c-name">
                       {tl("comboDetailEmployee", "Nhân viên")}
                     </th>
-                    {showDeptColumn ? (
-                      <th>{tl("colDepartment", "Bộ phận")}</th>
-                    ) : null}
+                    <th className="asd-detail__c-dept">
+                      {tl("colDepartment", "Bộ phận")}
+                    </th>
                     <th className="asd-detail__c-mid">
                       {tl("colTimeIn", "Giờ vào")}
                     </th>
@@ -359,11 +354,13 @@ function AttendanceComboStatDetailPanel({
                               </span>
                             </span>
                           </td>
-                          {showDeptColumn ? (
-                            <td className="asd-detail__dept">
-                              {emp.boPhan ?? ""}
-                            </td>
-                          ) : null}
+                          <td className="asd-detail__c-dept asd-detail__dept">
+                            {emp.boPhan ? (
+                              emp.boPhan
+                            ) : (
+                              <span className="asd-detail__none">—</span>
+                            )}
+                          </td>
                           <td className="asd-detail__c-mid">
                             {hasTime ? (
                               <span

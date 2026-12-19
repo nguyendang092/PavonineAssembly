@@ -1,6 +1,10 @@
 import { memo } from "react";
 import { createPortal } from "react-dom";
 import { canManageAttendanceOffHolidayDays } from "@/config/authRoles";
+import Button from "@/components/ui/Button";
+import {
+  fieldClass,
+} from "@/components/ui/uiClasses";
 
 function AttendanceListDateOffToolbar({
   user,
@@ -228,10 +232,10 @@ function AttendanceListDateOffToolbar({
                 </div>
                 {canManageOffDays ? (
                   <div className="shrink-0 border-t border-brand-200/80 bg-brand-50/90 px-3 py-3 dark:border-brand-800/80 dark:bg-slate-900 ">
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      block
                       role="menuitem"
-                      className="w-full rounded-lg bg-brand-600 py-2.5 text-center text-xs font-extrabold uppercase tracking-wide text-white shadow-lg shadow-brand-600/40 transition hover:bg-brand-500 hover:shadow-xl hover:shadow-brand-500/45 active:scale-[0.99] dark:shadow-brand-800/50"
                       onClick={() => {
                         setOffHolidayDropdownOpen(false);
                         setOffDaysModalOpen(true);
@@ -241,7 +245,7 @@ function AttendanceListDateOffToolbar({
                         "dayOffDropdownOpenModal",
                         "Chỉnh sửa ngày OFF / LỄ / NGHỈ BÙ",
                       )}
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className="shrink-0 border-t border-slate-200/80 bg-slate-50 px-3 py-3 text-center text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
@@ -261,7 +265,7 @@ function AttendanceListDateOffToolbar({
           type="date"
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
-          className="h-8 w-full min-w-0 shrink rounded-md border border-slate-300 bg-white px-2.5 text-sm font-semibold text-blue-700 outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-blue-300 sm:w-auto"
+          className={fieldClass({ size: "sm", inline: true, className: "w-full min-w-0 shrink" })}
         />
       ) : null}
     </div>

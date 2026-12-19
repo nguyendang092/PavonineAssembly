@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { FiMaximize2, FiMinimize2, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import { LuImage, LuMaximize2, LuMinimize2 } from "react-icons/lu";
+import IconButton from "@/components/ui/IconButton";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  cx,
+  modalScrimClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
 
 export default function MoldImageLightbox({ src, alt, onClose }) {
   const { t } = useTranslation();
@@ -19,50 +26,37 @@ export default function MoldImageLightbox({ src, alt, onClose }) {
 
   return createPortal(
     <div
-      className={`mold-modal-backdrop mold-image-lightbox${
-        expanded ? " mold-image-lightbox--expanded" : ""
-      }`}
+      className={cx(
+        "mold-modal-backdrop mold-image-lightbox",
+        expanded && "mold-image-lightbox--expanded",
+        modalScrimClass,
+      )}
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="mold-image-lightbox-panel"
+        className={cx("mold-image-lightbox-panel", modalSurfaceClass)}
         role="dialog"
         aria-modal="true"
         aria-label={alt || t("moldManager.imagePreview", "Xem ảnh")}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="mold-image-lightbox-toolbar">
-          <p className="mold-image-lightbox-title">{alt || t("moldManager.imagePreview", "Xem ảnh")}</p>
-          <div className="mold-image-lightbox-actions">
-            <button
-              type="button"
-              className="mold-image-lightbox-btn"
+        <ModalHeader
+          title={alt || t("moldManager.imagePreview", "Xem ảnh")}
+          icon={LuImage}
+          onClose={onClose}
+          actions={
+            <IconButton
+              icon={expanded ? LuMinimize2 : LuMaximize2}
+              label={
+                expanded
+                  ? t("moldManager.imageCollapse", "Thu nhỏ")
+                  : t("moldManager.imageExpand", "Xem đầy đủ")
+              }
               onClick={() => setExpanded((v) => !v)}
-              title={
-                expanded
-                  ? t("moldManager.imageCollapse", "Thu nhỏ")
-                  : t("moldManager.imageExpand", "Xem đầy đủ")
-              }
-              aria-label={
-                expanded
-                  ? t("moldManager.imageCollapse", "Thu nhỏ")
-                  : t("moldManager.imageExpand", "Xem đầy đủ")
-              }
-            >
-              {expanded ? <FiMinimize2 size={16} /> : <FiMaximize2 size={16} />}
-            </button>
-            <button
-              type="button"
-              className="mold-image-lightbox-btn mold-image-lightbox-btn--close"
-              onClick={onClose}
-              title={t("moldManager.close")}
-              aria-label={t("moldManager.close")}
-            >
-              <FiX size={18} />
-            </button>
-          </div>
-        </header>
+            />
+          }
+        />
         <div className="mold-image-lightbox-body">
           <img src={src} alt={alt || ""} className="mold-image-lightbox-img" />
         </div>

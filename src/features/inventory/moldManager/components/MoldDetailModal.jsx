@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { FiEdit2, FiX } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { MOLD_SHOT_MAINTENANCE_THRESHOLD } from "../lib/moldConstants";
 import {
@@ -8,14 +7,35 @@ import {
   parseShotCount,
   resolveTypeStyle,
 } from "../lib/moldMetrics";
-import { formatMoldNumber, getImagePath, retryImageSrcOnce } from "../lib/moldUtils";
+import {
+  formatMoldNumber,
+  getImagePath,
+  retryImageSrcOnce,
+} from "../lib/moldUtils";
+import { LuBox, LuPencil } from "react-icons/lu";
+import Button from "@/components/ui/Button";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  badgeClass,
+  cx,
+  modalScrimClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
 
 function DetailField({ label, value, wide = false, mono = false }) {
   const display = value != null && String(value).trim() !== "" ? value : "—";
   return (
-    <div className={`mold-detail-field${wide ? " mold-detail-field--wide" : ""}`}>
+    <div
+      className={`mold-detail-field${wide ? " mold-detail-field--wide" : ""}`}
+    >
       <span className="mold-detail-field-label">{label}</span>
-      <strong className={mono ? "mold-detail-field-value mold-detail-field-value--mono" : "mold-detail-field-value"}>
+      <strong
+        className={
+          mono
+            ? "mold-detail-field-value mold-detail-field-value--mono"
+            : "mold-detail-field-value"
+        }
+      >
         {display}
       </strong>
     </div>
@@ -96,37 +116,34 @@ export default function MoldDetailModal({
     : new Date().toLocaleDateString("vi-VN");
 
   return (
-    <div className="mold-modal-backdrop mold-detail-backdrop" onClick={onClose}>
+    <div
+      className={cx(
+        "mold-modal-backdrop mold-detail-backdrop",
+        modalScrimClass,
+      )}
+      onClick={onClose}
+    >
       <div
-        className="mold-detail-modal"
+        className={cx("mold-detail-modal", modalSurfaceClass)}
         role="dialog"
         aria-modal="true"
         aria-labelledby="mold-detail-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="mold-detail-hero">
-          <div className="mold-detail-hero-text">
-            <p className="mold-detail-eyebrow">
-              {t("moldManager.detailEyebrow", "Hồ sơ khuôn")}
-            </p>
-            <h2 id="mold-detail-title" className="mold-detail-title">
-              {t("moldManager.viewDetailLabel", "Xem chi tiết")}
-            </h2>
-          </div>
-          <div className="mold-detail-hero-actions">
-            {mold?.["Mold Code"] ? (
-              <span className="mold-detail-code-badge">{mold["Mold Code"]}</span>
-            ) : null}
-            <button
-              type="button"
-              className="mold-detail-close"
-              onClick={onClose}
-              aria-label={t("moldManager.close")}
-            >
-              <FiX size={18} />
-            </button>
-          </div>
-        </header>
+        <ModalHeader
+          title={t("moldManager.viewDetailLabel", "Xem chi tiết")}
+          titleId="mold-detail-title"
+          subtitle={t("moldManager.detailEyebrow", "Hồ sơ khuôn")}
+          icon={LuBox}
+          onClose={onClose}
+          actions={
+            mold?.["Mold Code"] ? (
+              <span className={badgeClass("brand", "mr-1 font-mono")}>
+                {mold["Mold Code"]}
+              </span>
+            ) : null
+          }
+        />
 
         <div className="mold-detail-statusbar">
           <span className={`mold-detail-status mold-detail-status--${status}`}>
@@ -143,7 +160,9 @@ export default function MoldDetailModal({
 
         <div className="mold-detail-body">
           <div className="mold-detail-main">
-            <DetailSection title={t("moldManager.detailGeneral", "Thông tin chung")}>
+            <DetailSection
+              title={t("moldManager.detailGeneral", "Thông tin chung")}
+            >
               <DetailField
                 label={t("moldManager.columns.subsidiary", "Chi nhánh")}
                 value={mold?.Subsidiary}
@@ -239,10 +258,14 @@ export default function MoldDetailModal({
                 {formatMoldNumber(shotDisplay.shots)}
               </p>
               <p className="mold-detail-shot-meta">
-                {t("moldManager.detailShotThreshold", "{{pct}}% ngưỡng bảo trì ({{threshold}} shot)", {
-                  pct: shotDisplay.pct,
-                  threshold: formatMoldNumber(shotDisplay.threshold),
-                })}
+                {t(
+                  "moldManager.detailShotThreshold",
+                  "{{pct}}% ngưỡng bảo trì ({{threshold}} shot)",
+                  {
+                    pct: shotDisplay.pct,
+                    threshold: formatMoldNumber(shotDisplay.threshold),
+                  },
+                )}
               </p>
               <div className="mold-detail-shot-bar" aria-hidden="true">
                 <div
@@ -276,7 +299,9 @@ export default function MoldDetailModal({
                 </button>
               ) : (
                 <div className="mold-detail-template-frame mold-detail-template-frame--empty">
-                  <span>{t("moldManager.detailNoTemplate", "Chưa có template")}</span>
+                  <span>
+                    {t("moldManager.detailNoTemplate", "Chưa có template")}
+                  </span>
                 </div>
               )}
             </div>
@@ -285,20 +310,28 @@ export default function MoldDetailModal({
 
         <footer className="mold-detail-foot">
           <p className="mold-detail-foot-meta">
-            {t("moldManager.detailFootMeta", "STT #{{no}} · Cập nhật lần cuối {{date}}", {
-              no: String(mold?.No ?? "—").padStart(3, "0"),
-              date: updatedLabel,
-            })}
+            {t(
+              "moldManager.detailFootMeta",
+              "STT #{{no}} · Cập nhật lần cuối {{date}}",
+              {
+                no: String(mold?.No ?? "—").padStart(3, "0"),
+                date: updatedLabel,
+              },
+            )}
           </p>
           <div className="mold-detail-foot-actions">
-            <button type="button" className="mold-btn mold-btn--ghost" onClick={onClose}>
+            <Button size="sm" onClick={onClose}>
               {t("moldManager.close")}
-            </button>
+            </Button>
             {canEdit ? (
-              <button type="button" className="mold-btn mold-btn--primary" onClick={onEdit}>
-                <FiEdit2 size={14} aria-hidden="true" />
+              <Button
+                variant="primary"
+                size="sm"
+                icon={LuPencil}
+                onClick={onEdit}
+              >
                 {t("moldManager.editLabel", "Sửa thông tin")}
-              </button>
+              </Button>
             ) : null}
           </div>
         </footer>

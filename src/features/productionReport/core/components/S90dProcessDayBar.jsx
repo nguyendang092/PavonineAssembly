@@ -1,11 +1,11 @@
 import { memo, useCallback, useMemo } from "react";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useReportT } from "../../useReportTranslation";
 import { resolveNgRateTone } from "../lib/buildS90dDailyRollup";
 import { formatS90dMonthDisplayLabel } from "../lib/s90dDateUtils";
 import { formatS90dUncappedPct } from "../lib/s90dDisplayUtils";
 import S90dDayCalendar from "./S90dDayCalendar";
 import S90dDayPopover from "./S90dDayPopover";
+import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
 const WEEKDAY_DEFAULTS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
@@ -119,7 +119,7 @@ function S90dProcessDayBar({
             aria-label={rt("processPrevDay", "Ngày trước")}
             title={rt("processPrevDay", "Ngày trước")}
           >
-            <FiChevronLeft aria-hidden="true" />
+            <LuChevronLeft aria-hidden="true" />
           </button>
 
           <S90dDayPopover
@@ -188,7 +188,7 @@ function S90dProcessDayBar({
             aria-label={rt("processNextDay", "Ngày sau")}
             title={rt("processNextDay", "Ngày sau")}
           >
-            <FiChevronRight aria-hidden="true" />
+            <LuChevronRight aria-hidden="true" />
           </button>
         </div>
 

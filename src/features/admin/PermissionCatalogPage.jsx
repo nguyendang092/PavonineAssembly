@@ -95,10 +95,6 @@ export default function PermissionCatalogPage() {
       <div className="pc-shell">
         <header className="pc-header">
           <div>
-            <p className="pc-eyebrow">
-              <span className="pc-eyebrow__dot" aria-hidden />
-              {t("permissionCatalog.eyebrow", "PERMISSION_CATALOG · nội bộ")}
-            </p>
             <h1 className="pc-title">
               {t(
                 "permissionCatalog.title",

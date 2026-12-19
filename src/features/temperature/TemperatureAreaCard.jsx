@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
+import { cx, fieldClass } from "@/components/ui/uiClasses";
 
 function TemperatureAreaCard({ areaKeys, selectedArea, onSelectArea }) {
   const { t } = useTranslation();
@@ -13,7 +14,7 @@ function TemperatureAreaCard({ areaKeys, selectedArea, onSelectArea }) {
       <div className="tm-area-card__body">
         <select
           id="tm-area-select"
-          className="tm-area-card__select"
+          className={cx("tm-area-card__select", fieldClass({ inline: true }))}
           value={selectedArea ?? ""}
           onChange={(e) => onSelectArea(e.target.value || null)}
         >

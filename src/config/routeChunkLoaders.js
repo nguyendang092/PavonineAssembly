@@ -1,6 +1,5 @@
 /** Dynamic import theo path — Vite dedupe chunk với lazyImport trong App.jsx. */
 export const ROUTE_CHUNK_LOADERS = {
-  "/normal": () => import("@/features/workplace/WorkplaceDashboardNormal"),
   "/s90d-production-report": () =>
     import("@/features/productionReport/pages/S90DProductionReportPage"),
   "/s95h-production-report": () =>

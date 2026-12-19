@@ -8,6 +8,7 @@ import {
 import { shouldClientSyncAnnualLeaveForAttendanceRoot } from "@/features/leave/annualLeaveClientSync";
 import { syncAnnualLeaveAfterAttendanceDayChange } from "@/features/leave/annualLeaveClientDaySync";
 import { buildAttendanceDeleteAllEmployeesFirebaseUpdates } from "@/domain/hr/dayMeta";
+import { confirmDialog } from "@/components/ui/confirmDialog";
 
 function attendanceRawFromListRow(row) {
   if (!row || typeof row !== "object") return {};
@@ -61,7 +62,13 @@ export function useAttendanceListMutations({
         });
         return;
       }
-      if (!window.confirm(t("attendanceList.deleteConfirm"))) return;
+      if (
+        !(await confirmDialog({
+          message: t("attendanceList.deleteConfirm"),
+          tone: "danger",
+        }))
+      )
+        return;
 
       try {
         const clientSync = shouldClientSyncAnnualLeaveForAttendanceRoot(
@@ -128,10 +135,15 @@ export function useAttendanceListMutations({
       date: selectedDate,
       count: employeesLength,
     });
-    if (!window.confirm(confirmMessage)) return;
-    const finalConfirm = t("attendanceList.deleteAllConfirm2");
-    const userInput = window.prompt(finalConfirm);
-    if (userInput !== "XOA") {
+    if (!(await confirmDialog({ message: confirmMessage, tone: "danger" })))
+      return;
+    const finalConfirmed = await confirmDialog({
+      message: confirmMessage,
+      tone: "danger",
+      requireText: "XOA",
+      requireTextLabel: t("attendanceList.deleteAllConfirm2"),
+    });
+    if (!finalConfirmed) {
       setAlert({
         show: true,
         type: "info",

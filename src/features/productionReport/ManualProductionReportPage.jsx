@@ -6,14 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  FiCalendar,
-  FiDownload,
-  FiEdit3,
-  FiGrid,
-  FiSave,
-  FiUpload,
-} from "react-icons/fi";
 import AlertMessage from "@/components/ui/AlertMessage";
 import S90dProcessTabPanel from "./core/components/S90dProcessTabPanel";
 import S90dDailyTabPanel from "./core/components/S90dDailyTabPanel";
@@ -37,6 +29,7 @@ import ProductionMissingEntryNotify from "./ProductionMissingEntryNotify";
 import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
 import { useToastWhen } from "@/hooks/useToastWhen";
 import "./core/s90dProductionReport.css";
+import { LuCalendar, LuDownload, LuLayoutGrid, LuPenLine, LuSave, LuUpload } from "react-icons/lu";
 
 const BASE_TABS = Object.freeze({
   TOTAL: "total",
@@ -46,8 +39,8 @@ const BASE_TABS = Object.freeze({
 const SUMMARY_TAB_KEYS = [BASE_TABS.TOTAL, BASE_TABS.DAILY];
 
 const TAB_ICONS = {
-  [BASE_TABS.TOTAL]: FiGrid,
-  [BASE_TABS.DAILY]: FiCalendar,
+  [BASE_TABS.TOTAL]: LuLayoutGrid,
+  [BASE_TABS.DAILY]: LuCalendar,
 };
 
 const TAB_GROUPS = [
@@ -518,7 +511,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
                 title={exportTitle}
                 onClick={handleExportExcel}
               >
-                <FiDownload className="s90d-btn-icon" aria-hidden="true" />
+                <LuDownload className="s90d-btn-icon" aria-hidden="true" />
                 <span>
                   {exportingSummary
                     ? rt("exportingSummaryExcel", "Đang xuất…")
@@ -531,7 +524,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
                 disabled={loading || excelBusy}
                 onClick={() => excelInputRef.current?.click()}
               >
-                <FiUpload className="s90d-btn-icon" aria-hidden="true" />
+                <LuUpload className="s90d-btn-icon" aria-hidden="true" />
                 <span>
                   {importing
                     ? rt("importingExcel", "Đang nhập…")
@@ -548,7 +541,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
                   disabled={!processDirty || saving || loading}
                   onClick={handleProcessToolbarSave}
                 >
-                  <FiSave className="s90d-btn-icon" aria-hidden="true" />
+                  <LuSave className="s90d-btn-icon" aria-hidden="true" />
                   <span>
                     {saving
                       ? rt("savingManual", "Đang lưu…")
@@ -623,7 +616,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
                   {(id === "report" ? SUMMARY_TAB_KEYS : processes).map(
                     (tabKey) => {
                       const active = activeTab === tabKey;
-                      const TabIcon = TAB_ICONS[tabKey] ?? FiEdit3;
+                      const TabIcon = TAB_ICONS[tabKey] ?? LuPenLine;
                       return (
                         <button
                           key={tabKey}

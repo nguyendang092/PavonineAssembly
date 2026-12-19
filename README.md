@@ -47,7 +47,6 @@ src/
    ├─ productionReport/     Báo cáo sản lượng S90D / S95H / R9J
    │  ├─ pages/             Trang của từng mã (chỉ khai báo config)
    │  └─ core/              Lõi dùng chung: nhập liệu, tính tỷ lệ đạt, bảng, Excel
-   ├─ workplace/            Báo cáo sản lượng theo khu vực (/normal)
    ├─ performance/          Báo cáo cải tiến
    ├─ mcDefectReport/       Báo cáo hàng lỗi MC
    ├─ temperature/          Quản lý nhiệt độ – độ ẩm

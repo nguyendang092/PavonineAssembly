@@ -19,6 +19,8 @@ import {
 } from "recharts";
 import { useTranslation } from "react-i18next";
 import { getMachineDisplayName } from "@/features/temperature/temperatureMachineDisplay";
+import Button from "@/components/ui/Button";
+import { LuFileSpreadsheet } from "react-icons/lu";
 
 const COLORS = [
   "#000000",
@@ -144,12 +146,9 @@ const ChartView = ({ selectedArea, selectedMonth, machines, type }) => {
       )}
 
       <div className="mb-4 text-right">
-        <button
-          onClick={handleExportExcel}
-          className="px-4 py-2 bg-green-600 text-white font-semibold rounded hover:bg-green-700 transition"
-        >
-          📁 {t("chartView.export")}
-        </button>
+        <Button icon={LuFileSpreadsheet} onClick={handleExportExcel}>
+          {t("chartView.export")}
+        </Button>
       </div>
 
       <div

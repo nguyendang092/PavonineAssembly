@@ -1872,7 +1872,12 @@ html.dark .asd-body .asd-segmented__btn.is-active {
 }
 
 .asd-detail__dept {
-  color: var(--app-text-muted);
+  color: var(--app-text);
+  font-weight: 500;
+}
+
+.asd-detail__c-dept {
+  white-space: nowrap;
 }
 
 .asd-detail__tag {

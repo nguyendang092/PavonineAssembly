@@ -10,6 +10,14 @@ import {
 } from "./components/DataTables";
 import { useMcDefectDashboard } from "./hooks/useMcDefectDashboard";
 import "./mcDefectReport.css";
+import Button from "@/components/ui/Button";
+import { LuFileText, LuImage } from "react-icons/lu";
+import {
+  cardClass,
+  cx,
+  fieldClass,
+  pageTitleClass,
+} from "@/components/ui/uiClasses";
 
 /** Trang «Báo cáo hàng lỗi MC» — chỉ ghép layout; logic nằm trong hook + lib. */
 export default function McDefectReportPage() {
@@ -38,10 +46,7 @@ export default function McDefectReportPage() {
         <header className="rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-700 dark:text-sky-300">
-                {tl("badge", "Sản xuất / MC")}
-              </p>
-              <h1 className="text-2xl font-black tracking-wide text-slate-900 dark:text-slate-100">
+              <h1 className={pageTitleClass}>
                 {tl("pageTitle", "BÁO CÁO HÀNG LỖI BỘ PHẬN MC")}
               </h1>
             </div>
@@ -57,20 +62,22 @@ export default function McDefectReportPage() {
                   {tl("exportReport", "Xuất báo cáo")}
                 </p>
                 <div className="mt-1 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    size="sm"
+                    block
+                    icon={LuImage}
                     onClick={actions.handleDownloadImage}
-                    className="w-full rounded bg-sky-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-sky-700"
                   >
                     {tl("downloadImage", "Tải hình")}
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    size="sm"
+                    block
+                    icon={LuFileText}
                     onClick={actions.handleDownloadPdf}
-                    className="w-full rounded bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
                   >
                     {tl("exportPdf", "Xuất PDF")}
-                  </button>
+                  </Button>
                 </div>
               </div>
               <FiltersDropdown
@@ -82,7 +89,12 @@ export default function McDefectReportPage() {
         </header>
 
         {loading ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center text-sm font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+          <div
+            className={cx(
+              cardClass,
+              "px-4 py-10 text-center text-sm font-semibold text-slate-600 dark:text-slate-300",
+            )}
+          >
             {tl("loadingFirebase", "Đang tải dữ liệu...")}
           </div>
         ) : null}
@@ -144,14 +156,19 @@ export default function McDefectReportPage() {
             onNextDetailPage={tables.onNextDetailPage}
           />
 
-          <footer className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+          <footer
+            className={cx(
+              cardClass,
+              "px-4 py-3 text-xs text-slate-600 dark:text-slate-300",
+            )}
+          >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p>
                 {tl("reportOwner", "Người tạo báo cáo:")}{" "}
                 <input
                   value={reportOwner}
                   onChange={(e) => setReportOwner(e.target.value)}
-                  className="rounded border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-600 dark:bg-slate-800"
+                  className={fieldClass({ size: "sm", inline: true })}
                 />
               </p>
               <p>

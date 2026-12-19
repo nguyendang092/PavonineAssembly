@@ -50,14 +50,7 @@
 
 /* ── Topbar ── */
 .tm-topbar {
-  background: linear-gradient(
-    120deg,
-    var(--tm-header-1) 0%,
-    var(--tm-header-2) 55%,
-    var(--tm-header-3) 100%
-  );
-  border-radius: 0 0 16px 16px;
-  padding: 20px 24px 20px var(--tm-page-inset-left);
+  padding: 20px 24px 4px var(--tm-page-inset-left);
   margin-bottom: 16px;
 }
 
@@ -72,20 +65,6 @@
   gap: 16px;
 }
 
-.tm-topbar__title-block h1 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.tm-topbar__title-block p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: #cfeaf2;
-}
-
 .tm-topbar__controls {
   display: flex;
   flex-wrap: wrap;
@@ -97,91 +76,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.tm-topbar__control-label {
-  display: block;
-  min-height: 13px;
-  line-height: 13px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.tm-topbar__control-label--ghost {
-  visibility: hidden;
-  user-select: none;
-  pointer-events: none;
-}
-
-.tm-topbar__input,
-.tm-topbar__select,
-.tm-topbar__btn {
-  height: 36px;
-  min-height: 36px;
-  box-sizing: border-box;
-}
-
-.tm-topbar__input,
-.tm-topbar__select {
-  min-width: 140px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  padding: 0 12px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-.tm-topbar__input--month {
-  min-width: 156px;
-  color-scheme: dark;
-}
-
-.tm-topbar__input--search {
-  min-width: 160px;
-}
-
-.tm-topbar__input::placeholder {
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.tm-topbar__input:focus,
-.tm-topbar__select:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
-}
-
-.tm-topbar__select option {
-  color: var(--tm-text);
-}
-
-.tm-topbar__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  padding: 0 14px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.tm-topbar__btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.tm-topbar__btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 /* ── Layout grid ── */
@@ -227,20 +121,9 @@
 
 .tm-area-card__select {
   width: 100%;
-  height: 36px;
-  border: 1px solid var(--tm-border-strong);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--tm-text);
-  padding: 0 10px;
-  font-size: 13px;
-  font-weight: 500;
 }
 
 .tm-area-card__select:focus {
-  outline: none;
-  border-color: var(--tm-accent);
-  box-shadow: 0 0 0 2px rgba(14, 110, 140, 0.15);
 }
 
 .tm-area-card__hint {
@@ -439,11 +322,6 @@
 .tm-nav__edit-input {
   flex: 1;
   min-width: 0;
-  height: 32px;
-  border: 1px solid var(--tm-border-strong);
-  border-radius: 8px;
-  padding: 0 8px;
-  font-size: 12px;
 }
 
 /* ── Panel ── */
@@ -995,8 +873,7 @@
   }
 
   .tm-topbar {
-    padding: 16px 12px;
-    border-radius: 0 0 12px 12px;
+    padding: 16px 12px 4px;
   }
 
   .tm-layout {
@@ -1042,6 +919,23 @@ html.dark .tm-table tbody tr:hover {
 
 html.dark .tm-table td {
   color: #e2e8f0;
+}
+
+/* Dark mode cho đầu / chân thẻ còn nền sáng */
+html.dark .tm-area-card__head,
+html.dark .tm-nav__head,
+html.dark .tm-panel__head,
+html.dark .tm-panel__footer {
+  background: #111c31;
+  color: #e2e8f0;
+}
+
+html.dark .tm-nav__item:hover {
+  background: #1e293b;
+}
+
+html.dark .tm-thresholds {
+  background: var(--tm-warn-bg);
 }
 
 .tm-sr-only {

@@ -32,6 +32,7 @@ import {
   setCached,
   WAREHOUSE_INVENTORY_SNAPSHOT_CACHE_KEY,
 } from "@/utils/queryCache";
+import { confirmDialog } from "@/components/ui/confirmDialog";
 
 export function useWarehouseInventoryDashboard() {
   const { t } = useTranslation();
@@ -428,11 +429,12 @@ export function useWarehouseInventoryDashboard() {
       if (!key) return;
       const label =
         monthTableOptions.find((m) => m.value === key)?.label ?? key;
-      const ok = window.confirm(
-        tl("deleteMonthConfirm", "Xóa toàn bộ dữ liệu tháng {{month}}?", {
+      const ok = await confirmDialog({
+        message: tl("deleteMonthConfirm", "Xóa toàn bộ dữ liệu tháng {{month}}?", {
           month: label,
         }),
-      );
+        tone: "danger",
+      });
       if (!ok) return;
       setError("");
       setLoading(true);

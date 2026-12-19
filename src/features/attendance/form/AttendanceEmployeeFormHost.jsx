@@ -10,7 +10,7 @@ const AttendanceEmployeeFormModal = lazy(loadAttendanceEmployeeFormModal);
 function EmployeeFormSuspenseFallback({ zIndex }) {
   return (
     <div
-      className="fixed inset-0 bg-black/45"
+      className="fixed inset-0 bg-slate-900/55 backdrop-blur-sm"
       style={{ zIndex }}
       aria-busy="true"
     />

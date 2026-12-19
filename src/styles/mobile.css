@@ -143,8 +143,7 @@ html {
   html.mobile-chrome-collapsed .wah-inv-filter-bar,
   html.mobile-chrome-collapsed .form-library-hero,
   html.mobile-chrome-collapsed .form-library-toolbar,
-  html.mobile-chrome-collapsed .mold-sidebar,
-  html.mobile-chrome-collapsed .wpd-sidebar {
+  html.mobile-chrome-collapsed .mold-sidebar {
     display: none !important;
   }
 }

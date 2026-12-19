@@ -17,6 +17,14 @@ import {
   annualLeavePathForDateKey,
   attendanceListPathForAnnualLeaveYear,
 } from "./annualLeaveCrossLinks";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  cx,
+  fieldClass,
+  modalScrimClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
+import { LuShieldCheck } from "react-icons/lu";
 import "./annualLeaveManager.css";
 import "./annualLeaveDetailSidebar.css";
 import AnnualLeaveEmployeeTimePopup from "./AnnualLeaveEmployeeTimePopup";
@@ -218,17 +226,6 @@ function buildYearOptions(baseYear) {
     years.push(y);
   }
   return years;
-}
-
-function ShieldIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden focusable="false">
-      <path
-        fill="currentColor"
-        d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.03 13.54-3.2-3.15 1.41-1.42 1.79 1.76 4.38-4.38 1.42 1.42-5.8 5.77z"
-      />
-    </svg>
-  );
 }
 
 function CalendarCardIcon() {
@@ -547,12 +544,12 @@ export default function AnnualLeaveUsageDetailModal({
 
   const modalContent = (
     <div
-      className="annual-leave-detail-overlay"
+      className={cx("annual-leave-detail-overlay", modalScrimClass)}
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="annual-leave-detail-modal"
+        className={cx("annual-leave-detail-modal", modalSurfaceClass)}
         role="dialog"
         aria-modal="true"
         aria-labelledby="annual-leave-detail-title"
@@ -568,50 +565,20 @@ export default function AnnualLeaveUsageDetailModal({
           />
 
           <div className="annual-leave-detail-main">
-        <div className="annual-leave-detail-header">
-          <div className="annual-leave-detail-header-main">
-            <div className="annual-leave-detail-header-icon" aria-hidden>
-              <ShieldIcon />
-            </div>
-            <div className="annual-leave-detail-header-text">
-              <p className="annual-leave-detail-kicker">
-                {t("annualLeave.usageDetailTitle", {
-                  defaultValue: "Chi tiết phép năm",
-                })}
-              </p>
-              <h2
-                id="annual-leave-detail-title"
-                className="annual-leave-detail-title"
-              >
-                {name || "—"}
-              </h2>
-              <div className="annual-leave-detail-employee-meta">
-                <span className="annual-leave-detail-meta-chip">
-                  <span className="annual-leave-detail-meta-label">MNV</span>
-                  <span className="annual-leave-detail-meta-value">
-                    {mnv || "—"}
-                  </span>
-                </span>
-                <span className="annual-leave-detail-meta-chip">
-                  <span className="annual-leave-detail-meta-label">
-                    {t("annualLeave.subDepartmentShort", { defaultValue: "BP" })}
-                  </span>
-                  <span className="annual-leave-detail-meta-value">
-                    {dept || "—"}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="annual-leave-detail-close"
-            onClick={onClose}
-            aria-label={t("annualLeave.close", { defaultValue: "Đóng" })}
-          >
-            ✕
-          </button>
-        </div>
+        <ModalHeader
+          title={name || "—"}
+          titleId="annual-leave-detail-title"
+          subtitle={[
+            t("annualLeave.usageDetailTitle", {
+              defaultValue: "Chi tiết phép năm",
+            }),
+            `MNV ${mnv || "—"}`,
+            `${t("annualLeave.subDepartmentShort", { defaultValue: "BP" })} ${dept || "—"}`,
+          ].join(" · ")}
+          icon={LuShieldCheck}
+          tone="violet"
+          onClose={onClose}
+        />
 
         <div className="annual-leave-detail-scope-bar">
           <p className="annual-leave-detail-scope-label">
@@ -624,7 +591,7 @@ export default function AnnualLeaveUsageDetailModal({
               {t("annualLeave.workHoursYearLabel", { defaultValue: "Năm" })}
             </span>
             <select
-              className="annual-leave-detail-year-select-input"
+              className={cx("annual-leave-detail-year-select-input", fieldClass({ size: "sm", inline: true }))}
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
               aria-label={t("annualLeave.workHoursYearLabel", {

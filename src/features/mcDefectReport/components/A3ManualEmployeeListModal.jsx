@@ -7,10 +7,16 @@ import {
   updateA3ManualEmployeeErrorCount,
 } from "../lib/a3AnnouncementUtils";
 import { normalizeA3ManualEmployeeEntry } from "../lib/a3ManualEmployeesFirebase";
+import Button from "@/components/ui/Button";
+import IconButton from "@/components/ui/IconButton";
+import { LuX } from "react-icons/lu";
+import {
+  cx,
+  iconButtonClass,
+  modalAccentBarClass,
+  modalIconChipClass,
+} from "@/components/ui/uiClasses";
 
-const ICON_CLOSE = (
-  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-);
 const ICON_USERS = (
   <path
     strokeLinecap="round"
@@ -114,9 +120,10 @@ function A3ManualEmployeeListModal({
         className="mc-defect-a3-manual-modal-panel relative z-10 flex max-h-[min(88vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 bg-white sm:rounded-2xl dark:border-slate-700/80 dark:bg-slate-950"
         onClick={(event) => event.stopPropagation()}
       >
+        <span aria-hidden className={modalAccentBarClass()} />
         <div className="mc-defect-a3-manual-modal-header flex shrink-0 items-start gap-3 border-b border-slate-200/80 px-4 py-3.5 dark:border-slate-700/80 sm:px-5">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
+            <div className={cx("mt-0.5 h-10 w-10", modalIconChipClass())}>
               <A3ModalIcon>{ICON_USERS}</A3ModalIcon>
             </div>
             <div className="min-w-0 flex-1">
@@ -151,14 +158,11 @@ function A3ManualEmployeeListModal({
               </p>
             </div>
           </div>
-          <button
-            type="button"
+          <IconButton
+            icon={LuX}
+            label={tl("closeA3ManualList", "Đóng")}
             onClick={onClose}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-            aria-label={tl("closeA3ManualList", "Đóng")}
-          >
-            <A3ModalIcon>{ICON_CLOSE}</A3ModalIcon>
-          </button>
+          />
         </div>
 
         <div className="shrink-0 border-b border-slate-100 bg-slate-50/80 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/60 sm:px-5">
@@ -206,7 +210,7 @@ function A3ManualEmployeeListModal({
                     aria-label={tl("removeA3Employee", "Xóa {{employee}}", {
                       employee,
                     })}
-                    className="mc-defect-a3-manual-modal-remove inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                    className={iconButtonClass({ tone: "danger" })}
                   >
                     <A3ModalIcon>{ICON_TRASH}</A3ModalIcon>
                   </button>
@@ -217,13 +221,7 @@ function A3ManualEmployeeListModal({
         </div>
 
         <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200/80 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/70 sm:px-5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex h-9 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
-          >
-            {tl("closeA3ManualList", "Đóng")}
-          </button>
+          <Button onClick={onClose}>{tl("closeA3ManualList", "Đóng")}</Button>
         </div>
       </div>
     </div>,

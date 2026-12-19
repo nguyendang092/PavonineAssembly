@@ -45,9 +45,6 @@ const AttendanceDailyReportPage = lazyImport(
   () => import("@/features/attendance/dailyReport/AttendanceDailyReportPage"),
 );
 
-const WorkplaceDashboardNormal = lazyImport(
-  () => import("@/features/workplace/WorkplaceDashboardNormal"),
-);
 const S90DProductionReportPage = lazyImport(
   () => import("@/features/productionReport/pages/S90DProductionReportPage"),
 );
@@ -95,7 +92,6 @@ const NotFoundPage = lazyImport(() => import("@/components/ui/NotFoundPage"));
 
 const AUTH_PATHS = new Set(["/login"]);
 const ROUTE_COMPONENTS = {
-  WorkplaceDashboardNormal,
   S90DProductionReportPage,
   S95HProductionReportPage,
   R9JProductionReportPage,
@@ -236,14 +232,6 @@ const App = () => {
                     element={<Navigate to="/login" replace />}
                   />
                   <Route path="/email" element={<Navigate to="/" replace />} />
-                  <Route
-                    path="/ng"
-                    element={
-                      <ProtectedRoute>
-                        <Navigate to="/normal" replace />
-                      </ProtectedRoute>
-                    }
-                  />
                   {/* Alias: link cũ / bookmark sai → đúng trang điểm danh */}
                   <Route
                     path="/attendance-table"

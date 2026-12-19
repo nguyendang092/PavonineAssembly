@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { FaArrowCircleUp } from "react-icons/fa";
 import { getAppScrollContainer, scrollAppToTop } from "@/utils/appScroll";
+import { LuCircleArrowUp } from "react-icons/lu";
 
 export default function BackToTop({
   threshold = 100,
@@ -50,7 +50,7 @@ export default function BackToTop({
       className={`${positionClass} z-50 text-blue-600 hover:text-white bg-white hover:bg-blue-600 rounded-full shadow-md p-2 transition duration-300`.trim()}
       style={style}
     >
-      <FaArrowCircleUp size={18} />
+      <LuCircleArrowUp size={18} />
     </button>
   ) : null;
 }

@@ -87,6 +87,8 @@
   --z-navbar-drawer: 980;
   --z-modal-backdrop: 1200;
   --z-modal-content: 1210;
+  /* Hộp xác nhận (confirmDialog) — luôn nằm trên mọi modal đang mở. */
+  --z-confirm: 1300;
   --z-auth: 9999;
   --z-auth-modal: 10050;
   --z-notification-overlay: 2147483646;

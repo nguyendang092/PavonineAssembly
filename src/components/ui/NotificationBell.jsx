@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { FiBell } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import ReactDOM from "react-dom";
 import "./NotificationBell.css";
+import { LuBell } from "react-icons/lu";
 
 // NotificationBell: Hiển thị chuông thông báo nổi, có badge số lượng và popup nội dung tùy ý
 export default function NotificationBell({
@@ -60,7 +60,7 @@ export default function NotificationBell({
       onClick={() => setOpen((o) => !o)}
     >
       <span aria-label="bell" className="noti-bell-icon">
-        <FiBell />
+        <LuBell />
       </span>
       {count > 0 && <span className="noti-bell-badge">{count}</span>}
     </button>

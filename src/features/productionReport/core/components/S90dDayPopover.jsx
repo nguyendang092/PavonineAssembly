@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useRef, useState } from "react";
-import { FiCalendar, FiChevronDown } from "react-icons/fi";
+import { LuCalendar, LuChevronDown } from "react-icons/lu";
 
 /**
  * Nút mở lịch + popover (bottom-sheet trên điện thoại) dùng chung cho thanh chọn
@@ -56,12 +56,12 @@ function S90dDayPopover({
           setOpen(true);
         }}
       >
-        <FiCalendar className="s90d-dayfilter-icon" aria-hidden="true" />
+        <LuCalendar className="s90d-dayfilter-icon" aria-hidden="true" />
         <span className="s90d-dayfilter-trigger-title">{title}</span>
         {badge != null ? (
           <span className="s90d-dayfilter-badge">{badge}</span>
         ) : null}
-        <FiChevronDown className="s90d-dayfilter-caret" aria-hidden="true" />
+        <LuChevronDown className="s90d-dayfilter-caret" aria-hidden="true" />
       </button>
 
       {open ? (

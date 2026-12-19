@@ -11,7 +11,6 @@ import {
   R9J_SUMMARY_VIEW_GROUPS,
 } from "./core/lib/s90dManualEntryReportConfig";
 import { S90D_PROCESSES } from "./core/lib/s90dDefectColumns";
-import { WORKPLACE_PRODUCTION_PATHS_S90D } from "../workplace/workplaceProductionPaths";
 
 export const S90D_PRODUCTION_REPORT_CONFIG = Object.freeze({
   id: "s90d",
@@ -26,7 +25,8 @@ export const S90D_PRODUCTION_REPORT_CONFIG = Object.freeze({
   entryCodeSlotDisplayOrder: Object.freeze(["E", "D"]),
   summaryViewGroups: S90D_SUMMARY_VIEW_GROUPS,
   summaryBoardSpecs: S90D_SIZE_BOARD_SPECS,
-  firebaseRoot: WORKPLACE_PRODUCTION_PATHS_S90D.manualEntriesRoot,
+  /** Nhập liệu thủ công + URL ảnh lỗi ImgBB — tách khỏi attendance (phép năm / giấy tăng ca). */
+  firebaseRoot: "s90d/manualEntries",
   storageKey: "s90d-manual-entries-v1",
   excelSheetName: "S90D_Nhap",
   excelFilePrefix: "S90D",

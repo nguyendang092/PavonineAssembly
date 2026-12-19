@@ -33,6 +33,12 @@ import {
   MC_DEFECT_FILTER_ALL,
 } from "../lib/constants";
 import { normalizeText } from "../lib/dataAggregations";
+import Button from "@/components/ui/Button";
+import { LuPlus, LuPrinter, LuUserPlus, LuUsers } from "react-icons/lu";
+import {
+  buttonClass,
+  inputClass,
+} from "@/components/ui/uiClasses";
 
 const A3_AXIS_TICK_STYLE = { fontSize: 10, fill: MC_DEFECT_CHART_TEXT };
 const A3_BAR_LABEL_STYLE = {
@@ -41,8 +47,7 @@ const A3_BAR_LABEL_STYLE = {
   fontSize: 11,
   fontWeight: 800,
 };
-const A3_SELECT_FIELD_CLASS =
-  "h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-sky-900/40";
+const A3_SELECT_FIELD_CLASS = inputClass;
 
 function MCDefectReportEmployeeMonthlyAnnouncement({
   employeeRows,
@@ -288,14 +293,14 @@ function MCDefectReportEmployeeMonthlyAnnouncement({
           <span className="text-[11px] font-bold uppercase text-transparent select-none">
             action
           </span>
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            icon={LuPlus}
             onClick={handleAddSelectedEmployee}
             disabled={a3ManualSaving || !selectedEmployee}
-            className="h-10 rounded-xl bg-sky-700 px-4 text-xs font-bold text-white transition hover:bg-sky-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700"
           >
             {tl("addA3Employee", "Thêm")}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -316,31 +321,30 @@ function MCDefectReportEmployeeMonthlyAnnouncement({
               className={A3_SELECT_FIELD_CLASS}
             />
           </label>
-          <button
-            type="button"
+          <Button
+            icon={LuUserPlus}
             onClick={handleAddCustomEmployee}
             disabled={a3ManualSaving || !customEmployeeTrimmed}
-            className="h-10 shrink-0 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
           >
             {tl("addA3NewEmployee", "Thêm nhân viên mới")}
-          </button>
+          </Button>
         </div>
       </div>
 
       {reportDepartment && reportDepartment !== MC_DEFECT_FILTER_ALL ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <Button
+            size="sm"
+            icon={LuUsers}
             onClick={handleAddAllDepartmentEmployees}
             disabled={a3ManualSaving || !employeePickerOptions.length}
-            className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-900 transition hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-100 dark:hover:bg-sky-900/60"
           >
             {tl(
               "addAllA3DepartmentEmployees",
               "Thêm toàn bộ bộ phận {{department}}",
               { department: reportDepartment },
             )}
-          </button>
+          </Button>
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             {tl("a3PickerOptionCount", "{{count}} nhân viên trong danh sách", {
               count: employeePickerOptions.length,
@@ -354,7 +358,7 @@ function MCDefectReportEmployeeMonthlyAnnouncement({
           <button
             type="button"
             onClick={() => setIsManualListModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-sky-200/80 bg-sky-50 px-3.5 py-2 text-xs font-bold text-sky-900 shadow-sm transition hover:border-sky-300 hover:bg-sky-100 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100 dark:hover:border-sky-800"
+            className={buttonClass({ size: "sm" })}
           >
             <svg
               className="h-3.5 w-3.5"
@@ -415,20 +419,16 @@ function MCDefectReportEmployeeMonthlyAnnouncement({
             aria-expanded={isExpanded}
             aria-controls="mc-defect-a3-chart"
             onClick={() => setIsExpanded((value) => !value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            className={buttonClass({ size: "sm" })}
           >
             {isExpanded
               ? tl("hideA3Section", "Tắt phần này")
               : tl("showA3Section", "Mở phần này")}
           </button>
           {isExpanded ? (
-            <button
-              type="button"
-              onClick={handlePrintA3}
-              className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
-            >
+            <Button size="sm" icon={LuPrinter} onClick={handlePrintA3}>
               {tl("printA3", "In A3")}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>

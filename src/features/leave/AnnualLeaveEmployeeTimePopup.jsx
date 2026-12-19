@@ -13,6 +13,16 @@ import {
 } from "./annualLeaveLiveStore";
 import "./annualLeaveEmployeeTimePopup.css";
 import "./annualLeaveDetailSidebar.css";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  buttonClass,
+  cx,
+  fieldClass,
+  modalScrimClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
+import { LuClock } from "react-icons/lu";
+import EmptyState from "@/components/ui/EmptyState";
 
 const MONTH_VALUES = Array.from({ length: 12 }, (_, i) =>
   String(i + 1).padStart(2, "0"),
@@ -242,43 +252,30 @@ export default function AnnualLeaveEmployeeTimePopup({
 
   return createPortal(
     <div
-      className="annual-leave-time-popup-overlay"
+      className={cx("annual-leave-time-popup-overlay", modalScrimClass)}
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="annual-leave-time-popup"
+        className={cx("annual-leave-time-popup", modalSurfaceClass)}
         role="dialog"
         aria-modal="true"
         aria-labelledby="annual-leave-time-popup-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="annual-leave-time-popup-header">
-          <div>
-            <p className="annual-leave-time-popup-kicker">
-              {t("annualLeave.workHoursPopupKicker", {
-                defaultValue: "Chấm công",
-              })}
-            </p>
-            <h3
-              id="annual-leave-time-popup-title"
-              className="annual-leave-time-popup-title"
-            >
-              {name}
-            </h3>
-            <p className="annual-leave-time-popup-meta">
-              {mnv ? `MNV ${mnv}` : null}
-            </p>
-          </div>
-          <button
-            type="button"
-            className="annual-leave-time-popup-close"
-            onClick={onClose}
-            aria-label={t("annualLeave.close", { defaultValue: "Đóng" })}
-          >
-            ✕
-          </button>
-        </div>
+        <ModalHeader
+          title={name}
+          titleId="annual-leave-time-popup-title"
+          subtitle={[
+            t("annualLeave.workHoursPopupKicker", { defaultValue: "Chấm công" }),
+            mnv ? `MNV ${mnv}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          icon={LuClock}
+          tone="violet"
+          onClose={onClose}
+        />
 
         <div className="annual-leave-time-popup-toolbar">
           <div className="annual-leave-time-popup-filters">
@@ -289,7 +286,7 @@ export default function AnnualLeaveEmployeeTimePopup({
                 })}
               </span>
               <select
-                className="annual-leave-time-popup-select"
+                className={cx("annual-leave-time-popup-select", fieldClass({ inline: true }))}
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
               >
@@ -308,7 +305,7 @@ export default function AnnualLeaveEmployeeTimePopup({
                 })}
               </span>
               <select
-                className="annual-leave-time-popup-select"
+                className={cx("annual-leave-time-popup-select", fieldClass({ inline: true }))}
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
               >
@@ -327,7 +324,7 @@ export default function AnnualLeaveEmployeeTimePopup({
 
             <button
               type="button"
-              className="annual-leave-time-popup-export"
+              className={buttonClass({ size: "sm" })}
               onClick={handleExportExcel}
               disabled={loading || rows.length === 0}
             >
@@ -357,11 +354,9 @@ export default function AnnualLeaveEmployeeTimePopup({
             })}
           </div>
         ) : rows.length === 0 ? (
-          <div className="annual-leave-time-popup-empty">
-            {t("annualLeave.workHoursPopupEmpty", {
+          <EmptyState compact title={t("annualLeave.workHoursPopupEmpty", {
               defaultValue: "Chưa có dữ liệu giờ vào/ra trong kỳ đã chọn.",
-            })}
-          </div>
+            })} />
         ) : (
           <div className="annual-leave-time-popup-table-wrap">
             <table className="annual-leave-time-popup-table">

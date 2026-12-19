@@ -25,6 +25,17 @@ import TemperatureInsightsPanel from "@/features/temperature/TemperatureInsights
 import { useTemperatureMachineSummaries } from "@/features/temperature/useTemperatureMachineSummaries";
 import { validateMetricInput } from "@/features/temperature/temperatureMonitorUtils";
 import "@/features/temperature/temperatureMonitor.css";
+import { confirmDialog } from "@/components/ui/confirmDialog";
+import ModalHeader from "@/components/ui/ModalHeader";
+import { LuChartLine } from "react-icons/lu";
+import {
+  buttonClass,
+  cx,
+  fieldClass,
+  modalBackdropClass,
+  modalPanel,
+} from "@/components/ui/uiClasses";
+import EmptyState from "@/components/ui/EmptyState";
 
 Modal.setAppElement("#root");
 
@@ -229,7 +240,10 @@ const TemperatureMonitor = () => {
     async (machineName) => {
       if (!selectedArea) return;
       if (
-        !window.confirm(t("temperatureMonitor.confirmDelete", { machineName }))
+        !(await confirmDialog({
+          message: t("temperatureMonitor.confirmDelete", { machineName }),
+          tone: "danger",
+        }))
       ) {
         return;
       }
@@ -369,9 +383,7 @@ const TemperatureMonitor = () => {
 
             {!selectedArea ? (
               <section className="tm-card tm-panel">
-                <p className="tm-empty-state">
-                  {t("temperatureMonitor.noAreaGuide")}
-                </p>
+                <EmptyState title={t("temperatureMonitor.noAreaGuide")} />
               </section>
             ) : selectedMachine ? (
               <>
@@ -400,9 +412,7 @@ const TemperatureMonitor = () => {
               </>
             ) : (
               <section className="tm-card tm-panel">
-                <p className="tm-empty-state">
-                  {t("temperatureMonitor.noMachine")}
-                </p>
+                <EmptyState title={t("temperatureMonitor.noMachine")} />
               </section>
             )}
           </div>
@@ -412,18 +422,19 @@ const TemperatureMonitor = () => {
       <Modal
         isOpen={isChartModalOpen}
         onRequestClose={() => setIsChartModalOpen(false)}
-        className="mx-auto mt-16 max-h-[90vh] w-full max-w-7xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900"
-        overlayClassName="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-start z-50"
+        className={modalPanel("mx-auto max-w-7xl outline-none")}
+        overlayClassName={cx(modalBackdropClass, "z-50")}
       >
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center space-x-6">
-            <h3 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              📈 {t("temperatureMonitor.chartTitle")} - {selectedMonth}
-            </h3>
+        <ModalHeader
+          title={`${t("temperatureMonitor.chartTitle")} - ${selectedMonth}`}
+          icon={LuChartLine}
+          onClose={() => setIsChartModalOpen(false)}
+          actions={
             <select
               value={modalSelectedArea ?? ""}
               onChange={(e) => setModalSelectedArea(e.target.value || null)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className={fieldClass({ inline: true, className: "mr-1" })}
+              aria-label={t("temperatureMonitor.chartTitle")}
             >
               {areaKeys.map((areaKey) => (
                 <option key={areaKey} value={areaKey}>
@@ -431,62 +442,52 @@ const TemperatureMonitor = () => {
                 </option>
               ))}
             </select>
+          }
+        />
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          <div className="mb-5 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab("temperature")}
+              className={buttonClass({
+                variant: activeTab === "temperature" ? "primary" : "secondary",
+              })}
+            >
+              {t("temperatureMonitor.temperatureLabel", {
+                defaultValue: "Nhiệt độ",
+              })}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("humidity")}
+              className={buttonClass({
+                variant: activeTab === "humidity" ? "primary" : "secondary",
+              })}
+            >
+              {t("temperatureMonitor.humidityLabel", { defaultValue: "Độ ẩm" })}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsChartModalOpen(false)}
-            className="font-bold text-red-600 hover:text-red-800"
-          >
-            {t("temperatureMonitor.close")} ✖
-          </button>
-        </div>
 
-        <div className="mb-6 flex space-x-4">
-          <button
-            type="button"
-            onClick={() => setActiveTab("temperature")}
-            className={`px-5 py-2 rounded-md font-bold border ${
-              activeTab === "temperature"
-                ? "bg-indigo-600 text-white shadow"
-                : "border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-300"
-            }`}
-          >
-            {t("temperatureMonitor.temperatureLabel", {
-              defaultValue: "Nhiệt độ",
-            })}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("humidity")}
-            className={`px-5 py-2 rounded-md font-bold border ${
-              activeTab === "humidity"
-                ? "bg-indigo-600 text-white shadow"
-                : "border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-300"
-            }`}
-          >
-            {t("temperatureMonitor.humidityLabel", { defaultValue: "Độ ẩm" })}
-          </button>
-        </div>
-
-        {modalSelectedArea ? (
-          <Suspense
-            fallback={
-              <LoadingBlock
-                className="py-8"
-                message={t("temperatureMonitor.loading")}
+          {modalSelectedArea ? (
+            <Suspense
+              fallback={
+                <LoadingBlock
+                  className="py-8"
+                  message={t("temperatureMonitor.loading")}
+                />
+              }
+            >
+              <ChartView
+                selectedArea={modalSelectedArea}
+                selectedMonth={selectedMonth}
+                type={activeTab}
+                machines={areas[modalSelectedArea]?.machines || []}
               />
-            }
-          >
-            <ChartView
-              selectedArea={modalSelectedArea}
-              selectedMonth={selectedMonth}
-              type={activeTab}
-              machines={areas[modalSelectedArea]?.machines || []}
-            />
-          </Suspense>
-        ) : (
-          <p>{t("temperatureMonitor.noChartArea")}</p>
-        )}
+            </Suspense>
+          ) : (
+            <p>{t("temperatureMonitor.noChartArea")}</p>
+          )}
+        </div>
       </Modal>
     </div>
   );

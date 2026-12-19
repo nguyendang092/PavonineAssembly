@@ -36,6 +36,7 @@ import { toast } from "@/components/ui/toast";
 import { useToastWhen } from "@/hooks/useToastWhen";
 import "./attendanceDailyReport.css";
 import "../hrPageCompact.css";
+import { buttonClass, iconButtonClass } from "@/components/ui/uiClasses";
 
 const EMPTY_REPORT = buildAttendanceDailyReportGrid([], []);
 
@@ -305,7 +306,7 @@ function AttendanceDailyReportPage() {
           <div className="adr-datenav" role="group" aria-label={labels.dateLabel}>
             <button
               type="button"
-              className="adr-icon-btn"
+              className={iconButtonClass({ size: "lg" })}
               onClick={() => goToDate(getDateKeyBySubtractDays(selectedDate, 1))}
               aria-label={tl("dailyReportPrevDay", "Ngày trước")}
               title={tl("dailyReportPrevDay", "Ngày trước")}
@@ -325,7 +326,7 @@ function AttendanceDailyReportPage() {
             </label>
             <button
               type="button"
-              className="adr-icon-btn"
+              className={iconButtonClass({ size: "lg" })}
               onClick={() => goToDate(getDateKeyByAddDays(selectedDate, 1))}
               disabled={selectedDate >= todayKey}
               aria-label={tl("dailyReportNextDay", "Ngày sau")}
@@ -335,7 +336,7 @@ function AttendanceDailyReportPage() {
             </button>
             <button
               type="button"
-              className="adr-text-btn"
+              className={buttonClass({ variant: "ghost", size: "sm" })}
               onClick={() => goToDate(todayKey)}
               disabled={isToday}
             >
@@ -345,7 +346,7 @@ function AttendanceDailyReportPage() {
           <div className="adr-head__actions">
             <button
               type="button"
-              className="adr-btn"
+              className={buttonClass({ size: "sm" })}
               onClick={refresh}
               disabled={busy}
               aria-busy={isRevalidating}
@@ -360,7 +361,7 @@ function AttendanceDailyReportPage() {
             </button>
             <button
               type="button"
-              className="adr-btn"
+              className={buttonClass({ size: "sm" })}
               onClick={() => void handleExportImage()}
               disabled={busy || !!error || exportingImage}
               aria-busy={exportingImage}
@@ -372,7 +373,7 @@ function AttendanceDailyReportPage() {
             </button>
             <button
               type="button"
-              className="adr-btn adr-btn--primary"
+              className={buttonClass({ variant: "primary", size: "sm" })}
               onClick={() => void handleExportExcel()}
               disabled={busy || !!error || exportingExcel}
               aria-busy={exportingExcel}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import UnifiedModal from "@/components/ui/UnifiedModal";
 import "./payrollRangeExcelExportModal.css";
+import { cx, fieldClass } from "@/components/ui/uiClasses";
 
 /**
  * Chọn khoảng ngày + bộ phận (một hoặc nhiều) để xuất Excel bảng giờ công.
@@ -186,7 +187,7 @@ export default function PayrollRangeExcelExportModal({
                       value={from}
                       disabled={exporting}
                       onChange={(e) => setFrom(e.target.value)}
-                      className="prex-field-input"
+                      className={cx("prex-field-input", fieldClass({ size: "sm", inline: true }))}
                     />
                   </label>
                   <label className="prex-field">
@@ -197,7 +198,7 @@ export default function PayrollRangeExcelExportModal({
                       value={to}
                       disabled={exporting}
                       onChange={(e) => setTo(e.target.value)}
-                      className="prex-field-input"
+                      className={cx("prex-field-input", fieldClass({ size: "sm", inline: true }))}
                     />
                   </label>
                 </div>

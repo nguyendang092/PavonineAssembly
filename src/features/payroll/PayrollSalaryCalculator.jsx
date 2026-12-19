@@ -78,6 +78,10 @@ import "@/features/attendance/list/attendanceToolbarFocus.css";
 import "@/features/attendance/hrPageCompact.css";
 import "./payrollTableCompact.css";
 import "./payrollSalaryPage.css";
+import {
+  fieldClass,
+  pageTitleCompactClass,
+} from "@/components/ui/uiClasses";
 
 const AttendanceEmployeeFormModal = lazy(
   () => import("@/features/attendance/form/AttendanceEmployeeFormModal"),
@@ -911,7 +915,7 @@ export default function PayrollSalaryCalculator({
       <div className="payroll-salary-page payroll-salary-page-viewport hr-page-viewport hr-page-compact attendance-list-viewport w-full max-w-none">
         <div className="mb-1 shrink-0">
           <div className="w-full border-b border-slate-200 bg-white px-3 py-1.5 md:px-4 dark:border-slate-700 dark:bg-slate-900">
-            <h1 className="text-[15px] font-semibold leading-snug tracking-tight text-slate-900 md:text-lg dark:text-slate-50">
+            <h1 className={pageTitleCompactClass}>
               {isSeasonalPayroll
                 ? tlPage("seasonalPageTitle", "Xem giờ công thời vụ")
                 : tlPage("pageTitle", "Xem giờ công")}
@@ -964,7 +968,7 @@ export default function PayrollSalaryCalculator({
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="h-8 max-w-full rounded-md border bg-white px-2 text-xs font-medium dark:border-slate-600 dark:bg-slate-900 sm:max-w-[11rem]"
+              className={fieldClass({ size: "sm", inline: true, className: "max-w-full sm:max-w-[11rem]" })}
             >
               <option value="">{tlPage("allDepts", "Tất cả bộ phận")}</option>
               {departments.map((d) => (

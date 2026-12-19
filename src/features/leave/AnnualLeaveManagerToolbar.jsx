@@ -1,7 +1,8 @@
 import { memo } from "react";
-import { FiCalendar, FiSearch } from "react-icons/fi";
 import HrDebouncedSearchField from "@/components/ui/HrDebouncedSearchField";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { LuCalendar, LuSearch } from "react-icons/lu";
+import { cx, fieldClass } from "@/components/ui/uiClasses";
 
 function AnnualLeaveManagerToolbar({
   t,
@@ -31,7 +32,7 @@ function AnnualLeaveManagerToolbar({
     <div className="annual-leave-filterbar" role="toolbar" aria-label={t("annualLeave.title")}>
       <div className="annual-leave-filter-group annual-leave-filter-group--period">
         <span className="annual-leave-filter-icon" aria-hidden>
-          <FiCalendar />
+          <LuCalendar />
         </span>
         <div className="annual-leave-filter-body">
           <span className="annual-leave-flabel">
@@ -39,7 +40,7 @@ function AnnualLeaveManagerToolbar({
           </span>
           <div className="annual-leave-fvalue-row">
             <select
-              className="annual-leave-fselect"
+              className={cx("annual-leave-fselect", fieldClass({ inline: true }))}
               value={year}
               onChange={onYearChange}
               aria-label={t("annualLeave.year")}
@@ -52,7 +53,7 @@ function AnnualLeaveManagerToolbar({
             </select>
             <span className="annual-leave-fslash">/</span>
             <select
-              className="annual-leave-fselect"
+              className={cx("annual-leave-fselect", fieldClass({ inline: true }))}
               value={monthFilter}
               onChange={onMonthFilterChange}
               aria-label={t("annualLeave.workHoursMonthLabel", {
@@ -86,7 +87,7 @@ function AnnualLeaveManagerToolbar({
             {t("annualLeave.filterDeptLabel", { defaultValue: "Bộ phận" })}
           </span>
           <select
-            className="annual-leave-fselect"
+            className={cx("annual-leave-fselect", fieldClass({ inline: true }))}
             value={deptFilter}
             onChange={onDeptFilterChange}
             aria-busy={deptFilterPending || undefined}
@@ -115,7 +116,7 @@ function AnnualLeaveManagerToolbar({
 
       <div className="annual-leave-filter-group annual-leave-filter-search">
         <span className="annual-leave-filter-icon" aria-hidden>
-          <FiSearch />
+          <LuSearch />
         </span>
         <div className="annual-leave-filter-body">
           <span className="annual-leave-flabel">

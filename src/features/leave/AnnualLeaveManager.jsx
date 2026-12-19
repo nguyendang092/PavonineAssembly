@@ -1,4 +1,3 @@
-import { FiDownload } from "react-icons/fi";
 import {
   useCallback,
   useEffect,
@@ -43,6 +42,13 @@ import { useDebouncedSearchQuery } from "@/hooks/useDebouncedSearchQuery";
 import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
 import "@/features/attendance/list/attendanceToolbarFocus.css";
 import "./annualLeaveManager.css";
+import { confirmDialog } from "@/components/ui/confirmDialog";
+import { LuDownload } from "react-icons/lu";
+import {
+  buttonClass,
+  pageSubtitleClass,
+  pageTitleClass,
+} from "@/components/ui/uiClasses";
 
 function currentYear() {
   return new Date().getFullYear();
@@ -355,12 +361,13 @@ export default function AnnualLeaveManager() {
   const handleDeleteYearData = useCallback(async () => {
     if (!canManage || deleting) return;
     const employeeCount = entries.length;
-    const confirmed = window.confirm(
-      t("annualLeave.deleteYearDataConfirm", {
+    const confirmed = await confirmDialog({
+      message: t("annualLeave.deleteYearDataConfirm", {
         year,
         count: employeeCount,
       }),
-    );
+      tone: "danger",
+    });
     if (!confirmed) return;
 
     setDeleting(true);
@@ -477,17 +484,17 @@ export default function AnnualLeaveManager() {
         <div className="annual-leave-wrap">
           <header className="annual-leave-topbar">
             <div className="annual-leave-topbar-text">
-              <h1 className="annual-leave-topbar-title">{t("annualLeave.title")}</h1>
-              <p className="annual-leave-topbar-sub">{t("annualLeave.subtitle")}</p>
+              <h1 className={pageTitleClass}>{t("annualLeave.title")}</h1>
+              <p className={pageSubtitleClass}>{t("annualLeave.subtitle")}</p>
             </div>
             <div className="annual-leave-topbar-actions">
               <button
                 type="button"
-                className="annual-leave-export-btn"
+                className={buttonClass()}
                 onClick={() => void handleExport()}
                 disabled={entries.length === 0}
               >
-                <FiDownload aria-hidden />
+                <LuDownload aria-hidden />
                 {t("annualLeave.exportExcel")}
               </button>
               {actionsMenu}

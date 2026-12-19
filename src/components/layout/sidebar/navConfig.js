@@ -5,7 +5,6 @@ export const APP_LAYOUT_PATHS = [
   "/mold",
   "/qr-code-generator",
   "/form-library",
-  "/normal",
   "/s90d-production-report",
   "/s95h-production-report",
   "/r9j-production-report",
@@ -24,7 +23,8 @@ export const APP_LAYOUT_PATHS = [
 /**
  * Mục sidebar — `labelKey` = i18n (navbar.* hoặc attendanceList.*).
  * Section không có `sectionKey` thì không có tiêu đề (mục Trang chủ đứng đầu).
- * `tone` của section / mục = màu nhận diện (tiêu đề nhóm, icon) trong sidebar.
+ * `tone` của section = màu nhận diện chung của cả nhóm (tiêu đề nhóm + icon mọi mục).
+ * Mục chỉ đặt `tone` riêng khi không thuộc nhóm nào (Trang chủ).
  */
 export const APP_NAV_SECTIONS = [
   {
@@ -43,46 +43,34 @@ export const APP_NAV_SECTIONS = [
     sectionDefault: "Tổng hợp báo cáo",
     items: [
       {
-        path: "/normal",
-        labelKey: "navbar.sanLuong",
-        labelDefault: "Báo cáo sản lượng",
-        tone: "blue",
-      },
-      {
         path: "/s90d-production-report",
         labelKey: "navbar.s90dProductionReport",
         labelDefault: "Báo cáo sản lượng S90D",
-        tone: "indigo",
       },
       {
         path: "/s95h-production-report",
         labelKey: "navbar.s95hProductionReport",
         labelDefault: "Báo cáo sản lượng S95H",
-        tone: "teal",
       },
       {
         path: "/r9j-production-report",
         labelKey: "navbar.r9jProductionReport",
         labelDefault: "Báo cáo sản lượng R9J",
-        tone: "violet",
       },
       {
         path: "/performance",
         labelKey: "navbar.caiTien",
         labelDefault: "Báo cáo cải tiến",
-        tone: "emerald",
       },
       {
         path: "/mc-defect-report",
         labelKey: "navbar.mcDefectReport",
         labelDefault: "Báo cáo hàng lỗi",
-        tone: "rose",
       },
       {
         path: "/attendance-daily-report",
         labelKey: "navbar.attendanceDailyReport",
         labelDefault: "Báo cáo điểm danh ngày",
-        tone: "green",
         appendTodayDate: true,
       },
     ],
@@ -96,25 +84,21 @@ export const APP_NAV_SECTIONS = [
         path: "/nhietdo",
         labelKey: "navbar.nhietdo",
         labelDefault: "Quản lý nhiệt độ",
-        tone: "orange",
       },
       {
         path: "/mold",
         labelKey: "navbar.mold",
         labelDefault: "Quản lý khuôn",
-        tone: "amber",
       },
       {
         path: "/qr-code-generator",
         labelKey: "navbar.qrCodeGenerator",
         labelDefault: "Quản lý mã QR",
-        tone: "violet",
       },
       {
         path: "/form-library",
         labelKey: "navbar.formLibrary",
         labelDefault: "Kho biểu mẫu",
-        tone: "sky",
       },
     ],
   },
@@ -127,33 +111,28 @@ export const APP_NAV_SECTIONS = [
         path: "/attendance-list",
         labelKey: "attendanceList.sidebarAttendance",
         labelDefault: "Điểm danh",
-        tone: "blue",
       },
       {
         path: "/seasonal-staff-attendance",
         labelKey: "attendanceList.sidebarSeasonal",
         labelDefault: "Thời vụ",
-        tone: "teal",
         appendTodayDate: true,
       },
       {
         action: "openAttendanceStatistics",
         labelKey: "attendanceList.sidebarStatistics",
         labelDefault: "Thống kê",
-        tone: "violet",
       },
       {
         path: "/attendance-salary",
         labelKey: "attendanceList.sidebarWorkHours",
         labelDefault: "Giờ công",
-        tone: "emerald",
         resolvePayrollPath: true,
       },
       {
         path: "/annual-leave",
         labelKey: "attendanceList.sidebarAnnualLeave",
         labelDefault: "Phép năm",
-        tone: "amber",
         resolveAnnualLeavePath: true,
       },
     ],
@@ -167,7 +146,6 @@ export const APP_NAV_SECTIONS = [
         path: "/stock-variance",
         labelKey: "navbar.inventoryDashboard",
         labelDefault: "Báo cáo chênh lệch kiểm kê",
-        tone: "teal",
       },
     ],
   },
@@ -180,14 +158,12 @@ export const APP_NAV_SECTIONS = [
         path: "/user-department",
         labelKey: "navbar.userDepartment",
         labelDefault: "Phân quyền User",
-        tone: "indigo",
         adminOnly: true,
       },
       {
         path: "/permission-catalog",
         labelKey: "navbar.permissionCatalog",
         labelDefault: "Phân quyền & chức năng",
-        tone: "sky",
         adminOnly: true,
       },
     ],

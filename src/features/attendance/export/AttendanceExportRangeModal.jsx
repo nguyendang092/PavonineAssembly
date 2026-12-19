@@ -1,4 +1,5 @@
 import UnifiedModal from "@/components/ui/UnifiedModal";
+import { inputClass } from "@/components/ui/uiClasses";
 
 export default function AttendanceExportRangeModal({
   isOpen,
@@ -58,7 +59,7 @@ export default function AttendanceExportRangeModal({
             value={exportRangeFrom}
             onChange={(e) => onChangeFrom(e.target.value)}
             disabled={exportRangeBusy}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+            className={inputClass}
           />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-semibold text-gray-800 dark:text-slate-200">
@@ -68,7 +69,7 @@ export default function AttendanceExportRangeModal({
             value={exportRangeTo}
             onChange={(e) => onChangeTo(e.target.value)}
             disabled={exportRangeBusy}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+            className={inputClass}
           />
         </label>
       </div>

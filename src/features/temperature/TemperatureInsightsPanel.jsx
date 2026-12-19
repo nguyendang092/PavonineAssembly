@@ -5,6 +5,7 @@ import {
   computeMonthlyAverages,
   summarizeMachineMonth,
 } from "./temperatureMonitorUtils";
+import EmptyState from "@/components/ui/EmptyState";
 
 function formatSparkMetric(value, suffix) {
   if (value === "" || value == null || value === undefined) return "–";
@@ -72,11 +73,9 @@ function TemperatureInsightsPanel({ data, selectedMonth }) {
           })}
         </h3>
         {sparkline.length === 0 ? (
-          <p className="tm-empty-state" style={{ padding: "12px 0" }}>
-            {t("temperatureMonitor.noTrendData", {
+          <EmptyState compact title={t("temperatureMonitor.noTrendData", {
               defaultValue: "Chưa có dữ liệu",
-            })}
-          </p>
+            })} />
         ) : (
           <div className="tm-sparkline">
             {sparkline.map((item) => {
@@ -122,11 +121,9 @@ function TemperatureInsightsPanel({ data, selectedMonth }) {
           })}
         </h3>
         {alertRows.length === 0 ? (
-          <p className="tm-empty-state" style={{ padding: "12px 0" }}>
-            {t("temperatureMonitor.noAlerts", {
+          <EmptyState compact title={t("temperatureMonitor.noAlerts", {
               defaultValue: "Không có cảnh báo",
-            })}
-          </p>
+            })} />
         ) : (
           <ul className="tm-alert-list">
             {alertRows.map((row) => (

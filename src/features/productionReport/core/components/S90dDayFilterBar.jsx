@@ -1,5 +1,4 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { FiImage, FiX } from "react-icons/fi";
 import { useReportT } from "../../useReportTranslation";
 import {
   addDateRange,
@@ -15,6 +14,7 @@ import {
 import { formatShortDateLabel, formatS90dUncappedPct } from "../lib/s90dDisplayUtils";
 import S90dDayCalendar from "./S90dDayCalendar";
 import S90dDayPopover from "./S90dDayPopover";
+import { LuImage, LuX } from "react-icons/lu";
 
 const MAX_VISIBLE_CHIPS = 6;
 
@@ -316,7 +316,7 @@ function S90dDayFilterBar({
               }
               onClick={onDownloadAll}
             >
-              <FiImage className="s90d-btn-icon" aria-hidden="true" />
+              <LuImage className="s90d-btn-icon" aria-hidden="true" />
             </button>
           ) : null}
         </div>
@@ -342,7 +342,7 @@ function S90dDayFilterBar({
                 })}
                 onClick={() => onChange(removeDateRange(selectedKeys, from, to))}
               >
-                <FiX aria-hidden="true" />
+                <LuX aria-hidden="true" />
               </button>
             </li>
           ))}

@@ -6,10 +6,6 @@
   align-items: center;
   justify-content: center;
   padding: 0.85rem;
-  background:
-    radial-gradient(900px 420px at 50% 0%, rgb(78 148 200 / 0.28), transparent 58%),
-    rgb(48 78 104 / 0.42);
-  backdrop-filter: blur(10px);
 }
 
 .att-compare-panel {
@@ -21,17 +17,6 @@
   height: min(92vh, 860px);
   min-height: 0;
   overflow: hidden;
-  border-radius: 1rem;
-  border: 1px solid rgb(154 198 226);
-  background: linear-gradient(180deg, #f2f8fd 0%, #e4f0fa 48%, #d5e8f6 100%);
-  box-shadow:
-    0 30px 64px rgb(64 112 148 / 0.16),
-    0 0 0 1px rgb(255 255 255 / 0.55) inset;
-}
-
-.dark .att-compare-panel {
-  border-color: rgb(58 86 110);
-  background: linear-gradient(180deg, #1a2734 0%, #15202a 40%, #101820 100%);
 }
 
 .att-compare-head {
@@ -152,15 +137,7 @@
 
 .att-compare-field input,
 .att-compare-field select {
-  height: 2.15rem;
   width: 100%;
-  border-radius: 0.5rem;
-  border: 1px solid rgb(154 198 226);
-  background: #f4f9fd;
-  padding: 0 0.55rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: rgb(22 22 22);
   text-align: center;
   text-transform: none;
   letter-spacing: 0;
@@ -168,16 +145,10 @@
 
 .att-compare-field input:focus,
 .att-compare-field select:focus {
-  outline: none;
-  border-color: rgb(78 148 200);
-  box-shadow: 0 0 0 3px rgb(78 148 200 / 0.22);
 }
 
 .dark .att-compare-field input,
 .dark .att-compare-field select {
-  border-color: rgb(72 108 136);
-  background: rgb(14 24 34);
-  color: rgb(220 236 248);
 }
 
 .att-compare-actions {

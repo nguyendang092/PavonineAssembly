@@ -2,7 +2,17 @@ import { memo, useMemo, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { sumCompareRowsTotals } from "./attendanceCompareEmployeesLogic";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  buttonClass,
+  cx,
+  fieldClass,
+  modalScrimClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
+import { LuGitCompareArrows } from "react-icons/lu";
 import "./attendanceCompareEmployees.css";
+import EmptyState from "@/components/ui/EmptyState";
 
 /** Tham chiếu cố định khi chưa có kết quả — tránh useMemo tính lại mỗi lần render. */
 const EMPTY_LIST = Object.freeze([]);
@@ -79,35 +89,29 @@ function AttendanceCompareEmployeesModal({
 
   return createPortal(
     <div
-      className="att-compare-overlay"
+      className={cx("att-compare-overlay", modalScrimClass)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="attendance-compare-employees-title"
     >
       <div
-        className="att-compare-panel"
+        className={cx("att-compare-panel", modalSurfaceClass)}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="att-compare-head">
-          <div>
-            <h3 id="attendance-compare-employees-title">
-              {tl("compareEmployeesTitle", "So sánh nhân viên theo bộ phận")}
-            </h3>
-            <p className="att-compare-range">
-              <span>{result?.previousDate || "—"}</span>
-              <em>→</em>
-              <span>{result?.currentDate || "—"}</span>
-            </p>
-          </div>
-          <button type="button" className="att-compare-close" onClick={onClose}>
-            {tl("close", "Đóng")}
-          </button>
-        </header>
+        <ModalHeader
+          title={tl("compareEmployeesTitle", "So sánh nhân viên theo bộ phận")}
+          titleId="attendance-compare-employees-title"
+          subtitle={`${result?.previousDate || "—"} → ${result?.currentDate || "—"}`}
+          icon={LuGitCompareArrows}
+          tone="violet"
+          onClose={onClose}
+        />
 
         <div className="att-compare-toolbar">
           <label className="att-compare-field">
             {tl("compareEmployeesPickPreviousDate", "Ngày trước")}
             <input
+              className={fieldClass({ size: "sm" })}
               type="date"
               value={criteria?.previousDate || ""}
               onChange={(e) =>
@@ -121,6 +125,7 @@ function AttendanceCompareEmployeesModal({
           <label className="att-compare-field">
             {tl("compareEmployeesPickDate", "Chọn ngày")}
             <input
+              className={fieldClass({ size: "sm" })}
               type="date"
               value={criteria?.compareDate || ""}
               onChange={(e) =>
@@ -134,6 +139,7 @@ function AttendanceCompareEmployeesModal({
           <label className="att-compare-field">
             {tl("department", "Bộ phận")}
             <select
+              className={fieldClass({ size: "sm" })}
               value={criteria?.department || ""}
               onChange={(e) =>
                 onChangeCriteria?.((prev) => ({
@@ -166,15 +172,12 @@ function AttendanceCompareEmployeesModal({
                 onChange={(e) => setDiffOnly(e.target.checked)}
               />
               <span>
-                {tl(
-                  "compareEmployeesDiffOnly",
-                  "Chỉ hiện bộ phận có thay đổi",
-                )}
+                {tl("compareEmployeesDiffOnly", "Chỉ hiện bộ phận có thay đổi")}
               </span>
             </label>
             <button
               type="button"
-              className="att-compare-run"
+              className={buttonClass({ variant: "primary", size: "sm" })}
               onClick={handleCompareClick}
               disabled={compareBusy}
               title={tl(
@@ -221,85 +224,86 @@ function AttendanceCompareEmployeesModal({
               {tl("compareEmployeesLoading", "Đang so sánh dữ liệu...")}
             </div>
           ) : visibleRows.length === 0 ? (
-            <div className="att-compare-empty">
-              {rows.length > 0
-                ? tl(
-                    "compareEmployeesNoDiff",
-                    "Không có bộ phận nào thay đổi. Bỏ chọn bộ lọc để xem toàn bộ.",
-                  )
-                : tl(
-                    "compareEmployeesNoData",
-                    "Không có dữ liệu để so sánh.",
-                  )}
-            </div>
+            <EmptyState
+              title={
+                rows.length > 0
+                  ? tl(
+                      "compareEmployeesNoDiff",
+                      "Không có bộ phận nào thay đổi. Bỏ chọn bộ lọc để xem toàn bộ.",
+                    )
+                  : tl("compareEmployeesNoData", "Không có dữ liệu để so sánh.")
+              }
+            />
           ) : (
             <div className="att-compare-table-wrap">
-            <table className="att-compare-table">
-              <thead>
-                <tr>
-                  <th className="att-compare-col-dept">
-                    {tl("department", "Bộ phận")}
-                  </th>
-                  <th className="att-compare-col-num">
-                    {tl("compareEmployeesColPrev", "Trước")}
-                  </th>
-                  <th className="att-compare-col-num">
-                    {tl("compareEmployeesColCurrent", "Hiện tại")}
-                  </th>
-                  <th className="att-compare-col-delta">
-                    {tl("compareEmployeesDelta", "Chênh lệch")}
-                  </th>
-                  <th className="att-compare-col-num">
-                    {tl("compareEmployeesColSame", "Trùng")}
-                  </th>
-                  <th className="att-compare-col-people">
-                    {tl("compareEmployeesOnlyPrevious", "Chỉ ngày trước")}
-                  </th>
-                  <th className="att-compare-col-people">
-                    {tl("compareEmployeesOnlyCurrent", "Chỉ ngày hiện tại")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map((row) => {
-                  const delta = Number(row.delta) || 0;
-                  return (
-                    <tr
-                      key={row.department}
-                      className={delta !== 0 ? "is-changed" : ""}
-                    >
-                      <td>
-                        <span className="att-compare-dept">{row.department}</span>
-                      </td>
-                      <td className="att-compare-num">{row.previousCount}</td>
-                      <td className="att-compare-num">{row.currentCount}</td>
-                      <td className="att-compare-num">
-                        <span
-                          className={`att-compare-delta${
-                            delta > 0 ? " is-up" : delta < 0 ? " is-down" : ""
-                          }`}
-                        >
-                          {formatDelta(delta)}
-                        </span>
-                      </td>
-                      <td className="att-compare-num">{row.sameCount}</td>
-                      <td>
-                        <CompareEmployeeChips
-                          employees={row.previousOnly}
-                          tone="prev"
-                        />
-                      </td>
-                      <td>
-                        <CompareEmployeeChips
-                          employees={row.currentOnly}
-                          tone="curr"
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+              <table className="att-compare-table">
+                <thead>
+                  <tr>
+                    <th className="att-compare-col-dept">
+                      {tl("department", "Bộ phận")}
+                    </th>
+                    <th className="att-compare-col-num">
+                      {tl("compareEmployeesColPrev", "Trước")}
+                    </th>
+                    <th className="att-compare-col-num">
+                      {tl("compareEmployeesColCurrent", "Hiện tại")}
+                    </th>
+                    <th className="att-compare-col-delta">
+                      {tl("compareEmployeesDelta", "Chênh lệch")}
+                    </th>
+                    <th className="att-compare-col-num">
+                      {tl("compareEmployeesColSame", "Trùng")}
+                    </th>
+                    <th className="att-compare-col-people">
+                      {tl("compareEmployeesOnlyPrevious", "Chỉ ngày trước")}
+                    </th>
+                    <th className="att-compare-col-people">
+                      {tl("compareEmployeesOnlyCurrent", "Chỉ ngày hiện tại")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleRows.map((row) => {
+                    const delta = Number(row.delta) || 0;
+                    return (
+                      <tr
+                        key={row.department}
+                        className={delta !== 0 ? "is-changed" : ""}
+                      >
+                        <td>
+                          <span className="att-compare-dept">
+                            {row.department}
+                          </span>
+                        </td>
+                        <td className="att-compare-num">{row.previousCount}</td>
+                        <td className="att-compare-num">{row.currentCount}</td>
+                        <td className="att-compare-num">
+                          <span
+                            className={`att-compare-delta${
+                              delta > 0 ? " is-up" : delta < 0 ? " is-down" : ""
+                            }`}
+                          >
+                            {formatDelta(delta)}
+                          </span>
+                        </td>
+                        <td className="att-compare-num">{row.sameCount}</td>
+                        <td>
+                          <CompareEmployeeChips
+                            employees={row.previousOnly}
+                            tone="prev"
+                          />
+                        </td>
+                        <td>
+                          <CompareEmployeeChips
+                            employees={row.currentOnly}
+                            tone="curr"
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </div>

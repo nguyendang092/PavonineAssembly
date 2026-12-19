@@ -2,11 +2,16 @@ import { useRef, useState, useEffect } from "react";
 import { LuCopy, LuDownload, LuPrinter } from "react-icons/lu";
 import QRCode from "qrcode";
 import { toast } from "../../components/ui/toast";
+import {
+  buttonClass,
+  cardClass,
+  cx,
+  fieldBaseClass,
+} from "@/components/ui/uiClasses";
+import PageHeader from "@/components/ui/PageHeader";
 
-const QR_BTN_BASE =
-  "inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900";
-const QR_BTN_PRIMARY = `${QR_BTN_BASE} bg-brand-600 text-white hover:bg-brand-700`;
-const QR_BTN_SECONDARY = `${QR_BTN_BASE} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800`;
+const QR_BTN_PRIMARY = buttonClass({ variant: "primary" });
+const QR_BTN_SECONDARY = buttonClass();
 
 function QRCodeGenerator() {
   const [qrValue, setQrValue] = useState("BN96-63323A DZ9M");
@@ -145,16 +150,11 @@ function QRCodeGenerator() {
   return (
     <div className="min-h-full px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-              Tạo mã QR
-            </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Tạo code xe dành cho bộ phận Assembly.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
+        <PageHeader
+          className="mb-6"
+          title="Tạo mã QR"
+          subtitle="Tạo code xe dành cho bộ phận Assembly."
+          actions={
             <button
               type="button"
               onClick={() => {
@@ -165,12 +165,12 @@ function QRCodeGenerator() {
             >
               Mẫu nhanh
             </button>
-          </div>
-        </header>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Controls area (span 2 on large) */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900 lg:col-span-2">
+          <section className={cx(cardClass, "p-5 lg:col-span-2")}>
             <label htmlFor="qr-value" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
               Nội dung
             </label>
@@ -179,7 +179,7 @@ function QRCodeGenerator() {
               value={qrValue}
               onChange={(e) => setQrValue(e.target.value)}
               placeholder="Nhập URL, văn bản hoặc dữ liệu..."
-              className="min-h-[140px] w-full resize-y rounded-lg border border-slate-200 p-4 font-mono text-sm text-slate-900 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100"
+              className={cx("min-h-[140px] w-full resize-y p-4 font-mono text-sm", fieldBaseClass)}
             />
 
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -290,7 +290,7 @@ function QRCodeGenerator() {
           </section>
 
           {/* Preview sidebar */}
-          <aside className="flex flex-col items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <aside className={cx(cardClass, "flex flex-col items-center gap-4 p-5")}>
             <div className="w-full flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-6 h-6 rounded-full border bg-white flex items-center justify-center overflow-hidden p-0.5">

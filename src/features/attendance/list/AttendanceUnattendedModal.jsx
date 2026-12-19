@@ -1,4 +1,13 @@
 import { memo, useEffect } from "react";
+import Button from "@/components/ui/Button";
+import ModalHeader from "@/components/ui/ModalHeader";
+import {
+  cx,
+  modalBackdropClass,
+  modalFooterClass,
+  modalPanel,
+} from "@/components/ui/uiClasses";
+import { LuUserX } from "react-icons/lu";
 
 function AttendanceUnattendedModal({
   showUnattendedPopup,
@@ -27,7 +36,7 @@ function AttendanceUnattendedModal({
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-sm sm:p-4"
+      className={modalBackdropClass}
       style={{ zIndex: "var(--z-modal-backdrop, 1200)" }}
       role="dialog"
       aria-modal="true"
@@ -37,28 +46,20 @@ function AttendanceUnattendedModal({
       }}
     >
       <div
-        className="flex max-h-[min(90vh,640px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-violet-300 bg-violet-50 shadow-xl shadow-violet-400/30 dark:border-violet-700 dark:bg-slate-900 dark:shadow-violet-950/50"
+        className={modalPanel("max-h-[min(90vh,640px)] max-w-4xl")}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 bg-violet-500 px-4 py-3 text-white dark:bg-violet-800 dark:text-violet-50">
-          <h2
-            id="unattended-modal-title"
-            className="min-w-0 truncate text-lg font-bold leading-tight"
-          >
-            {tl("unattendedTitle", "Nhân viên chưa điểm danh")}
-          </h2>
-          <button
-            type="button"
-            onClick={closeUnattendedPopup}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/90 transition hover:bg-white/20 dark:text-violet-100 dark:hover:bg-white/15"
-            aria-label={t("attendanceList.close")}
-          >
-            ×
-          </button>
-        </header>
+        <ModalHeader
+          title={tl("unattendedTitle", "Nhân viên chưa điểm danh")}
+          titleId="unattended-modal-title"
+          subtitle={new Date(selectedDate).toLocaleDateString(displayLocale)}
+          icon={LuUserX}
+          tone="violet"
+          onClose={closeUnattendedPopup}
+        />
 
-        <div className="min-h-0 flex-1 overflow-y-auto bg-violet-50 px-4 py-4 dark:bg-slate-900">
-          <p className="mb-3 text-sm leading-relaxed text-indigo-900 dark:text-violet-100">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          <p className="mb-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
             {tl(
               "unattendedSummary",
               "Hiện có {{count}} nhân viên chưa có thời gian vào trong ngày {{date}}.",
@@ -69,20 +70,20 @@ function AttendanceUnattendedModal({
             )}
           </p>
 
-          <div className="max-h-[min(48vh,380px)] overflow-auto rounded-xl border border-violet-200 bg-white dark:border-violet-800 dark:bg-slate-950">
-            <table className="w-full border-collapse text-sm">
-              <thead className="sticky top-0 z-[1] bg-violet-400 text-white dark:bg-violet-800 dark:text-violet-50">
+          <div className="max-h-[min(48vh,380px)] overflow-auto rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950">
+            <table className="w-full min-w-[30rem] border-collapse text-sm">
+              <thead className="sticky top-0 z-[1] bg-violet-50 text-violet-800 dark:bg-violet-950 dark:text-violet-200">
                 <tr>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold">
                     {tl("colIndex", "STT")}
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold">
                     {tl("colCode", "MNV")}
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold">
                     {tl("colName", "Họ và tên")}
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold">
                     {tl("colDepartment", "Bộ phận")}
                   </th>
                 </tr>
@@ -91,10 +92,10 @@ function AttendanceUnattendedModal({
                 {unattendedEmployees.map((emp, idx) => (
                   <tr
                     key={emp.id}
-                    className={`transition-colors hover:bg-violet-100 dark:hover:bg-violet-900/50 ${
+                    className={`border-t border-slate-100 transition-colors hover:bg-violet-50 dark:border-slate-800 dark:hover:bg-violet-500/10 ${
                       idx % 2 === 0
                         ? "bg-white dark:bg-slate-950"
-                        : "bg-violet-50 dark:bg-violet-950/60"
+                        : "bg-slate-50/60 dark:bg-slate-900/60"
                     }`}
                   >
                     <td className="px-3 py-2.5 font-medium tabular-nums text-slate-500 dark:text-slate-400">
@@ -116,7 +117,7 @@ function AttendanceUnattendedModal({
           </div>
         </div>
 
-        <footer className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-violet-300 bg-violet-100 px-4 py-3 dark:border-violet-700 dark:bg-violet-950">
+        <footer className={cx(modalFooterClass, "justify-between gap-x-3")}>
           <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left">
             <input
               type="checkbox"
@@ -132,23 +133,18 @@ function AttendanceUnattendedModal({
             </span>
           </label>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={closeUnattendedPopup}
-              className="rounded-lg border border-violet-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-violet-100 dark:border-violet-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
+            <Button onClick={closeUnattendedPopup}>
               {t("attendanceList.close")}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="primary"
               onClick={() => {
                 setShowOnlyUnattendedFilter(true);
                 closeUnattendedPopup();
               }}
-              className="rounded-lg bg-violet-500 px-4 py-2 text-sm font-bold text-white shadow-md shadow-violet-300/45 transition hover:bg-violet-600 dark:bg-violet-600 dark:shadow-violet-950/40"
             >
               {t("attendanceList.quickFilter")}
-            </button>
+            </Button>
           </div>
         </footer>
       </div>

@@ -39,8 +39,16 @@ describe("toast store", () => {
     const stop = subscribeToasts((items) => {
       latest = items;
     });
-    const first = showToast({ type: "success", message: "Đã lưu", duration: 1000 });
-    const second = showToast({ type: "success", message: "Đã lưu", duration: 1000 });
+    const first = showToast({
+      type: "success",
+      message: "Đã lưu",
+      duration: 1000,
+    });
+    const second = showToast({
+      type: "success",
+      message: "Đã lưu",
+      duration: 1000,
+    });
     expect(second).toBe(first);
     expect(latest).toHaveLength(1);
     vi.advanceTimersByTime(1000);
