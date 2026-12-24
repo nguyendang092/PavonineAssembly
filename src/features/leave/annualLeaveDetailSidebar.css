@@ -1,22 +1,12 @@
 /* Modal chi tiết phép năm — layout sidebar + nội dung chính */
 
 :root {
-  --al-leave-teal-1: #0f766e;
-  --al-leave-teal-2: #115e59;
-  --al-leave-teal-3: #134e4a;
-  --al-leave-teal-header: linear-gradient(
-    135deg,
-    var(--al-leave-teal-1) 0%,
-    var(--al-leave-teal-2) 55%,
-    var(--al-leave-teal-3) 100%
-  );
-  --al-leave-teal-sidebar: linear-gradient(
-    180deg,
-    var(--al-leave-teal-1) 0%,
-    var(--al-leave-teal-2) 52%,
-    var(--al-leave-teal-3) 100%
-  );
-  --al-leave-teal-kicker: rgb(204 251 241 / 0.92);
+  --al-leave-teal-1: var(--brand-700);
+  --al-leave-teal-2: var(--brand-800);
+  --al-leave-teal-3: var(--brand-800);
+  --al-leave-teal-header: var(--al-leave-teal-1);
+  --al-leave-teal-sidebar: var(--al-leave-teal-1);
+  --al-leave-teal-kicker: rgb(176 207 240 / 0.92);
   --al-leave-teal-header-border: rgb(255 255 255 / 0.1);
 }
 
@@ -198,38 +188,6 @@
   background: rgb(255 255 255 / 0.22);
 }
 
-/* —— Header khớp sidebar —— */
-.annual-leave-detail-layout .annual-leave-detail-header {
-  border-bottom: 1px solid var(--al-leave-teal-header-border);
-  background: var(--al-leave-teal-header);
-}
-
-.dark .annual-leave-detail-layout .annual-leave-detail-header {
-  border-bottom-color: rgb(255 255 255 / 0.08);
-}
-
-.annual-leave-detail-kicker {
-  margin: 0 0 0.25rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--al-leave-teal-kicker);
-}
-
-.annual-leave-detail-layout .annual-leave-detail-badge-code {
-  color: var(--al-leave-teal-2);
-}
-
-.annual-leave-detail-layout .annual-leave-detail-badge-dept {
-  color: #ecfdf5;
-  border-color: rgb(255 255 255 / 0.22);
-}
-
-.annual-leave-detail-header-icon {
-  color: #fff;
-}
-
 /* —— Summary cards (layout dọc + progress) —— */
 .annual-leave-detail-layout .annual-leave-detail-summary-card {
   flex-direction: column;
@@ -250,18 +208,18 @@
   width: 2rem;
   height: 2rem;
   border-radius: 0.5rem;
-  background: rgb(255 255 255 / 0.45);
+  background: var(--brand-50);
+  color: var(--brand-700);
 }
 
 .dark .annual-leave-detail-summary-card-icon {
-  background: rgb(255 255 255 / 0.12);
+  background: rgb(47 127 208 / 0.18);
+  color: var(--brand-200, #b0cff0);
 }
 
 .annual-leave-detail-summary-card-eyebrow {
   font-size: 0.6875rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: #000;
 }
 
@@ -314,55 +272,23 @@
 
 .annual-leave-detail-summary-card-clickable {
   width: 100%;
-  border: none;
   cursor: pointer;
   text-align: left;
   font: inherit;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .annual-leave-detail-summary-card-clickable:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -12px rgb(15 23 42 / 0.35);
+  border-color: var(--brand-500);
 }
 
 .annual-leave-detail-summary-card-clickable:focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--brand-600);
   outline-offset: 2px;
 }
 
-.annual-leave-detail-summary-card-balance {
-  background: linear-gradient(145deg, #ecfdf5 0%, #a7f3d0 100%);
-  border-color: rgb(52 211 153 / 0.45);
-}
-
-.annual-leave-detail-summary-card-balance .annual-leave-detail-summary-progress-fill {
-  background: linear-gradient(90deg, #059669, #10b981);
-}
-
-.dark .annual-leave-detail-summary-card-balance {
-  background: linear-gradient(145deg, rgb(6 78 59) 0%, rgb(4 120 87) 100%);
-  border-color: rgb(52 211 153 / 0.35);
-}
-
-.annual-leave-detail-summary-card-half .annual-leave-detail-summary-progress-fill {
-  background: linear-gradient(90deg, #7c3aed, #a78bfa);
-}
-
-.annual-leave-detail-summary-card-used {
-  background: linear-gradient(145deg, #fff7ed 0%, #fed7aa 100%);
-  border-color: rgb(251 146 60 / 0.45);
-}
-
-.annual-leave-detail-summary-card-used .annual-leave-detail-summary-progress-fill {
-  background: linear-gradient(90deg, #ea580c, #fb923c);
-}
-
-.dark .annual-leave-detail-summary-card-used {
-  background: linear-gradient(145deg, rgb(124 45 18) 0%, rgb(154 52 18) 100%);
-  border-color: rgb(251 146 60 / 0.35);
+.annual-leave-detail-summary-progress-fill {
+  background: var(--brand-600);
 }
 
 /* —— Section card —— */
@@ -525,7 +451,7 @@
 }
 
 .annual-leave-detail-day-item:focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--brand-600);
   outline-offset: 2px;
 }
 
@@ -582,7 +508,7 @@
 }
 
 .dark .annual-leave-detail-history-link {
-  color: #38bdf8;
+  color: var(--brand-200);
 }
 
 .dark .annual-leave-detail-history-link:hover {

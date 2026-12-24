@@ -1,5 +1,6 @@
 /** RTDB: `annualLeave/{year}/{empKey}` */
 export const ANNUAL_LEAVE_RTDB_ROOT = "annualLeave";
+import { getTodayDateKeyLocal } from "@/utils/dateKey";
 
 export const ANNUAL_LEAVE_EMP = {
   MNV_PREFIX: "mnvPrefix",
@@ -159,9 +160,12 @@ export function listAnnualLeaveCountYearMonths(year, throughDateKey = null) {
 }
 
 /** ISO `yyyy-mm-dd` — mặc định cho chi tiết theo tháng khi không có `throughDateKey`. */
-export function resolveAnnualLeaveDetailThroughDateKey(year, throughDateKey = null) {
+export function resolveAnnualLeaveDetailThroughDateKey(
+  year,
+  throughDateKey = null,
+) {
   const y = Number(year);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getTodayDateKeyLocal();
   const todayYear = Number(today.slice(0, 4));
 
   if (
@@ -182,7 +186,10 @@ export function resolveAnnualLeaveDetailThroughDateKey(year, throughDateKey = nu
 /**
  * Toàn bộ tháng lịch sử phép (mới → cũ) từ ngày bắt đầu tính đến `through`.
  */
-export function listAnnualLeaveDetailHistoryMonths(year, throughDateKey = null) {
+export function listAnnualLeaveDetailHistoryMonths(
+  year,
+  throughDateKey = null,
+) {
   return listAnnualLeaveCountYearMonths(year, throughDateKey).slice().reverse();
 }
 
@@ -192,7 +199,10 @@ export function listAnnualLeaveDetailRecentMonths(
   throughDateKey = null,
   limit = 3,
 ) {
-  return listAnnualLeaveDetailHistoryMonths(year, throughDateKey).slice(0, limit);
+  return listAnnualLeaveDetailHistoryMonths(year, throughDateKey).slice(
+    0,
+    limit,
+  );
 }
 
 export function annualLeaveYearFromDateKey(dateKey) {

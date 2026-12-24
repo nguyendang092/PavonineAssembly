@@ -26,14 +26,11 @@ import {
 import { ATTENDANCE_CA_LAM_VIEC_OPTIONS } from "./attendanceCaLamViecOptions";
 import { LUNCH_OT_HOUR_OPTIONS } from "@/domain/hr/workingHours";
 import {
-  normalizeDuocNghiBuForForm,
   isDuocNghiBuExplicitlyNo,
   isBoPhanChuaDung,
   normalizeBoPhanChuaDungForForm,
   isHoVaTenYellowHighlight,
-  normalizeHoVaTenYellowHighlightForForm,
   isLeaveTypeCheckHighlight,
-  normalizeLeaveTypeCheckForForm,
   employeeHasPayrollOvertimeHours,
   isLeaveTypeCheckFieldDisabled,
   isLeaveTypeCheckPurpleHighlight,
@@ -43,7 +40,6 @@ import {
 import { isSeasonalAttendanceRoot } from "@/domain/hr/seasonalStt";
 import { shouldClientSyncAnnualLeaveForAttendanceRoot } from "@/features/leave/annualLeaveClientSync";
 import { annualLeaveYearFromDateKey } from "@/features/leave/annualLeaveBalanceLookup";
-import { normalizeAttendanceGioiTinhValue } from "@/domain/hr/gender";
 import {
   normalizeTimeForHtmlInput,
   canonicalAttendanceLoaiPhep,
@@ -55,6 +51,10 @@ import {
   getEmployeeRegimeSelectValue,
 } from "@/domain/hr/employeeRegime";
 import { ATTENDANCE_EMP } from "@/domain/hr/employeeFields";
+import {
+  attendanceExistingRawFromListRow,
+  buildAttendanceFormState,
+} from "./attendanceEmployeeFormState";
 import Button from "@/components/ui/Button";
 import { LuEye, LuUserPen, LuUserPlus } from "react-icons/lu";
 import ModalHeader from "@/components/ui/ModalHeader";
@@ -65,85 +65,6 @@ import {
   modalBackdropClass,
   modalPanel,
 } from "@/components/ui/uiClasses";
-
-/**
- * Map legacy `includeTsNvInWorkingHours` + chuẩn hóa `loaiPhep` khi mở form từ snapshot.
- */
-function applyLegacyIncludeTsNvAndCanonicalPhep(record) {
-  const merged = { ...record };
-  const legacyIncludeTsNv =
-    String(merged.includeTsNvInWorkingHours ?? "")
-      .trim()
-      .toUpperCase() === "YES";
-  if (legacyIncludeTsNv) {
-    if (!merged.includeTapVuInWorkingHours) {
-      merged.includeTapVuInWorkingHours = "YES";
-    }
-    if (!merged.includeThaiSanInWorkingHours) {
-      merged.includeThaiSanInWorkingHours = "YES";
-    }
-  }
-  let gioVao = String(merged[ATTENDANCE_EMP.TIME_IN] ?? "").trim();
-  let gioRa = String(merged[ATTENDANCE_EMP.TIME_OUT] ?? "").trim();
-  const loaiPhepCanon = canonicalAttendanceLoaiPhep(
-    merged[ATTENDANCE_EMP.LEAVE_TYPE],
-  );
-  const allowsClockWithLeave =
-    isAttendanceLoaiPhepAllowsClockTimes(loaiPhepCanon);
-  let loaiPhep = loaiPhepCanon;
-  if (isAttendanceGioVaoClockTime(gioVao) && !allowsClockWithLeave) {
-    loaiPhep = "";
-  }
-  if (loaiPhep && !allowsClockWithLeave) {
-    gioVao = "";
-    gioRa = "";
-  }
-  return {
-    ...merged,
-    [ATTENDANCE_EMP.TIME_IN]: gioVao,
-    [ATTENDANCE_EMP.TIME_OUT]: gioRa,
-    [ATTENDANCE_EMP.LEAVE_TYPE]: loaiPhep,
-  };
-}
-
-/** Dùng snapshot bảng thay `get()` trước khi sửa — giảm 1 round-trip Firebase. */
-function attendanceExistingRawFromListRow(row) {
-  if (!row || typeof row !== "object") return {};
-  const raw = { ...row };
-  delete raw.firebaseKey;
-  return raw;
-}
-
-const EMPTY_EMPLOYEE_FORM = {
-  id: "",
-  [ATTENDANCE_EMP.STT]: "",
-  [ATTENDANCE_EMP.MNV]: "",
-  [ATTENDANCE_EMP.MVT]: "",
-  [ATTENDANCE_EMP.EMPLOYEE_NAME]: "",
-  [ATTENDANCE_EMP.GENDER]: "YES",
-  [ATTENDANCE_EMP.JOIN_DATE]: "",
-  [ATTENDANCE_EMP.CONTRACT_DATE]: "",
-  [ATTENDANCE_EMP.DEPT_CODE]: "",
-  [ATTENDANCE_EMP.DEPARTMENT]: "",
-  [ATTENDANCE_EMP.TIME_IN]: "",
-  [ATTENDANCE_EMP.LEAVE_TYPE]: "",
-  [ATTENDANCE_EMP.TIME_OUT]: "",
-  [ATTENDANCE_EMP.LUNCH_OT_HOURS]: "",
-  [ATTENDANCE_EMP.DRIVER_OT_MINUTES]: "",
-  [ATTENDANCE_EMP.DRIVER_NIGHT_OT_MINUTES]: "",
-  [ATTENDANCE_EMP.SHIFT]: "",
-  [ATTENDANCE_EMP.COMP_LEAVE_ALLOWED]: "",
-  /** Firebase: `attendance/{ngày}/{key}/boPhanChuaDung` — `"YES"` = sai bộ phận. */
-  [ATTENDANCE_EMP.DEPT_WRONG_FLAG]: "",
-  /** Firebase: `hoVaTenNenVang` — `"YES"` = tô nền cả dòng (check tăng ca). */
-  [ATTENDANCE_EMP.NAME_YELLOW_BG]: "",
-  /** Firebase: `loaiPhepCheck` — `"YES"` = tô nền cả dòng (check loại phép). */
-  [ATTENDANCE_EMP.LEAVE_TYPE_CHECK]: "",
-  includeTapVuInWorkingHours: "",
-  includeThaiSanInWorkingHours: "",
-  includeTaiXeInWorkingHours: "",
-  includeTaiXeTongInWorkingHours: "",
-};
 
 const employeeModalFieldClass = cx(inputClass, "font-medium");
 const employeeModalSelectFieldClass = `${employeeModalFieldClass} appearance-none`;
@@ -164,40 +85,6 @@ const LOAI_PHEP_OPTION_ELEMENTS = ATTENDANCE_LOAI_PHEP_OPTIONS.map(
     </option>
   ),
 );
-
-function buildAttendanceFormState(
-  initialRecord,
-  { dayIsCompensatory, attendanceRootPath },
-) {
-  if (!initialRecord || typeof initialRecord !== "object") {
-    return { ...EMPTY_EMPLOYEE_FORM };
-  }
-  const merged = applyLegacyIncludeTsNvAndCanonicalPhep({
-    ...EMPTY_EMPLOYEE_FORM,
-    ...initialRecord,
-    ...(initialRecord.id ? {} : { id: "" }),
-  });
-  merged.duocNghiBu = normalizeDuocNghiBuForForm(
-    dayIsCompensatory,
-    merged.duocNghiBu,
-  );
-  merged.boPhanChuaDung = normalizeBoPhanChuaDungForForm(merged.boPhanChuaDung);
-  merged[ATTENDANCE_EMP.NAME_YELLOW_BG] =
-    normalizeHoVaTenYellowHighlightForForm(
-      merged[ATTENDANCE_EMP.NAME_YELLOW_BG],
-    );
-  merged[ATTENDANCE_EMP.LEAVE_TYPE_CHECK] = normalizeLeaveTypeCheckForForm(
-    merged[ATTENDANCE_EMP.LEAVE_TYPE_CHECK],
-  );
-  if (isSeasonalAttendanceRoot(attendanceRootPath)) {
-    merged.stt = merged.sttThoiVu ?? "";
-    merged.gioiTinh =
-      normalizeAttendanceGioiTinhValue(merged.gioiTinh) ||
-      merged.gioiTinh ||
-      "YES";
-  }
-  return merged;
-}
 
 /**
  * Modal thêm / cập nhật dòng điểm danh — chỉ ghi `attendance/{ngày}/{key}`.
@@ -762,6 +649,7 @@ export default function AttendanceEmployeeFormModal({
         className={modalPanel("mx-auto max-h-[92vh] max-w-[40rem]")}
       >
         <ModalHeader
+          emphasis="solid"
           title={
             isViewOnly
               ? tl("viewEmployeeAttendance", "Xem điểm danh")
@@ -777,18 +665,18 @@ export default function AttendanceEmployeeFormModal({
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-3 sm:px-5">
           {formattedAttendanceDate ? (
             <p
-              className="mb-1.5 rounded-lg border border-indigo-200/80 bg-indigo-50/90 px-2 py-1 text-center text-xs font-bold text-slate-900 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-slate-100"
+              className="mb-1.5 rounded-lg border border-brand-200/80 bg-brand-50/90 px-2 py-1 text-center text-xs font-bold text-slate-900 dark:border-brand-800/60 dark:bg-brand-800/40 dark:text-slate-100"
               aria-label={tl("attendanceDateLabel", "Ngày điểm danh")}
             >
-              <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="text-[11px] font-semibold text-brand-700 dark:text-brand-200">
                 {tl("attendanceDateLabel", "Ngày điểm danh")}
               </span>
-              <span className="mx-1 text-indigo-400">·</span>
+              <span className="mx-1 text-brand-500">·</span>
               <span className="tabular-nums">{formattedAttendanceDate}</span>
             </p>
           ) : null}
           {isViewOnly ? (
-            <p className="mb-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2 py-0.5 text-center text-[11px] font-semibold leading-snug text-sky-900 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-100">
+            <p className="mb-1.5 rounded-lg border border-brand-200 bg-brand-50 px-2 py-0.5 text-center text-[11px] font-semibold leading-snug text-brand-800 dark:border-brand-800 dark:bg-brand-800/60 dark:text-brand-100">
               {tl(
                 "viewOnlyAttendanceHint",
                 "Chế độ chỉ xem — không thể chỉnh sửa hoặc lưu.",
@@ -1202,7 +1090,7 @@ export default function AttendanceEmployeeFormModal({
             !isAttendanceLoaiPhepAllowsClockTimes(
               form[ATTENDANCE_EMP.LEAVE_TYPE],
             ) ? (
-              <p className="sm:col-span-2 mt-0 text-[10px] leading-tight text-purple-700/90 dark:text-purple-300/90">
+              <p className="sm:col-span-2 mt-0 text-[10px] leading-tight text-amber-700 dark:text-amber-300">
                 {tl(
                   "loaiPhepClearsTimeInOnSelect",
                   "Đã có giờ vào — chọn loại phép (trừ VT, 1/2PN) sẽ xóa giờ vào/ra khi lưu.",
@@ -1321,7 +1209,7 @@ export default function AttendanceEmployeeFormModal({
                   className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border-2 px-2 py-1 transition ${
                     otCheckOn
                       ? "border-amber-300 bg-amber-50 dark:border-amber-600/60 dark:bg-amber-950/30"
-                      : "border-blue-200 bg-white dark:border-blue-800 dark:bg-slate-950"
+                      : "border-brand-200 bg-white dark:border-brand-800 dark:bg-slate-950"
                   } ${isViewOnly || !canEditOtCheck || otCheckFieldDisabled ? "cursor-not-allowed opacity-60" : "hover:border-amber-300"}`}
                 >
                   <input
@@ -1365,14 +1253,14 @@ export default function AttendanceEmployeeFormModal({
                 <label
                   className={`flex min-h-9 items-center gap-2 rounded-lg border-2 px-2 py-1 transition ${
                     leaveTypeCheckPurplePreview
-                      ? "border-violet-300 bg-violet-50 dark:border-violet-600/60 dark:bg-violet-950/30"
+                      ? "border-brand-200 bg-brand-50 dark:border-brand-600/60 dark:bg-brand-800/30"
                       : leaveTypeCheckOn
                         ? "border-amber-300 bg-amber-50 dark:border-amber-600/60 dark:bg-amber-950/30"
-                        : "border-blue-200 bg-white dark:border-blue-800 dark:bg-slate-950"
+                        : "border-brand-200 bg-white dark:border-brand-800 dark:bg-slate-950"
                   } ${
                     leaveTypeCheckDisabled
                       ? "cursor-not-allowed opacity-60"
-                      : "cursor-pointer hover:border-violet-300"
+                      : "cursor-pointer hover:border-brand-200"
                   }`}
                 >
                   <input
@@ -1390,7 +1278,7 @@ export default function AttendanceEmployeeFormModal({
                     }
                     className={`h-3.5 w-3.5 shrink-0 rounded border-slate-300 ${
                       leaveTypeCheckPurplePreview
-                        ? "accent-violet-600"
+                        ? "accent-brand-600"
                         : "accent-amber-500"
                     }`}
                   />

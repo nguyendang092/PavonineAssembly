@@ -62,8 +62,6 @@
   background: #e2e8f0;
   font-size: 0.6875rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .dark .mc-defect-heatmap-table .mc-defect-heatmap-th-month {
@@ -121,11 +119,15 @@
   background: #f8fafc;
 }
 
-.mc-defect-heatmap-table thead .mc-defect-heatmap-sticky-col.mc-defect-heatmap-th-row1 {
+.mc-defect-heatmap-table
+  thead
+  .mc-defect-heatmap-sticky-col.mc-defect-heatmap-th-row1 {
   z-index: 32;
 }
 
-.mc-defect-heatmap-table thead .mc-defect-heatmap-th-total.mc-defect-heatmap-th-row1 {
+.mc-defect-heatmap-table
+  thead
+  .mc-defect-heatmap-th-total.mc-defect-heatmap-th-row1 {
   z-index: 24;
 }
 
@@ -148,25 +150,15 @@
 }
 
 .mc-defect-a3-manual-modal-header {
-  background: linear-gradient(
-    135deg,
-    rgb(240 249 255 / 0.95) 0%,
-    rgb(255 255 255 / 1) 55%,
-    rgb(248 250 252 / 1) 100%
-  );
+  background: rgb(240 249 255 / 0.95);
 }
 
 .dark .mc-defect-a3-manual-modal-header {
-  background: linear-gradient(
-    135deg,
-    rgb(12 74 110 / 0.35) 0%,
-    rgb(15 23 42 / 1) 55%,
-    rgb(2 6 23 / 1) 100%
-  );
+  background: rgb(12 74 110 / 0.35);
 }
 
 .mc-defect-a3-manual-modal-badge {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  background: #0284c7;
   box-shadow: 0 1px 2px rgb(2 132 199 / 0.25);
 }
 
@@ -366,4 +358,3 @@
     overflow: visible !important;
   }
 }
-

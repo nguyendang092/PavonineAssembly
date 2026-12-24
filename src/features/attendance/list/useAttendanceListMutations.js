@@ -9,13 +9,7 @@ import { shouldClientSyncAnnualLeaveForAttendanceRoot } from "@/features/leave/a
 import { syncAnnualLeaveAfterAttendanceDayChange } from "@/features/leave/annualLeaveClientDaySync";
 import { buildAttendanceDeleteAllEmployeesFirebaseUpdates } from "@/domain/hr/dayMeta";
 import { confirmDialog } from "@/components/ui/confirmDialog";
-
-function attendanceRawFromListRow(row) {
-  if (!row || typeof row !== "object") return {};
-  const raw = { ...row };
-  delete raw.firebaseKey;
-  return raw;
-}
+import { attendanceExistingRawFromListRow } from "@/features/attendance/form/attendanceEmployeeFormState";
 
 export function useAttendanceListMutations({
   user,
@@ -71,15 +65,14 @@ export function useAttendanceListMutations({
         return;
 
       try {
-        const clientSync = shouldClientSyncAnnualLeaveForAttendanceRoot(
-          attendanceRootPath,
-        );
+        const clientSync =
+          shouldClientSyncAnnualLeaveForAttendanceRoot(attendanceRootPath);
         if (clientSync) {
           await syncAnnualLeaveAfterAttendanceDayChange(db, {
             dateKey: selectedDate,
             attendanceRootPath,
             previousDayData: {
-              [id]: attendanceRawFromListRow(emp),
+              [id]: attendanceExistingRawFromListRow(emp),
             },
             nextDayData: {},
             scopeEmpKeySet: new Set([id]),
@@ -155,14 +148,13 @@ export function useAttendanceListMutations({
       const dayRef = ref(db, `${attendanceRootPath}/${selectedDate}`);
       const daySnap = await get(dayRef);
       const dayData = daySnap.val() || {};
-      const clientSync = shouldClientSyncAnnualLeaveForAttendanceRoot(
-        attendanceRootPath,
-      );
+      const clientSync =
+        shouldClientSyncAnnualLeaveForAttendanceRoot(attendanceRootPath);
       if (clientSync) {
         const previousDayData = Object.fromEntries(
           employeesRef.current.map((row) => [
             row.id,
-            attendanceRawFromListRow(row),
+            attendanceExistingRawFromListRow(row),
           ]),
         );
         await syncAnnualLeaveAfterAttendanceDayChange(db, {

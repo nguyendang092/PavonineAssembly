@@ -10,19 +10,23 @@ import {
 } from "./annualLeaveLiveStore";
 import "./annualLeaveLeaveDayDetailPopup.css";
 import ModalHeader from "@/components/ui/ModalHeader";
-import { cx, modalScrimClass, modalSurfaceClass } from "@/components/ui/uiClasses";
+import {
+  cx,
+  modalScrimClass,
+  modalSurfaceClass,
+} from "@/components/ui/uiClasses";
 import { LuCalendarDays } from "react-icons/lu";
-
-function formatDateKeyVi(dateKey) {
-  if (!dateKey || typeof dateKey !== "string") return dateKey;
-  const [y, m, d] = dateKey.split("-");
-  if (!y || !m || !d) return dateKey;
-  return `${d}/${m}/${y}`;
-}
+import { formatDateKeyVi } from "./annualLeavePopupFormat";
 
 function ClockInIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      aria-hidden
+    >
       <circle cx="12" cy="12" r="8" />
       <path d="M12 8v4l2.5 1.5" />
       <path d="M16 4l2-2" />
@@ -32,7 +36,13 @@ function ClockInIcon() {
 
 function ClockOutIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      aria-hidden
+    >
       <circle cx="12" cy="12" r="8" />
       <path d="M12 8v5" />
       <path d="M8 20l-2 2" />
@@ -42,7 +52,13 @@ function ClockOutIcon() {
 
 function ShiftIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      aria-hidden
+    >
       <path d="M4 7h16M4 12h10M4 17h14" />
     </svg>
   );
@@ -104,12 +120,15 @@ export default function AnnualLeaveLeaveDayDetailPopup({
     let cancelled = false;
 
     const rebuild = () => {
-      if (!isAttendanceYearSnapshotReady(attendanceRootPath, year, throughDateKey)) {
+      if (
+        !isAttendanceYearSnapshotReady(attendanceRootPath, year, throughDateKey)
+      ) {
         return;
       }
       if (cancelled) return;
       setAttendanceRoot(
-        getAttendanceYearSnapshot(attendanceRootPath, year, throughDateKey) ?? {},
+        getAttendanceYearSnapshot(attendanceRootPath, year, throughDateKey) ??
+          {},
       );
       setLoading(false);
     };
@@ -156,7 +175,9 @@ export default function AnnualLeaveLeaveDayDetailPopup({
         : String(leaveDay.type ?? "").trim() || "1/2PN";
   const isHalfLeave =
     leaveTypeLabel === "1/2PN" ||
-    String(leaveDay.type ?? "").toUpperCase().includes("1/2");
+    String(leaveDay.type ?? "")
+      .toUpperCase()
+      .includes("1/2");
   const deductionLabel = formatAnnualLeaveDecimal(leaveDay.deduction ?? 0);
   const dayUnit = t("annualLeave.dayUnit", { defaultValue: "Ngày" });
 
@@ -174,6 +195,7 @@ export default function AnnualLeaveLeaveDayDetailPopup({
         onClick={(e) => e.stopPropagation()}
       >
         <ModalHeader
+          emphasis="solid"
           title={name || "—"}
           titleId="al-day-detail-popup-title"
           subtitle={[
@@ -186,7 +208,6 @@ export default function AnnualLeaveLeaveDayDetailPopup({
             .filter(Boolean)
             .join(" · ")}
           icon={LuCalendarDays}
-          tone="violet"
           onClose={onClose}
         />
 
@@ -232,7 +253,9 @@ export default function AnnualLeaveLeaveDayDetailPopup({
                   <span className="al-day-detail-deduction-value">
                     {deductionLabel}
                   </span>
-                  <span className="al-day-detail-deduction-unit">{dayUnit}</span>
+                  <span className="al-day-detail-deduction-unit">
+                    {dayUnit}
+                  </span>
                 </div>
               </div>
 

@@ -2,11 +2,8 @@ import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { getMachineDisplayName } from "@/features/temperature/temperatureMachineDisplay";
 import { navBadgeForSummary } from "./temperatureMonitorUtils";
-import {
-  buttonClass,
-  cx,
-  fieldClass,
-} from "@/components/ui/uiClasses";
+import { buttonClass, cx, fieldClass } from "@/components/ui/uiClasses";
+import { LuCheck } from "react-icons/lu";
 
 function TemperatureDeviceNav({
   selectedArea,
@@ -70,7 +67,10 @@ function TemperatureDeviceNav({
               return (
                 <li key={machine} className="tm-nav__edit-row">
                   <input
-                    className={cx("tm-nav__edit-input", fieldClass({ size: "sm", inline: true }))}
+                    className={cx(
+                      "tm-nav__edit-input",
+                      fieldClass({ size: "sm", inline: true }),
+                    )}
                     value={editMachineName}
                     onChange={(e) => onEditMachineNameChange(e.target.value)}
                     onKeyDown={(e) => {
@@ -83,8 +83,9 @@ function TemperatureDeviceNav({
                     type="button"
                     className={buttonClass({ size: "sm" })}
                     onClick={() => onConfirmEditMachine(machine)}
+                    aria-label={t("common.save")}
                   >
-                    ✓
+                    <LuCheck aria-hidden />
                   </button>
                 </li>
               );
@@ -118,15 +119,22 @@ function TemperatureDeviceNav({
                       onClick={() => onStartEditMachine(machine)}
                       disabled={isLoading}
                     >
-                      {t("temperatureMonitor.editMachine", { defaultValue: "Sửa" })}
+                      {t("temperatureMonitor.editMachine", {
+                        defaultValue: "Sửa",
+                      })}
                     </button>
                     <button
                       type="button"
-                      className={buttonClass({ variant: "dangerSoft", size: "sm" })}
+                      className={buttonClass({
+                        variant: "dangerSoft",
+                        size: "sm",
+                      })}
                       onClick={() => onDeleteMachine(machine)}
                       disabled={isLoading}
                     >
-                      {t("temperatureMonitor.deleteMachine", { defaultValue: "Xóa" })}
+                      {t("temperatureMonitor.deleteMachine", {
+                        defaultValue: "Xóa",
+                      })}
                     </button>
                   </div>
                 ) : null}
@@ -153,7 +161,10 @@ function TemperatureDeviceNav({
             <>
               <input
                 type="text"
-                className={cx("tm-nav__edit-input", fieldClass({ size: "sm", inline: true }))}
+                className={cx(
+                  "tm-nav__edit-input",
+                  fieldClass({ size: "sm", inline: true }),
+                )}
                 value={newMachineName}
                 onChange={(e) => onNewMachineNameChange(e.target.value)}
                 placeholder={t("temperatureMonitor.newMachine")}

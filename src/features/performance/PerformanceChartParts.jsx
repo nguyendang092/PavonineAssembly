@@ -22,11 +22,7 @@ import {
   buildPerformanceKpiSummary,
   resolveAchievementStatus,
 } from "./performanceChartTheme";
-import {
-  buttonClass,
-  cx,
-  fieldClass,
-} from "@/components/ui/uiClasses";
+import { buttonClass, cx, fieldClass } from "@/components/ui/uiClasses";
 
 function formatPct(value) {
   const n = Number(value);
@@ -42,10 +38,7 @@ function AchievementPctCell({ pctRaw }) {
   return (
     <div className="perf-board__pct-cell">
       <div className="perf-board__pct-row">
-        <span
-          className="perf-board__pct-value"
-          style={{ color: status.color }}
-        >
+        <span className="perf-board__pct-value" style={{ color: status.color }}>
           {formatPct(pct)}%
         </span>
         <div className="perf-board__progress" aria-hidden>
@@ -171,7 +164,10 @@ export function PerformanceKpiCards({ data, currentWeekNumber }) {
   ];
 
   return (
-    <section className="perf-board__kpi-grid" aria-label={t("performanceChart.kpiSection", "Chỉ số tổng quan")}>
+    <section
+      className="perf-board__kpi-grid"
+      aria-label={t("performanceChart.kpiSection", "Chỉ số tổng quan")}
+    >
       {cards.map((card) => (
         <article
           key={card.label}
@@ -224,7 +220,10 @@ export function PerformanceDataTable({
                   }
                 }}
                 placeholder={t("performanceChart.addTeamPlaceholder")}
-                className={cx("perf-board__input", fieldClass({ size: "sm", inline: true }))}
+                className={cx(
+                  "perf-board__input",
+                  fieldClass({ size: "sm", inline: true }),
+                )}
                 aria-label={t("performanceChart.addTeamPlaceholder")}
               />
               <button
@@ -243,10 +242,10 @@ export function PerformanceDataTable({
             className={buttonClass({ variant: "primary", size: "sm" })}
             title={
               !canEdit
-                ? "Chỉ admin mới có quyền lưu dữ liệu"
+                ? t("performanceChart.saveAdminOnly")
                 : hasUnsavedChanges
-                  ? "Lưu dữ liệu vào Firebase"
-                  : "Không có thay đổi"
+                  ? t("performanceChart.saveHint")
+                  : t("performanceChart.saveNoChanges")
             }
           >
             {saving ? (
@@ -333,7 +332,10 @@ export function PerformanceDataTable({
                         onChangeCell(i, "target", e.target.value)
                       }
                       disabled={!canEdit}
-                      className={cx("perf-board__input perf-board__input--mono", fieldClass({ size: "sm", inline: true }))}
+                      className={cx(
+                        "perf-board__input perf-board__input--mono",
+                        fieldClass({ size: "sm", inline: true }),
+                      )}
                     />
                   </td>
                   <td className="text-center">
@@ -353,7 +355,10 @@ export function PerformanceDataTable({
                         onChangeCell(i, `W${prevWeek}`, e.target.value)
                       }
                       disabled={!canEdit}
-                      className={cx("perf-board__input perf-board__input--mono", fieldClass({ size: "sm", inline: true }))}
+                      className={cx(
+                        "perf-board__input perf-board__input--mono",
+                        fieldClass({ size: "sm", inline: true }),
+                      )}
                     />
                   </td>
                 </tr>

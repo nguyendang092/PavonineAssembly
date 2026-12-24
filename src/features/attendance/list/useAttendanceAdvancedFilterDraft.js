@@ -7,7 +7,7 @@ const EMPTY_ADVANCED_FILTERS = {
   joinDateMonthFilter: "",
 };
 
-function cloneAdvancedFilters(source) {
+export function cloneAdvancedFilters(source) {
   return {
     departmentListFilter: Array.isArray(source.departmentListFilter)
       ? [...source.departmentListFilter]
@@ -31,7 +31,7 @@ function arraysEqual(a, b) {
   return true;
 }
 
-function advancedFiltersEqual(a, b) {
+export function advancedFiltersEqual(a, b) {
   return (
     arraysEqual(a.departmentListFilter, b.departmentListFilter) &&
     arraysEqual(a.loaiPhepFilter, b.loaiPhepFilter) &&

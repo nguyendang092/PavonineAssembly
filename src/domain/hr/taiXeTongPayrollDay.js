@@ -1,4 +1,11 @@
-import { parseLocalDateKey } from "@/utils/dateKey";
+import {
+  isMondayDateKey,
+  isSaturdayDateKey,
+  isSundayDateKey,
+} from "@/utils/dateKey";
+
+// Giữ đường import cũ cho nơi đang dùng; định nghĩa nằm ở utils/dateKey (phép tính lịch thuần).
+export { isMondayDateKey, isSaturdayDateKey, isSundayDateKey };
 
 function isTaiXeTongRegime(includeTaiXeTongInWorkingHours) {
   return (
@@ -7,21 +14,6 @@ function isTaiXeTongRegime(includeTaiXeTongInWorkingHours) {
       .trim()
       .toUpperCase() === "YES"
   );
-}
-
-export function isMondayDateKey(dateKey) {
-  const pd = parseLocalDateKey(String(dateKey ?? ""));
-  return Boolean(pd && pd.getDay() === 1);
-}
-
-export function isSundayDateKey(dateKey) {
-  const pd = parseLocalDateKey(String(dateKey ?? ""));
-  return Boolean(pd && pd.getDay() === 0);
-}
-
-export function isSaturdayDateKey(dateKey) {
-  const pd = parseLocalDateKey(String(dateKey ?? ""));
-  return Boolean(pd && pd.getDay() === 6);
 }
 
 /** Thứ 7 / Chủ nhật — Tài xế tổng luôn tính như ngày thường (bỏ cờ off lịch). */

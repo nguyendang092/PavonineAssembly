@@ -1,11 +1,4 @@
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Bar,
@@ -35,10 +28,7 @@ import {
 import { normalizeText } from "../lib/dataAggregations";
 import Button from "@/components/ui/Button";
 import { LuPlus, LuPrinter, LuUserPlus, LuUsers } from "react-icons/lu";
-import {
-  buttonClass,
-  inputClass,
-} from "@/components/ui/uiClasses";
+import { buttonClass, inputClass } from "@/components/ui/uiClasses";
 
 const A3_AXIS_TICK_STYLE = { fontSize: 10, fill: MC_DEFECT_CHART_TEXT };
 const A3_BAR_LABEL_STYLE = {
@@ -239,7 +229,7 @@ function MCDefectReportEmployeeMonthlyAnnouncement({
     <div className="mc-defect-a3-no-print mb-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 ">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-black uppercase tracking-wide text-slate-700 dark:text-slate-200">
+          <p className="text-xs font-black text-slate-700 dark:text-slate-200">
             {tl("a3EmployeeListInputLabel", "Danh sách nhân viên A3")}
           </p>
           <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -400,10 +390,10 @@ function MCDefectReportEmployeeMonthlyAnnouncement({
     <section className="mc-defect-a3-section rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-700 dark:text-sky-300">
+          <p className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
             {tl("a3Badge", "Mục in A3")}
           </p>
-          <h2 className="text-xl font-black uppercase tracking-wide text-slate-950 dark:text-slate-50">
+          <h2 className="text-xl font-black text-slate-950 dark:text-slate-50">
             {tl("a3Title", "Danh sách lỗi nhân viên trong tháng")}
           </h2>
           <p className="mt-1 text-sm font-semibold text-slate-600 dark:text-slate-300">

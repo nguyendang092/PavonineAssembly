@@ -86,6 +86,9 @@ const ICON_BUTTON_TONES = Object.freeze({
     "text-slate-500 hover:bg-brand-50 hover:text-brand-700 dark:text-slate-400 dark:hover:bg-brand-500/15 dark:hover:text-brand-200",
   danger:
     "text-slate-500 hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/15 dark:hover:text-red-400",
+  /** Trên nền đậm (đầu popup `emphasis="solid"`). */
+  onDark:
+    "text-white/80 hover:bg-white/15 hover:text-white focus-visible:ring-white focus-visible:ring-offset-0",
 });
 
 const ICON_BUTTON_SIZES = Object.freeze({

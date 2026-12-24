@@ -42,7 +42,12 @@ export const S90D_DEFECT_COLUMNS = Object.freeze([
     shortVi: "Hair",
   },
   // Thêm 12/2026 — đặt cuối danh sách để Excel cũ (đọc theo vị trí / tiêu đề) vẫn nhập đúng.
-  { key: "settingDefect", ko: "세팅 불량", vi: "Lỗi setting", shortVi: "Setting" },
+  {
+    key: "settingDefect",
+    ko: "세팅 불량",
+    vi: "Lỗi setting",
+    shortVi: "Setting",
+  },
   { key: "machineDefect", ko: "설비 불량", vi: "Lỗi máy", shortVi: "Máy" },
   {
     key: "diaSurface",
@@ -52,11 +57,22 @@ export const S90D_DEFECT_COLUMNS = Object.freeze([
   },
 ]);
 
+const DEFECT_KEYS = Object.freeze(S90D_DEFECT_COLUMNS.map(({ key }) => key));
+const EMPTY_DEFECT_COUNTS = Object.freeze(
+  Object.fromEntries(DEFECT_KEYS.map((key) => [key, 0])),
+);
+
+/** Bản sao mới mỗi lần gọi (người gọi được phép sửa). */
 export function createEmptyDefectCounts() {
-  return Object.fromEntries(S90D_DEFECT_COLUMNS.map(({ key }) => [key, 0]));
+  return { ...EMPTY_DEFECT_COUNTS };
 }
 
-function toNonNegativeInt(value) {
+/** Số nguyên ≥ 0 từ số / chuỗi có dấu phẩy nghìn; giá trị không hợp lệ → 0. */
+export function parseNonNegativeInt(value) {
+  // Đường nhanh cho số (dữ liệu Firebase phần lớn là number) — cùng kết quả với nhánh chuỗi.
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+  }
   const n = Number(String(value ?? "").replace(/,/g, ""));
   if (!Number.isFinite(n) || n < 0) return 0;
   return Math.floor(n);
@@ -67,11 +83,24 @@ export function normalizeDefectCounts(raw) {
   const counts = createEmptyDefectCounts();
   if (!raw || typeof raw !== "object") return counts;
 
-  S90D_DEFECT_COLUMNS.forEach(({ key }) => {
-    counts[key] = toNonNegativeInt(raw[key]);
-  });
-  counts.stain += toNonNegativeInt(raw.tape);
+  for (const key of DEFECT_KEYS) {
+    counts[key] = parseNonNegativeInt(raw[key]);
+  }
+  counts.stain += parseNonNegativeInt(raw.tape);
   return counts;
+}
+
+/**
+ * Cộng số lỗi thô (chưa chuẩn hoá) vào `target` — cùng kết quả với
+ * `target[key] += normalizeDefectCounts(raw)[key]` nhưng không tạo object trung gian.
+ */
+export function addRawDefectCountsInto(target, raw) {
+  if (!raw || typeof raw !== "object") return target;
+  for (const key of DEFECT_KEYS) {
+    target[key] += parseNonNegativeInt(raw[key]);
+  }
+  target.stain += parseNonNegativeInt(raw.tape);
+  return target;
 }
 
 export function normalizeS90dProcess(workplaceName) {
@@ -96,8 +125,7 @@ export function normalizeS90dProcess(workplaceName) {
 }
 
 export function sumDefectCounts(defects) {
-  return S90D_DEFECT_COLUMNS.reduce(
-    (sum, { key }) => sum + (defects[key] ?? 0),
-    0,
-  );
+  let sum = 0;
+  for (const key of DEFECT_KEYS) sum += defects[key] ?? 0;
+  return sum;
 }

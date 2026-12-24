@@ -62,11 +62,15 @@
   --table-head-bg: var(--ink-50);
   --table-head-text: var(--ink-600);
   --table-row-hover: #f6f9fd;
+  /** Sọc dòng chẵn — dùng chung mọi bảng khu Nhân sự. */
+  --table-row-stripe: #f8fafc;
+  /** Nền dòng khi rê chuột — bảng Nhân sự. */
+  --table-row-hover-strong: var(--brand-50);
   --table-border: var(--ink-200);
 
   /* Typography */
-  --font-sans: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui,
-    sans-serif;
+  --font-sans:
+    "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Shape & elevation */
@@ -74,9 +78,10 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.1),
-    0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --shadow-sm:
+    0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md:
+    0 4px 12px -2px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
   --shadow-lg: 0 16px 40px -12px rgba(15, 23, 42, 0.22);
 
   /* Unified z-index scale */
@@ -115,6 +120,8 @@ html.dark {
   --table-head-bg: #172236;
   --table-head-text: #cbd5e1;
   --table-row-hover: #16213a;
+  --table-row-stripe: #152033;
+  --table-row-hover-strong: rgb(47 127 208 / 0.18);
   --table-border: #26344d;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);

@@ -3,10 +3,7 @@ import {
   buttonClass,
   cx,
   fieldClass,
-  modalAccentBarClass,
   modalBackdropClass,
-  modalHeadTintClass,
-  modalIconChipClass,
   modalPanel,
 } from "@/components/ui/uiClasses";
 
@@ -184,18 +181,18 @@ export default function PayrollEarlyOvertimePaperworkModal({
   const rulesPanelBody = (
     <>
       {rulesTitle ? (
-        <h3 className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-sky-950 dark:text-sky-50">
+        <h3 className="mb-1.5 text-[10px] font-bold text-brand-800 dark:text-brand-50">
           {rulesTitle}
         </h3>
       ) : null}
-      <p className="whitespace-pre-line text-[10px] font-normal leading-relaxed text-sky-900/82 dark:text-sky-200/88">
+      <p className="whitespace-pre-line text-[10px] font-normal leading-relaxed text-brand-800/82 dark:text-brand-200/88">
         {description}
       </p>
     </>
   );
 
   const rulesPanelShellClass =
-    "relative overflow-hidden rounded-2xl border border-sky-200/80 bg-sky-100/95 shadow-xl shadow-sky-200/25 ring-1 ring-sky-100/90 dark:border-slate-600/80 dark:bg-sky-950/90 dark:shadow-black/40 dark:ring-sky-900/30";
+    "relative overflow-hidden rounded-2xl border border-brand-200/80 bg-brand-100/95 shadow-xl shadow-brand-200/25 ring-1 ring-brand-100/90 dark:border-slate-600/80 dark:bg-brand-800/90 dark:shadow-black/40 dark:ring-brand-800/30";
 
   return (
     <div
@@ -216,7 +213,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
               className={`max-h-[min(96vh,780px)] overflow-y-auto p-3 ${rulesPanelShellClass}`}
             >
               <div
-                className="pointer-events-none absolute -right-3 -top-4 h-20 w-20 rounded-full bg-sky-300/25 blur-2xl dark:bg-sky-500/10"
+                className="pointer-events-none absolute -right-3 -top-4 h-20 w-20 rounded-full bg-brand-200/25 blur-2xl dark:bg-brand-500/10"
                 aria-hidden
               />
               <div className="relative">{rulesPanelBody}</div>
@@ -229,19 +226,10 @@ export default function PayrollEarlyOvertimePaperworkModal({
             "min-h-0 max-w-xl flex-1 max-h-[min(96vh,780px)]",
           )}
         >
-          <span aria-hidden className={modalAccentBarClass()} />
-          <div
-            className={cx(
-              "relative shrink-0 border-b border-slate-200/80 px-3 py-2.5 dark:border-slate-700/80",
-              modalHeadTintClass(),
-            )}
-          >
+          <div className="relative shrink-0 border-b border-brand-700 bg-brand-600 px-3 py-2.5 text-white dark:border-brand-800 dark:bg-brand-700">
             <div className="relative flex items-start gap-2">
               <span
-                className={cx(
-                  "h-8 w-8 rounded-lg text-xs font-bold",
-                  modalIconChipClass(),
-                )}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-xs font-bold text-white ring-1 ring-inset ring-white/25"
                 aria-hidden
               >
                 TC
@@ -251,7 +239,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                   <div className="flex min-w-0 flex-1 items-start gap-1">
                     <h2
                       id="payroll-early-ot-title"
-                      className="min-w-0 flex-1 text-[15px] font-semibold leading-tight tracking-tight text-slate-900 dark:text-white"
+                      className="min-w-0 flex-1 text-[15px] font-semibold leading-tight tracking-tight text-white"
                     >
                       {title}
                     </h2>
@@ -282,7 +270,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                   {dateLabel ? (
                     <div className="shrink-0 text-right leading-tight">
                       {dateCaption ? (
-                        <span className="block text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                        <span className="block text-[10px] font-medium text-brand-100">
                           {dateCaption}
                         </span>
                       ) : null}
@@ -293,21 +281,25 @@ export default function PayrollEarlyOvertimePaperworkModal({
                   ) : null}
                 </div>
                 {!showRulesAside && description ? (
-                  <p className="mt-1 whitespace-pre-line text-[10px] font-normal leading-snug text-sky-900/82 dark:text-sky-200/88">
+                  <p className="mt-1 whitespace-pre-line text-[10px] font-normal leading-snug text-brand-100">
                     {description}
                   </p>
                 ) : null}
               </div>
             </div>
           </div>
-          <div className="shrink-0 border-b border-sky-200/70 bg-white/90 px-2.5 py-2 dark:border-sky-900/40 dark:bg-slate-900/95">
+          <div className="shrink-0 border-b border-brand-200/70 bg-white/90 px-2.5 py-2 dark:border-brand-800/40 dark:bg-slate-900/95">
             <div className="flex flex-col gap-1.5 sm:flex-row">
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={searchPlaceholder}
-                className={fieldClass({ size: "sm", inline: true, className: "min-w-0 flex-1" })}
+                className={fieldClass({
+                  size: "sm",
+                  inline: true,
+                  className: "min-w-0 flex-1",
+                })}
               />
               <select
                 value={departmentFilter}
@@ -331,7 +323,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                   className="flex flex-wrap items-stretch gap-1 rounded-lg border border-stone-200/70 bg-white pl-0.5 shadow-sm shadow-stone-300/15 dark:border-slate-700/70 dark:bg-slate-800/50 dark:shadow-none"
                 >
                   <div
-                    className="w-0.5 shrink-0 rounded-l-full bg-sky-300/85 dark:bg-sky-600/60 "
+                    className="w-0.5 shrink-0 rounded-l-full bg-brand-200/85 dark:bg-brand-600/60 "
                     aria-hidden
                   />
                   <label
@@ -342,7 +334,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                       disabled={saving || readOnly}
                       checked={!!checks[emp.id]}
                       onChange={() => toggle(emp.id)}
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-sky-300 text-sky-600 focus:ring-2 focus:ring-sky-300/70 focus:ring-offset-0 disabled:opacity-50 dark:border-sky-600 dark:text-sky-500 dark:focus:ring-sky-800/60"
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-brand-200 text-brand-600 focus:ring-2 focus:ring-brand-200/70 focus:ring-offset-0 disabled:opacity-50 dark:border-brand-600 dark:text-brand-500 dark:focus:ring-brand-800/60"
                     />
                     <span className="min-w-0 flex-1 leading-snug">
                       <span className="flex flex-wrap items-center gap-1 gap-y-0.5">
@@ -350,7 +342,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                           {emp.hoVaTen || "—"}
                         </span>
                         {String(emp.boPhan ?? "").trim() ? (
-                          <span className="inline-flex max-w-full items-center rounded border border-violet-200/70 bg-violet-50/90 px-1 py-px text-[10px] font-medium text-violet-800/90 dark:border-violet-800/50 dark:bg-violet-950/40 dark:text-violet-200/90">
+                          <span className="inline-flex max-w-full items-center rounded border border-brand-200/70 bg-brand-50/90 px-1 py-px text-[10px] font-medium text-brand-800/90 dark:border-brand-800/50 dark:bg-brand-800/40 dark:text-brand-200/90">
                             {String(emp.boPhan).trim()}
                           </span>
                         ) : (
@@ -363,7 +355,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                         <span className="font-medium text-slate-600 dark:text-slate-400">
                           MNV
                         </span>{" "}
-                        <span className="text-[11px] font-extrabold text-sky-900 tabular-nums dark:text-sky-200">
+                        <span className="text-[11px] font-extrabold text-brand-800 tabular-nums dark:text-brand-200">
                           {emp.mnv ?? "—"}
                         </span>
                         <span className="mx-1 text-slate-300 dark:text-slate-600">
@@ -372,7 +364,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                         <span className="font-medium text-slate-600 dark:text-slate-400">
                           {timeLabel}
                         </span>{" "}
-                        <span className="text-[11px] font-extrabold text-sky-900 tabular-nums dark:text-sky-200">
+                        <span className="text-[11px] font-extrabold text-brand-800 tabular-nums dark:text-brand-200">
                           {emp?.[timeField] ?? "—"}
                         </span>
                       </span>
@@ -394,7 +386,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
               {hasFooterMeta ? (
                 <div className="min-w-0 sm:flex-1 sm:pr-2">
                   {readOnly && viewOnlyHint ? (
-                    <p className="text-[10px] leading-snug text-sky-900/75 dark:text-sky-200/80">
+                    <p className="text-[10px] leading-snug text-brand-800/75 dark:text-brand-200/80">
                       {viewOnlyHint}
                     </p>
                   ) : null}
@@ -405,7 +397,7 @@ export default function PayrollEarlyOvertimePaperworkModal({
                         disabled={saving}
                         checked={suppressSessionChecked}
                         onChange={() => setSuppressSessionChecked((v) => !v)}
-                        className="h-4 w-4 shrink-0 rounded border-sky-300 text-sky-600 focus:ring-2 focus:ring-sky-300/70 focus:ring-offset-0 disabled:opacity-50 dark:border-sky-600 dark:text-sky-500 dark:focus:ring-sky-800/60"
+                        className="h-4 w-4 shrink-0 rounded border-brand-200 text-brand-600 focus:ring-2 focus:ring-brand-200/70 focus:ring-offset-0 disabled:opacity-50 dark:border-brand-600 dark:text-brand-500 dark:focus:ring-brand-800/60"
                       />
                       <span className="min-w-0 text-[10px] font-medium leading-snug text-slate-700 dark:text-slate-300">
                         {suppressSessionLabel}

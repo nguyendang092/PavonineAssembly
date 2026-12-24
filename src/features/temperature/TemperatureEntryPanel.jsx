@@ -13,6 +13,7 @@ import {
   summarizeMachineMonth,
 } from "./temperatureMonitorUtils";
 import { buttonClass } from "@/components/ui/uiClasses";
+import { LuSave } from "react-icons/lu";
 
 function TemperatureEntryPanel({
   machine,
@@ -48,7 +49,11 @@ function TemperatureEntryPanel({
   );
 
   const weekdayLocale =
-    i18nLanguage === "ko" ? koLocale : i18nLanguage === "vi" ? viLocale : undefined;
+    i18nLanguage === "ko"
+      ? koLocale
+      : i18nLanguage === "vi"
+        ? viLocale
+        : undefined;
   const todayKey = format(new Date(), "yyyy-MM-dd");
   const tempThreshold = TEMPERATURE_METRIC_THRESHOLDS.temperature;
   const humThreshold = TEMPERATURE_METRIC_THRESHOLDS.humidity;
@@ -67,9 +72,7 @@ function TemperatureEntryPanel({
   return (
     <section className="tm-card tm-panel">
       <div className="tm-panel__head">
-        <h2 className="tm-panel__title">
-          {getMachineDisplayName(t, machine)}
-        </h2>
+        <h2 className="tm-panel__title">{getMachineDisplayName(t, machine)}</h2>
         <div className="tm-panel__chips">
           <span className="tm-chip">
             {t("temperatureMonitor.filledDays", {
@@ -132,20 +135,36 @@ function TemperatureEntryPanel({
         <div>
           <div className="tm-legend">
             <span className="tm-legend__item">
-              <span className="tm-legend__dot" style={{ background: "var(--tm-ok)" }} />
+              <span
+                className="tm-legend__dot"
+                style={{ background: "var(--tm-ok)" }}
+              />
               {t("temperatureMonitor.legendOk", { defaultValue: "Đạt ✓" })}
             </span>
             <span className="tm-legend__item">
-              <span className="tm-legend__dot" style={{ background: "var(--tm-warn)" }} />
-              {t("temperatureMonitor.legendWarn", { defaultValue: "Gần vượt !" })}
+              <span
+                className="tm-legend__dot"
+                style={{ background: "var(--tm-warn)" }}
+              />
+              {t("temperatureMonitor.legendWarn", {
+                defaultValue: "Gần vượt !",
+              })}
             </span>
             <span className="tm-legend__item">
-              <span className="tm-legend__dot" style={{ background: "var(--tm-danger)" }} />
+              <span
+                className="tm-legend__dot"
+                style={{ background: "var(--tm-danger)" }}
+              />
               {t("temperatureMonitor.legendDanger", { defaultValue: "Vượt ✕" })}
             </span>
             <span className="tm-legend__item">
-              <span className="tm-legend__dot" style={{ background: "var(--tm-empty)" }} />
-              {t("temperatureMonitor.legendEmpty", { defaultValue: "Chưa nhập –" })}
+              <span
+                className="tm-legend__dot"
+                style={{ background: "var(--tm-empty)" }}
+              />
+              {t("temperatureMonitor.legendEmpty", {
+                defaultValue: "Chưa nhập –",
+              })}
             </span>
           </div>
           {dirtyCount > 0 ? (
@@ -168,7 +187,7 @@ function TemperatureEntryPanel({
               defaultValue: "Lưu tất cả thay đổi",
             })}
           >
-            💾{" "}
+            <LuSave aria-hidden />
             {saving
               ? t("temperatureMonitor.saving")
               : t("temperatureMonitor.saveAll", { defaultValue: "Lưu tất cả" })}

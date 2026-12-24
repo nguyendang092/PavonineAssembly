@@ -25,9 +25,7 @@ import {
   reconcilePayrollEmployeesFromBase,
   shallowStringRecordEqual,
 } from "@/domain/hr/buildPayrollDayFromRaw";
-import {
-  pickPayrollEmployeeDayFields,
-} from "@/domain/hr/payrollEmployeeFields";
+import { pickPayrollEmployeeDayFields } from "@/domain/hr/payrollEmployeeFields";
 import { payrollTableWrapperMinWidthClass } from "@/features/payroll/payrollTableLayout";
 import HrDebouncedSearchField from "@/components/ui/HrDebouncedSearchField";
 import { useDebouncedSearchQuery } from "@/hooks/useDebouncedSearchQuery";
@@ -72,16 +70,17 @@ import {
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
   PAYROLL_SHORT_HOURS_FILTER,
 } from "@/features/payroll/attendanceDayPresenceFilters";
+import HrPageHeader, {
+  hrToolbarClass,
+} from "@/features/attendance/HrPageHeader";
 import AttendanceHrPageShell from "@/features/attendance/AttendanceHrPageShell";
 import { isSeasonalAttendanceRoot } from "@/domain/hr/seasonalStt";
 import "@/features/attendance/list/attendanceToolbarFocus.css";
 import "@/features/attendance/hrPageCompact.css";
 import "./payrollTableCompact.css";
 import "./payrollSalaryPage.css";
-import {
-  fieldClass,
-  pageTitleCompactClass,
-} from "@/components/ui/uiClasses";
+import { fieldClass, cx } from "@/components/ui/uiClasses";
+import { normalizeDepartmentKey } from "@/domain/hr/departmentKey";
 
 const AttendanceEmployeeFormModal = lazy(
   () => import("@/features/attendance/form/AttendanceEmployeeFormModal"),
@@ -188,7 +187,8 @@ export default function PayrollSalaryCalculator({
   const [nightOtMap, setNightOtMap] = useState({});
   const [earlyOtModalOpen, setEarlyOtModalOpen] = useState(false);
   const [earlyOtSuppressed, setEarlyOtSuppressed] = useState(false);
-  const [earlyOtSessionSuppressed, setEarlyOtSessionSuppressed] = useState(false);
+  const [earlyOtSessionSuppressed, setEarlyOtSessionSuppressed] =
+    useState(false);
   /** `"pending"` — chỉ NV chưa chọn; `"all"` — tất cả NV đủ điều kiện (mở từ nút toolbar). */
   const [earlyOtModalMode, setEarlyOtModalMode] = useState("pending");
   const [earlyOtSaving, setEarlyOtSaving] = useState(false);
@@ -246,12 +246,7 @@ export default function PayrollSalaryCalculator({
     [attendanceRootPath, selectedDate],
   );
 
-  const normalizeDepartment = useCallback((value) => {
-    return String(value || "")
-      .trim()
-      .replace(/\s+/g, " ")
-      .toLowerCase();
-  }, []);
+  const normalizeDepartment = normalizeDepartmentKey;
 
   const deferredDepartmentFilter = useDeferredValue(departmentFilter);
   const deferredWorkHoursFilter = useDeferredValue(workHoursFilter);
@@ -268,10 +263,8 @@ export default function PayrollSalaryCalculator({
   const attendancePath = selectedDate
     ? `${attendanceRootPath}/${selectedDate}`
     : null;
-  const {
-    data: attendanceDayRaw,
-    loading: isDayLoading,
-  } = useFirebaseValue(attendancePath);
+  const { data: attendanceDayRaw, loading: isDayLoading } =
+    useFirebaseValue(attendancePath);
 
   const isTableBusy = isDayLoading || filtersPending;
 
@@ -876,7 +869,7 @@ export default function PayrollSalaryCalculator({
         setAlert({
           show: true,
           type: "error",
-          message: tlPage("exportExcelError", "❌ Xuất Excel thất bại.", {
+          message: tlPage("exportExcelError", "Xuất Excel thất bại.", {
             error: err?.message || String(err),
           }),
         });
@@ -912,16 +905,16 @@ export default function PayrollSalaryCalculator({
   return (
     <>
       <AttendanceHrPageShell>
-      <div className="payroll-salary-page payroll-salary-page-viewport hr-page-viewport hr-page-compact attendance-list-viewport w-full max-w-none">
-        <div className="mb-1 shrink-0">
-          <div className="w-full border-b border-slate-200 bg-white px-3 py-1.5 md:px-4 dark:border-slate-700 dark:bg-slate-900">
-            <h1 className={pageTitleCompactClass}>
-              {isSeasonalPayroll
+        <div className="payroll-salary-page payroll-salary-page-viewport hr-page-viewport hr-page-compact attendance-list-viewport w-full max-w-none">
+          <HrPageHeader
+            className="mb-1"
+            title={
+              isSeasonalPayroll
                 ? tlPage("seasonalPageTitle", "Xem giờ công thời vụ")
-                : tlPage("pageTitle", "Xem giờ công")}
-            </h1>
-            <p className="mt-0 hidden text-[11px] leading-snug text-slate-500 md:mt-0.5 md:block md:text-xs dark:text-slate-400">
-              {isSeasonalPayroll
+                : tlPage("pageTitle", "Xem giờ công")
+            }
+            subtitle={
+              isSeasonalPayroll
                 ? tlPage(
                     "seasonalPageSubtitle",
                     "Cùng dữ liệu với Điểm danh NV thời vụ; cột Sửa mở form cập nhật tại đây.",
@@ -929,410 +922,425 @@ export default function PayrollSalaryCalculator({
                 : tlPage(
                     "pageSubtitle",
                     "Cùng dữ liệu với Điểm danh NV; cột Sửa mở form cập nhật tại đây — lưu Firebase đồng bộ mọi nơi dùng MNV. Công thức lương sẽ bổ sung sau.",
+                  )
+            }
+          />
+
+          <AlertMessage
+            alert={alert}
+            onClose={() => setAlert((a) => ({ ...a, show: false }))}
+          />
+
+          <div className="hr-page-body">
+            <div className={cx(hrToolbarClass, "sticky top-0 z-30 mb-1")}>
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+                <AttendanceOffHolidayDaysControl
+                  user={user}
+                  userRole={userRole}
+                  selectedDate={selectedDate}
+                  setSelectedDate={setSelectedDate}
+                  isOffDay={isOffDay}
+                  isHolidayDay={isHolidayDay}
+                  isCompensatoryDay={isCompensatoryDay}
+                  tl={tlAttendance}
+                  attendanceRootPath={attendanceRootPath}
+                  onSaved={handleOffHolidayDaysSaved}
+                  onAlert={setAlert}
+                  className="min-w-0 flex-1"
+                />
+                <HrDebouncedSearchField
+                  resetKey={selectedDate}
+                  onDebouncedChange={onDebouncedSearchChange}
+                  placeholder={tlPage(
+                    "searchPlaceholder",
+                    "Tìm theo tên, MNV, bộ phận…",
                   )}
-            </p>
+                  className={fieldClass({
+                    size: "sm",
+                    inline: true,
+                    className: "w-full min-w-0 sm:w-64",
+                  })}
+                />
+                <select
+                  value={departmentFilter}
+                  onChange={(e) => setDepartmentFilter(e.target.value)}
+                  className={fieldClass({
+                    size: "sm",
+                    inline: true,
+                    className: "max-w-full sm:max-w-[11rem]",
+                  })}
+                >
+                  <option value="">
+                    {tlPage("allDepts", "Tất cả bộ phận")}
+                  </option>
+                  {departments.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:w-auto sm:justify-end">
+                <PayrollToolsMenu
+                  tlPage={tlPage}
+                  t={t}
+                  onOpenMonthlyTimesheet={() => setMonthlyTimesheetOpen(true)}
+                  onOpenMonthlyTimeInOut={() => setMonthlyTimeInOutOpen(true)}
+                  onOpenEarlyOt={() => openEarlyOtModal("all")}
+                  onOpenLateOt={() => openLateOtModal("all")}
+                  onOpenNightOt={openNightOtModal}
+                  onExportOneDay={() => {
+                    setExportModalMode("single");
+                    setRangeExportModalOpen(true);
+                  }}
+                  onExportRange={() => {
+                    setExportModalMode("range");
+                    setRangeExportModalOpen(true);
+                  }}
+                  showEarlyOtAction={earlyOtEligibleEmployees.length > 0}
+                  showLateOtAction={lateOtEligibleEmployees.length > 0}
+                  showNightOtAction
+                  showPresenceFilters
+                  workHoursFilter={workHoursFilter}
+                  leaveTypeFilter={leaveTypeFilter}
+                  overtimeFilter={overtimeFilter}
+                  shortHoursFilter={shortHoursFilter}
+                  onWorkHoursFilterChange={setWorkHoursFilter}
+                  onLeaveTypeFilterChange={setLeaveTypeFilter}
+                  onOvertimeFilterChange={setOvertimeFilter}
+                  onShortHoursFilterChange={setShortHoursFilter}
+                  filtersDisabled={isTableBusy}
+                />
+              </div>
+            </div>
+            <PayrollMonthGridLoadingOverlay
+              active={isDayLoading}
+              mode="viewport"
+              message={tlPage("dayDataLoading", "Đang tải dữ liệu...")}
+            />
+            <div className="payroll-salary-table-panel">
+              <div className="payroll-salary-table-compact relative min-w-0 w-full max-w-none rounded-md bg-white leading-tight shadow-sm dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
+                <PayrollMonthGridLoadingOverlay
+                  active={filtersPending && !isDayLoading}
+                  message={tlPage("dayDataRendering", "Đang cập nhật bảng…")}
+                />
+                <div className="payroll-salary-table-scroll min-w-0 w-full max-w-full">
+                  <table
+                    className={`w-full max-w-none table-fixed border-collapse ${payrollTableWrapperMinWidthClass(columnPlan, showRowModalActions)}`}
+                  >
+                    <PayrollSalaryTableColgroup
+                      showRowModalActions={showRowModalActions}
+                      columnPlan={columnPlan}
+                    />
+                    <PayrollSalaryTableThead
+                      tl={tlTable}
+                      showRowModalActions={showRowModalActions}
+                      stickyHeader={true}
+                      canDeleteRow={false}
+                      columnPlan={columnPlan}
+                    />
+                    <tbody>
+                      {pagedEmployees.map((emp, localIdx) => (
+                        <PayrollSalaryTableRow
+                          key={emp.id}
+                          emp={emp}
+                          idx={tableRowIndexOffset + localIdx}
+                          showRowModalActions={showRowModalActions}
+                          user={user}
+                          canEdit={canEditEmployeeRow(emp)}
+                          tl={tlTable}
+                          t={t}
+                          onEdit={handleOpenEditEmployee}
+                          onDelete={noop}
+                          canDeleteRow={false}
+                          columnPlan={columnPlan}
+                          isOffDay={isOffDay}
+                          isHolidayDay={isHolidayDay}
+                          isCompensatoryDay={isCompensatoryDay}
+                          isSeasonalAttendance={isSeasonalPayroll}
+                          attendanceDateKey={selectedDate}
+                        />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="payroll-salary-pagination">
+                <HrTablePagination
+                  rangeStart={tablePagination.rangeStart}
+                  rangeEnd={tablePagination.rangeEnd}
+                  totalItems={tablePagination.totalItems}
+                  page={tablePagination.page}
+                  totalPages={tablePagination.totalPages}
+                  pageNumbers={tablePagination.pageNumbers}
+                  pageSize={tablePagination.pageSize}
+                  onPageChange={tablePagination.setPage}
+                  onPageSizeChange={tablePagination.setPageSize}
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        <AlertMessage
-          alert={alert}
-          onClose={() => setAlert((a) => ({ ...a, show: false }))}
-        />
-
-        <div className="hr-page-body">
-        <div className="attendance-toolbar-controls sticky top-0 z-30 mb-1 flex shrink-0 flex-col gap-1 border-b border-slate-200/90 bg-white px-1.5 py-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2 md:px-2 dark:border-slate-700/90 dark:bg-slate-900">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-            <AttendanceOffHolidayDaysControl
+        {showEmployeeModal ? (
+          <Suspense fallback={null}>
+            <AttendanceEmployeeFormModal
+              open
+              onClose={() => {
+                setShowEmployeeModal(false);
+                setEmployeeModalRecord(null);
+              }}
+              initialRecord={employeeModalRecord}
+              selectedDate={selectedDate}
+              employees={employees}
               user={user}
               userRole={userRole}
-              selectedDate={selectedDate}
-              setSelectedDate={setSelectedDate}
-              isOffDay={isOffDay}
-              isHolidayDay={isHolidayDay}
-              isCompensatoryDay={isCompensatoryDay}
-              tl={tlAttendance}
-              attendanceRootPath={attendanceRootPath}
-              onSaved={handleOffHolidayDaysSaved}
+              userDepartments={userDepartments}
               onAlert={setAlert}
-              className="min-w-0 flex-1"
+              dayIsCompensatory={isCompensatoryDay}
+              dayIsOffDay={isOffDay}
+              dayIsHolidayDay={isHolidayDay}
+              attendanceRootPath={attendanceRootPath}
             />
-            <HrDebouncedSearchField
-              resetKey={selectedDate}
-              onDebouncedChange={onDebouncedSearchChange}
-              placeholder={tlPage(
-                "searchPlaceholder",
-                "Tìm theo tên, MNV, bộ phận…",
+          </Suspense>
+        ) : null}
+
+        {rangeExportModalOpen ? (
+          <Suspense fallback={null}>
+            <PayrollRangeExcelExportModal
+              open
+              onDismiss={() => {
+                if (!rangeExportBusy) setRangeExportModalOpen(false);
+              }}
+              onExport={handleExportPayrollExcelFromModal}
+              todayKey={todayKey}
+              singleDayKey={exportModalMode === "single" ? selectedDate : null}
+              departmentOptions={departments}
+              initialDepartmentFilter={departmentFilter}
+              exporting={rangeExportBusy}
+              title={tlPage(
+                exportModalMode === "single"
+                  ? "exportSingleDayModalTitle"
+                  : "exportRangeModalTitle",
+                exportModalMode === "single"
+                  ? "Xuất Excel một ngày"
+                  : "Xuất Excel nhiều ngày",
               )}
-              className="h-8 w-full min-w-0 rounded-md border px-2 text-sm focus:ring-2 focus:ring-emerald-200 sm:w-44"
+              hint={tlPage(
+                exportModalMode === "single"
+                  ? "exportSingleDayModalHint"
+                  : "exportExcelRangeHint",
+                exportModalMode === "single"
+                  ? "Xuất bảng giờ công của ngày đang chọn. Có thể lọc theo bộ phận."
+                  : "Chọn khoảng ngày và bộ phận cần xuất.",
+              )}
+              dateSectionLabel={tlPage("exportDateSectionLabel", "Khoảng ngày")}
+              fromLabel={tlPage("exportRangeFrom", "Từ ngày")}
+              toLabel={tlPage("exportRangeTo", "Đến ngày")}
+              exportLabel={tlPage("exportRangeSubmit", "Xuất Excel")}
+              cancelLabel={tlPage("exportRangeCancel", "Hủy")}
+              departmentLabel={tlPage("exportDepartmentLabel", "Bộ phận")}
+              departmentHint={tlPage(
+                "exportDepartmentHint",
+                "Không chọn = xuất tất cả bộ phận",
+              )}
+              departmentAllLabel={tlPage(
+                "exportDepartmentAll",
+                "Tất cả bộ phận",
+              )}
+              departmentSelectedLabel={tlPage(
+                "exportDepartmentSelected",
+                "Đã chọn {{count}}/{{total}} bộ phận",
+              )}
+              summarySingleLabel={tlPage(
+                "exportSummarySingle",
+                "Ngày {{date}}",
+              )}
+              summaryRangeLabel={tlPage(
+                "exportSummaryRange",
+                "{{from}} → {{to}}",
+              )}
+              selectAllDepartmentsLabel={tlPage(
+                "exportDepartmentSelectAll",
+                "Chọn tất cả",
+              )}
+              clearDepartmentsLabel={tlPage("exportDepartmentClear", "Bỏ chọn")}
             />
-            <select
-              value={departmentFilter}
-              onChange={(e) => setDepartmentFilter(e.target.value)}
-              className={fieldClass({ size: "sm", inline: true, className: "max-w-full sm:max-w-[11rem]" })}
-            >
-              <option value="">{tlPage("allDepts", "Tất cả bộ phận")}</option>
-              {departments.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:w-auto sm:justify-end">
-            <PayrollToolsMenu
+          </Suspense>
+        ) : null}
+
+        {monthlyTimeInOutOpen ? (
+          <Suspense fallback={null}>
+            <PayrollMonthlyTimeInOutModal
+              open
+              onClose={() => setMonthlyTimeInOutOpen(false)}
+              anchorDateKey={selectedDate}
+              displayLocale={displayLocale}
               tlPage={tlPage}
-              t={t}
-              onOpenMonthlyTimesheet={() => setMonthlyTimesheetOpen(true)}
-              onOpenMonthlyTimeInOut={() => setMonthlyTimeInOutOpen(true)}
-              onOpenEarlyOt={() => openEarlyOtModal("all")}
-              onOpenLateOt={() => openLateOtModal("all")}
-              onOpenNightOt={openNightOtModal}
-              onExportOneDay={() => {
-                setExportModalMode("single");
-                setRangeExportModalOpen(true);
-              }}
-              onExportRange={() => {
-                setExportModalMode("range");
-                setRangeExportModalOpen(true);
-              }}
-              showEarlyOtAction={earlyOtEligibleEmployees.length > 0}
-              showLateOtAction={lateOtEligibleEmployees.length > 0}
-              showNightOtAction
-              showPresenceFilters
+              searchTerm={debouncedSearchTerm}
+              departmentFilter={departmentFilter}
+              payrollDepartmentOptions={departments}
+              onDepartmentFilterChange={setDepartmentFilter}
+              normalizeDepartment={normalizeDepartment}
+              user={user}
+              userRole={userRole}
+              userDepartments={userDepartments}
+              onAlert={setAlert}
+              employees={employees}
+              attendanceRootPath={attendanceRootPath}
+            />
+          </Suspense>
+        ) : null}
+
+        {monthlyTimesheetOpen ? (
+          <Suspense fallback={null}>
+            <PayrollMonthlyTimesheetModal
+              open
+              onClose={() => setMonthlyTimesheetOpen(false)}
+              anchorDateKey={selectedDate}
+              displayLocale={displayLocale}
+              tlPage={tlPage}
+              searchTerm={debouncedSearchTerm}
+              departmentFilter={departmentFilter}
+              payrollDepartmentOptions={departments}
+              onDepartmentFilterChange={setDepartmentFilter}
               workHoursFilter={workHoursFilter}
-              leaveTypeFilter={leaveTypeFilter}
               overtimeFilter={overtimeFilter}
               shortHoursFilter={shortHoursFilter}
               onWorkHoursFilterChange={setWorkHoursFilter}
-              onLeaveTypeFilterChange={setLeaveTypeFilter}
               onOvertimeFilterChange={setOvertimeFilter}
               onShortHoursFilterChange={setShortHoursFilter}
-              filtersDisabled={isTableBusy}
+              normalizeDepartment={normalizeDepartment}
+              user={user}
+              userRole={userRole}
+              userDepartments={userDepartments}
+              onAlert={setAlert}
+              employees={employees}
+              attendanceRootPath={attendanceRootPath}
             />
-          </div>
-        </div>
-        <PayrollMonthGridLoadingOverlay
-          active={isDayLoading}
-          mode="viewport"
-          message={tlPage("dayDataLoading", "Đang tải dữ liệu...")}
-        />
-        <div className="payroll-salary-table-panel">
-        <div className="payroll-salary-table-compact relative min-w-0 w-full max-w-none rounded-md bg-white leading-tight shadow-sm dark:bg-slate-900 dark:ring-1 dark:ring-slate-700">
-          <PayrollMonthGridLoadingOverlay
-            active={filtersPending && !isDayLoading}
-            message={tlPage("dayDataRendering", "Đang cập nhật bảng…")}
-          />
-          <div className="payroll-salary-table-scroll min-w-0 w-full max-w-full">
-            <table
-              className={`w-full max-w-none table-fixed border-collapse ${payrollTableWrapperMinWidthClass(columnPlan, showRowModalActions)}`}
-            >
-              <PayrollSalaryTableColgroup
-                showRowModalActions={showRowModalActions}
-                columnPlan={columnPlan}
-              />
-              <PayrollSalaryTableThead
-                tl={tlTable}
-                showRowModalActions={showRowModalActions}
-                stickyHeader={true}
-                canDeleteRow={false}
-                columnPlan={columnPlan}
-              />
-              <tbody>
-                {pagedEmployees.map((emp, localIdx) => (
-                    <PayrollSalaryTableRow
-                      key={emp.id}
-                      emp={emp}
-                      idx={tableRowIndexOffset + localIdx}
-                      showRowModalActions={showRowModalActions}
-                      user={user}
-                      canEdit={canEditEmployeeRow(emp)}
-                      tl={tlTable}
-                      t={t}
-                      onEdit={handleOpenEditEmployee}
-                      onDelete={noop}
-                      canDeleteRow={false}
-                      columnPlan={columnPlan}
-                      isOffDay={isOffDay}
-                      isHolidayDay={isHolidayDay}
-                      isCompensatoryDay={isCompensatoryDay}
-                      isSeasonalAttendance={isSeasonalPayroll}
-                      attendanceDateKey={selectedDate}
-                    />
-                  ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          </Suspense>
+        ) : null}
 
-        <div className="payroll-salary-pagination">
-        <HrTablePagination
-          rangeStart={tablePagination.rangeStart}
-          rangeEnd={tablePagination.rangeEnd}
-          totalItems={tablePagination.totalItems}
-          page={tablePagination.page}
-          totalPages={tablePagination.totalPages}
-          pageNumbers={tablePagination.pageNumbers}
-          pageSize={tablePagination.pageSize}
-          onPageChange={tablePagination.setPage}
-          onPageSizeChange={tablePagination.setPageSize}
-        />
-        </div>
-        </div>
-        </div>
-      </div>
+        {earlyOtModalOpen && earlyOtModalRows.length > 0 ? (
+          <Suspense fallback={null}>
+            <PayrollEarlyOvertimePaperworkModal
+              open
+              rows={earlyOtModalRows}
+              initialChecked={earlyOtInitialChecked}
+              onDismiss={handleEarlyOtDismiss}
+              onSave={handleEarlyOtSave}
+              saving={earlyOtSaving}
+              title={tlPage("earlyOtModalTitle", "Xác nhận đăng ký tăng ca")}
+              dateLabel={otPaperworkDateLabel}
+              dateCaption={otPaperworkDateCaption}
+              description={tlPage(
+                "earlyOtModalDescription",
+                "Ca ngày — vào ≤ 06:40\n• Trước 06:00: 2h (05:40–06:40 + 06:40–07:40)\n• Từ 06:00: 1h (06:40–07:40)\n\nCa đêm\n• TC sớm: 17:40–18:40 + 18:40–19:40 (tối đa 2h)\n• GC: 19:40 → 05:00 (8h)",
+              )}
+              rulesAside
+              rulesTitle={tlPage("earlyOtModalRulesTitle", "Quy tắc tính giờ")}
+              saveLabel={tlPage("earlyOtModalSave", "Lưu")}
+              selectAllLabel={tlPage("earlyOtModalSelectAll", "Chọn tất cả")}
+              skipAllLabel={tlPage("earlyOtModalDeselectAll", "Bỏ chọn tất cả")}
+              searchPlaceholder={tlPage(
+                "paperworkModalSearchPlaceholder",
+                "Lọc theo tên / MNV / bộ phận",
+              )}
+              departmentPlaceholder={tlPage(
+                "paperworkModalDepartmentPlaceholder",
+                "Tất cả bộ phận",
+              )}
+              readOnly={!canConfirmOt}
+              showSuppressSession
+              suppressSessionLabel={tlPage(
+                "earlyOtModalDontShowSession",
+                "Không hiển thị trong hôm nay.",
+              )}
+              viewOnlyHint={tlPage(
+                "otPaperworkViewOnlyHint",
+                "Chỉ Admin / HR / quản lý bộ phận được tick và lưu. Bạn chỉ xem danh sách và trạng thái hiện tại.",
+              )}
+            />
+          </Suspense>
+        ) : null}
 
-      {showEmployeeModal ? (
-        <Suspense fallback={null}>
-      <AttendanceEmployeeFormModal
-        open
-        onClose={() => {
-          setShowEmployeeModal(false);
-          setEmployeeModalRecord(null);
-        }}
-        initialRecord={employeeModalRecord}
-        selectedDate={selectedDate}
-        employees={employees}
-        user={user}
-        userRole={userRole}
-        userDepartments={userDepartments}
-        onAlert={setAlert}
-        dayIsCompensatory={isCompensatoryDay}
-        dayIsOffDay={isOffDay}
-        dayIsHolidayDay={isHolidayDay}
-        attendanceRootPath={attendanceRootPath}
-      />
-        </Suspense>
-      ) : null}
+        {lateOtModalOpen && lateOtModalRows.length > 0 ? (
+          <Suspense fallback={null}>
+            <PayrollEarlyOvertimePaperworkModal
+              open
+              rows={lateOtModalRows}
+              initialChecked={lateOtInitialChecked}
+              onDismiss={handleLateOtDismiss}
+              onSave={handleLateOtSave}
+              saving={lateOtSaving}
+              title={tlPage(
+                "lateOtModalTitle",
+                "Xác nhận không tăng ca sau 17:30",
+              )}
+              dateLabel={otPaperworkDateLabel}
+              dateCaption={otPaperworkDateCaption}
+              description={tlPage(
+                "lateOtModalDescription",
+                "Mặc định nhân viên có giờ ra sau 17:30 (ca ngày) vẫn được tính tăng ca. Hãy tick những người KHÔNG tính tăng ca.",
+              )}
+              saveLabel={tlPage("lateOtModalSave", "Lưu")}
+              selectAllLabel={tlPage("lateOtModalSelectAll", "Chọn tất cả")}
+              skipAllLabel={tlPage("lateOtModalDeselectAll", "Bỏ chọn tất cả")}
+              timeLabel={tlPage("timeOutShortLabel", "Ra")}
+              timeField="gioRa"
+              searchPlaceholder={tlPage(
+                "paperworkModalSearchPlaceholder",
+                "Lọc theo tên / MNV / bộ phận",
+              )}
+              departmentPlaceholder={tlPage(
+                "paperworkModalDepartmentPlaceholder",
+                "Tất cả bộ phận",
+              )}
+              readOnly={!canConfirmOt}
+              viewOnlyHint={tlPage(
+                "otPaperworkViewOnlyHint",
+                "Chỉ Admin / HR / quản lý bộ phận được tick và lưu. Bạn chỉ xem danh sách và trạng thái hiện tại.",
+              )}
+            />
+          </Suspense>
+        ) : null}
 
-      {rangeExportModalOpen ? (
-        <Suspense fallback={null}>
-      <PayrollRangeExcelExportModal
-        open
-        onDismiss={() => {
-          if (!rangeExportBusy) setRangeExportModalOpen(false);
-        }}
-        onExport={handleExportPayrollExcelFromModal}
-        todayKey={todayKey}
-        singleDayKey={exportModalMode === "single" ? selectedDate : null}
-        departmentOptions={departments}
-        initialDepartmentFilter={departmentFilter}
-        exporting={rangeExportBusy}
-        title={tlPage(
-          exportModalMode === "single"
-            ? "exportSingleDayModalTitle"
-            : "exportRangeModalTitle",
-          exportModalMode === "single"
-            ? "Xuất Excel một ngày"
-            : "Xuất Excel nhiều ngày",
-        )}
-        hint={tlPage(
-          exportModalMode === "single"
-            ? "exportSingleDayModalHint"
-            : "exportExcelRangeHint",
-          exportModalMode === "single"
-            ? "Xuất bảng giờ công của ngày đang chọn. Có thể lọc theo bộ phận."
-            : "Chọn khoảng ngày và bộ phận cần xuất.",
-        )}
-        dateSectionLabel={tlPage("exportDateSectionLabel", "Khoảng ngày")}
-        fromLabel={tlPage("exportRangeFrom", "Từ ngày")}
-        toLabel={tlPage("exportRangeTo", "Đến ngày")}
-        exportLabel={tlPage("exportRangeSubmit", "Xuất Excel")}
-        cancelLabel={tlPage("exportRangeCancel", "Hủy")}
-        departmentLabel={tlPage("exportDepartmentLabel", "Bộ phận")}
-        departmentHint={tlPage(
-          "exportDepartmentHint",
-          "Không chọn = xuất tất cả bộ phận",
-        )}
-        departmentAllLabel={tlPage("exportDepartmentAll", "Tất cả bộ phận")}
-        departmentSelectedLabel={tlPage(
-          "exportDepartmentSelected",
-          "Đã chọn {{count}}/{{total}} bộ phận",
-        )}
-        summarySingleLabel={tlPage(
-          "exportSummarySingle",
-          "Ngày {{date}}",
-        )}
-        summaryRangeLabel={tlPage(
-          "exportSummaryRange",
-          "{{from}} → {{to}}",
-        )}
-        selectAllDepartmentsLabel={tlPage(
-          "exportDepartmentSelectAll",
-          "Chọn tất cả",
-        )}
-        clearDepartmentsLabel={tlPage("exportDepartmentClear", "Bỏ chọn")}
-      />
-        </Suspense>
-      ) : null}
-
-      {monthlyTimeInOutOpen ? (
-        <Suspense fallback={null}>
-        <PayrollMonthlyTimeInOutModal
-          open
-          onClose={() => setMonthlyTimeInOutOpen(false)}
-          anchorDateKey={selectedDate}
-          displayLocale={displayLocale}
-          tlPage={tlPage}
-          searchTerm={debouncedSearchTerm}
-          departmentFilter={departmentFilter}
-          payrollDepartmentOptions={departments}
-          onDepartmentFilterChange={setDepartmentFilter}
-          normalizeDepartment={normalizeDepartment}
-          user={user}
-          userRole={userRole}
-          userDepartments={userDepartments}
-          onAlert={setAlert}
-          employees={employees}
-          attendanceRootPath={attendanceRootPath}
-        />
-        </Suspense>
-      ) : null}
-
-      {monthlyTimesheetOpen ? (
-        <Suspense fallback={null}>
-        <PayrollMonthlyTimesheetModal
-          open
-          onClose={() => setMonthlyTimesheetOpen(false)}
-          anchorDateKey={selectedDate}
-          displayLocale={displayLocale}
-          tlPage={tlPage}
-          searchTerm={debouncedSearchTerm}
-          departmentFilter={departmentFilter}
-          payrollDepartmentOptions={departments}
-          onDepartmentFilterChange={setDepartmentFilter}
-          workHoursFilter={workHoursFilter}
-          overtimeFilter={overtimeFilter}
-          shortHoursFilter={shortHoursFilter}
-          onWorkHoursFilterChange={setWorkHoursFilter}
-          onOvertimeFilterChange={setOvertimeFilter}
-          onShortHoursFilterChange={setShortHoursFilter}
-          normalizeDepartment={normalizeDepartment}
-          user={user}
-          userRole={userRole}
-          userDepartments={userDepartments}
-          onAlert={setAlert}
-          employees={employees}
-          attendanceRootPath={attendanceRootPath}
-        />
-        </Suspense>
-      ) : null}
-
-      {earlyOtModalOpen && earlyOtModalRows.length > 0 ? (
-        <Suspense fallback={null}>
-      <PayrollEarlyOvertimePaperworkModal
-        open
-        rows={earlyOtModalRows}
-        initialChecked={earlyOtInitialChecked}
-        onDismiss={handleEarlyOtDismiss}
-        onSave={handleEarlyOtSave}
-        saving={earlyOtSaving}
-        title={tlPage("earlyOtModalTitle", "Xác nhận đăng ký tăng ca")}
-        dateLabel={otPaperworkDateLabel}
-        dateCaption={otPaperworkDateCaption}
-        description={tlPage(
-          "earlyOtModalDescription",
-          "Ca ngày — vào ≤ 06:40\n• Trước 06:00: 2h (05:40–06:40 + 06:40–07:40)\n• Từ 06:00: 1h (06:40–07:40)\n\nCa đêm\n• TC sớm: 17:40–18:40 + 18:40–19:40 (tối đa 2h)\n• GC: 19:40 → 05:00 (8h)",
-        )}
-        rulesAside
-        rulesTitle={tlPage("earlyOtModalRulesTitle", "Quy tắc tính giờ")}
-        saveLabel={tlPage("earlyOtModalSave", "Lưu")}
-        selectAllLabel={tlPage("earlyOtModalSelectAll", "Chọn tất cả")}
-        skipAllLabel={tlPage("earlyOtModalDeselectAll", "Bỏ chọn tất cả")}
-        searchPlaceholder={tlPage(
-          "paperworkModalSearchPlaceholder",
-          "Lọc theo tên / MNV / bộ phận",
-        )}
-        departmentPlaceholder={tlPage(
-          "paperworkModalDepartmentPlaceholder",
-          "Tất cả bộ phận",
-        )}
-        readOnly={!canConfirmOt}
-        showSuppressSession
-        suppressSessionLabel={tlPage(
-          "earlyOtModalDontShowSession",
-          "Không hiển thị trong hôm nay.",
-        )}
-        viewOnlyHint={tlPage(
-          "otPaperworkViewOnlyHint",
-          "Chỉ Admin / HR / quản lý bộ phận được tick và lưu. Bạn chỉ xem danh sách và trạng thái hiện tại.",
-        )}
-      />
-        </Suspense>
-      ) : null}
-
-      {lateOtModalOpen && lateOtModalRows.length > 0 ? (
-        <Suspense fallback={null}>
-      <PayrollEarlyOvertimePaperworkModal
-        open
-        rows={lateOtModalRows}
-        initialChecked={lateOtInitialChecked}
-        onDismiss={handleLateOtDismiss}
-        onSave={handleLateOtSave}
-        saving={lateOtSaving}
-        title={tlPage("lateOtModalTitle", "Xác nhận không tăng ca sau 17:30")}
-        dateLabel={otPaperworkDateLabel}
-        dateCaption={otPaperworkDateCaption}
-        description={tlPage(
-          "lateOtModalDescription",
-          "Mặc định nhân viên có giờ ra sau 17:30 (ca ngày) vẫn được tính tăng ca. Hãy tick những người KHÔNG tính tăng ca.",
-        )}
-        saveLabel={tlPage("lateOtModalSave", "Lưu")}
-        selectAllLabel={tlPage("lateOtModalSelectAll", "Chọn tất cả")}
-        skipAllLabel={tlPage("lateOtModalDeselectAll", "Bỏ chọn tất cả")}
-        timeLabel={tlPage("timeOutShortLabel", "Ra")}
-        timeField="gioRa"
-        searchPlaceholder={tlPage(
-          "paperworkModalSearchPlaceholder",
-          "Lọc theo tên / MNV / bộ phận",
-        )}
-        departmentPlaceholder={tlPage(
-          "paperworkModalDepartmentPlaceholder",
-          "Tất cả bộ phận",
-        )}
-        readOnly={!canConfirmOt}
-        viewOnlyHint={tlPage(
-          "otPaperworkViewOnlyHint",
-          "Chỉ Admin / HR / quản lý bộ phận được tick và lưu. Bạn chỉ xem danh sách và trạng thái hiện tại.",
-        )}
-      />
-        </Suspense>
-      ) : null}
-
-      {nightOtModalOpen ? (
-        <Suspense fallback={null}>
-      <PayrollEarlyOvertimePaperworkModal
-        open
-        rows={nightOtEligibleEmployees}
-        initialChecked={nightOtInitialChecked}
-        onDismiss={() => setNightOtModalOpen(false)}
-        onSave={handleNightOtSave}
-        saving={nightOtSaving}
-        title={tlPage("nightOtPaperworkButton", "Xác nhận tăng ca đêm")}
-        dateLabel={otPaperworkDateLabel}
-        dateCaption={otPaperworkDateCaption}
-        description={tlPage(
-          "nightOtModalDescription",
-          "Giờ vào từ 22:00 đến 05:00 — khi tick xác nhận, giờ trong khung 22:00–06:00 được tính hệ số tăng ca ×2.7 (ngày thường).",
-        )}
-        saveLabel={tlPage("nightOtModalSave", "Lưu")}
-        selectAllLabel={tlPage("nightOtModalSelectAll", "Chọn tất cả")}
-        skipAllLabel={tlPage("nightOtModalDeselectAll", "Bỏ chọn tất cả")}
-        searchPlaceholder={tlPage(
-          "paperworkModalSearchPlaceholder",
-          "Lọc theo tên / MNV / bộ phận",
-        )}
-        departmentPlaceholder={tlPage(
-          "paperworkModalDepartmentPlaceholder",
-          "Tất cả bộ phận",
-        )}
-        readOnly={!canConfirmOt}
-        viewOnlyHint={tlPage(
-          "otPaperworkViewOnlyHint",
-          "Chỉ Admin / HR / quản lý bộ phận được tick và lưu. Bạn chỉ xem danh sách và trạng thái hiện tại.",
-        )}
-      />
-        </Suspense>
-      ) : null}
+        {nightOtModalOpen ? (
+          <Suspense fallback={null}>
+            <PayrollEarlyOvertimePaperworkModal
+              open
+              rows={nightOtEligibleEmployees}
+              initialChecked={nightOtInitialChecked}
+              onDismiss={() => setNightOtModalOpen(false)}
+              onSave={handleNightOtSave}
+              saving={nightOtSaving}
+              title={tlPage("nightOtPaperworkButton", "Xác nhận tăng ca đêm")}
+              dateLabel={otPaperworkDateLabel}
+              dateCaption={otPaperworkDateCaption}
+              description={tlPage(
+                "nightOtModalDescription",
+                "Giờ vào từ 22:00 đến 05:00 — khi tick xác nhận, giờ trong khung 22:00–06:00 được tính hệ số tăng ca ×2.7 (ngày thường).",
+              )}
+              saveLabel={tlPage("nightOtModalSave", "Lưu")}
+              selectAllLabel={tlPage("nightOtModalSelectAll", "Chọn tất cả")}
+              skipAllLabel={tlPage("nightOtModalDeselectAll", "Bỏ chọn tất cả")}
+              searchPlaceholder={tlPage(
+                "paperworkModalSearchPlaceholder",
+                "Lọc theo tên / MNV / bộ phận",
+              )}
+              departmentPlaceholder={tlPage(
+                "paperworkModalDepartmentPlaceholder",
+                "Tất cả bộ phận",
+              )}
+              readOnly={!canConfirmOt}
+              viewOnlyHint={tlPage(
+                "otPaperworkViewOnlyHint",
+                "Chỉ Admin / HR / quản lý bộ phận được tick và lưu. Bạn chỉ xem danh sách và trạng thái hiện tại.",
+              )}
+            />
+          </Suspense>
+        ) : null}
       </AttendanceHrPageShell>
     </>
   );

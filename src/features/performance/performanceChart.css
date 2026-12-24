@@ -58,8 +58,6 @@ html.dark {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--perf-accent);
 }
 
@@ -90,7 +88,10 @@ html.dark {
   color: var(--perf-muted);
   background: transparent;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .perf-board__year-btn:hover {
@@ -149,8 +150,6 @@ html.dark {
   margin: 0;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--perf-accent);
 }
 
@@ -185,7 +184,10 @@ html.dark {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
 }
 
 .perf-board__btn--accent {
@@ -230,8 +232,6 @@ html.dark {
   margin: 0;
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--perf-muted);
 }
 
@@ -272,8 +272,6 @@ html.dark {
   margin: 0;
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--perf-text);
 }
 
@@ -314,8 +312,6 @@ html.dark {
   text-align: center;
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--perf-muted);
   background: var(--perf-bg);
 }

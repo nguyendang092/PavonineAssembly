@@ -50,11 +50,11 @@ function AttendanceUnattendedModal({
         onClick={(e) => e.stopPropagation()}
       >
         <ModalHeader
+          emphasis="solid"
           title={tl("unattendedTitle", "Nhân viên chưa điểm danh")}
           titleId="unattended-modal-title"
           subtitle={new Date(selectedDate).toLocaleDateString(displayLocale)}
           icon={LuUserX}
-          tone="violet"
           onClose={closeUnattendedPopup}
         />
 
@@ -72,7 +72,7 @@ function AttendanceUnattendedModal({
 
           <div className="max-h-[min(48vh,380px)] overflow-auto rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950">
             <table className="w-full min-w-[30rem] border-collapse text-sm">
-              <thead className="sticky top-0 z-[1] bg-violet-50 text-violet-800 dark:bg-violet-950 dark:text-violet-200">
+              <thead className="sticky top-0 z-[1] bg-brand-50 text-brand-800 dark:bg-brand-800 dark:text-brand-200">
                 <tr>
                   <th className="px-3 py-2.5 text-left text-xs font-semibold">
                     {tl("colIndex", "STT")}
@@ -92,7 +92,7 @@ function AttendanceUnattendedModal({
                 {unattendedEmployees.map((emp, idx) => (
                   <tr
                     key={emp.id}
-                    className={`border-t border-slate-100 transition-colors hover:bg-violet-50 dark:border-slate-800 dark:hover:bg-violet-500/10 ${
+                    className={`border-t border-slate-100 transition-colors hover:bg-brand-50 dark:border-slate-800 dark:hover:bg-brand-500/10 ${
                       idx % 2 === 0
                         ? "bg-white dark:bg-slate-950"
                         : "bg-slate-50/60 dark:bg-slate-900/60"
@@ -101,7 +101,7 @@ function AttendanceUnattendedModal({
                     <td className="px-3 py-2.5 font-medium tabular-nums text-slate-500 dark:text-slate-400">
                       {idx + 1}
                     </td>
-                    <td className="px-3 py-2.5 font-semibold text-indigo-700 dark:text-violet-300">
+                    <td className="px-3 py-2.5 font-semibold text-brand-700 dark:text-brand-200">
                       {emp.mnv || "--"}
                     </td>
                     <td className="px-3 py-2.5 font-medium text-slate-700 dark:text-slate-200">
@@ -123,7 +123,7 @@ function AttendanceUnattendedModal({
               type="checkbox"
               checked={unattendedSuppressSessionCheckbox}
               onChange={() => setUnattendedSuppressSessionCheckbox((v) => !v)}
-              className="h-[18px] w-[18px] shrink-0 rounded border-violet-300 text-violet-600 focus:ring-2 focus:ring-violet-300/60 dark:border-violet-600 dark:text-violet-400"
+              className="h-[18px] w-[18px] shrink-0 rounded border-brand-200 text-brand-600 focus:ring-2 focus:ring-brand-200/60 dark:border-brand-600 dark:text-brand-500"
             />
             <span className="min-w-0 text-[11px] font-medium leading-snug text-slate-600 dark:text-slate-400">
               {tl(

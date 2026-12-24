@@ -2,13 +2,15 @@ import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import { loadExcelJS } from "@/utils/excelLibs";
 import { formatAttendanceLeaveTypeColumnForEmployee } from "@/domain/hr/gioVaoTypeOptions";
 import { resolveAttendanceDisplayStt } from "@/domain/hr/seasonalStt";
+import { formatDateKeyLocal } from "@/utils/dateKey";
 
 export function buildComboStatDetailExportFileBase(comboStatDetailKey) {
   const metric = String(comboStatDetailKey ?? "detail")
     .replace(/[^a-zA-Z0-9_-]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
-  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  const now = new Date();
+  const stamp = `${formatDateKeyLocal(now)}-${now.toTimeString().slice(0, 8).replace(/:/g, "-")}`;
   return `thong-ke-chi-tiet_${metric || "detail"}_${stamp}`;
 }
 

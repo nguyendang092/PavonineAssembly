@@ -1,12 +1,6 @@
 import { memo, useCallback } from "react";
-import {
-  getYearMonthFromDateKey,
-  shiftMonthKey,
-} from "@/utils/dateKey";
-import {
-  fieldClass,
-  iconButtonClass,
-} from "@/components/ui/uiClasses";
+import { getYearMonthFromDateKey, shiftMonthKey } from "@/utils/dateKey";
+import { fieldClass, iconButtonClass } from "@/components/ui/uiClasses";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 
 /**
@@ -44,7 +38,7 @@ function PayrollMonthNavigator({
 
   return (
     <div
-      className={`flex shrink-0 items-center gap-0.5 rounded-md border border-indigo-200 bg-white/95 px-0.5 py-0.5 shadow-sm dark:border-indigo-500/40 dark:bg-slate-900/90 ${className}`}
+      className={`flex shrink-0 items-center gap-0.5 rounded-md border border-brand-200 bg-white/95 px-0.5 py-0.5 shadow-sm dark:border-brand-500/40 dark:bg-slate-900/90 ${className}`}
     >
       <button
         type="button"
@@ -63,7 +57,11 @@ function PayrollMonthNavigator({
         disabled={disabled}
         aria-label={monthLabel}
         title={monthLabel}
-        className={fieldClass({ size: "sm", inline: true, className: "min-w-0 max-w-[9.5rem] font-semibold" })}
+        className={fieldClass({
+          size: "sm",
+          inline: true,
+          className: "min-w-0 max-w-[9.5rem] font-semibold",
+        })}
       />
       <button
         type="button"

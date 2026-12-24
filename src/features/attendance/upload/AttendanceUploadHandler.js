@@ -237,8 +237,7 @@ export const handleUploadExcel = async ({
       const empKey = attendanceFirebaseKeyFromMnv(normalizedMNV);
       if (!empKey) return;
       /** `true` khi ô STT có số hợp lệ — merge: chỉ ghi STT nếu STT trên Firebase đang trống. */
-      const excelHasStt =
-        trimCell(stt) !== "" && Number.isFinite(Number(stt));
+      const excelHasStt = trimCell(stt) !== "" && Number.isFinite(Number(stt));
       const sttNum = excelHasStt
         ? Number(stt)
         : Object.keys(dataToUpload).length + 1;
@@ -311,7 +310,7 @@ export const handleUploadExcel = async ({
     // Cloud Function syncAnnualLeaveOnAttendanceEmpWrite (when client sync disabled)
 
     // Show result message
-    let message = `✅ Upload thành công ${uploadedCount} nhân viên mới`;
+    let message = `Upload thành công ${uploadedCount} nhân viên mới`;
     if (duplicateCount > 0) {
       message += `, cập nhật ${duplicateCount} nhân viên đã tồn tại`;
     }

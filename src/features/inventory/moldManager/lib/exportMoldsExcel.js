@@ -2,6 +2,7 @@ import { loadExcelJS } from "@/utils/excelLibs";
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import { MOLD_COLUMNS, MOLD_IMAGE_COLUMNS } from "./moldConstants";
 import { getImagePath } from "./moldUtils";
+import { getTodayDateKeyLocal } from "@/utils/dateKey";
 
 const IMAGE_COL_WIDTH = 18;
 const IMAGE_ROW_HEIGHT = 78;
@@ -21,7 +22,9 @@ export function excelImageExtension(src, contentType = "") {
   if (type.includes("jpeg") || type.includes("jpg")) return "jpeg";
   if (type.includes("gif")) return "gif";
   if (type.includes("webp")) return "webp";
-  const name = String(src ?? "").split("?")[0].toLowerCase();
+  const name = String(src ?? "")
+    .split("?")[0]
+    .toLowerCase();
   if (name.endsWith(".png")) return "png";
   if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "jpeg";
   if (name.endsWith(".gif")) return "gif";
@@ -121,7 +124,10 @@ async function loadMoldImageForExcel(src) {
     if (!res?.ok) return null;
     const buffer = await res.arrayBuffer();
     if (!buffer.byteLength) return null;
-    let extension = excelImageExtension(src, res.headers.get("content-type") || "");
+    let extension = excelImageExtension(
+      src,
+      res.headers.get("content-type") || "",
+    );
     if (extension === "jpg") extension = "jpeg";
     if (extension === "webp" || !["png", "jpeg", "gif"].includes(extension)) {
       const png = await convertBufferToPngDataUrl(
@@ -183,7 +189,11 @@ export async function exportMoldsExcel({
   const headerRow = sheet.getRow(1);
   headerRow.height = 22;
   headerRow.font = { bold: true };
-  headerRow.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+  headerRow.alignment = {
+    vertical: "middle",
+    horizontal: "center",
+    wrapText: true,
+  };
 
   const imageCache = new Map();
   const uniqueSrcs = new Set();
@@ -256,8 +266,7 @@ export async function exportMoldsExcel({
   });
 
   const buffer = await workbook.xlsx.writeBuffer();
-  const outName =
-    fileName || `molds_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const outName = fileName || `molds_${getTodayDateKeyLocal()}.xlsx`;
   if (download && typeof window !== "undefined") {
     downloadXlsxBuffer(buffer, outName);
   }

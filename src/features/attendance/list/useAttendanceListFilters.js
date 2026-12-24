@@ -4,8 +4,12 @@ import {
   employeeMatchesLoaiPhepFilterSet,
   isEmployeeQuickUnattended,
 } from "../attendanceListShared";
-import { sortEmployeesByDepartmentAsc, sortEmployeesStableAsc } from "@/domain/hr/employeeSort";
+import {
+  sortEmployeesByDepartmentAsc,
+  sortEmployeesStableAsc,
+} from "@/domain/hr/employeeSort";
 import { isSeasonalAttendanceRoot } from "@/domain/hr/seasonalStt";
+import { normalizeDepartmentKey } from "@/domain/hr/departmentKey";
 
 function normalizeDepartmentListFilter(departmentListFilter) {
   if (Array.isArray(departmentListFilter)) return departmentListFilter;
@@ -59,7 +63,9 @@ function applyAttendanceListFiltersCore(
     omitSearch = false,
   } = opts;
 
-  const q = String(searchQuery ?? "").trim().toLowerCase();
+  const q = String(searchQuery ?? "")
+    .trim()
+    .toLowerCase();
   const selectedDeptKeys = buildSelectedDeptKeys(
     departmentListFilter,
     normalizeDepartment,
@@ -129,12 +135,7 @@ export function useAttendanceListFilters({
   attendanceRootPath = "attendance",
 }) {
   const seasonal = isSeasonalAttendanceRoot(attendanceRootPath);
-  const normalizeDepartment = useCallback((value) => {
-    return String(value || "")
-      .trim()
-      .replace(/\s+/g, " ")
-      .toLowerCase();
-  }, []);
+  const normalizeDepartment = normalizeDepartmentKey;
 
   const loaiPhepFilterSet = useMemo(
     () => buildLoaiPhepFilterSet(loaiPhepFilter),
@@ -172,39 +173,36 @@ export function useAttendanceListFilters({
     [applyAttendanceListFilters, searchTerm],
   );
 
-  const filteredEmployees = useMemo(
-    () => {
-      const filtered = applyAttendanceListFiltersCore(employees, {
-        searchQuery: searchTerm,
-        departmentListFilter,
-        loaiPhepFilter,
-        joinDateYearFilter,
-        joinDateMonthFilter,
-        showOnlyUnattendedFilter,
-        normalizeDepartment,
-      });
-      const advancedActive = hasAdvancedListFilters({
-        departmentListFilter,
-        loaiPhepFilter,
-        joinDateYearFilter,
-        joinDateMonthFilter,
-      });
-      return advancedActive
-        ? sortEmployeesByDepartmentAsc(filtered, { seasonal })
-        : sortEmployeesStableAsc(filtered, { seasonal });
-    },
-    [
-      employees,
-      searchTerm,
+  const filteredEmployees = useMemo(() => {
+    const filtered = applyAttendanceListFiltersCore(employees, {
+      searchQuery: searchTerm,
       departmentListFilter,
       loaiPhepFilter,
       joinDateYearFilter,
       joinDateMonthFilter,
       showOnlyUnattendedFilter,
       normalizeDepartment,
-      seasonal,
-    ],
-  );
+    });
+    const advancedActive = hasAdvancedListFilters({
+      departmentListFilter,
+      loaiPhepFilter,
+      joinDateYearFilter,
+      joinDateMonthFilter,
+    });
+    return advancedActive
+      ? sortEmployeesByDepartmentAsc(filtered, { seasonal })
+      : sortEmployeesStableAsc(filtered, { seasonal });
+  }, [
+    employees,
+    searchTerm,
+    departmentListFilter,
+    loaiPhepFilter,
+    joinDateYearFilter,
+    joinDateMonthFilter,
+    showOnlyUnattendedFilter,
+    normalizeDepartment,
+    seasonal,
+  ]);
 
   const allLeaveTypeFilterValues = useMemo(
     () => ATTENDANCE_LOAI_PHEP_OPTIONS.map((o) => o.value),

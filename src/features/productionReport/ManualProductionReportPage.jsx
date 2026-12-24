@@ -29,7 +29,14 @@ import ProductionMissingEntryNotify from "./ProductionMissingEntryNotify";
 import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
 import { useToastWhen } from "@/hooks/useToastWhen";
 import "./core/s90dProductionReport.css";
-import { LuCalendar, LuDownload, LuLayoutGrid, LuPenLine, LuSave, LuUpload } from "react-icons/lu";
+import {
+  LuCalendar,
+  LuDownload,
+  LuLayoutGrid,
+  LuPenLine,
+  LuSave,
+  LuUpload,
+} from "react-icons/lu";
 
 const BASE_TABS = Object.freeze({
   TOTAL: "total",
@@ -184,7 +191,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
         setSaveAlert({
           show: true,
           type: "success",
-          message: rt("saveSuccess", "✅ Lưu thành công"),
+          message: rt("saveSuccess", "Lưu thành công"),
         });
       } catch {
         setSaveAlert({
@@ -192,7 +199,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
           type: "error",
           message: rt(
             "saveFailed",
-            "❌ Lưu thất bại — kiểm tra kết nối và thử lại",
+            "Lưu thất bại — kiểm tra kết nối và thử lại",
           ),
         });
         throw new Error("SAVE_FAILED");
@@ -211,13 +218,13 @@ export default function ManualProductionReportPage({ manualEntries }) {
       setSaveAlert({
         show: true,
         type: "success",
-        message: rt("exportSuccess", "✅ Đã xuất file Excel"),
+        message: rt("exportSuccess", "Đã xuất file Excel"),
       });
     } catch {
       setSaveAlert({
         show: true,
         type: "error",
-        message: rt("exportFailed", "❌ Không xuất được file Excel"),
+        message: rt("exportFailed", "Không xuất được file Excel"),
       });
     }
   }, [activeTab, exportMonthToExcel, isProcessTab, rt]);
@@ -234,9 +241,8 @@ export default function ManualProductionReportPage({ manualEntries }) {
         manualEntryConfig,
         dateKeys: isDailyTab ? effectiveSelectedDateKeys : null,
       });
-      const { exportS90dSummaryToExcel } = await import(
-        "./core/lib/s90dSummaryExcel"
-      );
+      const { exportS90dSummaryToExcel } =
+        await import("./core/lib/s90dSummaryExcel");
       const dayCount = effectiveSelectedDateKeys.length;
       const selectedLabel = formatDateSelectionLabel(effectiveSelectedDateKeys);
 
@@ -258,8 +264,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
         keepCodeSlots:
           Boolean(manualEntryConfig?.usesProductSubCodes) &&
           manualEntryConfig?.codeSlotLabelPrefix === "",
-        processLabel: (process) =>
-          processLabelOf(process),
+        processLabel: (process) => processLabelOf(process),
         labels: {
           boardTitle: rt("boardTitle", "BẢNG SẢN LƯỢNG"),
           allDaysBadge: isDailyTab
@@ -275,10 +280,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
           metaDays: rt("metaDays", "Các ngày"),
           activeDays: rt("summaryExcelActiveDays", "Số ngày có dữ liệu"),
           totalLabel: rt("totalLabel", "TOTAL"),
-          defectRateRowLabel: rt(
-            "defectRateRowLabel",
-            "Tỷ lệ theo tổng SL →",
-          ),
+          defectRateRowLabel: rt("defectRateRowLabel", "Tỷ lệ theo tổng SL →"),
           groupProductInfo: rt("groupProductInfo", "Thông tin mã hàng"),
           groupQtyYield: rt("groupQtyYield", "Số lượng & hiệu suất"),
           groupDefects: rt("groupDefects", "Chi tiết lỗi"),
@@ -291,7 +293,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
       setSaveAlert({
         show: true,
         type: "success",
-        message: rt("exportSummarySuccess", "✅ Đã xuất bảng tổng hợp Excel"),
+        message: rt("exportSummarySuccess", "Đã xuất bảng tổng hợp Excel"),
       });
     } catch (error) {
       const noData = String(error?.message) === "NO_SUMMARY_DATA";
@@ -299,11 +301,8 @@ export default function ManualProductionReportPage({ manualEntries }) {
         show: true,
         type: "error",
         message: noData
-          ? rt(
-              "exportSummaryEmpty",
-              "❌ Chưa có số liệu để xuất bảng tổng hợp",
-            )
-          : rt("exportFailed", "❌ Không xuất được file Excel"),
+          ? rt("exportSummaryEmpty", "Chưa có số liệu để xuất bảng tổng hợp")
+          : rt("exportFailed", "Không xuất được file Excel"),
       });
     } finally {
       setExportingSummary(false);
@@ -340,7 +339,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
         setSaveAlert({
           show: true,
           type: "success",
-          message: rt("importSuccess", "✅ Đã nhập {{count}} dòng từ Excel", {
+          message: rt("importSuccess", "Đã nhập {{count}} dòng từ Excel", {
             count: importedCount,
           }),
         });
@@ -351,7 +350,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
             type: "error",
             message: rt(
               "importEmpty",
-              "❌ File Excel không có dòng dữ liệu hợp lệ",
+              "File Excel không có dòng dữ liệu hợp lệ",
             ),
           });
           return;
@@ -361,7 +360,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
           type: "error",
           message: rt(
             "importFailed",
-            "❌ Không đọc được file Excel — kiểm tra định dạng",
+            "Không đọc được file Excel — kiểm tra định dạng",
           ),
         });
       }
@@ -374,10 +373,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
       [BASE_TABS.TOTAL]: rt("tabTotal", "Tổng"),
       [BASE_TABS.DAILY]: rt("tabDaily", "Theo ngày"),
       ...Object.fromEntries(
-        processes.map((process) => [
-          process,
-          processLabelOf(process),
-        ]),
+        processes.map((process) => [process, processLabelOf(process)]),
       ),
     }),
     [processLabelOf, processes, rt],
@@ -470,10 +466,7 @@ export default function ManualProductionReportPage({ manualEntries }) {
         onChange={handleExcelFileChange}
       />
 
-      <div
-        ref={headerRef}
-        className="s90d-report-sticky dashboard-no-print"
-      >
+      <div ref={headerRef} className="s90d-report-sticky dashboard-no-print">
         <div className="s90d-report-card">
           <div className="s90d-report-header">
             <div className="s90d-report-header-lead">
@@ -552,7 +545,6 @@ export default function ManualProductionReportPage({ manualEntries }) {
                 </button>
               ) : null}
             </div>
-
           </div>
 
           <div className="s90d-toolbar">
@@ -626,7 +618,10 @@ export default function ManualProductionReportPage({ manualEntries }) {
                           className={`s90d-tab${active ? " s90d-tab--active" : ""}`}
                           onClick={() => setActiveTab(tabKey)}
                         >
-                          <TabIcon className="s90d-tab-icon" aria-hidden="true" />
+                          <TabIcon
+                            className="s90d-tab-icon"
+                            aria-hidden="true"
+                          />
                           <span>{tabLabels[tabKey]}</span>
                           {missingCountByProcess[tabKey] ? (
                             <span
@@ -662,7 +657,6 @@ export default function ManualProductionReportPage({ manualEntries }) {
         style={{ height: headerHeight || undefined }}
         aria-hidden="true"
       />
-
 
       {loading ? (
         <div className="s90d-sync-banner" role="status">

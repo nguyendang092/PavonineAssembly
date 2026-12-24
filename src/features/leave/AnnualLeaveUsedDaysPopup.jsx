@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatAnnualLeaveDecimal } from "./annualLeaveCalculated";
-import { ANNUAL_LEAVE_EMP, ANNUAL_LEAVE_MANAGER_MIN_YEAR } from "./annualLeaveFields";
+import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";
 import { useLeaveAggYearExternal } from "./annualLeaveLiveExternalHooks";
 import { readAnnualLeaveUsageDetailFromLeaveAggEmp } from "./annualLeaveStoredUsageDetail";
 import { buildAnnualLeaveUsedDayRows } from "./annualLeaveUsedDaysRows";
@@ -15,95 +15,37 @@ import {
 } from "@/components/ui/uiClasses";
 import { LuCalendarCheck } from "react-icons/lu";
 import EmptyState from "@/components/ui/EmptyState";
-
-
+import {
+  buildYearOptions,
+  formatDateKeyVi,
+  formatYearMonthLabel,
+} from "./annualLeavePopupFormat";
 
 const MONTH_VALUES = Array.from({ length: 12 }, (_, i) =>
-
   String(i + 1).padStart(2, "0"),
-
 );
 
-
-
-function formatDateKeyVi(dateKey) {
-
-  if (!dateKey || typeof dateKey !== "string") return dateKey;
-
-  const [y, m, d] = dateKey.split("-");
-
-  if (!y || !m || !d) return dateKey;
-
-  return `${d}/${m}/${y}`;
-
-}
-
-
-
-function formatYearMonthLabel(yearMonth) {
-
-  if (!yearMonth || !/^\d{4}-\d{2}$/.test(yearMonth)) return yearMonth;
-
-  return `${yearMonth.slice(5, 7)}/${yearMonth.slice(0, 4)}`;
-
-}
-
-
-
-function buildYearOptions(baseYear) {
-
-  const max = Math.max(
-
-    Number(baseYear) || ANNUAL_LEAVE_MANAGER_MIN_YEAR,
-
-    new Date().getFullYear(),
-
-  );
-
-  const years = [];
-
-  for (let y = max; y >= ANNUAL_LEAVE_MANAGER_MIN_YEAR; y -= 1) {
-
-    years.push(y);
-
-  }
-
-  return years;
-
-}
-
-
-
 function groupRowsByMonth(rows) {
-
   const groups = [];
 
   let current = null;
 
   for (const row of rows) {
-
     const yearMonth = row.yearMonth || row.dateKey.slice(0, 7);
 
     if (!current || current.yearMonth !== yearMonth) {
-
       current = { yearMonth, rows: [] };
 
       groups.push(current);
-
     }
 
     current.rows.push(row);
-
   }
 
   return groups;
-
 }
 
-
-
 export default function AnnualLeaveUsedDaysPopup({
-
   open,
 
   onClose,
@@ -119,9 +61,7 @@ export default function AnnualLeaveUsedDaysPopup({
   throughDateKey = null,
 
   t,
-
 }) {
-
   const [selectedYear, setSelectedYear] = useState(Number(year));
   const [selectedMonth, setSelectedMonth] = useState("");
   const { data: leaveAggYearData, ready: leaveAggYearReady } =
@@ -164,121 +104,76 @@ export default function AnnualLeaveUsedDaysPopup({
 
   const loading = open && !!empKey && !leaveAggYearReady;
 
-
-
   const allRows = useMemo(
-
     () => buildAnnualLeaveUsedDayRows(yearDetail),
 
     [yearDetail],
-
   );
 
-
-
   const rows = useMemo(() => {
-
     if (!selectedMonth) return allRows;
 
     const prefix = `${selectedYear}-${selectedMonth}`;
 
     return allRows.filter((r) => r.dateKey.startsWith(`${prefix}-`));
-
   }, [allRows, selectedMonth, selectedYear]);
 
-
-
   const groupedRows = useMemo(
-
     () => (selectedMonth ? null : groupRowsByMonth(rows)),
 
     [rows, selectedMonth],
-
   );
 
-
-
   const totalDeduction = useMemo(
-
     () => rows.reduce((sum, r) => sum + (Number(r.deduction) || 0), 0),
 
     [rows],
-
   );
 
-
-
   useEffect(() => {
-
     if (!open) return;
 
     const onKey = (e) => {
-
       if (e.key === "Escape") onClose();
-
     };
 
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);
-
   }, [open, onClose]);
 
-
-
   if (!open || !row) return null;
-
-
 
   const name = row[ANNUAL_LEAVE_EMP.FULL_NAME] ?? "";
   const mnv = String(row[ANNUAL_LEAVE_EMP.MNV_PREFIX] ?? "").trim();
   const dept = String(row[ANNUAL_LEAVE_EMP.SUB_DEPARTMENT] ?? "").trim();
   const dayUnit = t("annualLeave.dayUnit", { defaultValue: "Ngày" });
 
-
-
   const renderRow = (item) => (
-
     <tr key={item.dateKey}>
-
       <td className="al-used-days-date">{formatDateKeyVi(item.dateKey)}</td>
 
       <td>
-
         <span
-
           className={`al-used-days-type al-used-days-type-${item.type === "PN" ? "pn" : "half"}`}
-
         >
-
           {item.type}
-
         </span>
-
       </td>
 
       <td className="al-used-days-deduction">
-
         {formatAnnualLeaveDecimal(item.deduction)}
-
       </td>
-
     </tr>
-
   );
 
-
-
   return createPortal(
-
     <div
       className={cx("al-used-days-overlay", modalScrimClass)}
       onClick={onClose}
       role="presentation"
     >
-
       <div
-
         className={cx("al-used-days-popup", modalSurfaceClass)}
 
         role="dialog"
@@ -288,10 +183,9 @@ export default function AnnualLeaveUsedDaysPopup({
         aria-labelledby="al-used-days-popup-title"
 
         onClick={(e) => e.stopPropagation()}
-
       >
-
         <ModalHeader
+          emphasis="solid"
           title={name || "—"}
           titleId="al-used-days-popup-title"
           subtitle={[
@@ -302,264 +196,162 @@ export default function AnnualLeaveUsedDaysPopup({
             `${t("annualLeave.subDepartmentShort", { defaultValue: "BP" })} ${dept || "—"}`,
           ].join(" · ")}
           icon={LuCalendarCheck}
-          tone="violet"
           onClose={onClose}
         />
 
-
-
         <div className="al-used-days-toolbar">
-
           <div className="al-used-days-metrics">
-
             <div className="al-used-days-metric">
-
               <span className="al-used-days-metric-label">
-
                 {t("annualLeave.workHoursYearLabel", {
-
                   defaultValue: "Năm",
-
                 })}
-
               </span>
 
               <select
-
-                className={cx("al-used-days-metric-select", fieldClass({ size: "sm", inline: true }))}
+                className={cx(
+                  "al-used-days-metric-select",
+                  fieldClass({ size: "sm", inline: true }),
+                )}
 
                 value={selectedYear}
 
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
 
                 aria-label={t("annualLeave.workHoursYearLabel", {
-
                   defaultValue: "Năm",
-
                 })}
-
               >
-
                 {yearOptions.map((y) => (
-
                   <option key={y} value={y}>
-
                     {y}
-
                   </option>
-
                 ))}
-
               </select>
-
             </div>
 
             <div className="al-used-days-metric">
-
               <span className="al-used-days-metric-label">
-
                 {t("annualLeave.workHoursMonthLabel", {
-
                   defaultValue: "Tháng",
-
                 })}
-
               </span>
 
               <select
-
-                className={cx("al-used-days-metric-select", fieldClass({ size: "sm", inline: true }))}
+                className={cx(
+                  "al-used-days-metric-select",
+                  fieldClass({ size: "sm", inline: true }),
+                )}
 
                 value={selectedMonth}
 
                 onChange={(e) => setSelectedMonth(e.target.value)}
 
                 aria-label={t("annualLeave.workHoursMonthLabel", {
-
                   defaultValue: "Tháng",
-
                 })}
-
               >
-
                 <option value="">
-
                   {t("annualLeave.workHoursAllMonths", {
-
                     defaultValue: "Tất cả",
-
                   })}
-
                 </option>
 
                 {MONTH_VALUES.map((month) => (
-
                   <option key={month} value={month}>
-
                     {`${month}/${selectedYear}`}
-
                   </option>
-
                 ))}
-
               </select>
-
             </div>
 
             <div className="al-used-days-metric">
-
               <span className="al-used-days-metric-label">
-
                 {t("annualLeave.usedDaysCountLabel", {
-
                   defaultValue: "Số ngày",
-
                 })}
-
               </span>
 
               <span className="al-used-days-metric-value">{rows.length}</span>
-
             </div>
 
             <div className="al-used-days-metric">
-
               <span className="al-used-days-metric-label">
-
                 {t("annualLeave.usedDaysTotalLabel", {
-
                   defaultValue: "Tổng trừ",
-
                 })}
-
               </span>
 
               <span className="al-used-days-metric-value">
-
                 {formatAnnualLeaveDecimal(totalDeduction)}
 
                 <span className="al-used-days-metric-unit">{dayUnit}</span>
-
               </span>
-
             </div>
-
           </div>
-
         </div>
 
-
-
         <div className="al-used-days-body">
-
           {loading ? (
-
             <p className="al-used-days-empty" aria-busy="true">
-
               {t("annualLeave.usageDetailLoading", {
-
                 defaultValue: "Đang tải dữ liệu...",
-
               })}
-
             </p>
-
           ) : rows.length === 0 ? (
-
-            <EmptyState compact title={t("annualLeave.usedDaysEmpty", {
-
+            <EmptyState
+              compact
+              title={t("annualLeave.usedDaysEmpty", {
                 defaultValue: "Chưa có ngày nghỉ phép năm",
-
-              })} />
-
+              })}
+            />
           ) : (
-
             <div className="al-used-days-table-wrap">
-
               <table className="al-used-days-table">
-
                 <thead>
-
                   <tr>
-
                     <th>
-
                       {t("annualLeave.usedDaysDateColumn", {
-
                         defaultValue: "Ngày",
-
                       })}
-
                     </th>
 
                     <th>
-
                       {t("annualLeave.usedDaysTypeColumn", {
-
                         defaultValue: "Loại",
-
                       })}
-
                     </th>
 
                     <th>
-
                       {t("annualLeave.usedDaysDeductionColumn", {
-
                         defaultValue: "Trừ phép",
-
                       })}
-
                     </th>
-
                   </tr>
-
                 </thead>
 
                 <tbody>
-
                   {groupedRows
-
                     ? groupedRows.map((group) => (
-
                         <Fragment key={group.yearMonth}>
-
                           <tr className="al-used-days-month-row">
-
                             <td colSpan={3}>
-
                               {formatYearMonthLabel(group.yearMonth)}
-
                             </td>
-
                           </tr>
 
                           {group.rows.map(renderRow)}
-
                         </Fragment>
-
                       ))
-
                     : rows.map(renderRow)}
-
                 </tbody>
-
               </table>
-
             </div>
-
           )}
-
         </div>
-
       </div>
-
     </div>,
 
     document.body,
-
   );
-
 }
-
-

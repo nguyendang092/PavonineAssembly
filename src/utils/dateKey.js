@@ -19,7 +19,8 @@ export function parseLocalDateKey(dateStr) {
   return date;
 }
 
-function formatDateKeyLocal(date) {
+/** Ngày theo lịch máy (local) của một `Date`, YYYY-MM-DD — thay cho `toISOString().slice(0, 10)` (UTC, lệch ngày từ 0h–7h giờ VN). */
+export function formatDateKeyLocal(date) {
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");
@@ -134,4 +135,20 @@ export function enumerateDateKeysInclusive(fromKey, toKey) {
     cur.setDate(cur.getDate() + 1);
   }
   return out;
+}
+
+/** Thứ trong tuần của khóa `yyyy-mm-dd` theo lịch máy (local). */
+export function isMondayDateKey(dateKey) {
+  const pd = parseLocalDateKey(String(dateKey ?? ""));
+  return Boolean(pd && pd.getDay() === 1);
+}
+
+export function isSundayDateKey(dateKey) {
+  const pd = parseLocalDateKey(String(dateKey ?? ""));
+  return Boolean(pd && pd.getDay() === 0);
+}
+
+export function isSaturdayDateKey(dateKey) {
+  const pd = parseLocalDateKey(String(dateKey ?? ""));
+  return Boolean(pd && pd.getDay() === 6);
 }

@@ -1,3 +1,5 @@
+import { getTodayDateKeyLocal } from "@/utils/dateKey";
+
 export const MC_DEFECT_REPORT_PATH = "mcDefectReport/byDate";
 /** Nhân viên thêm thủ công cho biểu đồ A3 — theo tháng và bộ phận. */
 export const MC_DEFECT_A3_MANUAL_PATH = "mcDefectReport/a3ManualEmployees";
@@ -41,11 +43,17 @@ export const MC_DEFECT_ERROR_TYPE_COLORS = [
 
 export const MC_DEFECT_FILTER_ALL = "ALL";
 
-export const INITIAL_MC_DEFECT_FORM = {
-  date: new Date().toISOString().slice(0, 10),
-  employee: "",
-  department: "MC",
-  errorType: "Poorwork",
-  errorCount: "",
-  note: "",
-};
+/**
+ * Form nhập lỗi trống — ngày mặc định là hôm nay theo giờ máy, tính lại mỗi lần gọi
+ * (hằng số tính lúc nạp trang sẽ giữ ngày cũ nếu để tab mở qua đêm, và lệch UTC từ 0h–7h).
+ */
+export function createInitialMcDefectForm() {
+  return {
+    date: getTodayDateKeyLocal(),
+    employee: "",
+    department: "MC",
+    errorType: "Poorwork",
+    errorCount: "",
+    note: "",
+  };
+}

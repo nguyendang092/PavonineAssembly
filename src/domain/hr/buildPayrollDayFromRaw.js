@@ -1,5 +1,11 @@
-import { attendanceDayRowSnapshotEqual, reconcileAttendanceDayRowsFromRaw } from "@/domain/hr/mergeAttendanceDayRows";
-import { businessEmployeeCode, attendanceMnvStorageKey } from "@/domain/hr/employeeRecord";
+import {
+  attendanceDayRowSnapshotEqual,
+  reconcileAttendanceDayRowsFromRaw,
+} from "@/domain/hr/mergeAttendanceDayRows";
+import {
+  businessEmployeeCode,
+  attendanceMnvStorageKey,
+} from "@/domain/hr/employeeRecord";
 import {
   getEarlyOtPaperworkFromRaw,
   getIsCompensatoryDayFromRaw,
@@ -46,7 +52,8 @@ function buildPayrollMonthChunkRowLookupForRaw(employees) {
   return lookup;
 }
 
-function buildPayrollMonthByMonthEmployeeKeyMapForRaw(employees) {
+/** Map khóa tra cứu trong chunk ngày — ưu tiên Firebase id, tránh ghi đè trùng MNV. */
+export function buildPayrollMonthByMonthEmployeeKeyMap(employees) {
   const map = new Map();
   for (const emp of employees ?? []) {
     const id = normalizePayrollMonthRowIdKey(emp?.id);
@@ -138,7 +145,8 @@ export function reconcilePayrollEmployeesFromBase(
     if (
       prior &&
       attendanceDayRowSnapshotEqual(prior, candidate) &&
-      prior[PAYROLL_EMP.PAYROLL_EARLY_OT_PAPERWORK] === payrollEarlyOtPaperwork &&
+      prior[PAYROLL_EMP.PAYROLL_EARLY_OT_PAPERWORK] ===
+        payrollEarlyOtPaperwork &&
       prior[PAYROLL_EMP.PAYROLL_LATE_OT_EXCLUDED] === payrollLateOtExcluded &&
       prior[PAYROLL_EMP.PAYROLL_NIGHT_OT_PAPERWORK] === payrollNightOtPaperwork
     ) {
@@ -258,17 +266,17 @@ export function buildPayrollMonthDayCellFormRecord({
   }
   const attendanceKey = dayEmp.id;
   const baseEmployees = buildBaseEmployeesForDay(chunk);
-  const baseEmp =
-    baseEmployees.find((e) => e.id === attendanceKey) ?? dayEmp;
+  const baseEmp = baseEmployees.find((e) => e.id === attendanceKey) ?? dayEmp;
   return {
     ...profile,
     ...baseEmp,
     id: attendanceKey,
     monthEmployeeKey: dayEmp.monthEmployeeKey || rowId,
-    [PAYROLL_EMP.PAYROLL_EARLY_OT_PAPERWORK]: resolveEffectivePayrollEarlyOtPaperwork(
-      baseEmp,
-      chunk?.earlyOtPaperworkById?.[attendanceKey],
-    ),
+    [PAYROLL_EMP.PAYROLL_EARLY_OT_PAPERWORK]:
+      resolveEffectivePayrollEarlyOtPaperwork(
+        baseEmp,
+        chunk?.earlyOtPaperworkById?.[attendanceKey],
+      ),
     [PAYROLL_EMP.PAYROLL_LATE_OT_EXCLUDED]:
       chunk?.lateOtExcludedById?.[attendanceKey],
     [PAYROLL_EMP.PAYROLL_NIGHT_OT_PAPERWORK]:
@@ -335,8 +343,7 @@ export function parsePayrollDayFromAttendanceRaw(
     isOffDay,
     isHolidayDay,
     isCompensatoryDay,
-    isPayrollOffLikeDay:
-      isOffDay || isHolidayDay || isCompensatoryDay,
+    isPayrollOffLikeDay: isOffDay || isHolidayDay || isCompensatoryDay,
     earlyOtPaperworkById,
     lateOtExcludedById,
     nightOtPaperworkById,
@@ -385,8 +392,13 @@ export function patchPayrollMonthDayRawInMemory(
   for (const emp of buildBaseEmployeesForDay(existingChunk)) {
     const empKey = String(emp?.id ?? "").trim();
     if (!empKey || empKey === "_meta") continue;
-    const { monthEmployeeKey, payrollEarlyOtPaperwork, payrollLateOtExcluded, payrollNightOtPaperwork, ...rest } =
-      emp;
+    const {
+      monthEmployeeKey,
+      payrollEarlyOtPaperwork,
+      payrollLateOtExcluded,
+      payrollNightOtPaperwork,
+      ...rest
+    } = emp;
     raw[empKey] = rest;
   }
   raw[key] = persistedNode;
@@ -421,7 +433,7 @@ function buildPayrollMonthChunkSkeleton({
     errorMessage,
     employees: slimEmployees,
     byId: new Map(slimEmployees.map((e) => [e.id, e])),
-    byMonthEmployeeKey: buildPayrollMonthByMonthEmployeeKeyMapForRaw(slimEmployees),
+    byMonthEmployeeKey: buildPayrollMonthByMonthEmployeeKeyMap(slimEmployees),
     rowLookup: buildPayrollMonthChunkRowLookupForRaw(slimEmployees),
     isOffDay: parsed?.isOffDay ?? false,
     isHolidayDay: parsed?.isHolidayDay ?? false,
@@ -435,9 +447,7 @@ function buildPayrollMonthChunkSkeleton({
 }
 
 function buildEmptyPayrollMonthDayChunk(dateKey, parsedOverrides = null) {
-  const parsed =
-    parsedOverrides ??
-    parsePayrollDayFromAttendanceRaw(null);
+  const parsed = parsedOverrides ?? parsePayrollDayFromAttendanceRaw(null);
   return buildPayrollMonthChunkSkeleton({
     dateKey,
     status: "empty",
@@ -479,9 +489,7 @@ export function buildPayrollMonthDayChunkFromRaw(raw, dateKey, options = {}) {
   );
   /** `_meta` off / lễ / nghỉ bù — chunk để đổi màu cột và tính Số ngày công. */
   const hasMetaCalendarFlags =
-    parsed.isOffDay ||
-    parsed.isHolidayDay ||
-    parsed.isCompensatoryDay;
+    parsed.isOffDay || parsed.isHolidayDay || parsed.isCompensatoryDay;
   if (!slimEmployees.length && !hasMetaCalendarFlags) {
     return buildEmptyPayrollMonthDayChunk(dateKey, parsed);
   }

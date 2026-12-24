@@ -1,4 +1,10 @@
 import { memo, useCallback, useMemo } from "react";
+import { LuBuilding2 } from "react-icons/lu";
+import AdvancedFilterSection, {
+  advancedFilterCheckboxClass,
+  advancedFilterOptionClass,
+  advancedFilterSelectAllClass,
+} from "./AdvancedFilterSection";
 
 function AttendanceDepartmentFilterSection({
   departments,
@@ -15,9 +21,7 @@ function AttendanceDepartmentFilterSection({
 
   const visibleDepartments = useMemo(
     () =>
-      departments.filter((dept) =>
-        dept.toLowerCase().includes(searchLower),
-      ),
+      departments.filter((dept) => dept.toLowerCase().includes(searchLower)),
     [departments, searchLower],
   );
 
@@ -67,67 +71,52 @@ function AttendanceDepartmentFilterSection({
   );
 
   return (
-    <div className="mb-3">
-      <button
-        type="button"
-        onClick={toggleExpanded}
-        className="w-full flex items-center justify-between px-4 py-3 bg-orange-50 hover:bg-orange-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-orange-200 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-slate-100 dark:hover:bg-orange-500/20"
-      >
-        <span className="flex items-center gap-2">
-          <span className="text-orange-500 text-base">🏢</span>
-          <span>{tl("department", "Bộ phận")}</span>
-        </span>
-        <span className="text-orange-600 font-bold">
-          {expandedSections.department ? "▼" : "▶"}
-        </span>
-      </button>
-      {expandedSections.department ? (
-        <div className="border-2 border-orange-100 rounded-lg mt-2 bg-white shadow-inner">
-          <input
-            type="text"
-            value={filterDepartmentSearch}
-            onChange={(e) => setFilterDepartmentSearch(e.target.value)}
-            placeholder={t("attendanceList.searchDepartment")}
-            className="h-9 w-full border-b border-slate-200 bg-transparent px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-500 dark:border-slate-700 dark:text-slate-100"
-          />
-          <div className="max-h-80 overflow-y-auto">
-            {departments.length === 0 ? (
-              <div className="px-3 py-2 text-sm text-gray-500 italic">
-                {tl("noData", "Không có dữ liệu")}
-              </div>
-            ) : (
-              <>
-                <label className="flex items-center px-3 py-2 hover:bg-orange-50 cursor-pointer text-sm border-b-2 border-orange-200 bg-orange-50/50 font-semibold">
-                  <input
-                    type="checkbox"
-                    checked={allVisibleSelected}
-                    onChange={(e) => toggleAllVisible(e.target.checked)}
-                    className="mr-2 w-4 h-4 cursor-pointer"
-                  />
-                  ✓ {tl("selectAll", "Chọn tất cả")}
-                </label>
-                {visibleDepartments.map((dept) => (
-                  <label
-                    key={dept}
-                    className="flex items-center px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm border-b border-gray-100 last:border-b-0"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedDepartmentSet.has(dept)}
-                      onChange={(e) =>
-                        toggleDepartment(dept, e.target.checked)
-                      }
-                      className="mr-2 w-4 h-4 cursor-pointer"
-                    />
-                    {dept}
-                  </label>
-                ))}
-              </>
-            )}
+    <AdvancedFilterSection
+      icon={LuBuilding2}
+      label={tl("department", "Bộ phận")}
+      count={departmentListFilter.length}
+      open={expandedSections.department}
+      onToggle={toggleExpanded}
+    >
+      <input
+        type="text"
+        value={filterDepartmentSearch}
+        onChange={(e) => setFilterDepartmentSearch(e.target.value)}
+        placeholder={t("attendanceList.searchDepartment")}
+        aria-label={t("attendanceList.searchDepartment")}
+        className="h-9 w-full border-b border-slate-200 bg-transparent px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-500 dark:border-slate-700 dark:text-slate-100"
+      />
+      <div className="max-h-80 overflow-y-auto">
+        {departments.length === 0 ? (
+          <div className="px-3 py-2 text-sm text-slate-500 dark:text-slate-400">
+            {tl("noData", "Không có dữ liệu")}
           </div>
-        </div>
-      ) : null}
-    </div>
+        ) : (
+          <>
+            <label className={advancedFilterSelectAllClass}>
+              <input
+                type="checkbox"
+                checked={allVisibleSelected}
+                onChange={(e) => toggleAllVisible(e.target.checked)}
+                className={advancedFilterCheckboxClass}
+              />
+              {tl("selectAll", "Chọn tất cả")}
+            </label>
+            {visibleDepartments.map((dept) => (
+              <label key={dept} className={advancedFilterOptionClass}>
+                <input
+                  type="checkbox"
+                  checked={selectedDepartmentSet.has(dept)}
+                  onChange={(e) => toggleDepartment(dept, e.target.checked)}
+                  className={advancedFilterCheckboxClass}
+                />
+                {dept}
+              </label>
+            ))}
+          </>
+        )}
+      </div>
+    </AdvancedFilterSection>
   );
 }
 

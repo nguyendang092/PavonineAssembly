@@ -134,7 +134,7 @@ function A3ManualEmployeeListModal({
                 >
                   {tl("a3ManualListModalTitle", "Danh sách nhân viên A3")}
                 </h3>
-                <span className="mc-defect-a3-manual-modal-badge inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                <span className="mc-defect-a3-manual-modal-badge inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold text-white">
                   {tl("a3ManualEmployeeCount", "{{count}} nhân viên", {
                     count: manualEmployees.length,
                   })}
@@ -166,7 +166,7 @@ function A3ManualEmployeeListModal({
         </div>
 
         <div className="shrink-0 border-b border-slate-100 bg-slate-50/80 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/60 sm:px-5">
-          <div className="grid grid-cols-[minmax(0,1fr)_72px_36px] items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+          <div className="grid grid-cols-[minmax(0,1fr)_72px_36px] items-center gap-2 text-[10px] font-bold text-slate-400 dark:text-slate-500">
             <span>{tl("employee", "Nhân viên")}</span>
             <span className="text-center">
               {tl("a3ManualErrorCount", "Số lỗi")}

@@ -58,11 +58,17 @@ export const HOME_DASHBOARD_PRODUCTS = Object.freeze(
 /* Cache theo phiên: mỗi (báo cáo, tháng) chỉ đọc Firebase một lần, bấm Tải lại thì đọc lại. */
 const monthSliceCache = new Map();
 
-function fetchMonthSlice(firebaseRoot, monthKey) {
-  const cacheKey = `${firebaseRoot}|${monthKey}`;
+/**
+ * Đọc phần của tháng nằm trong cửa sổ `[fromKey, toKey]` (không đọc trọn tháng — tháng
+ * xa nhất của cửa sổ 61 ngày thường chỉ cần vài ngày cuối).
+ */
+function fetchMonthSlice(firebaseRoot, monthKey, fromKey, toKey) {
+  const range = monthKeyToDateRange(monthKey);
+  const start = fromKey && fromKey > range.start ? fromKey : range.start;
+  const end = toKey && toKey < range.end ? toKey : range.end;
+  const cacheKey = `${firebaseRoot}|${start}|${end}`;
   let pending = monthSliceCache.get(cacheKey);
   if (!pending) {
-    const { start, end } = monthKeyToDateRange(monthKey);
     pending = get(
       query(ref(db, firebaseRoot), orderByKey(), startAt(start), endAt(end)),
     ).then((snapshot) => parseManualEntriesSnapshot(snapshot.val()));
@@ -72,13 +78,25 @@ function fetchMonthSlice(firebaseRoot, monthKey) {
   return pending;
 }
 
-async function fetchProductStore(product, monthKeys) {
+async function fetchProductStore(product, monthKeys, dateKeys) {
   const slices = await Promise.all(
     monthKeys.map((monthKey) =>
-      fetchMonthSlice(product.reportConfig.firebaseRoot, monthKey),
+      fetchMonthSlice(
+        product.reportConfig.firebaseRoot,
+        monthKey,
+        dateKeys[0],
+        dateKeys[dateKeys.length - 1],
+      ),
     ),
   );
-  return normalizeManualStore(Object.assign({}, ...slices), product.manualEntryConfig);
+  // Chỉ chuẩn hoá các ngày trong cửa sổ trang chủ (tóm tắt chỉ đọc đúng các ngày đó),
+  // không chuẩn hoá trọn 3 tháng.
+  const merged = Object.assign({}, ...slices);
+  const raw = {};
+  for (const dateKey of dateKeys) {
+    if (merged[dateKey] !== undefined) raw[dateKey] = merged[dateKey];
+  }
+  return normalizeManualStore(raw, product.manualEntryConfig);
 }
 
 /** Khoảng dài nhất trên trang (30 ngày) + kỳ liền trước để so sánh + 1 ngày cho tab "Hôm qua". */
@@ -95,7 +113,11 @@ const LOAD_WINDOW_DAYS = MAX_RANGE_DAYS * 2 + 1;
  * @param {{ anchorDateKey: string, rangeDays: number, endOffsetDays?: number }} options
  *   `endOffsetDays` = số ngày lùi từ ngày neo tới ngày cuối của kỳ (tab Hôm qua = 1).
  */
-export function useHomeDashboardData({ anchorDateKey, rangeDays, endOffsetDays = 0 }) {
+export function useHomeDashboardData({
+  anchorDateKey,
+  rangeDays,
+  endOffsetDays = 0,
+}) {
   const loadKeys = useMemo(
     () => buildRangeDateKeys(anchorDateKey, LOAD_WINDOW_DAYS),
     [anchorDateKey],
@@ -114,7 +136,9 @@ export function useHomeDashboardData({ anchorDateKey, rangeDays, endOffsetDays =
     let cancelled = false;
     setState((prev) => ({ ...prev, loading: true }));
     Promise.allSettled(
-      HOME_DASHBOARD_PRODUCTS.map((product) => fetchProductStore(product, monthKeys)),
+      HOME_DASHBOARD_PRODUCTS.map((product) =>
+        fetchProductStore(product, monthKeys, loadKeys),
+      ),
     ).then((results) => {
       if (cancelled) return;
       const stores = {};
@@ -129,7 +153,7 @@ export function useHomeDashboardData({ anchorDateKey, rangeDays, endOffsetDays =
     return () => {
       cancelled = true;
     };
-  }, [monthKeys, reloadToken]);
+  }, [monthKeys, loadKeys, reloadToken]);
 
   const reload = useCallback(() => {
     monthSliceCache.clear();
@@ -155,7 +179,10 @@ export function useHomeDashboardData({ anchorDateKey, rangeDays, endOffsetDays =
   // Phần nhẹ: cắt kỳ theo tab đang chọn.
   const data = useMemo(() => {
     const days = Math.min(Math.max(1, rangeDays), MAX_RANGE_DAYS);
-    const offset = Math.min(Math.max(0, endOffsetDays), LOAD_WINDOW_DAYS - days * 2);
+    const offset = Math.min(
+      Math.max(0, endOffsetDays),
+      LOAD_WINDOW_DAYS - days * 2,
+    );
     const end = loadKeys.length - offset;
     const trendDays = Math.max(days, 7);
     const rangeKeys = loadKeys.slice(end - days, end);

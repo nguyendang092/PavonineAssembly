@@ -2,8 +2,13 @@ import { S90D_DEFECT_COLUMNS } from "./s90dDefectColumns";
 
 const S90D_DEFECT_IMAGE_FIELD_PREFIX = "image:";
 
+const EMPTY_DEFECT_IMAGE_URLS = Object.freeze(
+  Object.fromEntries(S90D_DEFECT_COLUMNS.map(({ key }) => [key, ""])),
+);
+
+/** Bản sao mới mỗi lần gọi (người gọi được phép sửa). */
 export function createEmptyDefectImageUrls() {
-  return Object.fromEntries(S90D_DEFECT_COLUMNS.map(({ key }) => [key, ""]));
+  return { ...EMPTY_DEFECT_IMAGE_URLS };
 }
 
 export function createEmptyDefectImageLists() {

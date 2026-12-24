@@ -94,8 +94,7 @@ function MCDefectReportTopChartsSection({
     ({ x, y, payload }) => {
       const dateStr = String(payload?.value || "").trim();
       const index = byDateData.findIndex((row) => row.date === dateStr);
-      const previousDate =
-        index > 0 ? byDateData[index - 1]?.date : undefined;
+      const previousDate = index > 0 ? byDateData[index - 1]?.date : undefined;
       const parsed = parseMcDefectIsoDate(dateStr);
       const showMonthOnAxis =
         spansMultipleMonths &&
@@ -166,15 +165,12 @@ function MCDefectReportTopChartsSection({
     [],
   );
 
-  const tooltipCursor = useMemo(
-    () => ({ fill: "rgba(15, 23, 42, 0.06)" }),
-    [],
-  );
+  const tooltipCursor = useMemo(() => ({ fill: "rgba(15, 23, 42, 0.06)" }), []);
 
   return (
     <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
       <div className={cx(cardClass, "p-4 xl:col-span-5")}>
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-black">
+        <h3 className="mb-3 text-sm font-bold text-black">
           {tl("topEmployeeChartTitle", "Top nhân viên lỗi cao")}
         </h3>
         <div style={{ height: MC_DEFECT_LINE_CHART_HEIGHT_PX }}>
@@ -184,11 +180,7 @@ function MCDefectReportTopChartsSection({
               layout="vertical"
               margin={employeeBarMargin}
             >
-              <XAxis
-                type="number"
-                allowDecimals={false}
-                tick={axisTickStyle}
-              />
+              <XAxis type="number" allowDecimals={false} tick={axisTickStyle} />
               <YAxis
                 type="category"
                 dataKey="employee"
@@ -225,7 +217,7 @@ function MCDefectReportTopChartsSection({
       </div>
       <div className={cx(cardClass, "p-4 xl:col-span-7 xl:col-start-6")}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-black">
+          <h3 className="text-sm font-bold text-black">
             {tl("dailyErrorChartTitle", "Biểu đồ tổng số lỗi theo ngày")}
           </h3>
           {chartByDatePeriodLabel ? (
@@ -244,7 +236,12 @@ function MCDefectReportTopChartsSection({
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={byDateData}
-              margin={{ top: 8, right: 12, left: 4, bottom: spansMultipleMonths ? 8 : 4 }}
+              margin={{
+                top: 8,
+                right: 12,
+                left: 4,
+                bottom: spansMultipleMonths ? 8 : 4,
+              }}
             >
               <XAxis
                 dataKey="date"

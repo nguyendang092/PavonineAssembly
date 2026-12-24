@@ -10,10 +10,12 @@ import {
   applyPayrollMonthCanonicalKeysToChunks,
   collectAffectedRowIdsFromPatchedChunk,
   countPayrollMonthErrorDays,
-  fetchOneDayWithRetry,
-  fetchPayrollMonthDayChunks,
   insertChunkSortedByDate,
 } from "@/features/payroll/timesheet/payrollMonthlyGridData";
+import {
+  fetchOneDayWithRetry,
+  fetchPayrollMonthDayChunks,
+} from "@/features/payroll/timesheet/payrollMonthlyGridFetch";
 import {
   buildPayrollMonthDayChunkFromRaw,
   patchPayrollMonthDayRawInMemory,
@@ -28,7 +30,10 @@ import {
   PAYROLL_MONTH_PREFETCH_IDLE_TIMEOUT_MS,
   resolvePayrollMonthFetchBatchSize,
 } from "@/features/payroll/timesheet/payrollMonthDataScale";
-import { trackDayPatch, trackMonthLoad } from "@/features/payroll/timesheet/payrollMonthTelemetry";
+import {
+  trackDayPatch,
+  trackMonthLoad,
+} from "@/features/payroll/timesheet/payrollMonthTelemetry";
 import {
   enumerateDateKeysInclusive,
   getFirstDayOfMonthKey,
@@ -39,7 +44,9 @@ import {
 function shouldAllowPrefetch() {
   if (typeof navigator === "undefined") return true;
   const conn =
-    navigator.connection ?? navigator.mozConnection ?? navigator.webkitConnection;
+    navigator.connection ??
+    navigator.mozConnection ??
+    navigator.webkitConnection;
   if (!conn) return true;
   if (conn.saveData) return false;
   const type = String(conn.effectiveType ?? "");
@@ -138,7 +145,9 @@ export function usePayrollMonthDayChunks({
 
         if (!affectedRowIds.length) {
           const tempNext = insertChunkSortedByDate(dayChunksRef.current, chunk);
-          applyPayrollMonthCanonicalKeysToChunks(tempNext, { onlyDateKey: dateKey });
+          applyPayrollMonthCanonicalKeysToChunks(tempNext, {
+            onlyDateKey: dateKey,
+          });
           const patched = tempNext.find((c) => c?.dateKey === dateKey);
           if (patched) {
             affectedRowIds = collectAffectedRowIdsFromPatchedChunk(
@@ -151,7 +160,9 @@ export function usePayrollMonthDayChunks({
         startTransition(() => {
           setDayChunks((prev) => {
             const next = insertChunkSortedByDate(prev, chunk);
-            applyPayrollMonthCanonicalKeysToChunks(next, { onlyDateKey: dateKey });
+            applyPayrollMonthCanonicalKeysToChunks(next, {
+              onlyDateKey: dateKey,
+            });
             setCachedMonth(cacheKey, next);
             return next;
           });
@@ -245,127 +256,130 @@ export function usePayrollMonthDayChunks({
     [patchDay],
   );
 
-  const loadMonth = useCallback(async (options = {}) => {
-    const force = Boolean(options?.force);
-    abortControllerRef.current?.abort();
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
+  const loadMonth = useCallback(
+    async (options = {}) => {
+      const force = Boolean(options?.force);
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
 
-    const currentLoadSeq = loadSeqRef.current + 1;
-    loadSeqRef.current = currentLoadSeq;
-    setError("");
+      const currentLoadSeq = loadSeqRef.current + 1;
+      loadSeqRef.current = currentLoadSeq;
+      setError("");
 
-    const cached = getCachedMonth(cacheKey);
-    const started = performance.now();
-    const batchSize = resolvePayrollMonthFetchBatchSize(monthKeys.length);
-    const batchCount = Math.ceil((monthKeys.length || 1) / batchSize);
+      const cached = getCachedMonth(cacheKey);
+      const started = performance.now();
+      const batchSize = resolvePayrollMonthFetchBatchSize(monthKeys.length);
+      const batchCount = Math.ceil((monthKeys.length || 1) / batchSize);
 
-    if (cached?.dayChunks?.length) {
-      startTransition(() => {
-        setDayChunks(cached.dayChunks);
-        setMonthLoadToken((t) => t + 1);
-        setLoading(false);
+      if (cached?.dayChunks?.length) {
+        startTransition(() => {
+          setDayChunks(cached.dayChunks);
+          setMonthLoadToken((t) => t + 1);
+          setLoading(false);
+          setLoadingMore(false);
+        });
+        if (cached.isFresh && !force) {
+          trackMonthLoad({
+            monthKey: cacheKey,
+            attendanceRootPath,
+            durationMs: Math.round(performance.now() - started),
+            dayCount: cached.dayChunks.length,
+            cacheHit: true,
+            cacheFresh: true,
+            revalidate: false,
+            fetchCount: 0,
+            batchSize,
+            batchCount: 0,
+            errorDayCount: countPayrollMonthErrorDays(cached.dayChunks),
+          });
+          return;
+        }
+        setIsRevalidating(true);
+      } else {
+        setLoading(true);
         setLoadingMore(false);
-      });
-      if (cached.isFresh && !force) {
+        setDayChunks([]);
+      }
+
+      try {
+        const allChunks = await fetchPayrollMonthDayChunks(monthKeys, {
+          attendanceRootPath,
+          batchSize,
+          signal: controller.signal,
+          isStale: () =>
+            loadSeqRef.current !== currentLoadSeq || controller.signal.aborted,
+          onFirstBatch: (chunks) => {
+            if (loadSeqRef.current !== currentLoadSeq) return;
+            startTransition(() => {
+              setDayChunks(chunks);
+              setLoading(false);
+            });
+          },
+          onAfterBatch: (i, total, chunks) => {
+            if (loadSeqRef.current !== currentLoadSeq) return;
+            startTransition(() => {
+              setDayChunks(chunks);
+              setLoadingMore(i + batchSize < total);
+            });
+          },
+        });
+
+        if (
+          loadSeqRef.current !== currentLoadSeq ||
+          allChunks == null ||
+          controller.signal.aborted
+        ) {
+          return;
+        }
+
+        setCachedMonth(cacheKey, allChunks);
+        startTransition(() => {
+          setDayChunks(allChunks);
+          setMonthLoadToken((t) => t + 1);
+          if (!monthChunksHaveAttendanceData(allChunks)) {
+            setError(tlPage(emptyMessageKey, emptyMessageDefault));
+          }
+        });
+
         trackMonthLoad({
           monthKey: cacheKey,
           attendanceRootPath,
           durationMs: Math.round(performance.now() - started),
-          dayCount: cached.dayChunks.length,
-          cacheHit: true,
-          cacheFresh: true,
-          revalidate: false,
-          fetchCount: 0,
+          dayCount: allChunks.length,
+          cacheHit: Boolean(cached?.dayChunks?.length),
+          cacheFresh: Boolean(cached?.isFresh && !force),
+          revalidate: Boolean(cached?.dayChunks?.length || force),
+          fetchCount: monthKeys.length,
           batchSize,
-          batchCount: 0,
-          errorDayCount: countPayrollMonthErrorDays(cached.dayChunks),
+          batchCount,
+          errorDayCount: countPayrollMonthErrorDays(allChunks),
         });
-        return;
-      }
-      setIsRevalidating(true);
-    } else {
-      setLoading(true);
-      setLoadingMore(false);
-      setDayChunks([]);
-    }
-
-    try {
-      const allChunks = await fetchPayrollMonthDayChunks(monthKeys, {
-        attendanceRootPath,
-        batchSize,
-        signal: controller.signal,
-        isStale: () =>
-          loadSeqRef.current !== currentLoadSeq || controller.signal.aborted,
-        onFirstBatch: (chunks) => {
-          if (loadSeqRef.current !== currentLoadSeq) return;
-          startTransition(() => {
-            setDayChunks(chunks);
-            setLoading(false);
-          });
-        },
-        onAfterBatch: (i, total, chunks) => {
-          if (loadSeqRef.current !== currentLoadSeq) return;
-          startTransition(() => {
-            setDayChunks(chunks);
-            setLoadingMore(i + batchSize < total);
-          });
-        },
-      });
-
-      if (
-        loadSeqRef.current !== currentLoadSeq ||
-        allChunks == null ||
-        controller.signal.aborted
-      ) {
-        return;
-      }
-
-      setCachedMonth(cacheKey, allChunks);
-      startTransition(() => {
-        setDayChunks(allChunks);
-        setMonthLoadToken((t) => t + 1);
-        if (!monthChunksHaveAttendanceData(allChunks)) {
-          setError(tlPage(emptyMessageKey, emptyMessageDefault));
+      } catch (e) {
+        if (loadSeqRef.current !== currentLoadSeq) return;
+        setError(
+          tlPage(errorMessageKey, "Không tải được dữ liệu: {{error}}", {
+            error: e?.message || String(e),
+          }),
+        );
+      } finally {
+        if (loadSeqRef.current === currentLoadSeq) {
+          setLoading(false);
+          setLoadingMore(false);
+          setIsRevalidating(false);
         }
-      });
-
-      trackMonthLoad({
-        monthKey: cacheKey,
-        attendanceRootPath,
-        durationMs: Math.round(performance.now() - started),
-        dayCount: allChunks.length,
-        cacheHit: Boolean(cached?.dayChunks?.length),
-        cacheFresh: Boolean(cached?.isFresh && !force),
-        revalidate: Boolean(cached?.dayChunks?.length || force),
-        fetchCount: monthKeys.length,
-        batchSize,
-        batchCount,
-        errorDayCount: countPayrollMonthErrorDays(allChunks),
-      });
-    } catch (e) {
-      if (loadSeqRef.current !== currentLoadSeq) return;
-      setError(
-        tlPage(errorMessageKey, "Không tải được dữ liệu: {{error}}", {
-          error: e?.message || String(e),
-        }),
-      );
-    } finally {
-      if (loadSeqRef.current === currentLoadSeq) {
-        setLoading(false);
-        setLoadingMore(false);
-        setIsRevalidating(false);
       }
-    }
-  }, [
-    monthKeys,
-    attendanceRootPath,
-    tlPage,
-    emptyMessageKey,
-    emptyMessageDefault,
-    errorMessageKey,
-    cacheKey,
-  ]);
+    },
+    [
+      monthKeys,
+      attendanceRootPath,
+      tlPage,
+      emptyMessageKey,
+      emptyMessageDefault,
+      errorMessageKey,
+      cacheKey,
+    ],
+  );
 
   loadMonthRef.current = loadMonth;
 
@@ -385,7 +399,11 @@ export function usePayrollMonthDayChunks({
     const controller = new AbortController();
     const run = () => {
       if (!controller.signal.aborted) {
-        prefetchAdjacentMonths(monthKeys, attendanceRootPath, controller.signal);
+        prefetchAdjacentMonths(
+          monthKeys,
+          attendanceRootPath,
+          controller.signal,
+        );
       }
     };
 
@@ -400,7 +418,10 @@ export function usePayrollMonthDayChunks({
 
     return () => {
       controller.abort();
-      if (typeof cancelIdleCallback === "function" && typeof idleId === "number") {
+      if (
+        typeof cancelIdleCallback === "function" &&
+        typeof idleId === "number"
+      ) {
         cancelIdleCallback(idleId);
       } else {
         clearTimeout(idleId);

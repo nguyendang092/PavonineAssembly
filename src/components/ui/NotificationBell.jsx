@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReactDOM from "react-dom";
 import "./NotificationBell.css";
-import { LuBell } from "react-icons/lu";
+import { LuBell, LuX } from "react-icons/lu";
 
 // NotificationBell: Hiển thị chuông thông báo nổi, có badge số lượng và popup nội dung tùy ý
 export default function NotificationBell({
@@ -88,7 +88,7 @@ export default function NotificationBell({
                 onClick={() => setOpen(false)}
                 className="noti-bell-btn noti-bell-btn--close"
               >
-                ✕
+                <LuX aria-hidden className="h-4 w-4" />
               </button>
             </div>
           </div>

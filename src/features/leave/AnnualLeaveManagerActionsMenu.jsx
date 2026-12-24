@@ -1,10 +1,15 @@
 import { memo, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
 import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
-import { LuSettings } from "react-icons/lu";
-import { buttonClass } from "@/components/ui/uiClasses";
+import { LuDownload, LuRefreshCw, LuTrash2, LuUpload } from "react-icons/lu";
+import {
+  ToolsMenuHeader,
+  ToolsMenuItem,
+  ToolsMenuSection,
+  ToolsMenuTrigger,
+  toolsMenuPanelClass,
+} from "@/components/ui/ToolsMenu";
 
 function AnnualLeaveManagerActionsMenu({
   t,
@@ -21,6 +26,7 @@ function AnnualLeaveManagerActionsMenu({
   onRecalculate,
   onUpload,
   onDelete,
+  onExport,
 }) {
   const closeActionsMenu = useCallback(
     () => setActionsOpen(false),
@@ -63,132 +69,122 @@ function AnnualLeaveManagerActionsMenu({
     };
   }, [actionsOpen, actionsAnchorRef, actionsPanelRef, closeActionsMenu]);
 
+  const toolsLabel = t("attendanceList.toolsMenu", { defaultValue: "Công cụ" });
+
   return (
     <div className="annual-leave-actions-menu relative shrink-0">
-      <button
+      <ToolsMenuTrigger
         ref={actionsAnchorRef}
-        type="button"
-        className={buttonClass()}
+        open={actionsOpen}
         onClick={() => setActionsOpen((open) => !open)}
-        aria-expanded={actionsOpen}
-        aria-haspopup="menu"
-        aria-busy={syncing}
-        disabled={syncing}
-      >
-        {syncing ? (
-          <LoadingSpinner size="xs" className="text-white" aria-label="" />
-        ) : (
-          <LuSettings aria-hidden className="h-3.5 w-3.5" />
-        )}
-        {syncing
-          ? t("annualLeave.recalculating", { defaultValue: "Đang tính lại…" })
-          : t("annualLeave.actionsMenu", { defaultValue: "Chức năng" })}
-        <span className="text-[10px] opacity-90" aria-hidden>
-          {actionsOpen ? "▲" : "▼"}
-        </span>
-      </button>
+        busy={syncing}
+        label={
+          syncing
+            ? t("annualLeave.recalculating", { defaultValue: "Đang tính lại…" })
+            : toolsLabel
+        }
+      />
+
+      {canManage ? (
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".xlsx,.xls"
+          className="hidden"
+          onChange={(e) => {
+            setActionsOpen(false);
+            onUpload(e);
+          }}
+        />
+      ) : null}
 
       {actionsOpen && actionsPlacement
         ? createPortal(
             <div
               ref={actionsPanelRef}
               role="menu"
-              className="annual-leave-actions-dropdown"
+              className={toolsMenuPanelClass}
               style={{
                 zIndex: 1210,
                 top: actionsPlacement.top,
                 left: actionsPlacement.left,
-                width: actionsPlacement.width,
+                width: Math.max(actionsPlacement.width, 280),
                 maxHeight: actionsPlacement.maxHeight,
               }}
             >
-              <div className="annual-leave-actions-dropdown-header">
-                {t("annualLeave.actionsMenu", {
-                  defaultValue: "Chức năng",
-                })}
-              </div>
-              <div className="annual-leave-actions-dropdown-body">
-                {canManage ? (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={syncing}
-                    className="annual-leave-actions-dropdown-item"
-                    onClick={() => {
-                      setActionsOpen(false);
-                      onRecalculate();
-                    }}
-                  >
-                    {syncing ? (
-                      <LoadingSpinner size="xs" aria-label="" />
-                    ) : (
-                      <span className="shrink-0 text-lg" aria-hidden>
-                        🔄
-                      </span>
-                    )}
-                    <span className="text-sm font-semibold">
-                      {syncing
-                        ? t("annualLeave.recalculating", {
-                            defaultValue: "Đang tính lại…",
-                          })
-                        : t("annualLeave.recalculate", {
-                            defaultValue: "Tính toán lại",
-                          })}
-                    </span>
-                  </button>
-                ) : null}
-
+              <ToolsMenuHeader>{toolsLabel}</ToolsMenuHeader>
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+                <ToolsMenuSection
+                  first
+                  label={t("attendanceList.toolsSectionExport", {
+                    defaultValue: "Xuất Excel",
+                  })}
+                />
+                <ToolsMenuItem
+                  role="menuitem"
+                  icon={LuDownload}
+                  title={t("annualLeave.exportExcel")}
+                  disabled={!hasEntries}
+                  onClick={() => {
+                    setActionsOpen(false);
+                    onExport();
+                  }}
+                />
                 {canManage ? (
                   <>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".xlsx,.xls"
-                      className="hidden"
-                      onChange={(e) => {
-                        setActionsOpen(false);
-                        onUpload(e);
-                      }}
+                    <ToolsMenuSection
+                      label={t("attendanceList.toolsSectionActions", {
+                        defaultValue: "Chức năng",
+                      })}
                     />
-                    <button
-                      type="button"
+                    <ToolsMenuItem
                       role="menuitem"
-                      disabled={uploading}
-                      className="annual-leave-actions-dropdown-item"
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <span className="shrink-0 text-lg" aria-hidden>
-                        📤
-                      </span>
-                      <span className="text-sm font-semibold">
-                        {uploading
-                          ? t("annualLeave.uploading")
-                          : t("annualLeave.uploadExcel")}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      disabled={deleting || !hasEntries}
-                      className="annual-leave-actions-dropdown-item annual-leave-actions-dropdown-item--danger"
+                      icon={LuRefreshCw}
+                      disabled={syncing}
+                      title={
+                        syncing
+                          ? t("annualLeave.recalculating", {
+                              defaultValue: "Đang tính lại…",
+                            })
+                          : t("annualLeave.recalculate", {
+                              defaultValue: "Tính toán lại",
+                            })
+                      }
                       onClick={() => {
                         setActionsOpen(false);
-                        onDelete();
+                        onRecalculate();
                       }}
-                    >
-                      <span className="shrink-0 text-lg" aria-hidden>
-                        🗑️
-                      </span>
-                      <span className="text-sm font-semibold">
-                        {deleting
+                    />
+                    <ToolsMenuItem
+                      role="menuitem"
+                      icon={LuUpload}
+                      disabled={uploading}
+                      title={
+                        uploading
+                          ? t("annualLeave.uploading")
+                          : t("annualLeave.uploadExcel")
+                      }
+                      onClick={() => fileInputRef.current?.click()}
+                    />
+                    <ToolsMenuItem
+                      role="menuitem"
+                      icon={LuTrash2}
+                      danger
+                      disabled={deleting || !hasEntries}
+                      title={
+                        deleting
                           ? t("annualLeave.deletingYearData", {
                               defaultValue: "Đang xóa…",
                             })
                           : t("annualLeave.deleteYearData", {
                               defaultValue: "Xóa dữ liệu phép năm",
-                            })}
-                      </span>
-                    </button>
+                            })
+                      }
+                      onClick={() => {
+                        setActionsOpen(false);
+                        onDelete();
+                      }}
+                    />
                   </>
                 ) : null}
               </div>

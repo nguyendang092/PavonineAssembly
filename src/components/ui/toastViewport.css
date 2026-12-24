@@ -41,8 +41,6 @@
   margin: 0;
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .app-toast__message {
@@ -73,25 +71,25 @@
 }
 
 .app-toast--success {
-  background: linear-gradient(180deg, #ecfdf3 0%, #dcfce7 100%);
+  background: #ecfdf3;
   border-color: #86efac;
   color: #166534;
 }
 
 .app-toast--error {
-  background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+  background: #fef2f2;
   border-color: #fca5a5;
   color: #b91c1c;
 }
 
 .app-toast--warning {
-  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  background: #fffbeb;
   border-color: #fcd34d;
   color: #b45309;
 }
 
 .app-toast--info {
-  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  background: #eff6ff;
   border-color: #93c5fd;
   color: #1d4ed8;
 }

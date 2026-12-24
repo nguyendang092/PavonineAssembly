@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { ANNUAL_LEAVE_EMP, ANNUAL_LEAVE_MANAGER_MIN_YEAR } from "./annualLeaveFields";
+import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";
 import {
   formatAnnualLeaveDecimal,
   parseAnnualLeaveNumber,
@@ -30,6 +30,7 @@ import "./annualLeaveDetailSidebar.css";
 import AnnualLeaveEmployeeTimePopup from "./AnnualLeaveEmployeeTimePopup";
 import AnnualLeaveUsedDaysPopup from "./AnnualLeaveUsedDaysPopup";
 import AnnualLeaveLeaveDayDetailPopup from "./AnnualLeaveLeaveDayDetailPopup";
+import { buildYearOptions } from "./annualLeavePopupFormat";
 
 function getEmployeeInitials(fullName) {
   const parts = String(fullName ?? "")
@@ -54,7 +55,12 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
       to: attendancePath,
       label: t("annualLeave.sidebarHome", { defaultValue: "Trang chủ" }),
       icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+        >
           <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z" />
         </svg>
       ),
@@ -65,7 +71,12 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
       to: annualLeavePath,
       label: t("annualLeave.sidebarLeave", { defaultValue: "Nghỉ phép" }),
       icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+        >
           <rect x="3" y="5" width="18" height="16" rx="2" />
           <path d="M8 3v4M16 3v4M3 11h18" />
         </svg>
@@ -77,7 +88,12 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
       action: "workHours",
       label: t("annualLeave.sidebarWorkHours", { defaultValue: "Chấm công" }),
       icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+        >
           <circle cx="12" cy="12" r="8" />
           <path d="M12 8v4l3 2" />
         </svg>
@@ -89,7 +105,12 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
       disabled: true,
       label: t("annualLeave.sidebarPersonal", { defaultValue: "Cá nhân" }),
       icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+        >
           <circle cx="12" cy="8" r="3.5" />
           <path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" />
         </svg>
@@ -99,7 +120,12 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
   ];
 
   return (
-    <aside className="annual-leave-detail-sidebar" aria-label={t("annualLeave.sidebarAria", { defaultValue: "Menu phép năm" })}>
+    <aside
+      className="annual-leave-detail-sidebar"
+      aria-label={t("annualLeave.sidebarAria", {
+        defaultValue: "Menu phép năm",
+      })}
+    >
       <div className="annual-leave-detail-sidebar-brand">
         <span className="annual-leave-detail-sidebar-brand-logo">Pavonine</span>
       </div>
@@ -125,7 +151,9 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
               className="annual-leave-detail-sidebar-link annual-leave-detail-sidebar-link-active"
               aria-current="page"
             >
-              <span className="annual-leave-detail-sidebar-link-icon">{item.icon}</span>
+              <span className="annual-leave-detail-sidebar-link-icon">
+                {item.icon}
+              </span>
               <span>{item.label}</span>
             </span>
           ) : item.action === "workHours" ? (
@@ -135,7 +163,9 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
               className="annual-leave-detail-sidebar-link"
               onClick={onOpenWorkHours}
             >
-              <span className="annual-leave-detail-sidebar-link-icon">{item.icon}</span>
+              <span className="annual-leave-detail-sidebar-link-icon">
+                {item.icon}
+              </span>
               <span>{item.label}</span>
             </button>
           ) : item.disabled ? (
@@ -144,7 +174,9 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
               className="annual-leave-detail-sidebar-link annual-leave-detail-sidebar-link-disabled"
               aria-disabled="true"
             >
-              <span className="annual-leave-detail-sidebar-link-icon">{item.icon}</span>
+              <span className="annual-leave-detail-sidebar-link-icon">
+                {item.icon}
+              </span>
               <span>{item.label}</span>
             </span>
           ) : (
@@ -154,7 +186,9 @@ function AnnualLeaveDetailSidebar({ row, year, t, onClose, onOpenWorkHours }) {
               className="annual-leave-detail-sidebar-link"
               onClick={onClose}
             >
-              <span className="annual-leave-detail-sidebar-link-icon">{item.icon}</span>
+              <span className="annual-leave-detail-sidebar-link-icon">
+                {item.icon}
+              </span>
               <span>{item.label}</span>
             </Link>
           ),
@@ -216,21 +250,15 @@ function monthHasUsage(month) {
 
 const ANNUAL_LEAVE_DETAIL_RECENT_MONTH_COUNT = 3;
 
-function buildYearOptions(baseYear) {
-  const max = Math.max(
-    Number(baseYear) || ANNUAL_LEAVE_MANAGER_MIN_YEAR,
-    new Date().getFullYear(),
-  );
-  const years = [];
-  for (let y = max; y >= ANNUAL_LEAVE_MANAGER_MIN_YEAR; y -= 1) {
-    years.push(y);
-  }
-  return years;
-}
-
 function CalendarCardIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden focusable="false">
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden
+      focusable="false"
+    >
       <path
         fill="currentColor"
         d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zM7 11h2v2H7v-2zm4 0h2v2h-2v-2zm4 0h2v2h-2v-2z"
@@ -241,7 +269,13 @@ function CalendarCardIcon() {
 
 function BriefcaseCardIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden focusable="false">
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden
+      focusable="false"
+    >
       <path
         fill="currentColor"
         d="M10 4h4a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V6a2 2 0 0 1 2-2zm4 3V6h-4v1h4z"
@@ -252,7 +286,13 @@ function BriefcaseCardIcon() {
 
 function ChecklistCardIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden focusable="false">
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden
+      focusable="false"
+    >
       <path
         fill="currentColor"
         d="M7 4h14v2H7V4zm0 6h14v2H7v-2zm0 6h14v2H7v-2zM3 5h2v2H3V5zm0 6h2v2H3v-2zm0 6h2v2H3v-2z"
@@ -263,7 +303,13 @@ function ChecklistCardIcon() {
 
 function ChartSectionIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden focusable="false">
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden
+      focusable="false"
+    >
       <path
         fill="currentColor"
         d="M3 13h2v8H3v-8zm4-6h2v14H7V7zm4 4h2v10h-2V11zm4-7h2v17h-2V4z"
@@ -274,7 +320,13 @@ function ChartSectionIcon() {
 
 function ExternalLinkIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden focusable="false">
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      aria-hidden
+      focusable="false"
+    >
       <path
         fill="currentColor"
         d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3zM5 5h6V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2v6H5V5z"
@@ -306,7 +358,9 @@ function SummaryCard({
     <>
       <div className="annual-leave-detail-summary-card-top">
         <span className="annual-leave-detail-summary-card-icon">{icon}</span>
-        <span className="annual-leave-detail-summary-card-eyebrow">{label}</span>
+        <span className="annual-leave-detail-summary-card-eyebrow">
+          {label}
+        </span>
       </div>
       <div className="annual-leave-detail-summary-value-wrap">
         <span className="annual-leave-detail-summary-value">{value}</span>
@@ -384,7 +438,9 @@ export default function AnnualLeaveUsageDetailModal({
 
   const yearRowRaw = useMemo(() => {
     if (!empKey || !annualLeaveYearData) return null;
-    return indexAnnualLeaveYearByEmpKey(annualLeaveYearData)[empKey]?.raw ?? null;
+    return (
+      indexAnnualLeaveYearByEmpKey(annualLeaveYearData)[empKey]?.raw ?? null
+    );
   }, [annualLeaveYearData, empKey]);
 
   const yearDetail = useMemo(() => {
@@ -486,7 +542,8 @@ export default function AnnualLeaveUsageDetailModal({
     return months.slice(0, ANNUAL_LEAVE_DETAIL_RECENT_MONTH_COUNT);
   }, [months, showAllHistory]);
 
-  const canExpandHistory = months.length > ANNUAL_LEAVE_DETAIL_RECENT_MONTH_COUNT;
+  const canExpandHistory =
+    months.length > ANNUAL_LEAVE_DETAIL_RECENT_MONTH_COUNT;
 
   const activeMonthKey = useMemo(() => {
     const hit = visibleMonths.find(
@@ -565,294 +622,314 @@ export default function AnnualLeaveUsageDetailModal({
           />
 
           <div className="annual-leave-detail-main">
-        <ModalHeader
-          title={name || "—"}
-          titleId="annual-leave-detail-title"
-          subtitle={[
-            t("annualLeave.usageDetailTitle", {
-              defaultValue: "Chi tiết phép năm",
-            }),
-            `MNV ${mnv || "—"}`,
-            `${t("annualLeave.subDepartmentShort", { defaultValue: "BP" })} ${dept || "—"}`,
-          ].join(" · ")}
-          icon={LuShieldCheck}
-          tone="violet"
-          onClose={onClose}
-        />
+            <ModalHeader
+              emphasis="solid"
+              title={name || "—"}
+              titleId="annual-leave-detail-title"
+              subtitle={[
+                t("annualLeave.usageDetailTitle", {
+                  defaultValue: "Chi tiết phép năm",
+                }),
+                `MNV ${mnv || "—"}`,
+                `${t("annualLeave.subDepartmentShort", { defaultValue: "BP" })} ${dept || "—"}`,
+              ].join(" · ")}
+              icon={LuShieldCheck}
+              onClose={onClose}
+            />
 
-        <div className="annual-leave-detail-scope-bar">
-          <p className="annual-leave-detail-scope-label">
-            {t("annualLeave.detailViewYear", {
-              defaultValue: "Xem dữ liệu năm",
-            })}
-          </p>
-          <label className="annual-leave-detail-year-select">
-            <span className="annual-leave-detail-year-select-label">
-              {t("annualLeave.workHoursYearLabel", { defaultValue: "Năm" })}
-            </span>
-            <select
-              className={cx("annual-leave-detail-year-select-input", fieldClass({ size: "sm", inline: true }))}
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              aria-label={t("annualLeave.workHoursYearLabel", {
-                defaultValue: "Năm",
-              })}
-            >
-              {yearOptions.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+            <div className="annual-leave-detail-scope-bar">
+              <p className="annual-leave-detail-scope-label">
+                {t("annualLeave.detailViewYear", {
+                  defaultValue: "Xem dữ liệu năm",
+                })}
+              </p>
+              <label className="annual-leave-detail-year-select">
+                <span className="annual-leave-detail-year-select-label">
+                  {t("annualLeave.workHoursYearLabel", { defaultValue: "Năm" })}
+                </span>
+                <select
+                  className={cx(
+                    "annual-leave-detail-year-select-input",
+                    fieldClass({ size: "sm", inline: true }),
+                  )}
+                  value={selectedYear}
+                  onChange={(e) => setSelectedYear(Number(e.target.value))}
+                  aria-label={t("annualLeave.workHoursYearLabel", {
+                    defaultValue: "Năm",
+                  })}
+                >
+                  {yearOptions.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
-        <div className="annual-leave-detail-summary">
-          <SummaryCard
-            tone="balance"
-            icon={<CalendarCardIcon />}
-            label={t("annualLeave.totalAnnualLeave", {
-              defaultValue: "Tổng phép năm",
-            })}
-            value={totalSummary.display}
-            unit={totalSummary.unit}
-            sub={t("annualLeave.totalAnnualLeaveSub", {
-              defaultValue: "Tổng phép năm đến tháng hiện tại",
-            })}
-            progress={totalProgress}
-          />
-          <SummaryCard
-            tone="half"
-            icon={<BriefcaseCardIcon />}
-            label={t("annualLeave.annualLeaveUsed", {
-              defaultValue: "Phép năm đã sử dụng",
-            })}
-            value={usedSummary.display}
-            unit={usedSummary.unit}
-            sub={t("annualLeave.annualLeaveUsedClickHint", {
-              defaultValue:
-                "Theo cột ANNUAL LEAVE USED · Bấm xem danh sách",
-            })}
-            progress={usedProgress}
-            clickable
-            onClick={() => setUsedDaysOpen(true)}
-          />
-          <SummaryCard
-            tone="used"
-            icon={<ChecklistCardIcon />}
-            label={t("annualLeave.availableAnnualLeave", {
-              defaultValue: "Phép năm khả dụng",
-            })}
-            value={availableSummary.display}
-            unit={availableSummary.unit}
-            sub={t("annualLeave.availableAnnualLeaveSub", {
-              defaultValue: "Theo cột BALANCE trên bảng phép năm",
-            })}
-            progress={availableProgress}
-          />
-        </div>
+            <div className="annual-leave-detail-summary">
+              <SummaryCard
+                tone="balance"
+                icon={<CalendarCardIcon />}
+                label={t("annualLeave.totalAnnualLeave", {
+                  defaultValue: "Tổng phép năm",
+                })}
+                value={totalSummary.display}
+                unit={totalSummary.unit}
+                sub={t("annualLeave.totalAnnualLeaveSub", {
+                  defaultValue: "Tổng phép năm đến tháng hiện tại",
+                })}
+                progress={totalProgress}
+              />
+              <SummaryCard
+                tone="half"
+                icon={<BriefcaseCardIcon />}
+                label={t("annualLeave.annualLeaveUsed", {
+                  defaultValue: "Phép năm đã sử dụng",
+                })}
+                value={usedSummary.display}
+                unit={usedSummary.unit}
+                sub={t("annualLeave.annualLeaveUsedClickHint", {
+                  defaultValue:
+                    "Theo cột ANNUAL LEAVE USED · Bấm xem danh sách",
+                })}
+                progress={usedProgress}
+                clickable
+                onClick={() => setUsedDaysOpen(true)}
+              />
+              <SummaryCard
+                tone="used"
+                icon={<ChecklistCardIcon />}
+                label={t("annualLeave.availableAnnualLeave", {
+                  defaultValue: "Phép năm khả dụng",
+                })}
+                value={availableSummary.display}
+                unit={availableSummary.unit}
+                sub={t("annualLeave.availableAnnualLeaveSub", {
+                  defaultValue: "Theo cột BALANCE trên bảng phép năm",
+                })}
+                progress={availableProgress}
+              />
+            </div>
 
-        {yearLoading ? (
-          <div className="annual-leave-detail-empty" aria-busy="true">
-            <span className="annual-leave-detail-empty-icon" aria-hidden>
-              ⏳
-            </span>
-            <p className="annual-leave-detail-empty-text">
-              {t("annualLeave.usageDetailLoading", {
-                defaultValue: "Đang tải dữ liệu...",
-              })}
-            </p>
-          </div>
-        ) : (
-            <div className="annual-leave-detail-section">
-              <div className="annual-leave-detail-section-card">
-                <div className="annual-leave-detail-section-head">
-                  <div className="annual-leave-detail-section-head-main">
-                    <span
-                      className="annual-leave-detail-section-icon"
-                      aria-hidden
-                    >
-                      <ChartSectionIcon />
-                    </span>
-                    <div>
-                      <h3 className="annual-leave-detail-section-title">
-                        {t("annualLeave.monthlyBreakdown", {
-                          defaultValue: "Thống kê theo tháng",
+            {yearLoading ? (
+              <div className="annual-leave-detail-empty" aria-busy="true">
+                <span className="annual-leave-detail-empty-icon" aria-hidden>
+                  ⏳
+                </span>
+                <p className="annual-leave-detail-empty-text">
+                  {t("annualLeave.usageDetailLoading", {
+                    defaultValue: "Đang tải dữ liệu...",
+                  })}
+                </p>
+              </div>
+            ) : (
+              <div className="annual-leave-detail-section">
+                <div className="annual-leave-detail-section-card">
+                  <div className="annual-leave-detail-section-head">
+                    <div className="annual-leave-detail-section-head-main">
+                      <span
+                        className="annual-leave-detail-section-icon"
+                        aria-hidden
+                      >
+                        <ChartSectionIcon />
+                      </span>
+                      <div>
+                        <h3 className="annual-leave-detail-section-title">
+                          {t("annualLeave.monthlyBreakdown", {
+                            defaultValue: "Thống kê theo tháng",
+                          })}
+                        </h3>
+                        <p className="annual-leave-detail-section-subtitle">
+                          {t("annualLeave.monthlyBreakdownSubtitle", {
+                            defaultValue:
+                              "Lịch sử nghỉ phép chi tiết trong năm {{year}}",
+                            year: selectedYear,
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="annual-leave-detail-legend">
+                      <span className="annual-leave-detail-legend-item annual-leave-detail-legend-pn">
+                        {t("annualLeave.legendPn", {
+                          defaultValue: "PN (1.0)",
                         })}
-                      </h3>
-                      <p className="annual-leave-detail-section-subtitle">
-                        {t("annualLeave.monthlyBreakdownSubtitle", {
-                          defaultValue:
-                            "Lịch sử nghỉ phép chi tiết trong năm {{year}}",
-                          year: selectedYear,
+                      </span>
+                      <span className="annual-leave-detail-legend-item annual-leave-detail-legend-half">
+                        {t("annualLeave.legendHalfPn", {
+                          defaultValue: "1/2 PN (0.5)",
                         })}
-                      </p>
+                      </span>
                     </div>
                   </div>
-                  <div className="annual-leave-detail-legend">
-                    <span className="annual-leave-detail-legend-item annual-leave-detail-legend-pn">
-                      {t("annualLeave.legendPn", { defaultValue: "PN (1.0)" })}
-                    </span>
-                    <span className="annual-leave-detail-legend-item annual-leave-detail-legend-half">
-                      {t("annualLeave.legendHalfPn", {
-                        defaultValue: "1/2 PN (0.5)",
-                      })}
-                    </span>
+
+                  <div
+                    className="annual-leave-detail-table-wrap"
+                    ref={tableWrapRef}
+                  >
+                    <table className="annual-leave-detail-table">
+                      <thead>
+                        <tr>
+                          <th>
+                            {t("annualLeave.monthColumn", {
+                              defaultValue: "Tháng",
+                            })}
+                          </th>
+                          <th>PN</th>
+                          <th>1/2 PN</th>
+                          <th>
+                            {t("annualLeave.monthTotal", {
+                              defaultValue: "Tổng phép năm sử dụng",
+                            })}
+                          </th>
+                          <th>
+                            {t("annualLeave.daysColumn", {
+                              defaultValue: "Chi tiết ngày nghỉ",
+                            })}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleMonths.map((month) => {
+                          const days = Array.isArray(month.days)
+                            ? month.days
+                            : [];
+                          const hasData = monthHasUsage(month);
+                          const isActive =
+                            month.yearMonth === activeMonthKey && hasData;
+                          const pnCount = month.pnCount ?? 0;
+                          const halfPnCount = month.halfPnCount ?? 0;
+                          const halfPnDeduction = halfPnCount * 0.5;
+
+                          return (
+                            <tr
+                              key={month.yearMonth}
+                              className={
+                                [
+                                  month.displayOnly
+                                    ? "annual-leave-detail-row-display-only"
+                                    : "",
+                                  isActive
+                                    ? "annual-leave-detail-row-active"
+                                    : "",
+                                ]
+                                  .filter(Boolean)
+                                  .join(" ") || undefined
+                              }
+                            >
+                              <td className="annual-leave-detail-month">
+                                <span className="annual-leave-detail-month-pill">
+                                  {formatYearMonthVi(month.yearMonth)}
+                                </span>
+                                {month.displayOnly ? (
+                                  <span className="annual-leave-detail-month-tag">
+                                    {t("annualLeave.displayOnlyMonthTag", {
+                                      defaultValue: "Lịch sử cũ",
+                                    })}
+                                  </span>
+                                ) : null}
+                              </td>
+                              <td>
+                                {pnCount > 0 ? (
+                                  <span className="annual-leave-detail-count annual-leave-detail-count-pn">
+                                    {pnCount}
+                                  </span>
+                                ) : (
+                                  <span className="annual-leave-detail-count-empty">
+                                    --
+                                  </span>
+                                )}
+                              </td>
+                              <td>
+                                {halfPnCount > 0 ? (
+                                  <span className="annual-leave-detail-count annual-leave-detail-count-half">
+                                    {formatAnnualLeaveDecimal(halfPnDeduction)}
+                                  </span>
+                                ) : (
+                                  <span className="annual-leave-detail-count-empty">
+                                    --
+                                  </span>
+                                )}
+                              </td>
+                              <td className="annual-leave-detail-month-total">
+                                <span
+                                  className={`annual-leave-detail-total-pill ${
+                                    hasData && !month.displayOnly
+                                      ? "annual-leave-detail-total-pill-active"
+                                      : ""
+                                  }`}
+                                >
+                                  {month.displayOnly
+                                    ? "—"
+                                    : formatAnnualLeaveDecimal(
+                                        month.totalDeduction ?? 0,
+                                      )}
+                                </span>
+                              </td>
+                              <td className="annual-leave-detail-days">
+                                {days.length === 0 ? (
+                                  <span className="annual-leave-detail-days-empty">
+                                    {t("annualLeave.noMonthUsage", {
+                                      defaultValue:
+                                        "Không có dữ liệu nghỉ phép",
+                                    })}
+                                  </span>
+                                ) : (
+                                  <ul className="annual-leave-detail-day-list">
+                                    {days.map((day) => (
+                                      <li key={day.dateKey}>
+                                        <button
+                                          type="button"
+                                          className={`annual-leave-detail-day-item annual-leave-detail-day-item-${day.type === "PN" ? "pn" : "half"}`}
+                                          onClick={() =>
+                                            setSelectedLeaveDay(day)
+                                          }
+                                          title={t(
+                                            "annualLeave.leaveDayDetailOpenHint",
+                                            {
+                                              defaultValue:
+                                                "Xem chi tiết điểm danh ngày {{date}}",
+                                              date: formatDateKeyDayMonth(
+                                                day.dateKey,
+                                              ),
+                                            },
+                                          )}
+                                        >
+                                          {formatDateKeyDayMonth(day.dateKey)}
+                                        </button>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="annual-leave-detail-section-footer">
+                    {canExpandHistory || showAllHistory ? (
+                      <button
+                        type="button"
+                        className="annual-leave-detail-history-link"
+                        onClick={handleToggleHistory}
+                      >
+                        {showAllHistory
+                          ? t("annualLeave.collapseHistory", {
+                              defaultValue: "Thu gọn lịch sử",
+                            })
+                          : t("annualLeave.viewAllHistory", {
+                              defaultValue: "Xem chi tiết tất cả lịch sử",
+                            })}
+                        <ExternalLinkIcon />
+                      </button>
+                    ) : null}
                   </div>
                 </div>
-
-                <div
-                  className="annual-leave-detail-table-wrap"
-                  ref={tableWrapRef}
-                >
-                  <table className="annual-leave-detail-table">
-                    <thead>
-                      <tr>
-                        <th>
-                          {t("annualLeave.monthColumn", {
-                            defaultValue: "Tháng",
-                          })}
-                        </th>
-                        <th>PN</th>
-                        <th>1/2 PN</th>
-                        <th>
-                          {t("annualLeave.monthTotal", {
-                            defaultValue: "Tổng phép năm sử dụng",
-                          })}
-                        </th>
-                        <th>
-                          {t("annualLeave.daysColumn", {
-                            defaultValue: "Chi tiết ngày nghỉ",
-                          })}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visibleMonths.map((month) => {
-                        const days = Array.isArray(month.days) ? month.days : [];
-                        const hasData = monthHasUsage(month);
-                        const isActive =
-                          month.yearMonth === activeMonthKey && hasData;
-                        const pnCount = month.pnCount ?? 0;
-                        const halfPnCount = month.halfPnCount ?? 0;
-                        const halfPnDeduction = halfPnCount * 0.5;
-
-                        return (
-                          <tr
-                            key={month.yearMonth}
-                            className={[
-                              month.displayOnly
-                                ? "annual-leave-detail-row-display-only"
-                                : "",
-                              isActive ? "annual-leave-detail-row-active" : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" ") || undefined}
-                          >
-                            <td className="annual-leave-detail-month">
-                              <span className="annual-leave-detail-month-pill">
-                                {formatYearMonthVi(month.yearMonth)}
-                              </span>
-                              {month.displayOnly ? (
-                                <span className="annual-leave-detail-month-tag">
-                                  {t("annualLeave.displayOnlyMonthTag", {
-                                    defaultValue: "Lịch sử cũ",
-                                  })}
-                                </span>
-                              ) : null}
-                            </td>
-                            <td>
-                              {pnCount > 0 ? (
-                                <span className="annual-leave-detail-count annual-leave-detail-count-pn">
-                                  {pnCount}
-                                </span>
-                              ) : (
-                                <span className="annual-leave-detail-count-empty">
-                                  --
-                                </span>
-                              )}
-                            </td>
-                            <td>
-                              {halfPnCount > 0 ? (
-                                <span className="annual-leave-detail-count annual-leave-detail-count-half">
-                                  {formatAnnualLeaveDecimal(halfPnDeduction)}
-                                </span>
-                              ) : (
-                                <span className="annual-leave-detail-count-empty">
-                                  --
-                                </span>
-                              )}
-                            </td>
-                            <td className="annual-leave-detail-month-total">
-                              <span
-                                className={`annual-leave-detail-total-pill ${
-                                  hasData && !month.displayOnly
-                                    ? "annual-leave-detail-total-pill-active"
-                                    : ""
-                                }`}
-                              >
-                                {month.displayOnly
-                                  ? "—"
-                                  : formatAnnualLeaveDecimal(
-                                      month.totalDeduction ?? 0,
-                                    )}
-                              </span>
-                            </td>
-                            <td className="annual-leave-detail-days">
-                              {days.length === 0 ? (
-                                <span className="annual-leave-detail-days-empty">
-                                  {t("annualLeave.noMonthUsage", {
-                                    defaultValue: "Không có dữ liệu nghỉ phép",
-                                  })}
-                                </span>
-                              ) : (
-                                <ul className="annual-leave-detail-day-list">
-                                  {days.map((day) => (
-                                    <li key={day.dateKey}>
-                                      <button
-                                        type="button"
-                                        className={`annual-leave-detail-day-item annual-leave-detail-day-item-${day.type === "PN" ? "pn" : "half"}`}
-                                        onClick={() => setSelectedLeaveDay(day)}
-                                        title={t("annualLeave.leaveDayDetailOpenHint", {
-                                          defaultValue: "Xem chi tiết điểm danh ngày {{date}}",
-                                          date: formatDateKeyDayMonth(day.dateKey),
-                                        })}
-                                      >
-                                        {formatDateKeyDayMonth(day.dateKey)}
-                                      </button>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="annual-leave-detail-section-footer">
-                  {canExpandHistory || showAllHistory ? (
-                    <button
-                      type="button"
-                      className="annual-leave-detail-history-link"
-                      onClick={handleToggleHistory}
-                    >
-                      {showAllHistory
-                        ? t("annualLeave.collapseHistory", {
-                            defaultValue: "Thu gọn lịch sử",
-                          })
-                        : t("annualLeave.viewAllHistory", {
-                            defaultValue: "Xem chi tiết tất cả lịch sử",
-                          })}
-                      <ExternalLinkIcon />
-                    </button>
-                  ) : null}
-                </div>
               </div>
-            </div>
-        )}
+            )}
           </div>
         </div>
       </div>

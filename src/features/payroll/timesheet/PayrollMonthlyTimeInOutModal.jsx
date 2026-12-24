@@ -1,15 +1,10 @@
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { buildPayrollMonthDayCellFormRecord, buildBaseEmployeesForDay } from "@/domain/hr/buildPayrollDayFromRaw";
-import { pickPayrollEmployeeJoinDate } from "@/domain/hr/payrollEmployeeFields";
+import {
+  buildPayrollMonthDayCellFormRecord,
+  buildBaseEmployeesForDay,
+} from "@/domain/hr/buildPayrollDayFromRaw";
 import {
   formatPayrollMonthWeekday3,
   matchesPayrollMonthRowFilter,
@@ -21,18 +16,6 @@ import {
   payrollMonthlyTimesheetDayBodyBgClass,
   payrollMonthlyTimesheetDayHeaderBgClass,
 } from "@/features/payroll/timesheet/payrollMonthlyTimesheetGridStyle";
-import { isPayrollMonthDayCellBeforeJoinWithoutAttendance } from "@/features/payroll/timesheet/payrollMonthlyRuleSummary";
-import { payrollMonthMainRowDashMark } from "@/domain/hr/dayMeta";
-import { isNightShiftCaLamViec } from "@/domain/hr/workingHours";
-import {
-  formatAttendanceLeaveTypeColumnForEmployee,
-  formatAttendanceTimeInColumnDisplay,
-  getAttendanceLeaveTypeCompactBadgeClassName,
-  getAttendanceLeaveTypeEmphasisBadgeClassName,
-  getAttendanceLeaveTypeEmphasisCellClassName,
-  isAttendanceGioVaoClockTime,
-} from "@/domain/hr/gioVaoTypeOptions";
-import { pickAttendanceEmployeeDayFields } from "@/domain/hr/employeeFields";
 import AttendanceEmployeeFormModal from "@/features/attendance/form/AttendanceEmployeeFormModal";
 import { canEditPayrollMonthTimesheetGridCell } from "@/config/featurePermissions";
 import PayrollMonthGridLoadingOverlay from "@/features/payroll/timesheet/PayrollMonthGridLoadingOverlay";
@@ -66,324 +49,23 @@ import {
   modalSurfaceClass,
 } from "@/components/ui/uiClasses";
 import { LuClock, LuRefreshCw } from "react-icons/lu";
-
-const STICKY_COL_WIDTHS = [42, 200, 80, 56, 72];
-const STICKY_COL_COUNT = STICKY_COL_WIDTHS.length;
-const DAY_COL_WIDTH = 72;
-const VIRTUAL_THRESHOLD = 18;
-const ZOOM_LEVELS = [0.78, 0.85, 1, 1.15, 1.35];
-const ZOOM_STORAGE_KEY = "payrollMonthlyTimeInOutZoomIdx";
-const ZOOM_DEFAULT_IDX = ZOOM_LEVELS.indexOf(1);
-
-const DAY_CELL_INTERACTIVE =
-  "cursor-pointer ring-inset hover:ring-2 hover:ring-teal-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:hover:ring-teal-500/50";
-
-/** Một class viền duy nhất — chi tiết trong CSS (`pm-tio-cell`). */
-function pmTioStickyClass() {
-  return "pm-tio-cell pm-tio-sticky-cell";
-}
-
-function pmTioDayCellClass(extra = "") {
-  return ["pm-tio-cell", "pm-tio-day-cell", extra].filter(Boolean).join(" ");
-}
-
-function timesheetZoomCssSupported() {
-  return (
-    typeof CSS !== "undefined" &&
-    typeof CSS.supports === "function" &&
-    CSS.supports("zoom", "1")
-  );
-}
-
-const ZOOM_CSS_OK = timesheetZoomCssSupported();
-
-function readStoredZoomIdx() {
-  if (!ZOOM_CSS_OK) return ZOOM_DEFAULT_IDX;
-  if (typeof window === "undefined") return ZOOM_DEFAULT_IDX;
-  try {
-    const raw = window.localStorage.getItem(ZOOM_STORAGE_KEY);
-    const n = Number.parseInt(raw, 10);
-    if (Number.isFinite(n) && n >= 0 && n < ZOOM_LEVELS.length) return n;
-  } catch {
-    /* ignore */
-  }
-  return ZOOM_DEFAULT_IDX;
-}
-
-function stickyColStyle(colIndex) {
-  let left = 0;
-  for (let i = 0; i < colIndex; i++) left += STICKY_COL_WIDTHS[i];
-  const w = STICKY_COL_WIDTHS[colIndex];
-  return {
-    position: "sticky",
-    left,
-    zIndex: 120 - colIndex,
-    width: w,
-    minWidth: w,
-    maxWidth: w,
-    boxSizing: "border-box",
-    backgroundClip: "padding-box",
-    transform: "translateZ(0)",
-  };
-}
-
-function TimeInOutTimeGrid({ timeInDisp, timeOutDisp, tlPage, isNightShift = false }) {
-  const inLabel = tlPage("monthlyTimeInOutLegendIn", "Vào");
-  const outLabel = tlPage("timeOutShortLabel", "Ra");
-  const inEmpty = timeInDisp === "—";
-  const outEmpty = timeOutDisp === "—";
-  const nightFilled =
-    isNightShift ? " pm-tio-time-value--night" : "";
-  return (
-    <div className="pm-tio-time-grid">
-      <span className="pm-tio-time-label pm-tio-time-label--in">{inLabel}</span>
-      <span
-        className={`pm-tio-time-value ${inEmpty ? "pm-tio-time-value--empty" : `pm-tio-time-value--filled${nightFilled}`}`}
-      >
-        {timeInDisp}
-      </span>
-      <span className="pm-tio-time-label pm-tio-time-label--out">{outLabel}</span>
-      <span
-        className={`pm-tio-time-value ${outEmpty ? "pm-tio-time-value--empty" : `pm-tio-time-value--filled${nightFilled}`}`}
-      >
-        {timeOutDisp}
-      </span>
-    </div>
-  );
-}
-
-function dayColStyle() {
-  return {
-    width: DAY_COL_WIDTH,
-    minWidth: DAY_COL_WIDTH,
-    maxWidth: DAY_COL_WIDTH,
-    boxSizing: "border-box",
-  };
-}
-
-function formatTimeOutDisplay(raw) {
-  const s = String(raw ?? "").trim();
-  return s || "—";
-}
-
-function buildTimeInOutDayCells({ monthDayMeta, rep, rowId }) {
-  return monthDayMeta.map(({ dateKey, chunk, bodyBg }) => {
-    if (!chunk) {
-      return { dateKey, chunk, baseBg: bodyBg, beforeJoin: false, emp: null };
-    }
-    const emp = resolvePayrollMonthDayEmployee(chunk, rowId, rep);
-    const beforeJoin = isPayrollMonthDayCellBeforeJoinWithoutAttendance(
-      dateKey,
-      pickPayrollEmployeeJoinDate(rep),
-      emp,
-    );
-    if (beforeJoin) {
-      return { dateKey, chunk, baseBg: bodyBg, beforeJoin, emp: null };
-    }
-    return { dateKey, chunk, baseBg: bodyBg, beforeJoin: false, emp };
-  });
-}
-
-const TimeInOutDayCell = memo(function TimeInOutDayCell({
-  dayCell,
-  rowId,
-  rep,
-  loading,
-  user,
-  userRole,
-  userDepartments,
-  openDayCellEditor,
-  tlPage,
-}) {
-  const cellStyle = dayColStyle();
-  const dayCellClass = (extra = "") => pmTioDayCellClass(extra);
-
-  if (dayCell.beforeJoin) {
-    return (
-      <td
-        style={cellStyle}
-        className={dayCellClass(`text-center text-slate-300 ${dayCell.baseBg}`)}
-      >
-        {" "}
-      </td>
-    );
-  }
-
-  if (!dayCell.chunk) {
-    return (
-      <td
-        style={cellStyle}
-        className={dayCellClass(`text-center text-slate-400 ${dayCell.baseBg}`)}
-      >
-        {" "}
-      </td>
-    );
-  }
-
-  const canOpen = canEditPayrollMonthTimesheetGridCell({
-    loading,
-    user,
-    rep,
-    rowDayEmp: dayCell.emp,
-    userRole,
-    userDepartments,
-  });
-
-  const interactClass = canOpen ? DAY_CELL_INTERACTIVE : "";
-  const interactProps = canOpen
-    ? {
-        role: "button",
-        tabIndex: 0,
-        title: tlPage(
-          "monthlyTimeInOutCellEditHint",
-          "Bấm để sửa giờ vào/ra ngày này.",
-        ),
-        onClick: (e) => {
-          e.preventDefault();
-          openDayCellEditor(dayCell.dateKey, rowId);
-        },
-        onKeyDown: (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            openDayCellEditor(dayCell.dateKey, rowId);
-          }
-        },
-      }
-    : {};
-
-  if (!dayCell.emp) {
-    const dayCode = payrollMonthMainRowDashMark(dayCell.chunk, null);
-    return (
-      <td
-        style={cellStyle}
-        className={dayCellClass(
-          `text-center align-middle text-[11px] font-extrabold tracking-wide text-slate-800 dark:text-slate-100 ${dayCell.baseBg} ${interactClass}`,
-        )}
-        {...interactProps}
-      >
-        {dayCode}
-      </td>
-    );
-  }
-
-  const fields = pickAttendanceEmployeeDayFields(dayCell.emp);
-  const timeInRaw = String(fields.timeIn ?? "").trim();
-  const timeOutRaw = String(fields.timeOut ?? "").trim();
-  const leaveShort = formatAttendanceLeaveTypeColumnForEmployee(dayCell.emp);
-  const leaveRaw = String(fields.leaveType ?? "").trim();
-
-  if (leaveShort && !isAttendanceGioVaoClockTime(timeInRaw)) {
-    return (
-      <td
-        style={cellStyle}
-        className={dayCellClass(
-          `pm-tio-leave-cell align-middle ${getAttendanceLeaveTypeEmphasisCellClassName(leaveRaw)} ${interactClass}`,
-        )}
-        {...interactProps}
-      >
-        <div className="pm-tio-leave-wrap">
-          <span
-            className={`pm-tio-leave-badge ${getAttendanceLeaveTypeEmphasisBadgeClassName(leaveRaw)} ${getAttendanceLeaveTypeCompactBadgeClassName(leaveShort)}`}
-            title={leaveRaw}
-          >
-            {leaveShort}
-          </span>
-        </div>
-      </td>
-    );
-  }
-
-  const timeInDisp = timeInRaw
-    ? formatAttendanceTimeInColumnDisplay(timeInRaw)
-    : "—";
-  const timeOutDisp = formatTimeOutDisplay(timeOutRaw);
-  const isNightShift = isNightShiftCaLamViec(fields.shiftCode);
-
-  return (
-    <td
-      style={cellStyle}
-      className={dayCellClass(`align-middle ${dayCell.baseBg} ${interactClass}`)}
-      {...interactProps}
-    >
-      <TimeInOutTimeGrid
-        timeInDisp={timeInDisp}
-        timeOutDisp={timeOutDisp}
-        tlPage={tlPage}
-        isNightShift={isNightShift}
-      />
-    </td>
-  );
-});
-
-const TimeInOutEmployeeRow = memo(function TimeInOutEmployeeRow({
-  rowId,
-  empBlockIdx,
-  rep,
-  dayCells,
-  loading,
-  user,
-  userRole,
-  userDepartments,
-  openDayCellEditor,
-  tlPage,
-}) {
-  const sttDisp = empBlockIdx + 1;
-  const rowBg =
-    empBlockIdx % 2 === 0
-      ? "bg-white dark:bg-slate-900"
-      : "bg-slate-50/95 dark:bg-slate-800/95";
-  return (
-    <tr className={rowBg}>
-      <td
-        style={stickyColStyle(0)}
-        className={`${pmTioStickyClass()} py-1.5 px-1.5 text-center text-[11px] font-extrabold tabular-nums text-slate-900 dark:text-slate-100 ${rowBg}`}
-      >
-        {sttDisp}
-      </td>
-      <td
-        style={stickyColStyle(1)}
-        className={`${pmTioStickyClass()} py-1.5 px-2 text-[11px] font-bold leading-tight text-slate-900 dark:text-slate-100 ${rowBg} truncate`}
-        title={rep.hoVaTen || ""}
-      >
-        {rep.hoVaTen || "—"}
-      </td>
-      <td
-        style={stickyColStyle(2)}
-        className={`${pmTioStickyClass()} py-1.5 px-1 text-center text-[11px] font-bold tabular-nums text-slate-900 dark:text-slate-100 ${rowBg}`}
-      >
-        {rep.mnv || "—"}
-      </td>
-      <td
-        style={stickyColStyle(3)}
-        className={`${pmTioStickyClass()} py-1.5 px-1 text-center text-[10px] font-extrabold tabular-nums text-slate-800 dark:text-slate-100 ${rowBg}`}
-        title={rep.maBoPhan || ""}
-      >
-        {rep.maBoPhan ? String(rep.maBoPhan).trim() : "—"}
-      </td>
-      <td
-        style={stickyColStyle(4)}
-        className={`${pmTioStickyClass()} py-1.5 px-1 text-center text-[10px] font-bold leading-snug text-slate-700 dark:text-slate-200 ${rowBg}`}
-        title={rep.boPhan || ""}
-      >
-        {rep.boPhan || "—"}
-      </td>
-      {dayCells.map((dayCell) => (
-        <TimeInOutDayCell
-          key={dayCell.dateKey}
-          dayCell={dayCell}
-          rowId={rowId}
-          rep={rep}
-          loading={loading}
-          user={user}
-          userRole={userRole}
-          userDepartments={userDepartments}
-          openDayCellEditor={openDayCellEditor}
-          tlPage={tlPage}
-        />
-      ))}
-    </tr>
-  );
-});
+import { normalizeDepartmentKey } from "@/domain/hr/departmentKey";
+import {
+  STICKY_COL_WIDTHS,
+  STICKY_COL_COUNT,
+  DAY_COL_WIDTH,
+  VIRTUAL_THRESHOLD,
+  ZOOM_LEVELS,
+  ZOOM_STORAGE_KEY,
+  ZOOM_DEFAULT_IDX,
+  pmTioStickyClass,
+  ZOOM_CSS_OK,
+  readStoredZoomIdx,
+  stickyColStyle,
+  dayColStyle,
+  buildTimeInOutDayCells,
+  TimeInOutEmployeeRow,
+} from "@/features/payroll/timesheet/PayrollMonthlyTimeInOutRows";
 
 /**
  * Lưới giờ vào / giờ ra cả tháng — layout tương tự bảng chấm công tháng (một ô/ngày: vào trên, ra dưới).
@@ -398,11 +80,7 @@ export default function PayrollMonthlyTimeInOutModal({
   departmentFilter = "",
   payrollDepartmentOptions,
   onDepartmentFilterChange,
-  normalizeDepartment = (v) =>
-    String(v || "")
-      .trim()
-      .replace(/\s+/g, " ")
-      .toLowerCase(),
+  normalizeDepartment = normalizeDepartmentKey,
   user = null,
   userRole = null,
   userDepartments = null,
@@ -561,13 +239,7 @@ export default function PayrollMonthlyTimeInOutModal({
       repById,
       resolveWorkHours: false,
     });
-  }, [
-    needsNightShiftFlags,
-    monthRange.keys,
-    chunkByDate,
-    sortedIds,
-    repById,
-  ]);
+  }, [needsNightShiftFlags, monthRange.keys, chunkByDate, sortedIds, repById]);
 
   const filteredIds = useMemo(() => {
     return sortedIds
@@ -647,13 +319,16 @@ export default function PayrollMonthlyTimeInOutModal({
     return m;
   }, [filteredIds, monthDayMeta, repById]);
 
-  const openDayCellForm = useCallback((dateKey, rowId, dayEmps, formInitial) => {
-    setDayCellFormEmployees(dayEmps);
-    setDayCellFormDate(dateKey);
-    setDayCellFormRowId(rowId ?? "");
-    setDayCellFormInitial(formInitial);
-    setDayCellFormOpen(true);
-  }, []);
+  const openDayCellForm = useCallback(
+    (dateKey, rowId, dayEmps, formInitial) => {
+      setDayCellFormEmployees(dayEmps);
+      setDayCellFormDate(dateKey);
+      setDayCellFormRowId(rowId ?? "");
+      setDayCellFormInitial(formInitial);
+      setDayCellFormOpen(true);
+    },
+    [],
+  );
 
   const handleDayCellSaved = useCallback(
     async (payload) => {
@@ -661,7 +336,7 @@ export default function PayrollMonthlyTimeInOutModal({
       const dateKey =
         typeof payload === "string"
           ? payload
-          : payload?.dateKey ?? dayCellFormDate;
+          : (payload?.dateKey ?? dayCellFormDate);
       if (!dateKey) {
         void loadMonth();
         return;
@@ -797,7 +472,8 @@ export default function PayrollMonthlyTimeInOutModal({
     shouldVirtualize && virtualItems.length > 0 ? virtualItems[0].start : 0;
   const tbodyPadBottom =
     shouldVirtualize && virtualItems.length > 0
-      ? rowVirtualizer.getTotalSize() - virtualItems[virtualItems.length - 1].end
+      ? rowVirtualizer.getTotalSize() -
+        virtualItems[virtualItems.length - 1].end
       : 0;
 
   if (!open) return null;
@@ -812,17 +488,20 @@ export default function PayrollMonthlyTimeInOutModal({
         aria-labelledby="payroll-monthly-time-in-out-title"
       >
         <div
-          className={cx("mx-auto flex w-full flex-col overflow-hidden", modalSurfaceClass)}
+          className={cx(
+            "mx-auto flex w-full flex-col overflow-hidden",
+            modalSurfaceClass,
+          )}
           style={{
             maxWidth: `min(calc(100vw - 1rem), ${modalWidth}px)`,
             maxHeight: "calc(100vh - 1rem)",
           }}
         >
           <ModalHeader
+            emphasis="solid"
             title={`${tlPage("monthlyTimeInOutTitle", "Giờ vào / ra tháng")} (${monthTitle})`}
             titleId="payroll-monthly-time-in-out-title"
             icon={LuClock}
-            tone="success"
             onClose={onClose}
             actions={
               <Button
@@ -848,97 +527,103 @@ export default function PayrollMonthlyTimeInOutModal({
                 />
               </div>
               <div className="pm-tio-filters">
-              <input
-                type="text"
-                value={localNameFilter}
-                onChange={(e) => setLocalNameFilter(e.target.value)}
-                placeholder={tlPage(
-                  "monthlyTimesheetFilterNamePlaceholder",
-                  "Lọc theo tên / MNV / bộ phận",
-                )}
-                className={cx("pm-tio-filter-input pm-tio-filter-input--search", fieldClass({ size: "sm", inline: true }))}
-              />
-              <PayrollDepartmentMultiSelect
-                options={departmentOptions}
-                selected={selectedDepartments}
-                onChange={setSelectedDepartments}
-                disabled={isGridBusy}
-                className="pm-tio-dept-select"
-                allLabel={tlPage("monthlyTimesheetDeptAll", "Tất cả bộ phận")}
-                selectedLabel={tlPage(
-                  "exportDepartmentSelected",
-                  "Đã chọn {{count}}/{{total}} bộ phận",
-                )}
-                selectAllLabel={tlPage(
-                  "exportDepartmentSelectAll",
-                  "Chọn tất cả",
-                )}
-                clearLabel={tlPage("exportDepartmentClear", "Bỏ chọn")}
-                hint={tlPage(
-                  "exportDepartmentHint",
-                  "Không chọn = xuất tất cả bộ phận",
-                )}
-              />
-              <label
-                className="pm-tio-filter-inline"
-                title={tlPage(
-                  "monthlyTimeInOutFilterNightShiftHint",
-                  "Lọc nhân viên có ca đêm trong tháng đang xem",
-                )}
-              >
-                <span className="pm-tio-filter-inline-label">
-                  {tlPage("monthlyTimeInOutFilterNightShift", "Ca đêm")}
-                </span>
-                <select
-                  value={nightShiftFilter}
-                  onChange={(e) => setNightShiftFilter(e.target.value)}
-                  disabled={isGridBusy}
-                  aria-label={tlPage(
-                    "monthlyTimeInOutFilterNightShift",
-                    "Ca đêm",
+                <input
+                  type="text"
+                  value={localNameFilter}
+                  onChange={(e) => setLocalNameFilter(e.target.value)}
+                  placeholder={tlPage(
+                    "monthlyTimesheetFilterNamePlaceholder",
+                    "Lọc theo tên / MNV / bộ phận",
                   )}
-                  className={cx("pm-tio-filter-input pm-tio-filter-input--night-shift", fieldClass({ size: "sm", inline: true }))}
+                  className={cx(
+                    "pm-tio-filter-input pm-tio-filter-input--search",
+                    fieldClass({ size: "sm", inline: true }),
+                  )}
+                />
+                <PayrollDepartmentMultiSelect
+                  options={departmentOptions}
+                  selected={selectedDepartments}
+                  onChange={setSelectedDepartments}
+                  disabled={isGridBusy}
+                  className="pm-tio-dept-select"
+                  allLabel={tlPage("monthlyTimesheetDeptAll", "Tất cả bộ phận")}
+                  selectedLabel={tlPage(
+                    "exportDepartmentSelected",
+                    "Đã chọn {{count}}/{{total}} bộ phận",
+                  )}
+                  selectAllLabel={tlPage(
+                    "exportDepartmentSelectAll",
+                    "Chọn tất cả",
+                  )}
+                  clearLabel={tlPage("exportDepartmentClear", "Bỏ chọn")}
+                  hint={tlPage(
+                    "exportDepartmentHint",
+                    "Không chọn = xuất tất cả bộ phận",
+                  )}
+                />
+                <label
+                  className="pm-tio-filter-inline"
+                  title={tlPage(
+                    "monthlyTimeInOutFilterNightShiftHint",
+                    "Lọc nhân viên có ca đêm trong tháng đang xem",
+                  )}
                 >
-                  <option value={PAYROLL_TIMESHEET_PRESENCE_FILTER.ALL}>
-                    {tlPage("monthlyTimesheetFilterAll", "Tất cả")}
-                  </option>
-                  <option value={PAYROLL_TIMESHEET_PRESENCE_FILTER.WITH}>
-                    {tlPage("monthlyTimesheetFilterWith", "Có")}
-                  </option>
-                  <option value={PAYROLL_TIMESHEET_PRESENCE_FILTER.WITHOUT}>
-                    {tlPage("monthlyTimesheetFilterWithout", "Không")}
-                  </option>
-                </select>
-              </label>
-              {ZOOM_CSS_OK ? (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => bumpZoom(-1)}
-                    disabled={zoomIdx <= 0}
-                    className={buttonClass({ size: "sm" })}
-                    title={tlPage("monthlyTimesheetZoomOut", "Thu nhỏ")}
+                  <span className="pm-tio-filter-inline-label">
+                    {tlPage("monthlyTimeInOutFilterNightShift", "Ca đêm")}
+                  </span>
+                  <select
+                    value={nightShiftFilter}
+                    onChange={(e) => setNightShiftFilter(e.target.value)}
+                    disabled={isGridBusy}
+                    aria-label={tlPage(
+                      "monthlyTimeInOutFilterNightShift",
+                      "Ca đêm",
+                    )}
+                    className={cx(
+                      "pm-tio-filter-input pm-tio-filter-input--night-shift",
+                      fieldClass({ size: "sm", inline: true }),
+                    )}
                   >
-                    −
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => bumpZoom(1)}
-                    disabled={zoomIdx >= ZOOM_LEVELS.length - 1}
-                    className={buttonClass({ size: "sm" })}
-                    title={tlPage("monthlyTimesheetZoomIn", "Phóng to")}
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    onClick={resetZoom}
-                    className="rounded border border-slate-300 bg-white px-2 py-1 text-[10px] font-bold"
-                  >
-                    {tlPage("monthlyTimesheetZoomReset", "Mặc định")}
-                  </button>
-                </div>
-              ) : null}
+                    <option value={PAYROLL_TIMESHEET_PRESENCE_FILTER.ALL}>
+                      {tlPage("monthlyTimesheetFilterAll", "Tất cả")}
+                    </option>
+                    <option value={PAYROLL_TIMESHEET_PRESENCE_FILTER.WITH}>
+                      {tlPage("monthlyTimesheetFilterWith", "Có")}
+                    </option>
+                    <option value={PAYROLL_TIMESHEET_PRESENCE_FILTER.WITHOUT}>
+                      {tlPage("monthlyTimesheetFilterWithout", "Không")}
+                    </option>
+                  </select>
+                </label>
+                {ZOOM_CSS_OK ? (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => bumpZoom(-1)}
+                      disabled={zoomIdx <= 0}
+                      className={buttonClass({ size: "sm" })}
+                      title={tlPage("monthlyTimesheetZoomOut", "Thu nhỏ")}
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => bumpZoom(1)}
+                      disabled={zoomIdx >= ZOOM_LEVELS.length - 1}
+                      className={buttonClass({ size: "sm" })}
+                      title={tlPage("monthlyTimesheetZoomIn", "Phóng to")}
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetZoom}
+                      className="rounded border border-slate-300 bg-white px-2 py-1 text-[10px] font-bold"
+                    >
+                      {tlPage("monthlyTimesheetZoomReset", "Mặc định")}
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -965,7 +650,10 @@ export default function PayrollMonthlyTimeInOutModal({
                 style={
                   ZOOM_CSS_OK
                     ? { zoom }
-                    : { transform: `scale(${zoom})`, transformOrigin: "top left" }
+                    : {
+                        transform: `scale(${zoom})`,
+                        transformOrigin: "top left",
+                      }
                 }
               >
                 <PayrollMonthGridLoadingOverlay
@@ -979,91 +667,131 @@ export default function PayrollMonthlyTimeInOutModal({
                     style={{ width: tableWidth, minWidth: tableWidth }}
                   >
                     {tableColGroup}
-                  <thead className="sticky top-0 z-[130] shadow-sm">
-                    <tr>
-                      <th
-                        rowSpan={2}
-                        style={stickyColStyle(0)}
-                        className={`${pmTioStickyClass()} bg-slate-100 px-1.5 py-2 text-center text-[10px] font-extrabold uppercase tracking-wide text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
-                      >
-                        {tlPage("monthlyTimesheetColStt", "STT")}
-                      </th>
-                      <th
-                        rowSpan={2}
-                        style={stickyColStyle(1)}
-                        className={`${pmTioStickyClass()} bg-slate-100 px-2 py-2 text-[10px] font-extrabold uppercase tracking-wide text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
-                      >
-                        {tlPage("monthlyTimesheetColName", "Họ và tên")}
-                      </th>
-                      <th
-                        rowSpan={2}
-                        style={stickyColStyle(2)}
-                        className={`${pmTioStickyClass()} bg-slate-100 px-1 py-2 text-center text-[10px] font-extrabold uppercase tracking-wide text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
-                      >
-                        {tlPage("monthlyTimesheetColMnv", "MNV")}
-                      </th>
-                      <th
-                        rowSpan={2}
-                        style={stickyColStyle(3)}
-                        className={`${pmTioStickyClass()} bg-slate-100 px-1 py-2 text-center text-[10px] font-extrabold uppercase tracking-wide text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
-                      >
-                        {tlPage("monthlyTimesheetColDeptCode", "Mã BP")}
-                      </th>
-                      <th
-                        rowSpan={2}
-                        style={stickyColStyle(4)}
-                        className={`${pmTioStickyClass()} bg-slate-100 px-1 py-2 text-center text-[10px] font-extrabold uppercase tracking-wide text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
-                      >
-                        {tlPage("monthlyTimesheetColDept", "BP")}
-                      </th>
-                      <th
-                        colSpan={monthRange.keys.length}
-                        className="pm-tio-cell bg-teal-100 px-2 py-1.5 text-center text-[10px] font-extrabold uppercase tracking-wide text-teal-950 dark:bg-teal-950/60 dark:text-teal-100"
-                      >
-                        {tlPage("monthlyTimesheetDaysInMonth", "Ngày trong tháng")}
-                      </th>
-                    </tr>
-                    <tr>
-                      {monthDayMeta.map((d) => {
-                        return (
-                          <th
-                            key={d.dateKey}
-                            style={dayColStyle()}
-                            className={`pm-tio-cell px-1 py-1.5 text-center ${d.headerBg}`}
-                          >
-                            <div className="pm-tio-header-day">
-                              {String(d.dayOfMonth).padStart(2, "0")}
-                            </div>
-                            <div
-                              className={`pm-tio-header-wd ${d.isSundayLike ? "pm-tio-header-wd--sun" : ""}`}
+                    <thead className="sticky top-0 z-[130] shadow-sm">
+                      <tr>
+                        <th
+                          rowSpan={2}
+                          style={stickyColStyle(0)}
+                          className={`${pmTioStickyClass()} bg-slate-100 px-1.5 py-2 text-center text-[10px] font-extrabold text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
+                        >
+                          {tlPage("monthlyTimesheetColStt", "STT")}
+                        </th>
+                        <th
+                          rowSpan={2}
+                          style={stickyColStyle(1)}
+                          className={`${pmTioStickyClass()} bg-slate-100 px-2 py-2 text-[10px] font-extrabold text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
+                        >
+                          {tlPage("monthlyTimesheetColName", "Họ và tên")}
+                        </th>
+                        <th
+                          rowSpan={2}
+                          style={stickyColStyle(2)}
+                          className={`${pmTioStickyClass()} bg-slate-100 px-1 py-2 text-center text-[10px] font-extrabold text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
+                        >
+                          {tlPage("monthlyTimesheetColMnv", "MNV")}
+                        </th>
+                        <th
+                          rowSpan={2}
+                          style={stickyColStyle(3)}
+                          className={`${pmTioStickyClass()} bg-slate-100 px-1 py-2 text-center text-[10px] font-extrabold text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
+                        >
+                          {tlPage("monthlyTimesheetColDeptCode", "Mã BP")}
+                        </th>
+                        <th
+                          rowSpan={2}
+                          style={stickyColStyle(4)}
+                          className={`${pmTioStickyClass()} bg-slate-100 px-1 py-2 text-center text-[10px] font-extrabold text-slate-800 dark:bg-slate-800 dark:text-slate-100`}
+                        >
+                          {tlPage("monthlyTimesheetColDept", "BP")}
+                        </th>
+                        <th
+                          colSpan={monthRange.keys.length}
+                          className="pm-tio-cell bg-brand-50 px-2 py-1.5 text-center text-[10px] font-extrabold text-brand-800 dark:bg-brand-800/40 dark:text-brand-100"
+                        >
+                          {tlPage(
+                            "monthlyTimesheetDaysInMonth",
+                            "Ngày trong tháng",
+                          )}
+                        </th>
+                      </tr>
+                      <tr>
+                        {monthDayMeta.map((d) => {
+                          return (
+                            <th
+                              key={d.dateKey}
+                              style={dayColStyle()}
+                              className={`pm-tio-cell px-1 py-1.5 text-center ${d.headerBg}`}
                             >
-                              {d.weekdayLabel}
-                            </div>
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shouldVirtualize ? (
-                      <>
-                        {tbodyPadTop > 0 ? (
-                          <tr>
-                            <td
-                              colSpan={STICKY_COL_COUNT + dayColCount}
-                              style={{ height: tbodyPadTop, padding: 0, border: 0 }}
-                            />
-                          </tr>
-                        ) : null}
-                        {virtualItems.map((vi) => {
-                          const rowId = filteredIds[vi.index];
+                              <div className="pm-tio-header-day">
+                                {String(d.dayOfMonth).padStart(2, "0")}
+                              </div>
+                              <div
+                                className={`pm-tio-header-wd ${d.isSundayLike ? "pm-tio-header-wd--sun" : ""}`}
+                              >
+                                {d.weekdayLabel}
+                              </div>
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shouldVirtualize ? (
+                        <>
+                          {tbodyPadTop > 0 ? (
+                            <tr>
+                              <td
+                                colSpan={STICKY_COL_COUNT + dayColCount}
+                                style={{
+                                  height: tbodyPadTop,
+                                  padding: 0,
+                                  border: 0,
+                                }}
+                              />
+                            </tr>
+                          ) : null}
+                          {virtualItems.map((vi) => {
+                            const rowId = filteredIds[vi.index];
+                            const rep = repById.get(rowId);
+                            if (!rep) return null;
+                            return (
+                              <TimeInOutEmployeeRow
+                                key={rowId}
+                                rowId={rowId}
+                                empBlockIdx={vi.index}
+                                rep={rep}
+                                dayCells={dayCellsById.get(rowId) ?? []}
+                                loading={loading}
+                                user={user}
+                                userRole={userRole}
+                                userDepartments={userDepartments}
+                                openDayCellEditor={openDayCellEditor}
+                                tlPage={tlPage}
+                              />
+                            );
+                          })}
+                          {tbodyPadBottom > 0 ? (
+                            <tr>
+                              <td
+                                colSpan={STICKY_COL_COUNT + dayColCount}
+                                style={{
+                                  height: tbodyPadBottom,
+                                  padding: 0,
+                                  border: 0,
+                                }}
+                              />
+                            </tr>
+                          ) : null}
+                        </>
+                      ) : (
+                        filteredIds.map((rowId, idx) => {
                           const rep = repById.get(rowId);
                           if (!rep) return null;
                           return (
                             <TimeInOutEmployeeRow
                               key={rowId}
                               rowId={rowId}
-                              empBlockIdx={vi.index}
+                              empBlockIdx={idx}
                               rep={rep}
                               dayCells={dayCellsById.get(rowId) ?? []}
                               loading={loading}
@@ -1074,39 +802,10 @@ export default function PayrollMonthlyTimeInOutModal({
                               tlPage={tlPage}
                             />
                           );
-                        })}
-                        {tbodyPadBottom > 0 ? (
-                          <tr>
-                            <td
-                              colSpan={STICKY_COL_COUNT + dayColCount}
-                              style={{ height: tbodyPadBottom, padding: 0, border: 0 }}
-                            />
-                          </tr>
-                        ) : null}
-                      </>
-                    ) : (
-                      filteredIds.map((rowId, idx) => {
-                        const rep = repById.get(rowId);
-                        if (!rep) return null;
-                        return (
-                          <TimeInOutEmployeeRow
-                            key={rowId}
-                            rowId={rowId}
-                            empBlockIdx={idx}
-                            rep={rep}
-                            dayCells={dayCellsById.get(rowId) ?? []}
-                            loading={loading}
-                            user={user}
-                            userRole={userRole}
-                            userDepartments={userDepartments}
-                            openDayCellEditor={openDayCellEditor}
-                            tlPage={tlPage}
-                          />
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
+                        })
+                      )}
+                    </tbody>
+                  </table>
                 </div>
                 {filteredIds.length === 0 && !isGridBusy ? (
                   <p className="py-6 text-center text-sm text-slate-500">
@@ -1127,7 +826,9 @@ export default function PayrollMonthlyTimeInOutModal({
         onClose={() => setDayCellFormOpen(false)}
         initialRecord={dayCellFormInitial}
         selectedDate={dayCellFormDate}
-        employees={dayCellFormEmployees.length ? dayCellFormEmployees : employees}
+        employees={
+          dayCellFormEmployees.length ? dayCellFormEmployees : employees
+        }
         user={user}
         userRole={userRole}
         userDepartments={userDepartments}

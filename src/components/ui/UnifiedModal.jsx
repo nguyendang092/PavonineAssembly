@@ -42,6 +42,8 @@ const SIZES = {
  * @param {import("react").ElementType} [props.icon] — icon Lucide thay icon mặc định theo variant
  * @param {import("react").ReactNode} [props.footerStart] — nội dung bên trái chân modal
  * @param {string} [props.zIndex] — lớp chồng; mặc định `var(--z-modal-backdrop)`
+ * @param {import("react").ReactNode} [props.subtitle] — dòng phụ dưới tiêu đề
+ * @param {"soft" | "solid"} [props.headerEmphasis] — xem `ModalHeader` `emphasis`
  */
 const UnifiedModal = ({
   isOpen,
@@ -56,6 +58,8 @@ const UnifiedModal = ({
   icon,
   footerStart,
   zIndex = "var(--z-modal-backdrop, 1200)",
+  subtitle,
+  headerEmphasis = "soft",
 }) => {
   const titleId = useId();
 
@@ -103,6 +107,8 @@ const UnifiedModal = ({
         <ModalHeader
           title={title}
           titleId={titleId}
+          subtitle={subtitle}
+          emphasis={headerEmphasis}
           icon={Icon}
           tone={tone}
           onClose={showCloseButton ? onClose : undefined}

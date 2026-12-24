@@ -1,4 +1,5 @@
 // Component: ModalHeader — đầu popup dùng chung (thanh màu + ô icon + tiêu đề + nút đóng).
+// `emphasis="solid"`: dải nền brand đặc, chữ trắng — kiểu đầu popup của khu nhân sự.
 import { useTranslation } from "react-i18next";
 import { LuX } from "react-icons/lu";
 import IconButton from "./IconButton";
@@ -18,6 +19,7 @@ import {
  * @param {"info" | "success" | "warning" | "danger" | "violet"} [props.tone]
  * @param {() => void} [props.onClose] — có thì hiện nút X
  * @param {import("react").ReactNode} [props.actions] — nút phụ cạnh nút X
+ * @param {"soft" | "solid"} [props.emphasis] — `solid`: nền brand đặc, chữ trắng (khu nhân sự)
  * @param {string} [props.className]
  */
 export default function ModalHeader({
@@ -28,16 +30,25 @@ export default function ModalHeader({
   tone = "info",
   onClose,
   actions,
+  emphasis = "soft",
   className = "",
 }) {
   const { t } = useTranslation();
+  const solid = emphasis === "solid";
   return (
     <>
-      <span aria-hidden className={modalAccentBarClass(tone)} />
+      {solid ? null : (
+        <span aria-hidden className={modalAccentBarClass(tone)} />
+      )}
       <div
         className={cx(
-          "flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-4 dark:border-slate-700/80",
-          modalHeadTintClass(tone),
+          "flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4",
+          solid
+            ? "border-brand-700 bg-brand-600 text-white dark:border-brand-800 dark:bg-brand-700"
+            : cx(
+                "border-slate-200/80 dark:border-slate-700/80",
+                modalHeadTintClass(tone),
+              ),
           className,
         )}
       >
@@ -46,7 +57,9 @@ export default function ModalHeader({
             <span
               className={cx(
                 "h-10 w-10 [&_svg]:h-5 [&_svg]:w-5",
-                modalIconChipClass(tone),
+                solid
+                  ? "inline-flex shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-inset ring-white/25"
+                  : modalIconChipClass(tone),
               )}
             >
               <Icon aria-hidden />
@@ -55,23 +68,40 @@ export default function ModalHeader({
           <div className="min-w-0">
             <h2
               id={titleId}
-              className="truncate text-[17px] font-semibold tracking-tight text-slate-900 dark:text-white"
+              className={cx(
+                "truncate text-[17px] font-semibold tracking-tight",
+                solid ? "text-white" : "text-slate-900 dark:text-white",
+              )}
             >
               {title}
             </h2>
             {subtitle ? (
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p
+                className={cx(
+                  "mt-0.5 text-xs",
+                  solid
+                    ? "text-brand-100"
+                    : "text-slate-500 dark:text-slate-400",
+                )}
+              >
                 {subtitle}
               </p>
             ) : null}
           </div>
         </div>
         {actions || onClose ? (
-          <div className="flex shrink-0 items-center gap-1">
+          <div
+            className={cx(
+              "flex shrink-0 items-center gap-1",
+              solid &&
+                "[&>button]:!border-white/30 [&>button]:!bg-transparent [&>button]:!text-white [&>button:hover]:!bg-white/15",
+            )}
+          >
             {actions}
             {onClose ? (
               <IconButton
                 icon={LuX}
+                tone={solid ? "onDark" : "neutral"}
                 label={t("common.close", "Đóng")}
                 onClick={onClose}
               />

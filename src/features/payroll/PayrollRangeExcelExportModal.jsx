@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import UnifiedModal from "@/components/ui/UnifiedModal";
 import "./payrollRangeExcelExportModal.css";
 import { cx, fieldClass } from "@/components/ui/uiClasses";
+import { LuCalendar, LuFileSpreadsheet } from "react-icons/lu";
 
 /**
  * Chọn khoảng ngày + bộ phận (một hoặc nhiều) để xuất Excel bảng giờ công.
@@ -121,11 +122,12 @@ export default function PayrollRangeExcelExportModal({
         if (exporting) return;
         onDismiss();
       }}
-      variant="success"
+      variant="info"
+      headerEmphasis="solid"
       title={title}
       size="sm"
       showCloseButton={!exporting}
-      icon="📊"
+      icon={LuFileSpreadsheet}
       footerStart={
         <p className="prex-footer-summary">
           <strong>{footerSummary}</strong>
@@ -153,14 +155,17 @@ export default function PayrollRangeExcelExportModal({
         {hint ? <p className="prex-hint">{hint}</p> : null}
 
         {departmentsOnly ? (
-          <section className="prex-section" aria-labelledby="prex-month-section">
+          <section
+            className="prex-section"
+            aria-labelledby="prex-month-section"
+          >
             <header className="prex-section-head" id="prex-month-section">
               <span className="prex-step">1</span>
               <span>{monthSectionLabel}</span>
             </header>
             <div className="prex-section-body">
               <div className="prex-date-single">
-                <span aria-hidden="true">📅</span>
+                <LuCalendar aria-hidden className="h-4 w-4 shrink-0" />
                 <span>{monthTitle || "—"}</span>
               </div>
             </div>
@@ -174,7 +179,7 @@ export default function PayrollRangeExcelExportModal({
             <div className="prex-section-body">
               {isSingleDay ? (
                 <div className="prex-date-single">
-                  <span aria-hidden="true">📅</span>
+                  <LuCalendar aria-hidden className="h-4 w-4 shrink-0" />
                   <span>{singleDayKey}</span>
                 </div>
               ) : (
@@ -187,7 +192,10 @@ export default function PayrollRangeExcelExportModal({
                       value={from}
                       disabled={exporting}
                       onChange={(e) => setFrom(e.target.value)}
-                      className={cx("prex-field-input", fieldClass({ size: "sm", inline: true }))}
+                      className={cx(
+                        "prex-field-input",
+                        fieldClass({ size: "sm", inline: true }),
+                      )}
                     />
                   </label>
                   <label className="prex-field">
@@ -198,7 +206,10 @@ export default function PayrollRangeExcelExportModal({
                       value={to}
                       disabled={exporting}
                       onChange={(e) => setTo(e.target.value)}
-                      className={cx("prex-field-input", fieldClass({ size: "sm", inline: true }))}
+                      className={cx(
+                        "prex-field-input",
+                        fieldClass({ size: "sm", inline: true }),
+                      )}
                     />
                   </label>
                 </div>
@@ -248,7 +259,11 @@ export default function PayrollRangeExcelExportModal({
                 <p className="prex-dept-empty">—</p>
               </>
             ) : (
-              <div className="prex-dept-grid" role="group" aria-label={departmentLabel}>
+              <div
+                className="prex-dept-grid"
+                role="group"
+                aria-label={departmentLabel}
+              >
                 {departmentOptions.map((dept) => (
                   <label key={dept} className="prex-dept-item">
                     <input

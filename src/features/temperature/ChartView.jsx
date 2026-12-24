@@ -20,7 +20,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { getMachineDisplayName } from "@/features/temperature/temperatureMachineDisplay";
 import Button from "@/components/ui/Button";
-import { LuFileSpreadsheet } from "react-icons/lu";
+import { LuFileSpreadsheet, LuTriangleAlert } from "react-icons/lu";
 
 const COLORS = [
   "#000000",
@@ -114,7 +114,15 @@ const ChartView = ({ selectedArea, selectedMonth, machines, type }) => {
     };
 
     void fetchData();
-  }, [selectedArea, selectedMonth, machines, type, t, threshold.max, threshold.min]);
+  }, [
+    selectedArea,
+    selectedMonth,
+    machines,
+    type,
+    t,
+    threshold.max,
+    threshold.min,
+  ]);
 
   const handleExportExcel = async () => {
     const [{ default: XLSX }, { saveAs }] = await Promise.all([
@@ -136,7 +144,10 @@ const ChartView = ({ selectedArea, selectedMonth, machines, type }) => {
     <div className="overflow-x-auto">
       {hasWarning && (
         <div className="mb-4 rounded bg-red-100 p-3 font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300">
-          ⚠️{" "}
+          <LuTriangleAlert
+            aria-hidden
+            className="mr-1.5 inline h-4 w-4 align-[-3px]"
+          />
           {t("chartView.warning", {
             count: alerts.length,
             min: threshold.min,
@@ -282,7 +293,7 @@ const ChartView = ({ selectedArea, selectedMonth, machines, type }) => {
       {hasWarning && (
         <div className="mt-2">
           <h3 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
-            🔍 {t("chartView.alertDetail")}
+            {t("chartView.alertDetail")}
           </h3>
           <div className="overflow-auto rounded border border-slate-200 dark:border-slate-600">
             <table className="min-w-full border-collapse text-left text-sm">

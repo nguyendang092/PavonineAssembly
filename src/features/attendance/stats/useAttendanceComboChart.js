@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-} from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
   CHART_ORDER_KIND,
   persistChartOrder,
@@ -34,7 +29,6 @@ export function useAttendanceComboChart({
   showComboChartModal,
   comboChartBodyReady,
   setComboChartBodyReady,
-  setComboChartCardsVisibleCount,
   comboStatDetailKey,
   setComboStatDetailKey,
   normalizeDepartment,
@@ -162,7 +156,12 @@ export function useAttendanceComboChart({
     });
 
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
-  }, [deferredFilteredForComboStats, normalizeDepartment, tl, showComboChartModal]);
+  }, [
+    deferredFilteredForComboStats,
+    normalizeDepartment,
+    tl,
+    showComboChartModal,
+  ]);
 
   const comboChartDataOrdered = useMemo(() => {
     if (!showComboChartModal) return [];
@@ -212,11 +211,7 @@ export function useAttendanceComboChart({
       if (flags[comboStatDetailKey]) out.push(emp);
     }
     return out;
-  }, [
-    deferredFilteredForComboStats,
-    showComboChartModal,
-    comboStatDetailKey,
-  ]);
+  }, [deferredFilteredForComboStats, showComboChartModal, comboStatDetailKey]);
 
   const comboStatLabelByKey = useMemo(() => {
     const fromKeys = Object.fromEntries(
@@ -232,29 +227,13 @@ export function useAttendanceComboChart({
     if (!showComboChartModal) {
       setComboStatDetailKey(null);
       setComboChartBodyReady(false);
-      setComboChartCardsVisibleCount(0);
       return;
     }
     // Bảng bộ phận là HTML nhẹ → hiện ngay, không cần chờ 2 frame như khi còn vẽ
     // biểu đồ SVG (đợi rAF còn làm kẹt khung chờ nếu tab đang ẩn).
-    // KHÔNG đặt lại số thẻ về 0 ở đây: effect này chạy SAU useLayoutEffect nạp thẻ bên dưới
-    // trong cùng một lần commit, nên khi đổi Sản xuất ↔ Nhân sự nó ghi đè số thẻ vừa nạp về 0
-    // và màn kẹt ở «Đang tải thêm biểu đồ…». Việc nạp lại theo dữ liệu mới do useLayoutEffect lo.
     setComboChartBodyReady(true);
     return undefined;
-  }, [
-    showComboChartModal,
-    setComboStatDetailKey,
-    setComboChartBodyReady,
-    setComboChartCardsVisibleCount,
-  ]);
-
-  // Giữ `comboChartCardsVisibleCount` khớp tổng (prop cũ còn được truyền xuống) — chỉ để đọc,
-  // không còn điều khiển việc hiện thẻ.
-  useLayoutEffect(() => {
-    if (!showComboChartModal) return;
-    setComboChartCardsVisibleCount(comboChartDataOrdered.length);
-  }, [showComboChartModal, comboChartDataOrdered, setComboChartCardsVisibleCount]);
+  }, [showComboChartModal, setComboStatDetailKey, setComboChartBodyReady]);
 
   useEffect(() => {
     if (!showComboChartModal) return;

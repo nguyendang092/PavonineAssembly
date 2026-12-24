@@ -7,13 +7,16 @@ function HrDebouncedSearchField({
   onDebouncedChange,
   placeholder,
   className,
+  ...rest
 }) {
   return (
     <DebouncedSearchInput
       resetKey={resetKey}
       onDebouncedChange={onDebouncedChange}
       placeholder={placeholder}
+      aria-label={rest["aria-label"] ?? placeholder}
       className={className}
+      {...rest}
     />
   );
 }

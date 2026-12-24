@@ -4,10 +4,7 @@ import {
   PAYROLL_SHORT_HOURS_FILTER,
   buildPayrollMonthLeaveTypeFilterOptions,
 } from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
-import {
-  fieldClass,
-  inputSmClass,
-} from "@/components/ui/uiClasses";
+import { fieldClass, inputSmClass } from "@/components/ui/uiClasses";
 
 const selectClass = fieldClass({ size: "sm", inline: true });
 
@@ -154,8 +151,8 @@ function PayrollTimesheetPresenceFilterFields({
 
   const labelClass =
     layout === "stack"
-      ? "flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300"
-      : "flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300";
+      ? "flex flex-col gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300"
+      : "flex items-center gap-1.5 text-[10px] font-bold text-slate-600 dark:text-slate-300";
   const selectLayoutClass = layout === "stack" ? "w-full min-w-0" : "";
 
   return (
@@ -214,9 +211,7 @@ function PayrollTimesheetPresenceFilterFields({
         </select>
       </label>
       <label className={labelClass}>
-        <span>
-          {tl("monthlyTimesheetFilterShortHours", "Giờ công < 8")}
-        </span>
+        <span>{tl("monthlyTimesheetFilterShortHours", "Giờ công < 8")}</span>
         <select
           value={shortHoursFilter}
           onChange={(e) => onShortHoursFilterChange?.(e.target.value)}
@@ -231,10 +226,7 @@ function PayrollTimesheetPresenceFilterFields({
             {tl("monthlyTimesheetFilterAll", "Tất cả")}
           </option>
           <option value={PAYROLL_SHORT_HOURS_FILTER.UNDER_STANDARD}>
-            {tl(
-              "monthlyTimesheetFilterShortHoursUnder",
-              "Đi trễ / về sớm",
-            )}
+            {tl("monthlyTimesheetFilterShortHoursUnder", "Đi trễ / về sớm")}
           </option>
         </select>
       </label>

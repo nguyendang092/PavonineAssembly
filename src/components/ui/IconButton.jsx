@@ -8,7 +8,7 @@ import { iconButtonClass } from "./uiClasses";
  * @param {{
  *   icon: import("react").ElementType,
  *   label: string,
- *   tone?: "neutral" | "danger",
+ *   tone?: "neutral" | "danger" | "onDark",
  *   size?: "md" | "lg",
  * } & import("react").ButtonHTMLAttributes<HTMLButtonElement>} props
  */

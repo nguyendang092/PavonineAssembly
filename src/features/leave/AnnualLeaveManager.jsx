@@ -13,7 +13,10 @@ import { canManageAnnualLeave } from "@/config/authRoles";
 import { db, ref, remove, update } from "@/services/firebase";
 import AlertMessage from "@/components/ui/AlertMessage";
 import PayrollMonthGridLoadingOverlay from "@/features/payroll/timesheet/PayrollMonthGridLoadingOverlay";
-import { buildAnnualLeaveManagerRowCatalog, resolveAnnualLeaveManagerTableEntries } from "./annualLeaveManagerFilter";
+import {
+  buildAnnualLeaveManagerRowCatalog,
+  resolveAnnualLeaveManagerTableEntries,
+} from "./annualLeaveManagerFilter";
 import AnnualLeaveManagerActionsMenu from "./AnnualLeaveManagerActionsMenu";
 import AnnualLeaveManagerTableSection from "./AnnualLeaveManagerTableSection";
 import AnnualLeaveManagerToolbar from "./AnnualLeaveManagerToolbar";
@@ -43,12 +46,7 @@ import { useTodayDateKeyLocal } from "@/hooks/useTodayDateKeyLocal";
 import "@/features/attendance/list/attendanceToolbarFocus.css";
 import "./annualLeaveManager.css";
 import { confirmDialog } from "@/components/ui/confirmDialog";
-import { LuDownload } from "react-icons/lu";
-import {
-  buttonClass,
-  pageSubtitleClass,
-  pageTitleClass,
-} from "@/components/ui/uiClasses";
+import HrPageHeader from "@/features/attendance/HrPageHeader";
 
 function currentYear() {
   return new Date().getFullYear();
@@ -313,11 +311,11 @@ export default function AnnualLeaveManager() {
 
         const { updates, importedCount, newEmpKeys } =
           buildAnnualLeaveMergeUploadUpdates({
-          year,
-          records,
-          existingYearData: yearData,
-          updatedBy: user?.email ?? "",
-        });
+            year,
+            records,
+            existingYearData: yearData,
+            updatedBy: user?.email ?? "",
+          });
 
         await update(ref(db), updates);
 
@@ -441,6 +439,7 @@ export default function AnnualLeaveManager() {
         onRecalculate={handleRecalculate}
         onUpload={handleUpload}
         onDelete={() => void handleDeleteYearData()}
+        onExport={() => void handleExport()}
       />
     ),
     [
@@ -455,6 +454,7 @@ export default function AnnualLeaveManager() {
       handleRecalculate,
       handleUpload,
       handleDeleteYearData,
+      handleExport,
     ],
   );
 
@@ -475,6 +475,12 @@ export default function AnnualLeaveManager() {
   return (
     <AttendanceHrPageShell>
       <div className="annual-leave-viewport w-full max-w-none">
+        <HrPageHeader
+          className="mb-1"
+          title={t("annualLeave.title")}
+          subtitle={t("annualLeave.subtitle")}
+        />
+
         <AlertMessage
           alert={alert}
           autoHideMs={4000}
@@ -482,25 +488,6 @@ export default function AnnualLeaveManager() {
         />
 
         <div className="annual-leave-wrap">
-          <header className="annual-leave-topbar">
-            <div className="annual-leave-topbar-text">
-              <h1 className={pageTitleClass}>{t("annualLeave.title")}</h1>
-              <p className={pageSubtitleClass}>{t("annualLeave.subtitle")}</p>
-            </div>
-            <div className="annual-leave-topbar-actions">
-              <button
-                type="button"
-                className={buttonClass()}
-                onClick={() => void handleExport()}
-                disabled={entries.length === 0}
-              >
-                <LuDownload aria-hidden />
-                {t("annualLeave.exportExcel")}
-              </button>
-              {actionsMenu}
-            </div>
-          </header>
-
           <AnnualLeaveManagerToolbar
             t={t}
             year={year}
@@ -516,6 +503,7 @@ export default function AnnualLeaveManager() {
             onYearChange={handleYearChange}
             onMonthFilterChange={handleMonthFilterChange}
             onDeptFilterChange={handleDeptFilterChange}
+            tools={actionsMenu}
           />
 
           {backgroundSyncing ? (
@@ -524,7 +512,10 @@ export default function AnnualLeaveManager() {
               role="status"
               aria-live="polite"
             >
-              <span className="annual-leave-bg-sync__spinner" aria-hidden="true" />
+              <span
+                className="annual-leave-bg-sync__spinner"
+                aria-hidden="true"
+              />
               {t("annualLeave.backgroundSyncing", {
                 defaultValue:
                   "Đang cập nhật phép năm từ điểm danh ở chế độ nền — bạn vẫn xem và tra cứu bình thường.",
@@ -555,7 +546,10 @@ export default function AnnualLeaveManager() {
             />
 
             {yearLoading ? (
-              <div className="annual-leave-table-compact min-h-[20rem]" aria-hidden="true" />
+              <div
+                className="annual-leave-table-compact min-h-[20rem]"
+                aria-hidden="true"
+              />
             ) : (
               <AnnualLeaveManagerTableSection
                 year={year}

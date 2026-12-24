@@ -1,9 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  ANNUAL_LEAVE_EMP,
-  ANNUAL_LEAVE_MANAGER_MIN_YEAR,
-} from "./annualLeaveFields";
+import { ANNUAL_LEAVE_EMP } from "./annualLeaveFields";
 import { buildEmployeeAttendanceTimeRows } from "./annualLeaveEmployeeTimeRows";
 import { exportEmployeeAttendanceTimeExcel } from "./annualLeaveEmployeeTimeExcelExport";
 import {
@@ -23,22 +20,15 @@ import {
 } from "@/components/ui/uiClasses";
 import { LuClock } from "react-icons/lu";
 import EmptyState from "@/components/ui/EmptyState";
+import {
+  buildYearOptions,
+  formatDateKeyVi,
+  formatYearMonthLabel,
+} from "./annualLeavePopupFormat";
 
 const MONTH_VALUES = Array.from({ length: 12 }, (_, i) =>
   String(i + 1).padStart(2, "0"),
 );
-
-function formatDateKeyVi(dateKey) {
-  if (!dateKey || typeof dateKey !== "string") return dateKey;
-  const [y, m, d] = dateKey.split("-");
-  if (!y || !m || !d) return dateKey;
-  return `${d}/${m}/${y}`;
-}
-
-function formatYearMonthLabel(yearMonth) {
-  if (!yearMonth || !/^\d{4}-\d{2}$/.test(yearMonth)) return yearMonth;
-  return `${yearMonth.slice(5, 7)}/${yearMonth.slice(0, 4)}`;
-}
 
 function resolveDefaultMonth(year, throughDateKey) {
   const y = Number(year);
@@ -54,18 +44,6 @@ function resolveDefaultMonth(year, throughDateKey) {
     return String(now.getMonth() + 1).padStart(2, "0");
   }
   return "";
-}
-
-function buildYearOptions(baseYear) {
-  const max = Math.max(
-    Number(baseYear) || ANNUAL_LEAVE_MANAGER_MIN_YEAR,
-    new Date().getFullYear(),
-  );
-  const years = [];
-  for (let y = max; y >= ANNUAL_LEAVE_MANAGER_MIN_YEAR; y -= 1) {
-    years.push(y);
-  }
-  return years;
 }
 
 function groupRowsByMonth(rows) {
@@ -223,8 +201,12 @@ export default function AnnualLeaveEmployeeTimePopup({
         month: selectedMonth,
         headers: {
           date: t("annualLeave.workHoursDateColumn", { defaultValue: "Ngày" }),
-          timeIn: t("annualLeave.workHoursInColumn", { defaultValue: "Giờ vào" }),
-          timeOut: t("annualLeave.workHoursOutColumn", { defaultValue: "Giờ ra" }),
+          timeIn: t("annualLeave.workHoursInColumn", {
+            defaultValue: "Giờ vào",
+          }),
+          timeOut: t("annualLeave.workHoursOutColumn", {
+            defaultValue: "Giờ ra",
+          }),
           leaveType: t("annualLeave.workHoursLeaveColumn", {
             defaultValue: "Loại phép",
           }),
@@ -264,16 +246,18 @@ export default function AnnualLeaveEmployeeTimePopup({
         onClick={(e) => e.stopPropagation()}
       >
         <ModalHeader
+          emphasis="solid"
           title={name}
           titleId="annual-leave-time-popup-title"
           subtitle={[
-            t("annualLeave.workHoursPopupKicker", { defaultValue: "Chấm công" }),
+            t("annualLeave.workHoursPopupKicker", {
+              defaultValue: "Chấm công",
+            }),
             mnv ? `MNV ${mnv}` : null,
           ]
             .filter(Boolean)
             .join(" · ")}
           icon={LuClock}
-          tone="violet"
           onClose={onClose}
         />
 
@@ -286,7 +270,10 @@ export default function AnnualLeaveEmployeeTimePopup({
                 })}
               </span>
               <select
-                className={cx("annual-leave-time-popup-select", fieldClass({ inline: true }))}
+                className={cx(
+                  "annual-leave-time-popup-select",
+                  fieldClass({ inline: true }),
+                )}
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
               >
@@ -305,7 +292,10 @@ export default function AnnualLeaveEmployeeTimePopup({
                 })}
               </span>
               <select
-                className={cx("annual-leave-time-popup-select", fieldClass({ inline: true }))}
+                className={cx(
+                  "annual-leave-time-popup-select",
+                  fieldClass({ inline: true }),
+                )}
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
               >
@@ -354,9 +344,12 @@ export default function AnnualLeaveEmployeeTimePopup({
             })}
           </div>
         ) : rows.length === 0 ? (
-          <EmptyState compact title={t("annualLeave.workHoursPopupEmpty", {
+          <EmptyState
+            compact
+            title={t("annualLeave.workHoursPopupEmpty", {
               defaultValue: "Chưa có dữ liệu giờ vào/ra trong kỳ đã chọn.",
-            })} />
+            })}
+          />
         ) : (
           <div className="annual-leave-time-popup-table-wrap">
             <table className="annual-leave-time-popup-table">

@@ -61,7 +61,6 @@ function AttendanceListContentSection() {
     comboChartData,
     comboChartBodyReady,
     comboChartRowsVisible,
-    comboChartCardsVisibleCount,
     comboChartDataOrdered,
     comboStatDetailKey,
     setComboStatDetailKey,
@@ -131,7 +130,6 @@ function AttendanceListContentSection() {
             comboChartData={comboChartData}
             comboChartBodyReady={comboChartBodyReady}
             comboChartRowsVisible={comboChartRowsVisible}
-            comboChartCardsVisibleCount={comboChartCardsVisibleCount}
             comboChartDataOrdered={comboChartDataOrdered}
             comboStatDetailKey={comboStatDetailKey}
             setComboStatDetailKey={setComboStatDetailKey}

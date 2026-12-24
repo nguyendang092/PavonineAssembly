@@ -18,6 +18,28 @@ export const getImagePath = (cellValue) => {
   return `/picture/molds/${raw}`;
 };
 
+/**
+ * Ảnh thu nhỏ WebP (tạo bằng `python scripts/build-mold-thumbs.py`) cho ảnh nằm trong
+ * `/picture/molds`. Ảnh gốc là ảnh chụp 5–10 MB — chỉ dùng khi phóng to / xuất Excel.
+ * Ảnh ngoài thư mục đó (URL, blob…) trả lại nguyên đường dẫn.
+ */
+export const getImageThumbPath = (cellValue) => {
+  const full = getImagePath(cellValue);
+  const m = full && /^\/picture\/molds\/([^/?#]+)\.[a-z0-9]+$/i.exec(full);
+  return m ? `/picture/molds/thumbs/${m[1]}.webp` : full;
+};
+
+/** Ảnh thu nhỏ chưa có (ảnh mới chép vào) → đổi sang ảnh gốc, một lần. */
+export function fallbackToFullImage(event, fullSrc) {
+  const el = event?.currentTarget;
+  const src = String(fullSrc ?? "").trim();
+  if (!el || !src || el.dataset.thumbFallback === "1") return false;
+  if (el.getAttribute("src") === src) return false;
+  el.dataset.thumbFallback = "1";
+  el.src = src;
+  return true;
+}
+
 /** Chrome/OneDrive đôi khi lỗi ERR_CACHE_READ_FAILURE — thử lại 1 lần, bỏ cache. */
 export function retryImageSrcOnce(event, originalSrc) {
   const el = event?.currentTarget;

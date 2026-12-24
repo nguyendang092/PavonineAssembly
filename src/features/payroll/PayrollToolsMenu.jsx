@@ -8,76 +8,22 @@ import {
   PAYROLL_SHORT_HOURS_FILTER,
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
 } from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
-import { LuSlidersHorizontal } from "react-icons/lu";
-import { buttonClass } from "@/components/ui/uiClasses";
-
-function ToolsMenuSection({ label, first = false, action = null }) {
-  return (
-    <div
-      className={`flex shrink-0 items-center justify-between gap-2 bg-slate-50 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-800/80 dark:text-slate-400 ${
-        first
-          ? "border-b border-gray-100 dark:border-slate-700"
-          : "border-t border-b border-gray-100 dark:border-slate-700"
-      }`}
-    >
-      <span>{label}</span>
-      {action}
-    </div>
-  );
-}
-
-function ToolsMenuCollapsibleSection({
-  label,
-  open,
-  onToggle,
-  first = false,
-  badge = null,
-  action = null,
-}) {
-  return (
-    <button
-      type="button"
-      aria-expanded={open}
-      onClick={onToggle}
-      className={`flex w-full shrink-0 items-center justify-between gap-2 bg-slate-50 px-4 py-1.5 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500 transition hover:bg-slate-100 dark:bg-slate-800/80 dark:text-slate-400 dark:hover:bg-slate-800 ${
-        first
-          ? "border-b border-gray-100 dark:border-slate-700"
-          : "border-t border-b border-gray-100 dark:border-slate-700"
-      }`}
-    >
-      <span className="flex min-w-0 items-center gap-1.5">
-        <span>{label}</span>
-        {badge}
-      </span>
-      <span className="flex shrink-0 items-center gap-2">
-        {action}
-        <span className="text-[10px] opacity-80" aria-hidden>
-          {open ? "▲" : "▼"}
-        </span>
-      </span>
-    </button>
-  );
-}
-
-function ToolsMenuItem({ icon, title, hint, onClick, disabled = false }) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      disabled={disabled}
-      onClick={onClick}
-      className="flex w-full shrink-0 items-center gap-3 border-b px-4 py-2.5 text-left text-gray-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:text-slate-200 dark:hover:bg-slate-800"
-    >
-      <span className="shrink-0 text-lg">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <div className="text-sm font-semibold">{title}</div>
-        {hint ? (
-          <div className="text-xs text-gray-500 dark:text-slate-400">{hint}</div>
-        ) : null}
-      </div>
-    </button>
-  );
-}
+import {
+  LuCircleCheck,
+  LuClock,
+  LuDownload,
+  LuMoon,
+  LuTable2,
+  LuTimerOff,
+} from "react-icons/lu";
+import {
+  ToolsMenuCollapsibleSection,
+  ToolsMenuHeader,
+  ToolsMenuItem,
+  ToolsMenuSection,
+  ToolsMenuTrigger,
+  toolsMenuPanelClass,
+} from "@/components/ui/ToolsMenu";
 
 function PayrollToolsMenu({
   tlPage,
@@ -172,32 +118,20 @@ function PayrollToolsMenu({
 
   return (
     <div className="relative shrink-0">
-      <button
+      <ToolsMenuTrigger
         ref={anchorRef}
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="menu"
+        open={open}
         onClick={() => setOpen((value) => !value)}
-        className={buttonClass({ variant: "primary", size: "sm", className: "w-full sm:w-auto" })}
-      >
-        <LuSlidersHorizontal aria-hidden />
-        {t("attendanceList.toolsMenu", { defaultValue: "Công cụ" })}
-        {activeFilterCount > 0 ? (
-          <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-white/25 px-1 text-[10px] font-extrabold leading-none text-white">
-            {activeFilterCount}
-          </span>
-        ) : null}
-        <span className="text-[10px] opacity-90" aria-hidden>
-          {open ? "▲" : "▼"}
-        </span>
-      </button>
+        label={t("attendanceList.toolsMenu", { defaultValue: "Công cụ" })}
+        badge={activeFilterCount > 0 ? activeFilterCount : null}
+      />
 
       {open && placement
         ? createPortal(
             <div
               ref={panelRef}
               role="menu"
-              className="attendance-tools-dropdown attendance-toolbar-controls fixed flex flex-col overflow-hidden overscroll-contain rounded-lg border border-gray-200 bg-white shadow-2xl dark:border-slate-600 dark:bg-slate-900"
+              className={toolsMenuPanelClass}
               style={{
                 zIndex: "var(--z-navbar-dropdown, 110)",
                 top: placement.top,
@@ -206,9 +140,9 @@ function PayrollToolsMenu({
                 maxHeight: placement.maxHeight,
               }}
             >
-              <div className="shrink-0 border-b border-[#1557b0] bg-[#1a73e8] px-4 py-2 text-sm font-bold text-white">
+              <ToolsMenuHeader>
                 {t("attendanceList.toolsMenu", { defaultValue: "Công cụ" })}
-              </div>
+              </ToolsMenuHeader>
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
                 {showPresenceFilters ? (
                   <>
@@ -219,7 +153,7 @@ function PayrollToolsMenu({
                       label={tlPage("monthlyTimesheetFiltersMenu", "Bộ lọc")}
                       badge={
                         activeFilterCount > 0 ? (
-                          <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-[#1a73e8] px-1 text-[9px] font-extrabold leading-none text-white dark:bg-blue-500">
+                          <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold leading-none text-white">
                             {activeFilterCount}
                           </span>
                         ) : null
@@ -228,7 +162,7 @@ function PayrollToolsMenu({
                         activeFilterCount > 0 ? (
                           <button
                             type="button"
-                            className="normal-case tracking-normal text-[11px] font-bold text-[#1a73e8] hover:underline dark:text-blue-300"
+                            className="text-xs font-semibold text-brand-600 hover:underline dark:text-brand-200"
                             onClick={(event) => {
                               event.stopPropagation();
                               handleClearFilters();
@@ -261,7 +195,8 @@ function PayrollToolsMenu({
                   label={tlPage("toolsSectionView", "Xem giờ công")}
                 />
                 <ToolsMenuItem
-                  icon="▦"
+                  role="menuitem"
+                  icon={LuTable2}
                   title={tlPage("monthlyTimesheetButton", "Bảng chấm công")}
                   hint={tlPage(
                     "monthlyGridMenuTimesheetDesc",
@@ -274,8 +209,12 @@ function PayrollToolsMenu({
                 />
                 {showMonthlyTimeInOut ? (
                   <ToolsMenuItem
-                    icon="⏱"
-                    title={tlPage("monthlyTimeInOutButton", "Giờ vào / ra tháng")}
+                    role="menuitem"
+                    icon={LuClock}
+                    title={tlPage(
+                      "monthlyTimeInOutButton",
+                      "Giờ vào / ra tháng",
+                    )}
                     hint={tlPage(
                       "monthlyGridMenuTimeInOutDesc",
                       "Giờ vào & giờ ra mỗi ngày",
@@ -296,7 +235,8 @@ function PayrollToolsMenu({
                 ) : null}
                 {showEarlyOtAction ? (
                   <ToolsMenuItem
-                    icon="✅"
+                    role="menuitem"
+                    icon={LuCircleCheck}
                     title={tlPage("earlyOtPaperworkButton", "Xác nhận tăng ca")}
                     hint={tlPage(
                       "earlyOtPaperworkHint",
@@ -310,7 +250,8 @@ function PayrollToolsMenu({
                 ) : null}
                 {showLateOtAction ? (
                   <ToolsMenuItem
-                    icon="🚫"
+                    role="menuitem"
+                    icon={LuTimerOff}
                     title={tlPage("lateOtPaperworkButton", "Không TC >17:30")}
                     hint={tlPage(
                       "lateOtPaperworkHint",
@@ -324,7 +265,8 @@ function PayrollToolsMenu({
                 ) : null}
                 {showNightOtAction ? (
                   <ToolsMenuItem
-                    icon="🌙"
+                    role="menuitem"
+                    icon={LuMoon}
                     title={tlPage(
                       "nightOtPaperworkButton",
                       "Xác nhận tăng ca đêm",
@@ -344,8 +286,12 @@ function PayrollToolsMenu({
                   label={tlPage("toolsSectionExport", "Xuất Excel")}
                 />
                 <ToolsMenuItem
-                  icon="⬇"
-                  title={tlPage("exportExcelOneDay", "Một ngày (ngày đang chọn)")}
+                  role="menuitem"
+                  icon={LuDownload}
+                  title={tlPage(
+                    "exportExcelOneDay",
+                    "Một ngày (ngày đang chọn)",
+                  )}
                   hint={tlPage(
                     "exportExcelHint",
                     "Xuất toàn bộ nhân viên trong ngày (theo dữ liệu điểm danh), đủ các cột giờ như trên bảng.",
@@ -356,7 +302,8 @@ function PayrollToolsMenu({
                   }}
                 />
                 <ToolsMenuItem
-                  icon="⬇"
+                  role="menuitem"
+                  icon={LuDownload}
                   title={tlPage("exportExcelRange", "Nhiều ngày")}
                   hint={tlPage(
                     "exportExcelRangeHint",

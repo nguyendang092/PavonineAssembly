@@ -1,7 +1,8 @@
 import {
   S90D_DEFECT_COLUMNS,
+  addRawDefectCountsInto,
+  parseNonNegativeInt,
   createEmptyDefectCounts,
-  normalizeDefectCounts,
   sumDefectCounts,
 } from "./s90dDefectColumns";
 import {
@@ -48,6 +49,12 @@ function createEmptyShiftEntry() {
   };
 }
 
+function createEmptyShifts() {
+  const shifts = {};
+  for (const slot of S90D_SHIFT_SLOTS) shifts[slot] = createEmptyShiftEntry();
+  return shifts;
+}
+
 function createEmptyProcessBoard(
   sequence = 1,
   id = createBoardId(),
@@ -56,22 +63,28 @@ function createEmptyProcessBoard(
   codeSlot = null,
   parentBoardId = null,
   viewGroup = null,
+  withShifts = true,
 ) {
-  const normalizedSlot = isTrackedCodeSlot(codeSlot) ? String(codeSlot).trim() : null;
+  const normalizedSlot = isTrackedCodeSlot(codeSlot)
+    ? String(codeSlot).trim()
+    : null;
   return {
     id,
     label: label ?? `Bảng ${sequence}`,
-    productCode: String(productCode ?? DEFAULT_PRODUCT_CODE).trim() || DEFAULT_PRODUCT_CODE,
+    productCode:
+      String(productCode ?? DEFAULT_PRODUCT_CODE).trim() ||
+      DEFAULT_PRODUCT_CODE,
     codeSlot: normalizedSlot,
     parentBoardId: parentBoardId ?? id,
     viewGroup: viewGroup ? String(viewGroup).trim() : null,
-    shifts: Object.fromEntries(
-      S90D_SHIFT_SLOTS.map((slot) => [slot, createEmptyShiftEntry()]),
-    ),
+    shifts: withShifts ? createEmptyShifts() : null,
   };
 }
 
-function createEmptyProcessDayEntryFromSpecs(process, configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE)) {
+function createEmptyProcessDayEntryFromSpecs(
+  process,
+  configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE),
+) {
   const config = resolveManualEntryConfig(configInput);
   const specs = buildS90dEntryBoardSpecs(process, config);
   return {
@@ -96,7 +109,9 @@ export function createEmptyProcessDayEntry(
   return createEmptyProcessDayEntryFromSpecs(process, configInput);
 }
 
-export function createEmptyDayEntry(configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE)) {
+export function createEmptyDayEntry(
+  configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE),
+) {
   const config = resolveManualEntryConfig(configInput);
   return Object.fromEntries(
     config.processes.map((process) => [
@@ -107,8 +122,20 @@ export function createEmptyDayEntry(configInput = /** @type {ConfigInput} */ (DE
 }
 
 function normalizeProcessBoard(rawBoard, sequence = 1, config) {
-  const board = createEmptyProcessBoard(sequence);
-  if (!rawBoard || typeof rawBoard !== "object") return board;
+  if (!rawBoard || typeof rawBoard !== "object") {
+    return createEmptyProcessBoard(sequence);
+  }
+  // Ca được dựng ở `normalizeProcessShifts` bên dưới — không dựng ca rỗng rồi bỏ.
+  const board = createEmptyProcessBoard(
+    sequence,
+    undefined,
+    undefined,
+    undefined,
+    null,
+    null,
+    null,
+    false,
+  );
 
   board.id = String(rawBoard.id ?? board.id).trim() || createBoardId();
   board.label =
@@ -185,7 +212,8 @@ function findLegacyBoardForEntrySpec(normalizedBoards, spec, config) {
   const legacyParent = normalizedBoards.find(
     (board) =>
       board.id === spec.parentBoardId ||
-      (!board.codeSlot && matchesBoardSpec(board, { ...spec, id: spec.parentBoardId }, config)),
+      (!board.codeSlot &&
+        matchesBoardSpec(board, { ...spec, id: spec.parentBoardId }, config)),
   );
   if (!legacyParent || legacyParent.codeSlot === slots[1]) return null;
   return legacyParent;
@@ -228,7 +256,9 @@ function resolveEntryBoards(rawBoards, process, config) {
   const entrySpecs = buildS90dEntryBoardSpecs(process, config);
   const normalizedBoards =
     rawBoards.length > 0
-      ? rawBoards.map((board, index) => normalizeProcessBoard(board, index + 1, config))
+      ? rawBoards.map((board, index) =>
+          normalizeProcessBoard(board, index + 1, config),
+        )
       : [];
 
   if (!config.usesProductSubCodes) {
@@ -253,19 +283,28 @@ function resolveEntryBoards(rawBoards, process, config) {
 }
 
 function matchesBoardSpec(board, spec, config) {
-  const boardId = String(board?.id ?? "").trim().toLowerCase();
-  const specId = String(spec.id ?? "").trim().toLowerCase();
+  const boardId = String(board?.id ?? "")
+    .trim()
+    .toLowerCase();
+  const specId = String(spec.id ?? "")
+    .trim()
+    .toLowerCase();
   if (boardId && specId && boardId === specId) return true;
   if (boardId && specId === `${boardId}-deco`) return true;
 
-  const code = String(board?.productCode ?? "").trim().toUpperCase();
-  const label = String(board?.label ?? "").trim().toUpperCase();
+  const code = String(board?.productCode ?? "")
+    .trim()
+    .toUpperCase();
+  const label = String(board?.label ?? "")
+    .trim()
+    .toUpperCase();
   const target = spec.productCode.toUpperCase();
 
   const compactCode = code.replace(/\s+/g, "");
   const compactLabel = label.replace(/\s+/g, "");
   const compactTarget = target.replace(/\s+/g, "");
-  if (compactCode === compactTarget || compactLabel === compactTarget) return true;
+  if (compactCode === compactTarget || compactLabel === compactTarget)
+    return true;
 
   if (compactCode === "S95H65" && specId === "s95h65-deco") return true;
   if (compactCode === "S95H55" && specId === "s95h55-deco") return true;
@@ -287,7 +326,9 @@ function normalizeFixedBoards(rawBoards, config, process) {
   const boardSpecs = resolveProcessBoardSpecs(process, config);
   const boards =
     rawBoards.length > 0
-      ? rawBoards.map((board, index) => normalizeProcessBoard(board, index + 1, config))
+      ? rawBoards.map((board, index) =>
+          normalizeProcessBoard(board, index + 1, config),
+        )
       : [];
 
   const legacySingle =
@@ -333,7 +374,10 @@ function normalizeFixedBoards(rawBoards, config, process) {
   });
 }
 
-function resolveDefaultBoards(process, configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE)) {
+function resolveDefaultBoards(
+  process,
+  configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE),
+) {
   return createEmptyProcessDayEntryFromSpecs(process, configInput).boards;
 }
 
@@ -384,7 +428,10 @@ function normalizeProcessDayEntry(
   };
 }
 
-export function normalizeManualStore(raw, configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE)) {
+export function normalizeManualStore(
+  raw,
+  configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE),
+) {
   const config = resolveManualEntryConfig(configInput);
   if (!raw || typeof raw !== "object") return {};
 
@@ -393,7 +440,8 @@ export function normalizeManualStore(raw, configInput = /** @type {ConfigInput} 
     const day = raw[dateKey];
     if (!day || typeof day !== "object") continue;
 
-    store[dateKey] = createEmptyDayEntry(config);
+    // Mọi công đoạn đều được gán ngay bên dưới — không dựng ngày rỗng rồi ghi đè.
+    store[dateKey] = {};
     for (const process of config.processes) {
       store[dateKey][process] = normalizeProcessDayEntry(
         day?.[process],
@@ -406,11 +454,7 @@ export function normalizeManualStore(raw, configInput = /** @type {ConfigInput} 
   return store;
 }
 
-export function parseNonNegativeInt(value) {
-  const n = Number(String(value ?? "").replace(/,/g, ""));
-  if (!Number.isFinite(n) || n < 0) return 0;
-  return Math.floor(n);
-}
+export { parseNonNegativeInt };
 
 function syncShiftNgQtyFromDefects(shift) {
   shift.ngQty = sumDefectCounts(shift.defects);
@@ -422,44 +466,50 @@ function mergeShiftEntryInto(target, source) {
 
   target.okQty += parseNonNegativeInt(source.okQty);
 
-  const sourceDefects = normalizeDefectCounts(source.defects);
-  S90D_DEFECT_COLUMNS.forEach(({ key }) => {
-    target.defects[key] += sourceDefects[key];
-    const imageUrl =
-      normalizeDefectImageUrl(source.defectImages?.[key]) ||
-      (key === "stain"
-        ? normalizeDefectImageUrl(source.defectImages?.tape)
-        : "");
-    if (imageUrl && !target.defectImages[key]) {
-      target.defectImages[key] = imageUrl;
+  addRawDefectCountsInto(target.defects, source.defects);
+  const images = source.defectImages;
+  if (images && typeof images === "object") {
+    for (const { key } of S90D_DEFECT_COLUMNS) {
+      if (target.defectImages[key]) continue;
+      const imageUrl =
+        normalizeDefectImageUrl(images[key]) ||
+        (key === "stain" ? normalizeDefectImageUrl(images.tape) : "");
+      if (imageUrl) target.defectImages[key] = imageUrl;
     }
-  });
+  }
 
   syncShiftNgQtyFromDefects(target);
 }
 
 function normalizeProcessShifts(rawShifts) {
-  const normalized = Object.fromEntries(
-    S90D_SHIFT_SLOTS.map((slot) => [slot, createEmptyShiftEntry()]),
-  );
+  const normalized = createEmptyShifts();
 
   for (const [slot, shift] of Object.entries(rawShifts ?? {})) {
     const targetSlot = resolveShiftSlotKey(slot);
-    if (!normalized[targetSlot] || !shift || typeof shift !== "object") continue;
+    if (!normalized[targetSlot] || !shift || typeof shift !== "object")
+      continue;
     mergeShiftEntryInto(normalized[targetSlot], shift);
   }
 
   return normalized;
 }
 
-export function ensureDayEntry(store, dateKey, configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE)) {
+export function ensureDayEntry(
+  store,
+  dateKey,
+  configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE),
+) {
   if (!store[dateKey]) {
     store[dateKey] = createEmptyDayEntry(configInput);
   }
   return store[dateKey];
 }
 
-function getDayEntry(store, dateKey, configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE)) {
+function getDayEntry(
+  store,
+  dateKey,
+  configInput = /** @type {ConfigInput} */ (DEFAULT_PRODUCT_CODE),
+) {
   return (
     normalizeManualStore({ [dateKey]: store[dateKey] ?? {} }, configInput)[
       dateKey
@@ -572,7 +622,11 @@ export function updateManualShiftField(
   const boardIndex = findBoardIndex(processDayEntry.boards, boardId);
   const targetIndex = boardIndex >= 0 ? boardIndex : 0;
   const board = processDayEntry.boards[targetIndex];
-  board.shifts[shiftSlot] = applyShiftField(board.shifts[shiftSlot], field, value);
+  board.shifts[shiftSlot] = applyShiftField(
+    board.shifts[shiftSlot],
+    field,
+    value,
+  );
   processDayEntry.boards[targetIndex] = board;
   day[process] = processDayEntry;
   next[dateKey] = day;

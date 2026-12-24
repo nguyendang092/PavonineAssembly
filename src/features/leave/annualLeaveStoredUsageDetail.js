@@ -1,9 +1,8 @@
 import {
+  emptyAnnualLeaveUsageMonth,
   createEmptyAnnualLeaveUsageDetail,
 } from "./annualLeaveBalanceLookup";
-import {
-  ATTENDANCE_LEAVE_AGG_EMP,
-} from "./attendanceLeaveAggFields";
+import { ATTENDANCE_LEAVE_AGG_EMP } from "./attendanceLeaveAggFields";
 import {
   isAttendanceDateCountedForAnnualLeave,
   isAttendanceDateDisplayOnlyForAnnualLeave,
@@ -20,23 +19,12 @@ function normalizeUsageDetailFilter(filterOrYearMonth) {
   return filterOrYearMonth;
 }
 
-function emptyUsageMonth(yearMonth, { displayOnly = false } = {}) {
-  return {
-    yearMonth,
-    pnCount: 0,
-    halfPnCount: 0,
-    totalDeduction: 0,
-    days: [],
-    displayOnly,
-  };
-}
-
 function monthCountsTowardDeduction(year, yearMonth) {
   const probeDateKey = `${yearMonth}-15`;
   return isAttendanceDateCountedForAnnualLeave(probeDateKey, year);
 }
 
-function normalizeLeaveAggMonthMap(rawMap) {
+export function normalizeLeaveAggMonthMap(rawMap) {
   if (!rawMap || typeof rawMap !== "object") return {};
   const out = {};
   for (const [monthKey, value] of Object.entries(rawMap)) {
@@ -78,10 +66,15 @@ export function serializeAnnualLeaveUsageDetailForLeaveAgg(detail) {
   };
 }
 
-function dayPassesFilter(dateKey, year, { yearMonthPrefix = null, throughDateKey = null }) {
+function dayPassesFilter(
+  dateKey,
+  year,
+  { yearMonthPrefix = null, throughDateKey = null },
+) {
   const yearPrefix = `${year}-`;
   if (!dateKey?.startsWith(yearPrefix)) return false;
-  if (yearMonthPrefix && !dateKey.startsWith(`${yearMonthPrefix}-`)) return false;
+  if (yearMonthPrefix && !dateKey.startsWith(`${yearMonthPrefix}-`))
+    return false;
   if (throughDateKey && dateKey > throughDateKey) return false;
   return true;
 }
@@ -165,7 +158,8 @@ export function filterStoredAnnualLeaveUsageDetail(
   const monthKeys = listAnnualLeaveDetailHistoryMonths(year, throughDateKey);
   const countedRows = monthKeys.map((yearMonth) => {
     const month =
-      byMonth[yearMonth] ?? emptyUsageMonth(yearMonth, { displayOnly: false });
+      byMonth[yearMonth] ??
+      emptyAnnualLeaveUsageMonth(yearMonth, { displayOnly: false });
     if (!month.displayOnly) {
       totalPn += month.pnCount;
       totalHalfPn += month.halfPnCount;
@@ -209,7 +203,9 @@ function buildFallbackUsageDetailFromDeductionByMonth(
   const monthKeys = listAnnualLeaveDetailHistoryMonths(year, throughDateKey);
   const months = monthKeys.map((yearMonth) => {
     const monthKey = yearMonth.slice(5, 7);
-    const totalDeduction = roundAnnualLeaveHours(Number(monthMap[monthKey] ?? 0));
+    const totalDeduction = roundAnnualLeaveHours(
+      Number(monthMap[monthKey] ?? 0),
+    );
     const counted = monthCountsTowardDeduction(year, yearMonth);
     return {
       yearMonth,

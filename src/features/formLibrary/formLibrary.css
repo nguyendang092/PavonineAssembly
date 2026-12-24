@@ -48,8 +48,6 @@
   color: var(--fl-accent);
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .form-library-title {
@@ -88,8 +86,6 @@
   color: var(--fl-muted);
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .form-library-kpi dd {
@@ -200,8 +196,6 @@
   color: var(--fl-muted);
   font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   background: var(--fl-bg);
   border-bottom: 1px solid var(--fl-border);
   white-space: nowrap;
@@ -416,8 +410,6 @@
   color: var(--fl-muted);
   font-size: 0.72rem;
   font-weight: 750;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .form-library-field input {

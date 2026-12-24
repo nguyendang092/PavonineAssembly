@@ -5,10 +5,7 @@ import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
 import { useAttendanceFilterDropdownPlacement } from "@/features/attendance/useAttendanceToolbarDropdownPlacement";
 import { MC_DEFECT_FILTER_ALL } from "../lib/constants";
 import { LuFilter } from "react-icons/lu";
-import {
-  buttonClass,
-  inputClass,
-} from "@/components/ui/uiClasses";
+import { buttonClass, inputClass } from "@/components/ui/uiClasses";
 
 const selectClass = inputClass;
 
@@ -98,9 +95,7 @@ function MCDefectReportFiltersDropdown({
   const summaryHint = useMemo(() => {
     const allLabel = t("mcDefectReport.all", { defaultValue: "Tất cả" });
     const parts = [];
-    parts.push(
-      reportMonth === MC_DEFECT_FILTER_ALL ? allLabel : reportMonth,
-    );
+    parts.push(reportMonth === MC_DEFECT_FILTER_ALL ? allLabel : reportMonth);
     if (reportDepartment !== MC_DEFECT_FILTER_ALL) {
       parts.push(reportDepartment);
     }
@@ -111,13 +106,7 @@ function MCDefectReportFiltersDropdown({
       parts.push(reportErrorType);
     }
     return parts.join(" · ");
-  }, [
-    t,
-    reportMonth,
-    reportDepartment,
-    reportEmployee,
-    reportErrorType,
-  ]);
+  }, [t, reportMonth, reportDepartment, reportEmployee, reportErrorType]);
 
   return (
     <div className="mc-defect-filter-dropdown relative shrink-0">
@@ -129,7 +118,7 @@ function MCDefectReportFiltersDropdown({
         onClick={() => setOpen((value) => !value)}
         className="flex h-full min-h-[3.25rem] w-full flex-col justify-center rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-left transition hover:border-sky-300 hover:bg-sky-50 dark:border-slate-600 dark:bg-slate-800 dark:hover:border-sky-700 dark:hover:bg-slate-800/90 sm:min-w-[11rem]"
       >
-        <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <LuFilter size={11} aria-hidden />
           {tl("filtersTitle", "Bộ lọc")}
           {activeCount > 0 ? (
@@ -161,7 +150,7 @@ function MCDefectReportFiltersDropdown({
                 zIndex: "var(--z-navbar-dropdown, 110)",
               }}
             >
-              <div className="shrink-0 border-b border-slate-100 bg-slate-50 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-400">
+              <div className="shrink-0 border-b border-slate-100 bg-slate-50 px-4 py-2 text-[10px] font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-400">
                 {tl("filtersTitle", "Bộ lọc")}
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto p-4">

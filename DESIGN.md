@@ -71,6 +71,13 @@ skill `pavonine-ui` (`.claude/skills/pavonine-ui/`).
   - Gradient chỉ được viết trong `uiClasses.js`; màn khác gọi hàm ở đó (`buttonClass`, `modalAccentBarClass`,
     `modalHeadTintClass`, `modalIconChipClass`), không tự viết `bg-gradient-*`.
 - Số liệu giữ màu chữ (ink); màu gắn với dữ liệu / trạng thái, không trang trí.
+- **Cảnh báo `ui-check --all` còn giữ có chủ đích (12/2026):** trang đăng nhập (`auth.css`, hình nền
+  trượt có gradient thương hiệu), hoạ tiết lưới / đường kẻ mờ dần (`moldManager.css`,
+  `attendanceCompareEmployees.css`), màu nền từng cột tăng ca / phép ở tiêu đề bảng điểm danh
+  (`AttendanceTableThead.jsx` — màu nhận diện cột, khớp màu ô dữ liệu), HTML bản in
+  (`attendanceListPrint.js`), ký hiệu ✓ ! ✕ trạng thái nhiệt độ (đi kèm màu). Không "sửa cho đúng luật".
+- **Menu "Công cụ" thả xuống:** dùng `src/components/ui/ToolsMenu.jsx` (`ToolsMenuHeader`,
+  `ToolsMenuSection`, `ToolsMenuCollapsibleSection`, `ToolsMenuItem` với `icon` là component Lucide).
 
 ### Quy ước thành phần (chốt 12/2026)
 
@@ -145,9 +152,10 @@ viết class nút hay ô nhập; thẻ HTML buộc phải dùng (vd `<label>` b�
 | Thông báo trong trang | `AlertMessage.jsx` |
 | Ô tìm kiếm | `DebouncedSearchInput.jsx` / `HrDebouncedSearchField.jsx` |
 | Phân trang bảng | `HrTablePagination.jsx` |
+| Menu "Công cụ" thả xuống | `ToolsMenu.jsx` |
 | Đang tải | `LoadingBlock.jsx` (lớp phủ toàn màn, hình băng chuyền `AssemblyLineScene`); `LoadingSpinner.jsx` chỉ cho spinner nhỏ trong nút, thanh công cụ |
 | Lỗi render | `ErrorBoundary.jsx` — đã gắn ở gốc app, vùng nội dung trong khung sidebar và route ngoài khung; không tự bọc thêm từng trang |
-| Nút xuất Excel điểm danh | `features/attendance/export/AttendanceExportExcelButton.jsx` |
+| Đầu trang + thanh công cụ khu nhân sự | `features/attendance/HrPageHeader.jsx` (`HrPageHeader`, `hrToolbarClass`) |
 
 ## Quy ước theo khu vực
 
@@ -158,6 +166,20 @@ viết class nút hay ô nhập; thẻ HTML buộc phải dùng (vd `<label>` b�
 - **Nhân sự / điểm danh** (`src/features/attendance`): state modal ở
   `useAttendanceListUiState.js`; màu từng loại ghi nhận lấy từ
   `getAttendanceComboBarFillForMetricKey`, không đặt màu mới cho cùng một loại.
+- **Khu nhân sự một kiểu** (chốt 24/12/2026 — Điểm danh, Thời vụ, Giờ công, Phép năm và popup
+  của chúng; không áp cho trang sản xuất):
+  - Đầu trang: `HrPageHeader` (tiêu đề `pageTitleCompactClass` + một dòng mô tả, link phụ đặt ở `aside`).
+  - Ngay dưới là một thanh `hrToolbarClass`: bên trái ô ngày / năm / tháng / bộ phận (`fieldClass({size:"sm"})`),
+    bên phải ô tìm kiếm (`sm:w-64`) rồi nút `ToolsMenuTrigger` "Công cụ" (nút chính duy nhất).
+    Xuất Excel, tải lên, tính lại, xoá… nằm trong menu Công cụ, không đặt nút rời trên trang.
+  - Bảng: dòng chẵn `--table-row-stripe`, hover `--table-row-hover-strong` (token, có bản dark).
+  - Màu nhấn: chỉ `brand`. Đầu popup: `ModalHeader emphasis="solid"` (hoặc `UnifiedModal
+    headerEmphasis="solid"`): dải nền brand đặc, chữ trắng, ô icon trắng mờ. Không dùng `violet`,
+    `success`, teal, indigo cho khung popup. Ngoại lệ giữ: màu cột dữ liệu tăng ca (sky / indigo /
+    fuchsia) trong bảng điểm danh, màu loại phép (PN / ½ PN), màu loại ngày (lễ vàng, nghỉ đỏ,
+    nghỉ bù xanh ngọc), và modal Thống kê (Sắc Vivid đã duyệt).
+  - Thẻ số liệu trong popup: nền trắng, viền slate mảnh, không bóng, ô icon brand-50, thanh tiến độ
+    brand-600 — không nhuộm mỗi thẻ một màu.
 
 ## Kiểm trước khi giao
 

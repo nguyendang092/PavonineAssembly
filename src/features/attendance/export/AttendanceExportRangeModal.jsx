@@ -1,3 +1,4 @@
+import { LuFileSpreadsheet } from "react-icons/lu";
 import UnifiedModal from "@/components/ui/UnifiedModal";
 import { inputClass } from "@/components/ui/uiClasses";
 
@@ -20,6 +21,8 @@ export default function AttendanceExportRangeModal({
         onClose();
       }}
       variant="info"
+      headerEmphasis="solid"
+      icon={LuFileSpreadsheet}
       title={tl("exportRangeModalTitle", "Xuất Excel theo khoảng ngày")}
       size="md"
       showCloseButton={!exportRangeBusy}

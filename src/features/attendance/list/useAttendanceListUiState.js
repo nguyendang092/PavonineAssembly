@@ -16,12 +16,12 @@ export function useAttendanceListUiState(user) {
   const [joinDateMonthFilter, setJoinDateMonthFilter] = useState("");
   const [showOnlyUnattendedFilter, setShowOnlyUnattendedFilter] =
     useState(false);
-  const [expandedSections, setExpandedSections] = useState({});
+  const [expandedSections, setExpandedSections] = useState({
+    department: true,
+  });
   const [showComboChartModal, setShowComboChartModal] = useState(false);
   const [comboDashboardGroup, setComboDashboardGroup] = useState("production");
   const [comboChartBodyReady, setComboChartBodyReady] = useState(false);
-  const [comboChartCardsVisibleCount, setComboChartCardsVisibleCount] =
-    useState(0);
   const [comboStatDetailKey, setComboStatDetailKey] = useState(null);
   const [comboChartDeptOrder, setComboChartDeptOrder] = useState([]);
   const [comboProductionDeptOrder, setComboProductionDeptOrder] = useState([]);
@@ -96,8 +96,6 @@ export function useAttendanceListUiState(user) {
     setComboDashboardGroup,
     comboChartBodyReady,
     setComboChartBodyReady,
-    comboChartCardsVisibleCount,
-    setComboChartCardsVisibleCount,
     comboStatDetailKey,
     setComboStatDetailKey,
     comboChartDeptOrder,

@@ -1,15 +1,3 @@
-import { db, ref, get } from "@/services/firebase";
-import {
-  buildPayrollMonthDayChunkFromRaw,
-  buildErrorPayrollMonthDayChunk,
-} from "@/domain/hr/buildPayrollDayFromRaw";
-import {
-  PAYROLL_MONTH_FETCH_BATCH_SIZE,
-  PAYROLL_MONTH_FETCH_YIELD_MS,
-  PAYROLL_MONTH_DAY_FETCH_BASE_DELAY_MS,
-  PAYROLL_MONTH_DAY_FETCH_MAX_RETRY,
-  USE_MONTHLY_AGGREGATE_NODE,
-} from "@/features/payroll/timesheet/payrollMonthDataScale";
 import {
   attendanceMnvStorageKey,
   businessEmployeeCode,
@@ -19,26 +7,14 @@ import {
   pickBestPayrollJoinDateForMonth,
   pickPayrollEmployeeProfileDates,
 } from "@/domain/hr/payrollEmployeeFields";
+import { buildPayrollMonthByMonthEmployeeKeyMap } from "@/domain/hr/buildPayrollDayFromRaw";
 import { mixFingerprintHash } from "@/features/payroll/timesheet/payrollMonthChunksFingerprint";
+
+// Phần đọc Firebase nằm ở `payrollMonthlyGridFetch.js` — file này chỉ tính toán
+// (dùng được trong Web Worker mà không kéo theo Firebase SDK).
 
 /** Phân tách MNV và Firebase id khi cùng MNV có nhiều bản ghi. */
 const PAYROLL_MONTH_ROW_ID_SEP = "__";
-
-function sleep(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
-function yieldToNextFrame(yieldMs = 0) {
-  return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === "function" && yieldMs <= 0) {
-      requestAnimationFrame(() => resolve());
-    } else {
-      setTimeout(resolve, yieldMs);
-    }
-  });
-}
 
 function applyCanonicalKeysToOneChunk(chunk, indexes) {
   if (!chunk) return;
@@ -83,21 +59,8 @@ function normalizePayrollDepartment(value) {
     .replace(/\s+/g, " ");
 }
 
-/** Map khóa tra cứu trong chunk ngày — ưu tiên Firebase id, tránh ghi đè trùng MNV. */
-export function buildPayrollMonthByMonthEmployeeKeyMap(employees) {
-  const map = new Map();
-  for (const emp of employees ?? []) {
-    const id = normalizePayrollMonthRowIdKey(emp?.id);
-    if (id) map.set(id, emp);
-
-    const canonical = normalizePayrollMonthRowIdKey(emp?.monthEmployeeKey);
-    if (canonical && !map.has(canonical)) map.set(canonical, emp);
-
-    const mnv = businessEmployeeCode(emp);
-    if (mnv && !map.has(mnv)) map.set(mnv, emp);
-  }
-  return map;
-}
+// Dùng chung với `buildPayrollDayFromRaw` (một nguồn).
+export { buildPayrollMonthByMonthEmployeeKeyMap };
 
 /**
  * Sau khi có đủ chunk tháng — gán `monthEmployeeKey` canonical và rebuild index
@@ -135,7 +98,9 @@ export function insertChunkSortedByDate(chunks, chunk) {
     next[idx] = chunk;
     return next;
   }
-  const insertAt = next.findIndex((c) => String(c?.dateKey ?? "") > chunk.dateKey);
+  const insertAt = next.findIndex(
+    (c) => String(c?.dateKey ?? "") > chunk.dateKey,
+  );
   if (insertAt === -1) next.push(chunk);
   else next.splice(insertAt, 0, chunk);
   return next;
@@ -160,32 +125,9 @@ export function collectAffectedRowIdsFromPatchedChunk(chunk, firebaseKey) {
   return [...ids].filter(Boolean);
 }
 
-export async function fetchOneDayWithRetry(
-  attendanceRootPath,
-  dateKey,
-  { signal } = {},
-) {
-  for (let attempt = 0; attempt <= PAYROLL_MONTH_DAY_FETCH_MAX_RETRY; attempt += 1) {
-    if (signal?.aborted) {
-      return buildErrorPayrollMonthDayChunk(dateKey, new Error("aborted"));
-    }
-    try {
-      const snap = await get(ref(db, `${attendanceRootPath}/${dateKey}`));
-      return buildPayrollMonthDayChunkFromRaw(snap.val(), dateKey, {
-        attendanceRootPath,
-      });
-    } catch (err) {
-      if (attempt === PAYROLL_MONTH_DAY_FETCH_MAX_RETRY) {
-        return buildErrorPayrollMonthDayChunk(dateKey, err);
-      }
-      await sleep(PAYROLL_MONTH_DAY_FETCH_BASE_DELAY_MS * 2 ** attempt);
-    }
-  }
-  return buildErrorPayrollMonthDayChunk(dateKey, new Error("fetch failed"));
-}
-
 export function countPayrollMonthErrorDays(dayChunks) {
-  return (dayChunks ?? []).filter((c) => isPayrollMonthChunkFetchError(c)).length;
+  return (dayChunks ?? []).filter((c) => isPayrollMonthChunkFetchError(c))
+    .length;
 }
 
 function payrollMonthRepResolveBinding(rowId, rep) {
@@ -364,10 +306,7 @@ export function resolvePayrollMonthDayEmployee(chunk, rowId, rep) {
   const rowKey = mnv || normalizePayrollMonthRowIdKey(rowId);
 
   const directRowId = byId?.get(rowKey);
-  if (
-    directRowId &&
-    normalizePayrollMonthRowIdKey(directRowId.id) === rowKey
-  ) {
+  if (directRowId && normalizePayrollMonthRowIdKey(directRowId.id) === rowKey) {
     return directRowId;
   }
 
@@ -430,9 +369,11 @@ export function parsePayrollMonthSortableStt(raw) {
 /** Thứ tự hiển thị lưới tháng / Excel: BP (A→Z), rồi STT. */
 export function comparePayrollMonthRowsByDepartment(aRep, bRep) {
   const aDept =
-    normalizePayrollDepartment(aRep?.boPhan).toLocaleLowerCase("vi") || "\uffff";
+    normalizePayrollDepartment(aRep?.boPhan).toLocaleLowerCase("vi") ||
+    "\uffff";
   const bDept =
-    normalizePayrollDepartment(bRep?.boPhan).toLocaleLowerCase("vi") || "\uffff";
+    normalizePayrollDepartment(bRep?.boPhan).toLocaleLowerCase("vi") ||
+    "\uffff";
   const byDept = aDept.localeCompare(bDept, "vi", { sensitivity: "base" });
   if (byDept !== 0) return byDept;
   return payrollMonthEmpSortableStt(aRep) - payrollMonthEmpSortableStt(bRep);
@@ -722,80 +663,6 @@ export function matchesPayrollMonthRowFilter(
 export function formatPayrollMonthWeekday3(date) {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
-}
-
-async function fetchPayrollMonthDayChunksFromAggregate(
-  monthKey,
-  attendanceRootPath,
-) {
-  const monthlyRoot =
-    attendanceRootPath === "attendance" ? "attendanceMonthly" : null;
-  if (!monthlyRoot) return null;
-  const snap = await get(ref(db, `${monthlyRoot}/${monthKey}`));
-  const raw = snap.val() || {};
-  const dateKeys = Object.keys(raw).sort();
-  if (!dateKeys.length) return null;
-  const chunks = dateKeys.map((dateKey) =>
-    buildPayrollMonthDayChunkFromRaw(raw[dateKey], dateKey, {
-      attendanceRootPath,
-    }),
-  );
-  applyPayrollMonthCanonicalKeysToChunks(chunks, { mutateFromIndex: 0 });
-  return chunks;
-}
-
-/**
- * Tải dữ liệu `{attendanceRootPath}/{ngày}` cho cả tháng — batch + retry + abort.
- * @param {string} [hooks.attendanceRootPath="attendance"] — `attendance` hoặc `seasonalAttendance`
- */
-export async function fetchPayrollMonthDayChunks(monthKeys, hooks = {}) {
-  const attendanceRootPath = hooks.attendanceRootPath ?? "attendance";
-  const signal = hooks.signal;
-
-  if (USE_MONTHLY_AGGREGATE_NODE && monthKeys?.length && !signal?.aborted) {
-    try {
-      const monthKey = String(monthKeys[0]).slice(0, 7);
-      const fast = await fetchPayrollMonthDayChunksFromAggregate(
-        monthKey,
-        attendanceRootPath,
-      );
-      if (fast?.length && !signal?.aborted && !hooks.isStale?.()) {
-        return fast;
-      }
-    } catch {
-      /* fallback per-day */
-    }
-  }
-
-  const allChunks = [];
-  const batchSize = hooks.batchSize ?? PAYROLL_MONTH_FETCH_BATCH_SIZE;
-  const yieldMs = hooks.yieldMs ?? PAYROLL_MONTH_FETCH_YIELD_MS;
-
-  for (let i = 0; i < monthKeys.length; i += batchSize) {
-    if (signal?.aborted || hooks.isStale?.()) return null;
-    const batchKeys = monthKeys.slice(i, i + batchSize);
-    const batchResults = await Promise.all(
-      batchKeys.map((dateKey) =>
-        fetchOneDayWithRetry(attendanceRootPath, dateKey, { signal }),
-      ),
-    );
-    if (signal?.aborted || hooks.isStale?.()) return null;
-    const mutateFromIndex = allChunks.length;
-    allChunks.push(...batchResults);
-    applyPayrollMonthCanonicalKeysToChunks(allChunks, { mutateFromIndex });
-    if (hooks.onAfterBatch) {
-      hooks.onAfterBatch(i, monthKeys.length, [...allChunks]);
-    }
-    if (hooks.onFirstBatch && mutateFromIndex === 0 && batchResults.length) {
-      hooks.onFirstBatch([...allChunks]);
-    }
-    if (i + batchSize < monthKeys.length) {
-      await yieldToNextFrame(yieldMs);
-    }
-  }
-  if (signal?.aborted || hooks.isStale?.()) return null;
-  applyPayrollMonthCanonicalKeysToChunks(allChunks, { mutateFromIndex: 0 });
-  return allChunks;
 }
 
 /** Fingerprint theo từng NV — patch 1 ngày không invalidate cache summary NV khác. */

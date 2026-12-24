@@ -1,5 +1,8 @@
 import { loadExcelJS } from "@/utils/excelLibs";
-import { enumerateDateKeysInclusive } from "@/utils/dateKey";
+import {
+  enumerateDateKeysInclusive,
+  formatDateKeyLocal,
+} from "@/utils/dateKey";
 import {
   DEFAULT_FETCH_CONCURRENCY,
   mapWithConcurrency,
@@ -90,15 +93,17 @@ export async function executeAttendanceDateRangeExport({
   const seasonal = isSeasonalAttendanceRoot(attendanceRootPath);
   const allRows = [];
   // Tải song song (giới hạn) thay vì tuần tự từng ngày; xử lý vẫn theo đúng thứ tự ngày.
-  const dayRaws = await mapWithConcurrency(keys, DEFAULT_FETCH_CONCURRENCY, async (dateKey) =>
-    (await get(ref(db, `${attendanceRootPath}/${dateKey}`))).val(),
+  const dayRaws = await mapWithConcurrency(
+    keys,
+    DEFAULT_FETCH_CONCURRENCY,
+    async (dateKey) =>
+      (await get(ref(db, `${attendanceRootPath}/${dateKey}`))).val(),
   );
   for (const [dayIndex, dateKey] of keys.entries()) {
     const merged = applyAttendanceMerge(dayRaws[dayIndex], { seasonal });
-    const filtered = sortEmployeesStableAsc(
-      filterAttendanceListRows(merged),
-      { seasonal },
-    );
+    const filtered = sortEmployeesStableAsc(filterAttendanceListRows(merged), {
+      seasonal,
+    });
     filtered.forEach((emp, idx) => {
       allRows.push({
         dateKey,
@@ -128,7 +133,7 @@ export async function executeAttendanceDateRangeExport({
   );
   const toFmt = new Date(`${to}T12:00:00`).toLocaleDateString(displayLocale);
 
-  // —— Cùng bố cục trang với xuất Excel 1 ngày (AttendanceExportExcelButton.jsx) ——
+  // —— Cùng bố cục trang với xuất Excel 1 ngày (`downloadAttendanceDiemDanhExcel` trong attendanceDiemDanhExcelExport.js) ——
   ws.mergeCells("B1:F1");
   const companyName = ws.getCell("B1");
   companyName.value = "CÔNG TY TNHH PAVONINE VINA";
@@ -449,7 +454,7 @@ export async function executeAttendanceDateRangeExport({
 
   const buffer = await workbook.xlsx.writeBuffer();
   const now = new Date();
-  const dateOut = now.toISOString().slice(0, 10);
+  const dateOut = formatDateKeyLocal(now);
   const timeOut = now.toTimeString().slice(0, 8).replace(/:/g, "-");
   const filename = `PAVONINE_diemDanh_${from}_${to}_${dateOut}_${timeOut}.xlsx`;
 

@@ -19,82 +19,6 @@
   overflow: hidden;
 }
 
-.att-compare-head {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 1rem 4.75rem 0.95rem;
-  background: linear-gradient(180deg, #6aa8d4 0%, #4e94c8 100%);
-  text-align: center;
-  color: #f6fbfe;
-}
-
-.att-compare-head::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(230 244 252 / 0.7),
-    transparent
-  );
-}
-
-.att-compare-head h3 {
-  margin: 0;
-  font-size: 1.02rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #f6fbfe;
-}
-
-.att-compare-range {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  margin: 0.38rem 0 0;
-  padding: 0.16rem 0.72rem;
-  border-radius: 999px;
-  border: 1px solid rgb(230 244 252 / 0.4);
-  background: rgb(255 255 255 / 0.16);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: rgb(240 248 254);
-}
-
-.att-compare-range em {
-  font-style: normal;
-  color: rgb(224 240 250);
-}
-
-.att-compare-close {
-  position: absolute;
-  top: 50%;
-  right: 0.9rem;
-  transform: translateY(-50%);
-  height: 2rem;
-  padding: 0 0.85rem;
-  border-radius: 0.5rem;
-  border: 1px solid rgb(230 244 252 / 0.45);
-  background: transparent;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #f6fbfe;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.att-compare-close:hover {
-  border-color: rgb(230 244 252 / 0.8);
-  background: rgb(255 255 255 / 0.16);
-}
-
 .att-compare-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -126,8 +50,6 @@
   font-size: 0.66rem;
   font-weight: 700;
   text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: rgb(22 22 22);
 }
 
@@ -156,28 +78,6 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-}
-
-.att-compare-run {
-  height: 2.15rem;
-  padding: 0 0.95rem;
-  border-radius: 0.5rem;
-  border: 1px solid rgb(72 140 190);
-  background: #4e94c8;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1;
-  white-space: nowrap;
-  color: #f6fbfe;
-}
-
-.att-compare-run:hover {
-  background: #6aa8d4;
-}
-
-.att-compare-run:disabled {
-  opacity: 0.5;
 }
 
 .att-compare-filter {
@@ -256,8 +156,6 @@
   font-size: 0.61rem;
   font-weight: 700;
   line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: rgb(38 38 38);
 }
 
@@ -349,8 +247,6 @@
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: #f6fbfe;
 }
 
@@ -548,10 +444,6 @@
 }
 
 @media (max-width: 720px) {
-  .att-compare-head {
-    padding: 0.85rem 3.6rem;
-  }
-
   .att-compare-kpis {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

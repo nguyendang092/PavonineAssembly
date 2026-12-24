@@ -1,4 +1,7 @@
-import { attendanceMnvStorageKey, mnvFromEmpFirebaseKey } from "@/domain/hr/employeeRecord";
+import {
+  attendanceMnvStorageKey,
+  mnvFromEmpFirebaseKey,
+} from "@/domain/hr/employeeRecord";
 import {
   canonicalAttendanceLoaiPhepValue,
   getAttendanceLeaveTypeRaw,
@@ -11,9 +14,7 @@ import {
   listAnnualLeavePreCountDisplayMonthKeys,
   annualLeaveYearFromDateKey,
 } from "./annualLeaveFields";
-import {
-  annualLeaveEmpFirebaseKey,
-} from "./annualLeaveEmpKey";
+import { annualLeaveEmpFirebaseKey } from "./annualLeaveEmpKey";
 import { roundAnnualLeaveHours } from "./annualLeaveCalculated";
 
 // Hàm nằm ở annualLeaveFields (nhẹ) để sidebar không kéo cả logic phép năm vào chunk khởi động.
@@ -23,7 +24,6 @@ export { annualLeaveYearFromDateKey };
 export function attendanceEffectiveLoaiPhepFromRaw(raw) {
   return getAttendanceLeaveTypeRaw(raw);
 }
-
 
 /** PN −1, 1/2PN −0.5. */
 export function attendanceAnnualLeaveDeductionForLoaiPhep(loaiPhep) {
@@ -117,7 +117,9 @@ function ensureAttendanceMonthlyTotalsRow(map, empKey) {
 
 function addAttendanceMonthlyTotal(monthRow, monthIndex, deduction) {
   if (monthIndex < 0 || monthIndex > 11) return;
-  monthRow[monthIndex] = roundAnnualLeaveHours(monthRow[monthIndex] + deduction);
+  monthRow[monthIndex] = roundAnnualLeaveHours(
+    monthRow[monthIndex] + deduction,
+  );
 }
 
 /** Chỉ duyệt một NV khi có `targetEmpKey` — tra trực tiếp `dayData[empKey]` trước. */
@@ -219,7 +221,10 @@ export function buildAttendanceAnnualLeaveDerivedMaps(
     if (through && dateKey > through) continue;
 
     const counted = isAttendanceDateCountedForAnnualLeave(dateKey, year);
-    const displayOnly = isAttendanceDateDisplayOnlyForAnnualLeave(dateKey, year);
+    const displayOnly = isAttendanceDateDisplayOnlyForAnnualLeave(
+      dateKey,
+      year,
+    );
     if (!counted && !displayOnly) continue;
     if (!dayData || typeof dayData !== "object") continue;
 
@@ -229,30 +234,30 @@ export function buildAttendanceAnnualLeaveDerivedMaps(
       dayData,
       targetEmpKey,
       (_empKey, rawEmp) => {
-      const mnvKey = attendanceMnvKeyFromDayRecord(_empKey, rawEmp);
-      if (!mnvKey) return;
+        const mnvKey = attendanceMnvKeyFromDayRecord(_empKey, rawEmp);
+        if (!mnvKey) return;
 
-      const deduction = attendanceAnnualLeaveDeductionForLoaiPhep(
-        attendanceEffectiveLoaiPhepFromRaw(rawEmp),
-      );
-      if (deduction === 0) return;
+        const deduction = attendanceAnnualLeaveDeductionForLoaiPhep(
+          attendanceEffectiveLoaiPhepFromRaw(rawEmp),
+        );
+        if (deduction === 0) return;
 
-      const firebaseKey = annualLeaveEmpFirebaseKey(mnvKey);
-      if (!firebaseKey) return;
-      if (scopedKeys && !scopedKeys.has(firebaseKey)) return;
+        const firebaseKey = annualLeaveEmpFirebaseKey(mnvKey);
+        if (!firebaseKey) return;
+        if (scopedKeys && !scopedKeys.has(firebaseKey)) return;
 
-      const monthRow = ensureAttendanceMonthlyTotalsRow(
-        attendanceMonthlyByEmpKey,
-        firebaseKey,
-      );
-      addAttendanceMonthlyTotal(monthRow, monthIndex, deduction);
+        const monthRow = ensureAttendanceMonthlyTotalsRow(
+          attendanceMonthlyByEmpKey,
+          firebaseKey,
+        );
+        addAttendanceMonthlyTotal(monthRow, monthIndex, deduction);
 
-      if (displayOnly) return;
+        if (displayOnly) return;
 
-      deductionsByEmpKey[firebaseKey] = roundAnnualLeaveHours(
-        (deductionsByEmpKey[firebaseKey] ?? 0) + deduction,
-      );
-    },
+        deductionsByEmpKey[firebaseKey] = roundAnnualLeaveHours(
+          (deductionsByEmpKey[firebaseKey] ?? 0) + deduction,
+        );
+      },
       scopedKeys && !targetEmpKey ? scopedKeys : null,
     );
   }
@@ -260,7 +265,10 @@ export function buildAttendanceAnnualLeaveDerivedMaps(
   return { deductionsByEmpKey, attendanceMonthlyByEmpKey };
 }
 
-function emptyAnnualLeaveUsageMonth(yearMonth, { displayOnly = false } = {}) {
+export function emptyAnnualLeaveUsageMonth(
+  yearMonth,
+  { displayOnly = false } = {},
+) {
   return {
     yearMonth,
     pnCount: 0,
@@ -271,7 +279,11 @@ function emptyAnnualLeaveUsageMonth(yearMonth, { displayOnly = false } = {}) {
   };
 }
 
-function ensureAnnualLeaveUsageMonth(empDetail, yearMonth, displayOnly = false) {
+function ensureAnnualLeaveUsageMonth(
+  empDetail,
+  yearMonth,
+  displayOnly = false,
+) {
   if (!empDetail.months[yearMonth]) {
     empDetail.months[yearMonth] = emptyAnnualLeaveUsageMonth(yearMonth, {
       displayOnly,
@@ -321,9 +333,8 @@ function recordAnnualLeaveUsageDay(
 }
 
 function fillAnnualLeaveUsageDetailMonths(empDetail, year, filterOrYearMonth) {
-  const { throughDateKey = null } = normalizeAttendanceLeaveDeductionFilter(
-    filterOrYearMonth,
-  );
+  const { throughDateKey = null } =
+    normalizeAttendanceLeaveDeductionFilter(filterOrYearMonth);
   const monthKeys = listAnnualLeaveDetailHistoryMonths(year, throughDateKey);
 
   const monthList = Array.isArray(empDetail.months)
@@ -408,7 +419,10 @@ export function buildAttendanceAnnualLeaveUsageDetailByEmpKey(
     if (through && dateKey > through) continue;
 
     const counted = isAttendanceDateCountedForAnnualLeave(dateKey, year);
-    const displayOnly = isAttendanceDateDisplayOnlyForAnnualLeave(dateKey, year);
+    const displayOnly = isAttendanceDateDisplayOnlyForAnnualLeave(
+      dateKey,
+      year,
+    );
     if (!counted && !displayOnly) continue;
     if (!dayData || typeof dayData !== "object") continue;
 
@@ -480,7 +494,6 @@ export function buildAttendanceAnnualLeaveUsageDetailForEmpKey(
     empKey,
   );
   return (
-    map[empKey] ??
-    createEmptyAnnualLeaveUsageDetail(year, filterOrYearMonth)
+    map[empKey] ?? createEmptyAnnualLeaveUsageDetail(year, filterOrYearMonth)
   );
 }

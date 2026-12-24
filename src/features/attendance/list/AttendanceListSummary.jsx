@@ -36,59 +36,61 @@ function AttendanceListSummary({
     <SummaryRoot>
       <div className="w-full">
         <div className="attendance-list-summary-inner flex flex-wrap items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-600 dark:bg-slate-950 dark:shadow-none">
-            <span className="flex items-center gap-1 text-xs font-bold text-gray-700 md:text-sm dark:text-slate-100">
-                            {tl("totalEmployees", "Tổng số nhân viên")}:
-              <span className="ml-1 text-base text-blue-700 md:text-lg dark:text-sky-300">{shown}</span>
-              {filteredOut ? (
-                <span className="ml-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
-                  {tl(
-                    "attendanceFilteredOfLoaded",
-                    "/ {{loaded}} trên ngày (đang lọc)",
-                    { loaded },
-                  )}
+          <span className="flex items-center gap-1 text-xs font-bold text-gray-700 md:text-sm dark:text-slate-100">
+            {tl("totalEmployees", "Tổng số nhân viên")}:
+            <span className="ml-1 text-base text-brand-700 md:text-lg dark:text-brand-200">
+              {shown}
+            </span>
+            {filteredOut ? (
+              <span className="ml-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                {tl(
+                  "attendanceFilteredOfLoaded",
+                  "/ {{loaded}} trên ngày (đang lọc)",
+                  { loaded },
+                )}
+              </span>
+            ) : null}
+          </span>
+          <span className="flex items-center gap-1 border-l border-slate-200 pl-3 text-xs font-bold text-gray-700 md:text-sm dark:border-slate-600 dark:text-slate-100">
+            {tl("classification", "Phân loại phép")}:
+            <span className="ml-1 flex flex-wrap gap-1">
+              {leaveEntries.length > 0 ? (
+                leaveEntries.map(([time, count]) => (
+                  <span
+                    key={time}
+                    className={`px-2 py-0.5 rounded font-bold text-2xs border ${getAttendanceLeaveTypeBadgeClassName(time)}`}
+                  >
+                    {time}: {count}
+                  </span>
+                ))
+              ) : (
+                <span className="italic text-gray-400 dark:text-slate-400">
+                  {tl("noClassification", "Không có phân loại")}
                 </span>
-              ) : null}
+              )}
             </span>
-            <span className="flex items-center gap-1 border-l border-slate-200 pl-3 text-xs font-bold text-gray-700 md:text-sm dark:border-slate-600 dark:text-slate-100">
-                            {tl("classification", "Phân loại phép")}:
-              <span className="ml-1 flex flex-wrap gap-1">
-                {leaveEntries.length > 0 ? (
-                  leaveEntries.map(([time, count]) => (
-                    <span
-                      key={time}
-                      className={`px-2 py-0.5 rounded font-bold text-2xs border ${getAttendanceLeaveTypeBadgeClassName(time)}`}
-                    >
-                      {time}: {count}
-                    </span>
-                  ))
-                ) : (
-                  <span className="italic text-gray-400 dark:text-slate-400">
-                    {tl("noClassification", "Không có phân loại")}
+          </span>
+          <span className="flex items-center gap-1 border-l border-slate-200 pl-3 text-xs font-bold text-gray-700 md:text-sm dark:border-slate-600 dark:text-slate-100">
+            {tl("workShiftStats", "Thống kê ca làm việc")}:
+            <span className="ml-1 flex flex-wrap gap-1">
+              {shiftEntries.length > 0 ? (
+                shiftEntries.map(([shift, count]) => (
+                  <span
+                    key={shift}
+                    className="px-2 py-0.5 rounded border border-amber-200 bg-amber-100 text-2xs font-bold text-amber-700 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200"
+                  >
+                    {shift}: {count}
                   </span>
-                )}
-              </span>
+                ))
+              ) : (
+                <span className="italic text-gray-400 dark:text-slate-400">
+                  {tl("noShiftStats", "Không có ca làm việc")}
+                </span>
+              )}
             </span>
-            <span className="flex items-center gap-1 border-l border-slate-200 pl-3 text-xs font-bold text-gray-700 md:text-sm dark:border-slate-600 dark:text-slate-100">
-                            {tl("workShiftStats", "Thống kê ca làm việc")}:
-              <span className="ml-1 flex flex-wrap gap-1">
-                {shiftEntries.length > 0 ? (
-                  shiftEntries.map(([shift, count]) => (
-                    <span
-                      key={shift}
-                      className="px-2 py-0.5 rounded border border-amber-200 bg-amber-100 text-2xs font-bold text-amber-700 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200"
-                    >
-                      {shift}: {count}
-                    </span>
-                  ))
-                ) : (
-                  <span className="italic text-gray-400 dark:text-slate-400">
-                    {tl("noShiftStats", "Không có ca làm việc")}
-                  </span>
-                )}
-              </span>
-            </span>
-          </div>
+          </span>
         </div>
+      </div>
     </SummaryRoot>
   );
 }

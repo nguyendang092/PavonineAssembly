@@ -15,7 +15,13 @@ import {
   parseShotCount,
   resolveTypeStyle,
 } from "../lib/moldMetrics";
-import { formatMoldNumber, getImagePath, retryImageSrcOnce } from "../lib/moldUtils";
+import {
+  formatMoldNumber,
+  fallbackToFullImage,
+  getImagePath,
+  getImageThumbPath,
+  retryImageSrcOnce,
+} from "../lib/moldUtils";
 import MoldRowActionsMenu from "./MoldRowActionsMenu";
 
 function HighlightText({ text, query }) {
@@ -76,7 +82,9 @@ function formatStatusHint(hint, t) {
 function MoldStatusCell({ mold, status, canEdit, onStatusChange, t }) {
   const hint = getMoldStatusHint(mold);
   const hintText = formatStatusHint(hint, t);
-  const storedValue = String(mold?.Status ?? "").trim().toLowerCase();
+  const storedValue = String(mold?.Status ?? "")
+    .trim()
+    .toLowerCase();
 
   if (!canEdit) {
     return (
@@ -194,9 +202,7 @@ export default function MoldDataTable({
 
   const displayRows = useMemo(() => {
     if (!shouldVirtualize) return pageRows;
-    return virtualItems
-      .map((item) => molds[item.index])
-      .filter(Boolean);
+    return virtualItems.map((item) => molds[item.index]).filter(Boolean);
   }, [molds, pageRows, shouldVirtualize, virtualItems]);
 
   const rangeStart = molds.length
@@ -214,6 +220,7 @@ export default function MoldDataTable({
     const status = getMoldStatus(mold);
     const typeStyle = resolveTypeStyle(mold.Type);
     const imagePath = getImagePath(mold.NamePlate);
+    const thumbPath = getImageThumbPath(mold.NamePlate);
     const imageKey = `${mold.id}-NamePlate`;
 
     return (
@@ -271,7 +278,7 @@ export default function MoldDataTable({
         <td>
           {imagePath && !failedImages.has(imageKey) ? (
             <img
-              src={imagePath}
+              src={thumbPath}
               alt={t("moldManager.columns.namePlate")}
               className="mold-thumb"
               loading="lazy"
@@ -283,6 +290,7 @@ export default function MoldDataTable({
                 })
               }
               onError={(ev) => {
+                if (fallbackToFullImage(ev, imagePath)) return;
                 if (!retryImageSrcOnce(ev, imagePath)) onImageError(imageKey);
               }}
             />
@@ -311,7 +319,7 @@ export default function MoldDataTable({
         <span className="mold-table-headbar-meta">
           {molds.length} {t("moldManager.tableRows", "dòng")}
           {shouldVirtualize
-            ? ` · ${t("moldManager.virtualScroll", "cuộn ảo")}`
+            ? ""
             : ` · ${t("moldManager.tablePage", "trang {{current}}/{{total}}", {
                 current: safePage,
                 total: totalPages,
@@ -345,14 +353,20 @@ export default function MoldDataTable({
               <>
                 <HrVirtualTableSpacerRow colSpan={12} heightPx={paddingTop} />
                 {displayRows.map((mold) => renderMoldRow(mold))}
-                <HrVirtualTableSpacerRow colSpan={12} heightPx={paddingBottom} />
+                <HrVirtualTableSpacerRow
+                  colSpan={12}
+                  heightPx={paddingBottom}
+                />
               </>
             ) : (
               pageRows.map((mold) => renderMoldRow(mold))
             )}
             {!molds.length ? (
               <tr>
-                <td colSpan={12} style={{ textAlign: "center", padding: "32px" }}>
+                <td
+                  colSpan={12}
+                  style={{ textAlign: "center", padding: "32px" }}
+                >
                   {loading
                     ? t("moldManager.loading", "Đang tải dữ liệu…")
                     : t("moldManager.noResults", "Không có bản ghi phù hợp.")}
@@ -365,11 +379,15 @@ export default function MoldDataTable({
 
       <div className="mold-table-foot">
         <span className="mold-table-foot-info">
-          {t("moldManager.showingRows", "Hiển thị {{from}}–{{to}} / {{total}} dòng", {
-            from: rangeStart,
-            to: rangeEnd,
-            total: molds.length,
-          })}
+          {t(
+            "moldManager.showingRows",
+            "Hiển thị {{from}}–{{to}} / {{total}} dòng",
+            {
+              from: rangeStart,
+              to: rangeEnd,
+              total: molds.length,
+            },
+          )}
         </span>
         {!shouldVirtualize ? (
           <MoldPagination

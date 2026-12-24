@@ -1,6 +1,5 @@
 import {
   db,
-  get,
   off,
   onValue,
   orderByKey,
@@ -16,7 +15,10 @@ import {
   isFirebaseGenerationStale,
 } from "@/hooks/firebaseGeneration";
 import { normalizeManualStore } from "./core/lib/s90dManualEntries";
-import { buildArchiveMonthPatch, applyArchiveMonthLocally } from "./manualEntriesArchive";
+import {
+  buildArchiveMonthPatch,
+  applyArchiveMonthLocally,
+} from "./manualEntriesArchive";
 import { readDayUpdatedAt, stampDayUpdatedAt } from "./manualEntriesDayMerge";
 import {
   clearProcessDraft,
@@ -80,7 +82,10 @@ export function createManualEntriesRepository({
   const subscribeGenerationRef = { current: 0 };
 
   function loadLocalStore() {
-    return normalizeManualStore(loadLocalStoreRaw(storageKey), manualEntryConfig);
+    return normalizeManualStore(
+      loadLocalStoreRaw(storageKey),
+      manualEntryConfig,
+    );
   }
 
   function persistLocal(store) {
@@ -96,18 +101,6 @@ export function createManualEntriesRepository({
   function parseMonthSnapshot(raw, monthKey) {
     const entries = parseManualEntriesSnapshot(raw);
     return extractMonthSlice(entries, monthKey);
-  }
-
-  async function fetchMonthSlice(monthKey) {
-    const { start, end } = monthKeyToDateRange(monthKey);
-    const monthQuery = query(
-      ref(db, firebaseRoot),
-      orderByKey(),
-      startAt(start),
-      endAt(end),
-    );
-    const snapshot = await get(monthQuery);
-    return parseMonthSnapshot(snapshot.val(), monthKey);
   }
 
   function emitMonthSlice(monthKey, slice) {
@@ -149,14 +142,16 @@ export function createManualEntriesRepository({
     );
 
     const handleValue = (snapshot) => {
-      if (isFirebaseGenerationStale(myGeneration, subscribeGenerationRef)) return;
+      if (isFirebaseGenerationStale(myGeneration, subscribeGenerationRef))
+        return;
       const slice = parseMonthSnapshot(snapshot.val(), monthKey);
       monthChecksumCache[monthKey] = computeMonthChecksum(slice);
       emitMonthSlice(monthKey, slice);
     };
 
     onValue(monthQuery, handleValue, () => {
-      if (isFirebaseGenerationStale(myGeneration, subscribeGenerationRef)) return;
+      if (isFirebaseGenerationStale(myGeneration, subscribeGenerationRef))
+        return;
       emitMonthSlice(monthKey, {});
     });
 
@@ -168,7 +163,8 @@ export function createManualEntriesRepository({
     const metaRef = ref(db, `${firebaseRoot}/_meta`);
     const handleValue = (snapshot) => {
       if (skipRemoteDepth > 0) return;
-      if (isFirebaseGenerationStale(myGeneration, subscribeGenerationRef)) return;
+      if (isFirebaseGenerationStale(myGeneration, subscribeGenerationRef))
+        return;
       const months = snapshot.val()?.months ?? {};
       for (const [monthKey, payload] of Object.entries(months)) {
         if (payload?.checksum) {
@@ -178,7 +174,10 @@ export function createManualEntriesRepository({
     };
     // Meta chỉ phục vụ cache checksum — lỗi thì bỏ qua cache, vẫn ghi log để dễ tra.
     onValue(metaRef, handleValue, (err) => {
-      console.warn(`[manualEntries] listener _meta bị huỷ: ${firebaseRoot}`, err);
+      console.warn(
+        `[manualEntries] listener _meta bị huỷ: ${firebaseRoot}`,
+        err,
+      );
     });
     metaUnsub = () => off(metaRef, "value", handleValue);
   }
@@ -189,22 +188,11 @@ export function createManualEntriesRepository({
     const myGeneration = bumpFirebaseGeneration(subscribeGenerationRef);
     subscribeMeta(myGeneration);
 
+    // Mọi tháng (kể cả tháng liền kề) đều được nghe realtime — listener đã trả dữ liệu
+    // ban đầu, không `get` thêm lần nữa (trước đây tải trùng 2 tháng liền kề).
     const months = subscriptionMonthKeys(selectedMonthKey);
     for (const monthKey of months) {
       subscribeMonth(monthKey, myGeneration);
-    }
-
-    const adjacent = months.filter((key) => key !== selectedMonthKey);
-    for (const monthKey of adjacent) {
-      fetchMonthSlice(monthKey)
-        .then((slice) => {
-          if (isFirebaseGenerationStale(myGeneration, subscribeGenerationRef)) return;
-          const checksum = computeMonthChecksum(slice);
-          if (monthChecksumCache[monthKey] === checksum) return;
-          monthChecksumCache[monthKey] = checksum;
-          emitMonthSlice(monthKey, slice);
-        })
-        .catch(() => {});
     }
   }
 
@@ -299,7 +287,10 @@ export function createManualEntriesRepository({
       enqueuePendingWrite(storageKey, {
         dateKeys: options.touchedDateKeys,
         days: Object.fromEntries(
-          options.touchedDateKeys.map((dateKey) => [dateKey, options.store[dateKey]]),
+          options.touchedDateKeys.map((dateKey) => [
+            dateKey,
+            options.store[dateKey],
+          ]),
         ),
         process: options.process ?? "",
       });

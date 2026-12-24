@@ -214,13 +214,13 @@ export default function AttendanceOffDaysModal({
         onClick={(e) => e.stopPropagation()}
       >
         <ModalHeader
+          emphasis="solid"
           title={tl(
             "dayOffMultiModalTitle",
             "Chọn nhiều ngày off / lễ / nghỉ bù",
           )}
           titleId="off-days-modal-title"
           icon={LuCalendarX2}
-          tone="violet"
           onClose={busy ? undefined : onClose}
         />
         <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -234,7 +234,11 @@ export default function AttendanceOffDaysModal({
             <select
               value={addKind}
               onChange={(e) => setAddKind(e.target.value)}
-              className={fieldClass({ size: "sm", inline: true, className: "shrink-0" })}
+              className={fieldClass({
+                size: "sm",
+                inline: true,
+                className: "shrink-0",
+              })}
               aria-label={tl("dayOffMultiKindLabel", "Loại ngày")}
             >
               <option value="off">{tl("dayKindOff", "Ngày off")}</option>
@@ -247,7 +251,11 @@ export default function AttendanceOffDaysModal({
               type="date"
               value={pick}
               onChange={(e) => setPick(e.target.value)}
-              className={fieldClass({ size: "sm", inline: true, className: "min-w-[10rem] flex-1" })}
+              className={fieldClass({
+                size: "sm",
+                inline: true,
+                className: "min-w-[10rem] flex-1",
+              })}
             />
             <button
               type="button"
@@ -256,7 +264,11 @@ export default function AttendanceOffDaysModal({
                 setPick("");
               }}
               disabled={!pick || !DATE_KEY.test(pick)}
-              className={buttonClass({ variant: "primary", size: "sm", className: "shrink-0" })}
+              className={buttonClass({
+                variant: "primary",
+                size: "sm",
+                className: "shrink-0",
+              })}
             >
               {tl("dayOffMultiAddDate", "Thêm")}
             </button>
@@ -266,7 +278,11 @@ export default function AttendanceOffDaysModal({
               type="button"
               onClick={() => addOrUpdateDate(selectedDate, addKind)}
               disabled={listLoading}
-              className={buttonClass({ size: "sm", block: true, className: "mb-3" })}
+              className={buttonClass({
+                size: "sm",
+                block: true,
+                className: "mb-3",
+              })}
             >
               {tl("dayOffMultiAddCurrent", "Thêm ngày đang xem ({{date}})", {
                 date: selectedDate,
@@ -304,7 +320,7 @@ export default function AttendanceOffDaysModal({
                         ? "bg-amber-100 text-amber-950 dark:bg-amber-900/40 dark:text-amber-100"
                         : kind === "compensatory"
                           ? "bg-teal-100 text-teal-950 dark:bg-teal-900/45 dark:text-teal-50"
-                          : "bg-violet-100 text-violet-900 dark:bg-violet-900/50 dark:text-violet-100"
+                          : "bg-brand-100 text-brand-800 dark:bg-brand-500/20 dark:text-brand-100"
                     }`}
                   >
                     <span>{key}</span>
@@ -318,7 +334,7 @@ export default function AttendanceOffDaysModal({
                     <button
                       type="button"
                       onClick={() => removeDate(key)}
-                      className="rounded-full px-1 text-violet-600 hover:bg-violet-200/80 dark:text-violet-300 dark:hover:bg-violet-800"
+                      className="rounded-full px-1 text-brand-600 hover:bg-brand-200/80 dark:text-brand-200 dark:hover:bg-brand-700"
                       aria-label={tl("dayOffMultiRemove", "Bỏ ngày")}
                     >
                       ×

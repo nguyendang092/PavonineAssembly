@@ -1,24 +1,14 @@
 import {
-  memo,
+  lazy,
+  Suspense,
   useDeferredValue,
   useEffect,
-  useId,
   useMemo,
   useState,
 } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { format, parseISO } from "date-fns";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  LabelList,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import {
   LuArrowUpRight,
   LuCircleCheck,
@@ -47,6 +37,25 @@ import WeatherSummary from "./weather/WeatherSummary";
 import HomeLoadingScene from "./HomeLoadingScene";
 import "./homeDashboard.css";
 
+// recharts (~370 kB) tách khỏi chunk trang chủ; bắt đầu tải ngay khi trang nạp,
+// song song với dữ liệu Firebase — trang không phải chờ thư viện biểu đồ mới hiện.
+const chartsModule = import("./HomeDashboardCharts");
+const Sparkline = lazy(() =>
+  chartsModule.then((m) => ({ default: m.Sparkline })),
+);
+const TrendChart = lazy(() =>
+  chartsModule.then((m) => ({ default: m.TrendChart })),
+);
+
+/** Giữ chỗ cho sparkline trong lúc thư viện biểu đồ đang tải. */
+function SparkSlot(props) {
+  return (
+    <Suspense fallback={<div className="hd-kpi__spark" aria-hidden />}>
+      <Sparkline {...props} />
+    </Suspense>
+  );
+}
+
 const RANGE_OPTIONS = [
   // "Hôm qua" = ngày liền trước ngày đang chọn (mặc định hôm nay → hôm qua).
   { days: 1, labelKey: "homeDashboard.rangeYesterday", fallback: "Hôm qua" },
@@ -60,14 +69,6 @@ const LABEL_ALL_POINTS_MAX = 7;
 const ALL_PRODUCTS = "all";
 /** R9J gọi công đoạn này là CNC (areas.CNC đang dịch là "MC"). */
 const PROCESS_LABEL_OVERRIDES = { CNC: "CNC" };
-
-/** Đỉnh trục Y: chừa ~12% phía trên cho số trên điểm, làm tròn lên mốc đẹp (…, 20.000, 25.000, 30.000). */
-function chartAxisTop(dataMax) {
-  const target = (Number(dataMax) || 0) * 1.12;
-  if (target <= 0) return 4;
-  const step = 10 ** Math.floor(Math.log10(target)) / 2;
-  return Math.ceil(target / step) * step;
-}
 
 /** Màn hẹp (< 640px): biểu đồ không đủ chỗ ghi số ở mọi điểm. */
 function useIsNarrowScreen() {
@@ -129,36 +130,6 @@ function Delta({ value, unit = "%", goodWhenDown = false, fmt, caption }) {
   );
 }
 
-const Sparkline = memo(function Sparkline({ data, dataKey, color }) {
-  const gid = useId().replace(/:/g, "");
-  return (
-    <div className="hd-kpi__spark" aria-hidden>
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart
-          data={data}
-          margin={{ top: 4, right: 2, bottom: 2, left: 2 }}
-        >
-          <defs>
-            <linearGradient id={`spark-${gid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.35} />
-              <stop offset="100%" stopColor={color} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <Area
-            type="monotone"
-            dataKey={dataKey}
-            stroke={color}
-            strokeWidth={2}
-            fill={`url(#spark-${gid})`}
-            dot={false}
-            isAnimationActive={false}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-});
-
 function KpiCard({ tone, icon: Icon, label, value, sub, delta, spark }) {
   return (
     <article className={`hd-kpi hd-kpi--${tone}`}>
@@ -214,36 +185,6 @@ function Segmented({ options, value, onChange, label }) {
         </button>
       ))}
     </div>
-  );
-}
-
-function TrendTooltip({ active, payload, label, fmt, dateFmt }) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="hd-tooltip">
-      <p className="hd-tooltip__title">{dateFmt(label)}</p>
-      {payload.map((item) => (
-        <p key={item.dataKey} className="hd-tooltip__row">
-          <span
-            className="hd-dot"
-            style={{ background: item.color }}
-            aria-hidden
-          />
-          <span className="hd-tooltip__name">{item.name}</span>
-          <span className="tabular-nums">{fmt(item.value)}</span>
-        </p>
-      ))}
-    </div>
-  );
-}
-
-/** Số trên điểm biểu đồ: chữ sáng có viền nền để đọc được khi đè lên vùng tô. */
-function PointValueLabel({ x, y, value, show, fmt }) {
-  if (!show || !value || x == null || y == null) return null;
-  return (
-    <text x={x} y={y - 9} textAnchor="middle" className="hd-point-label">
-      {fmt(value)}
-    </text>
   );
 }
 
@@ -478,7 +419,7 @@ export default function HomeDashboardPage() {
               />
             }
             spark={
-              <Sparkline data={sparkData} dataKey="totalQty" color="#60a5fa" />
+              <SparkSlot data={sparkData} dataKey="totalQty" color="#60a5fa" />
             }
           />
           <KpiCard
@@ -497,7 +438,7 @@ export default function HomeDashboardPage() {
               />
             }
             spark={
-              <Sparkline data={sparkData} dataKey="okQty" color="#2dd4bf" />
+              <SparkSlot data={sparkData} dataKey="okQty" color="#2dd4bf" />
             }
           />
           <KpiCard
@@ -517,7 +458,7 @@ export default function HomeDashboardPage() {
               />
             }
             spark={
-              <Sparkline data={sparkData} dataKey="ngQty" color="#c4a1ff" />
+              <SparkSlot data={sparkData} dataKey="ngQty" color="#c4a1ff" />
             }
           />
           <KpiCard
@@ -547,7 +488,7 @@ export default function HomeDashboardPage() {
               />
             }
             spark={
-              <Sparkline data={sparkData} dataKey="ngRate" color="#fbbf24" />
+              <SparkSlot data={sparkData} dataKey="ngRate" color="#fbbf24" />
             }
           />
         </div>
@@ -584,101 +525,15 @@ export default function HomeDashboardPage() {
               ))}
             </ul>
             <div className="hd-trend">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={trendData}
-                  margin={{ top: 16, right: 8, bottom: 0, left: 0 }}
-                >
-                  <defs>
-                    {HOME_DASHBOARD_PRODUCTS.map((p) => (
-                      <linearGradient
-                        key={p.id}
-                        id={`hd-area-${p.id}`}
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop
-                          offset="0%"
-                          stopColor={p.color}
-                          stopOpacity={0.28}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor={p.color}
-                          stopOpacity={0}
-                        />
-                      </linearGradient>
-                    ))}
-                  </defs>
-                  <CartesianGrid
-                    vertical={false}
-                    stroke="rgba(148,163,184,0.14)"
-                    strokeDasharray="3 4"
-                  />
-                  <XAxis
-                    dataKey="dateKey"
-                    tickFormatter={shortDate}
-                    tick={{ fill: "#8fa3c4", fontSize: 12 }}
-                    axisLine={false}
-                    tickLine={false}
-                    minTickGap={16}
-                    padding={{ left: 28, right: 28 }}
-                  />
-                  <YAxis
-                    tickFormatter={f.int}
-                    tick={{ fill: "#8fa3c4", fontSize: 12 }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={56}
-                    allowDecimals={false}
-                    domain={[0, chartAxisTop]}
-                  />
-                  <Tooltip
-                    cursor={{ stroke: "rgba(148,163,184,0.35)" }}
-                    content={
-                      <TrendTooltip
-                        fmt={f.int}
-                        dateFmt={(key) => format(parseISO(key), "dd/MM/yyyy")}
-                      />
-                    }
-                  />
-                  {HOME_DASHBOARD_PRODUCTS.map((p) => (
-                    <Area
-                      key={p.id}
-                      type="monotone"
-                      dataKey={p.id}
-                      name={p.code}
-                      stroke={p.color}
-                      strokeWidth={2}
-                      fill={`url(#hd-area-${p.id})`}
-                      dot={
-                        trendKeys.length <= 7
-                          ? { r: 3, strokeWidth: 0, fill: p.color }
-                          : false
-                      }
-                      activeDot={{
-                        r: 5,
-                        stroke: "#0f1d3a",
-                        strokeWidth: 2,
-                      }}
-                      isAnimationActive={false}
-                    >
-                      <LabelList
-                        dataKey={p.id}
-                        content={(props) => (
-                          <PointValueLabel
-                            {...props}
-                            show={labeledPoints[p.id]?.has(props.index)}
-                            fmt={f.int}
-                          />
-                        )}
-                      />
-                    </Area>
-                  ))}
-                </AreaChart>
-              </ResponsiveContainer>
+              <Suspense fallback={null}>
+                <TrendChart
+                  trendData={trendData}
+                  dotted={trendKeys.length <= 7}
+                  labeledPoints={labeledPoints}
+                  fmtInt={f.int}
+                  shortDate={shortDate}
+                />
+              </Suspense>
             </div>
           </Panel>
 

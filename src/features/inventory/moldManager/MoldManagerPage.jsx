@@ -1,4 +1,10 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { push, remove, update } from "firebase/database";
 import AlertMessage from "@/components/ui/AlertMessage";
@@ -13,9 +19,7 @@ import MoldFilterBar from "./components/MoldFilterBar";
 import MoldKpiCards from "./components/MoldKpiCards";
 import MoldSidebar from "./components/MoldSidebar";
 import MoldTopBar from "./components/MoldTopBar";
-import {
-  MOLD_COLUMNS,
-} from "./lib/moldConstants";
+import { MOLD_COLUMNS } from "./lib/moldConstants";
 import { buildMoldKpiSummary, getMoldStatus } from "./lib/moldMetrics";
 import { exportMoldsExcel } from "./lib/exportMoldsExcel";
 import {
@@ -149,10 +153,14 @@ export default function MoldManagerPage() {
 
   const topSubtitle = useMemo(() => {
     const branch = subsidiaryFilter || "PAVONINE";
-    return t("moldManager.pageSubtitle", "{{branch}} · {{count}} bản ghi đang hoạt động", {
-      branch,
-      count: filteredMolds.length,
-    });
+    return t(
+      "moldManager.pageSubtitle",
+      "{{branch}} · {{count}} bản ghi đang hoạt động",
+      {
+        branch,
+        count: filteredMolds.length,
+      },
+    );
   }, [filteredMolds.length, subsidiaryFilter, t]);
 
   useEffect(() => {
@@ -199,7 +207,10 @@ export default function MoldManagerPage() {
       setAlert({
         show: true,
         type: "error",
-        message: t("moldManager.invalidImageType", "Chỉ chấp nhận file hình ảnh!"),
+        message: t(
+          "moldManager.invalidImageType",
+          "Chỉ chấp nhận file hình ảnh!",
+        ),
       });
       return;
     }
@@ -213,9 +224,13 @@ export default function MoldManagerPage() {
     setAlert({
       show: true,
       type: "success",
-      message: t("moldManager.imageCopyHint", "Copy file vào: public/picture/molds/{{name}}", {
-        name: newFileName,
-      }),
+      message: t(
+        "moldManager.imageCopyHint",
+        "Copy file vào: public/picture/molds/{{name}}",
+        {
+          name: newFileName,
+        },
+      ),
     });
   };
 
@@ -238,9 +253,7 @@ export default function MoldManagerPage() {
       const moldCode = form["Mold Code"]?.trim();
       if (moldCode) {
         const duplicate = molds.find(
-          (m) =>
-            m.id !== editing &&
-            m["Mold Code"]?.trim() === moldCode,
+          (m) => m.id !== editing && m["Mold Code"]?.trim() === moldCode,
         );
         if (duplicate) {
           setAlert({
@@ -258,7 +271,11 @@ export default function MoldManagerPage() {
           normalizeMoldForSave(form, editing, form.No, columns),
         );
         setEditing(null);
-        setAlert({ show: true, type: "success", message: t("moldManager.updateSuccess") });
+        setAlert({
+          show: true,
+          type: "success",
+          message: t("moldManager.updateSuccess"),
+        });
       } else {
         const newRef = push(ref(db, "molds"));
         const newNo = molds.length + 1;
@@ -266,12 +283,20 @@ export default function MoldManagerPage() {
           newRef,
           normalizeMoldForSave(form, newRef.key, newNo, columns),
         );
-        setAlert({ show: true, type: "success", message: t("moldManager.addSuccess") });
+        setAlert({
+          show: true,
+          type: "success",
+          message: t("moldManager.addSuccess"),
+        });
       }
       setForm({ ...emptyForm });
       setShowModal(false);
     } catch {
-      setAlert({ show: true, type: "error", message: t("moldManager.errorOccurred") });
+      setAlert({
+        show: true,
+        type: "error",
+        message: t("moldManager.errorOccurred"),
+      });
       setShowModal(false);
     }
   };
@@ -279,7 +304,11 @@ export default function MoldManagerPage() {
   const handleEdit = useCallback(
     (id) => {
       if (!user) {
-        setAlert({ show: true, type: "error", message: t("moldManager.loginRequired") });
+        setAlert({
+          show: true,
+          type: "error",
+          message: t("moldManager.loginRequired"),
+        });
         return;
       }
       const mold = molds.find((m) => m.id === id);
@@ -292,7 +321,11 @@ export default function MoldManagerPage() {
 
   const handleDelete = async (id) => {
     if (!user) {
-      setAlert({ show: true, type: "error", message: t("moldManager.loginRequired") });
+      setAlert({
+        show: true,
+        type: "error",
+        message: t("moldManager.loginRequired"),
+      });
       setConfirmDelete({ show: false, id: null });
       return;
     }
@@ -303,15 +336,27 @@ export default function MoldManagerPage() {
       for (let i = 0; i < newMolds.length; i += 1) {
         await update(ref(db, `molds/${newMolds[i].id}`), { No: i + 1 });
       }
-      setAlert({ show: true, type: "success", message: t("moldManager.deleteSuccess") });
+      setAlert({
+        show: true,
+        type: "success",
+        message: t("moldManager.deleteSuccess"),
+      });
     } catch {
-      setAlert({ show: true, type: "error", message: t("moldManager.deleteFail") });
+      setAlert({
+        show: true,
+        type: "error",
+        message: t("moldManager.deleteFail"),
+      });
     }
   };
 
   const handleAddNew = useCallback(() => {
     if (!user) {
-      setAlert({ show: true, type: "error", message: t("moldManager.loginRequired") });
+      setAlert({
+        show: true,
+        type: "error",
+        message: t("moldManager.loginRequired"),
+      });
       return;
     }
     setForm({ ...emptyForm });
@@ -360,7 +405,11 @@ export default function MoldManagerPage() {
         }),
       });
     } catch {
-      setAlert({ show: true, type: "error", message: t("moldManager.errorOccurred") });
+      setAlert({
+        show: true,
+        type: "error",
+        message: t("moldManager.errorOccurred"),
+      });
     } finally {
       setExportingExcel(false);
     }
@@ -475,8 +524,7 @@ export default function MoldManagerPage() {
               </button>
               <button
                 type="button"
-                className={buttonClass({ size: "sm" })}
-                style={{ background: "#c0392e", color: "#fff", borderColor: "#c0392e" }}
+                className={buttonClass({ variant: "danger", size: "sm" })}
                 onClick={() => handleDelete(confirmDelete.id)}
               >
                 {t("moldManager.deleteLabel", "Xóa khuôn")}

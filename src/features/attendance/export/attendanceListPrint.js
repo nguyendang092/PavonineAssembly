@@ -19,18 +19,18 @@ export function openAttendanceOvertimePrintWindow({
 }) {
   const seasonal = isSeasonalAttendanceRoot(attendanceRootPath);
 
-    if (filteredEmployees.length === 0) { return { ok: false, reason: "empty" }; }
+  if (filteredEmployees.length === 0) {
+    return { ok: false, reason: "empty" };
+  }
 
-    const overtimeDate = new Date(selectedDate).toLocaleDateString(
-      displayLocale,
-    );
+  const overtimeDate = new Date(selectedDate).toLocaleDateString(displayLocale);
 
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) {
-      return { ok: false, reason: "blocked" };
-    }
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    return { ok: false, reason: "blocked" };
+  }
 
-    let htmlContent = `<!DOCTYPE html>
+  let htmlContent = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
@@ -205,8 +205,8 @@ export function openAttendanceOvertimePrintWindow({
   </style>
 </head>
 <body>
-   <button class="print-button no-print" onclick="window.print()">🖨️ In</button>
-  <button class="close-button no-print" onclick="window.close()">✕ Đóng</button>
+   <button class="print-button no-print" onclick="window.print()">In</button>
+  <button class="close-button no-print" onclick="window.close()">Đóng</button>
   
   <div style="display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; max-width: 210mm; margin-left: auto; margin-right: auto;">
     <!-- Bên trái: Header + bảng nhỏ -->
@@ -277,8 +277,8 @@ export function openAttendanceOvertimePrintWindow({
     <tbody>
 `;
 
-    filteredEmployees.forEach((emp, idx) => {
-      htmlContent += `
+  filteredEmployees.forEach((emp, idx) => {
+    htmlContent += `
       <tr>
         <td>${resolveAttendanceDisplayStt(emp, idx + 1, seasonal) ?? idx + 1}</td>
         <td>${emp.mnv || ""}</td>
@@ -292,9 +292,9 @@ export function openAttendanceOvertimePrintWindow({
         <td></td>
       </tr>
       `;
-    });
+  });
 
-    htmlContent += `
+  htmlContent += `
     </tbody>
   </table>
   <script>
@@ -305,10 +305,10 @@ export function openAttendanceOvertimePrintWindow({
 </body>
 </html>`;
 
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
+  printWindow.document.write(htmlContent);
+  printWindow.document.close();
 
-    return { ok: true };
+  return { ok: true };
 }
 
 export function openAttendanceListPrintWindow({
@@ -319,15 +319,17 @@ export function openAttendanceListPrintWindow({
 }) {
   const seasonal = isSeasonalAttendanceRoot(attendanceRootPath);
 
-    if (filteredEmployees.length === 0) { return { ok: false, reason: "empty" }; }
+  if (filteredEmployees.length === 0) {
+    return { ok: false, reason: "empty" };
+  }
 
-    const dateStr = new Date(selectedDate).toLocaleDateString(displayLocale);
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) {
-      return { ok: false, reason: "blocked" };
-    }
+  const dateStr = new Date(selectedDate).toLocaleDateString(displayLocale);
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    return { ok: false, reason: "blocked" };
+  }
 
-    let html = `<!DOCTYPE html>
+  let html = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
@@ -451,8 +453,8 @@ export function openAttendanceListPrintWindow({
   </script>
   </head>
   <body>
-    <button class="print-button no-print" onclick="doPrint()">🖨️ In</button>
-    <button class="close-button no-print" onclick="doClose()">✕ Đóng</button>
+    <button class="print-button no-print" onclick="doPrint()">In</button>
+    <button class="close-button no-print" onclick="doClose()">Đóng</button>
     
     <div class="top-section">
       <div class="company-header">
@@ -555,9 +557,9 @@ export function openAttendanceListPrintWindow({
       </thead>
       <tbody>`;
 
-    filteredEmployees.forEach((emp, idx) => {
-      const gioiTinh = emp.gioiTinh || "";
-      html += `
+  filteredEmployees.forEach((emp, idx) => {
+    const gioiTinh = emp.gioiTinh || "";
+    html += `
         <tr>
           <td>${resolveAttendanceDisplayStt(emp, idx + 1, seasonal) ?? idx + 1}</td>
           <td>${emp.mnv || ""}</td>
@@ -575,9 +577,9 @@ export function openAttendanceListPrintWindow({
             <td style="${getAttendanceLeaveTypePrintStyleAttrForEmployee(emp)}">${formatAttendanceLeaveTypeColumnForEmployee(emp)}</td>
             <td>${emp.caLamViec || ""}</td>
         </tr>`;
-    });
+  });
 
-    html += `
+  html += `
       </tbody>
     </table>
     <script>
@@ -586,8 +588,8 @@ export function openAttendanceListPrintWindow({
   </body>
   </html>`;
 
-    printWindow.document.write(html);
-    printWindow.document.close();
+  printWindow.document.write(html);
+  printWindow.document.close();
 
-    return { ok: true };
+  return { ok: true };
 }

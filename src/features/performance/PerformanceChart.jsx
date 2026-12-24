@@ -27,6 +27,7 @@ import {
   pageSubtitleClass,
   pageTitleClass,
 } from "@/components/ui/uiClasses";
+import { LuMenu, LuX } from "react-icons/lu";
 
 function ymdStamp() {
   const now = new Date();
@@ -223,7 +224,11 @@ export default function PerformanceChart() {
         aria-expanded={sidebarOpen}
         aria-label={t("workplaceChart.toggleSidebar", "Menu năm")}
       >
-        {sidebarOpen ? "✕" : "☰"}
+        {sidebarOpen ? (
+          <LuX aria-hidden className="h-5 w-5" />
+        ) : (
+          <LuMenu aria-hidden className="h-5 w-5" />
+        )}
       </button>
 
       <PerformanceYearSidebar

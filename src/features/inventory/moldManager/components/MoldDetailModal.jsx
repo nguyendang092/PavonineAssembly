@@ -9,7 +9,9 @@ import {
 } from "../lib/moldMetrics";
 import {
   formatMoldNumber,
+  fallbackToFullImage,
   getImagePath,
+  getImageThumbPath,
   retryImageSrcOnce,
 } from "../lib/moldUtils";
 import { LuBox, LuPencil } from "react-icons/lu";
@@ -64,10 +66,14 @@ function MediaCard({ label, imagePath, alt, onZoom, emptyLabel }) {
           onClick={() => onZoom?.({ show: true, src: imagePath, alt })}
         >
           <img
-            src={imagePath}
+            src={getImageThumbPath(imagePath)}
             alt={alt}
             loading="lazy"
-            onError={(ev) => retryImageSrcOnce(ev, imagePath)}
+            onError={(ev) => {
+              if (!fallbackToFullImage(ev, imagePath)) {
+                retryImageSrcOnce(ev, imagePath);
+              }
+            }}
           />
         </button>
       ) : (
@@ -292,9 +298,10 @@ export default function MoldDetailModal({
                   }
                 >
                   <img
-                    src={namePlatePath}
+                    src={getImageThumbPath(namePlatePath)}
                     alt={t("moldManager.columns.namePlate")}
                     loading="lazy"
+                    onError={(ev) => fallbackToFullImage(ev, namePlatePath)}
                   />
                 </button>
               ) : (

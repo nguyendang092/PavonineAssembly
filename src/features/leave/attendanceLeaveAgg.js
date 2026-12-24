@@ -7,7 +7,10 @@ import {
   buildAttendanceAnnualLeaveDerivedMaps,
   buildAttendanceAnnualLeaveUsageDetailByEmpKey,
 } from "./annualLeaveBalanceLookup";
-import { serializeAnnualLeaveUsageDetailForLeaveAgg } from "./annualLeaveStoredUsageDetail";
+import {
+  normalizeLeaveAggMonthMap,
+  serializeAnnualLeaveUsageDetailForLeaveAgg,
+} from "./annualLeaveStoredUsageDetail";
 import { roundAnnualLeaveHours } from "./annualLeaveCalculated";
 import { annualLeaveEmpFirebaseKey } from "./annualLeaveEmpKey";
 import {
@@ -29,24 +32,13 @@ function attendanceLeaveAggEmpPath(year, empKey) {
 
 /** `"01"` … `"12"` từ `yyyy-mm-dd`. */
 export function monthKeyFromDateKey(dateKey) {
-  if (!dateKey || typeof dateKey !== "string" || dateKey.length < 7) return null;
+  if (!dateKey || typeof dateKey !== "string" || dateKey.length < 7)
+    return null;
   return dateKey.slice(5, 7);
 }
 
 function isLeaveAggMetaKey(key) {
   return key === "_meta";
-}
-
-function normalizeLeaveAggMonthMap(rawMap) {
-  if (!rawMap || typeof rawMap !== "object") return {};
-  const out = {};
-  for (const [monthKey, value] of Object.entries(rawMap)) {
-    if (!/^(0[1-9]|1[0-2])$/.test(monthKey)) continue;
-    const rounded = roundAnnualLeaveHours(Number(value ?? 0));
-    if (rounded === 0) continue;
-    out[monthKey] = rounded;
-  }
-  return out;
 }
 
 function leaveAggMonthMapToMonthlyArray(monthMap) {
@@ -93,7 +85,8 @@ export function buildDerivedMapsFromLeaveAggYear(yearAggData, year) {
     );
     if (!Object.keys(monthMap).length) continue;
 
-    attendanceMonthlyByEmpKey[empKey] = leaveAggMonthMapToMonthlyArray(monthMap);
+    attendanceMonthlyByEmpKey[empKey] =
+      leaveAggMonthMapToMonthlyArray(monthMap);
     const countedTotal = sumCountedLeaveAggMonths(monthMap, year);
     if (countedTotal > 0) {
       deductionsByEmpKey[empKey] = countedTotal;
@@ -165,7 +158,9 @@ function computeDayLeaveDeductionsByEmpKey(dateKey, year, dayData) {
       rawEmp,
     );
     if (deduction === 0) continue;
-    map[firebaseKey] = roundAnnualLeaveHours((map[firebaseKey] ?? 0) + deduction);
+    map[firebaseKey] = roundAnnualLeaveHours(
+      (map[firebaseKey] ?? 0) + deduction,
+    );
   }
 
   return map;
@@ -178,13 +173,19 @@ export function computeLeaveAggDeltasForDayChange(
   previousDayData,
   nextDayData,
 ) {
-  const prev = computeDayLeaveDeductionsByEmpKey(dateKey, year, previousDayData);
+  const prev = computeDayLeaveDeductionsByEmpKey(
+    dateKey,
+    year,
+    previousDayData,
+  );
   const next = computeDayLeaveDeductionsByEmpKey(dateKey, year, nextDayData);
   const empKeys = new Set([...Object.keys(prev), ...Object.keys(next)]);
   const deltas = [];
 
   for (const empKey of empKeys) {
-    const delta = roundAnnualLeaveHours((next[empKey] ?? 0) - (prev[empKey] ?? 0));
+    const delta = roundAnnualLeaveHours(
+      (next[empKey] ?? 0) - (prev[empKey] ?? 0),
+    );
     if (delta !== 0) {
       deltas.push({ empKey, delta });
     }
@@ -203,7 +204,8 @@ function buildLeaveAggEmpNode(monthMap, updatedBy = "", usageDetail = null) {
     ...(updatedBy ? { [ATTENDANCE_LEAVE_AGG_EMP.UPDATED_BY]: updatedBy } : {}),
   };
 
-  const serializedDetail = serializeAnnualLeaveUsageDetailForLeaveAgg(usageDetail);
+  const serializedDetail =
+    serializeAnnualLeaveUsageDetailForLeaveAgg(usageDetail);
   if (serializedDetail) {
     node[ATTENDANCE_LEAVE_AGG_EMP.USAGE_DETAIL] = serializedDetail;
   }
@@ -339,7 +341,9 @@ export async function syncLeaveAggMonthSliceFromAttendance(
   let employeeCount = 0;
   for (const [empKey, monthRow] of Object.entries(attendanceMonthlyByEmpKey)) {
     const monthIndex = Number(monthKey) - 1;
-    const monthValue = roundAnnualLeaveHours(Number(monthRow?.[monthIndex] ?? 0));
+    const monthValue = roundAnnualLeaveHours(
+      Number(monthRow?.[monthIndex] ?? 0),
+    );
     const path = attendanceLeaveAggEmpPath(year, empKey);
 
     await runTransaction(ref(db, path), (current) => {
@@ -373,4 +377,3 @@ export function leaveAggYearHasEmployeeData(yearAggData) {
       typeof yearAggData[key] === "object",
   );
 }
-

@@ -1,73 +1,47 @@
 import { memo, useCallback, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { isAdminAccess } from "@/config/authRoles";
-import AttendanceExportExcelButton from "../export/AttendanceExportExcelButton";
+import { downloadAttendanceDiemDanhExcel } from "../export/attendanceDiemDanhExcelExport";
 import { ATTENDANCE_LOAI_PHEP_OPTIONS } from "@/domain/hr/gioVaoTypeOptions";
 import { ATTENDANCE_LEAVE_FILTER_NONE } from "../attendanceListShared";
 import { useCloseDropdownOnScroll } from "@/hooks/useCloseDropdownOnScroll";
 import AttendanceDepartmentFilterSection from "./AttendanceDepartmentFilterSection";
+import AdvancedFilterSection, {
+  advancedFilterCheckboxClass,
+  advancedFilterOptionClass,
+  advancedFilterSelectAllClass,
+} from "./AdvancedFilterSection";
 import { useAttendanceAdvancedFilterDraft } from "./useAttendanceAdvancedFilterDraft";
 import Button from "@/components/ui/Button";
 import ModalHeader from "@/components/ui/ModalHeader";
 import {
-  buttonClass,
   cx,
   inputClass,
   modalBackdropClass,
   modalPanelClass,
 } from "@/components/ui/uiClasses";
 import {
+  ToolsMenuHeader,
+  ToolsMenuItem,
+  ToolsMenuSection,
+  ToolsMenuTrigger,
+  toolsMenuPanelClass,
+} from "@/components/ui/ToolsMenu";
+import {
+  LuCalendarRange,
   LuCheck,
+  LuClipboardList,
+  LuEraser,
+  LuFileText,
+  LuListChecks,
   LuListFilter,
-  LuSlidersHorizontal,
+  LuPrinter,
   LuTrash2,
+  LuUpload,
+  LuUserPlus,
+  LuUserX,
+  LuDownload,
 } from "react-icons/lu";
-
-function ToolsMenuSection({ label, first = false }) {
-  return (
-    <div
-      className={`shrink-0 bg-slate-50 px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 ${
-        first ? "border-b border-gray-100" : "border-t border-b border-gray-100"
-      }`}
-    >
-      {label}
-    </div>
-  );
-}
-
-function ToolsMenuItem({
-  icon,
-  title,
-  hint,
-  onClick,
-  active = false,
-  danger = false,
-  disabled = false,
-  as: Tag = "button",
-  ...rest
-}) {
-  return (
-    <Tag
-      type={Tag === "button" ? "button" : undefined}
-      disabled={disabled}
-      onClick={onClick}
-      className={`w-full shrink-0 border-b px-4 py-2.5 text-left flex items-center gap-3 transition disabled:cursor-not-allowed disabled:opacity-45 ${
-        danger
-          ? "text-red-700 hover:bg-red-50"
-          : active
-            ? "bg-blue-50 text-blue-700 font-semibold"
-            : "text-gray-700 hover:bg-slate-50"
-      }`}
-      {...rest}
-    >
-      <span className="text-lg shrink-0">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <div className="font-semibold text-sm">{title}</div>
-        {hint ? <div className="text-xs text-gray-500">{hint}</div> : null}
-      </div>
-    </Tag>
-  );
-}
 
 function AttendanceListFilterMenus({
   tl,
@@ -163,13 +137,37 @@ function AttendanceListFilterMenus({
     clearDraftAndApplied();
     setShowOnlyUnattendedFilter(false);
     clearSearch();
-    setExpandedSections({});
+    setExpandedSections({ department: true });
   }, [
     clearDraftAndApplied,
     setShowOnlyUnattendedFilter,
     clearSearch,
     setExpandedSections,
   ]);
+
+  const handleExportExcel = useCallback(async () => {
+    try {
+      await downloadAttendanceDiemDanhExcel({
+        data: filteredEmployees,
+        selectedDate,
+      });
+      setAlert({
+        show: true,
+        type: "success",
+        message: tl("exportExcelSuccess", "Đã xuất Excel."),
+      });
+    } catch (err) {
+      console.error("Export Excel Error:", err);
+      setAlert({
+        show: true,
+        type: "error",
+        message: tl(
+          "exportExcelFail",
+          "Không thể xuất Excel. Vui lòng thử lại.",
+        ),
+      });
+    }
+  }, [filteredEmployees, selectedDate, setAlert, tl]);
 
   const handleCancelAdvancedFilter = useCallback(() => {
     setFilterOpen(false);
@@ -205,24 +203,15 @@ function AttendanceListFilterMenus({
         ref={filterMenuRef}
         className="attendance-filter-menu relative min-w-0 shrink-0"
       >
-        <button
+        <ToolsMenuTrigger
           ref={filterDropdownAnchorRef}
-          type="button"
+          open={filterMenuDropdownOpen}
           onClick={() => setFilterMenuDropdownOpen(!filterMenuDropdownOpen)}
-          className={buttonClass({
-            variant: "primary",
-            size: "sm",
-            className: "w-full sm:w-auto",
-          })}
-        >
-          <LuSlidersHorizontal aria-hidden />
-          {tl("toolsMenu", "Công cụ")}
-          {hasAnyFilters ? (
-            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white/25 px-1 text-[10px]">
-              ✓
-            </span>
-          ) : null}
-        </button>
+          label={tl("toolsMenu", "Công cụ")}
+          badge={
+            hasAnyFilters ? <LuCheck aria-hidden className="h-3 w-3" /> : null
+          }
+        />
 
         {!navbarMobileMenuOpen &&
           filterMenuDropdownOpen &&
@@ -230,7 +219,7 @@ function AttendanceListFilterMenus({
           createPortal(
             <div
               ref={filterMenuPanelRef}
-              className="attendance-tools-dropdown attendance-toolbar-controls fixed flex flex-col overflow-hidden overscroll-contain rounded-lg border border-gray-200 bg-white shadow-2xl dark:border-slate-600 dark:bg-slate-900 sm:w-80"
+              className={cx(toolsMenuPanelClass, "sm:w-80")}
               style={{
                 zIndex: 50,
                 top: filterDropdownPlacement.top,
@@ -240,9 +229,7 @@ function AttendanceListFilterMenus({
                 minHeight: Math.min(filterDropdownPlacement.maxHeight, 420),
               }}
             >
-              <div className="shrink-0 border-b border-[#1557b0] bg-[#1a73e8] px-4 py-2.5 text-sm font-bold text-white">
-                {tl("toolsMenu", "Công cụ")}
-              </div>
+              <ToolsMenuHeader>{tl("toolsMenu", "Công cụ")}</ToolsMenuHeader>
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
                 <ToolsMenuSection
                   first
@@ -250,7 +237,7 @@ function AttendanceListFilterMenus({
                 />
 
                 <ToolsMenuItem
-                  icon="🔍"
+                  icon={LuListFilter}
                   title={t("attendanceList.advancedFilter")}
                   hint={tl(
                     "advancedFilterDesc",
@@ -264,7 +251,7 @@ function AttendanceListFilterMenus({
                 />
 
                 <ToolsMenuItem
-                  icon="⚡"
+                  icon={LuUserX}
                   title={t("attendanceList.quickFilter")}
                   hint={tl("notCheckedIn", "Nhân viên chưa điểm danh")}
                   active={isQuickNoCheckInActive}
@@ -275,7 +262,7 @@ function AttendanceListFilterMenus({
                 />
 
                 <ToolsMenuItem
-                  icon="📋"
+                  icon={LuClipboardList}
                   title={tl("openUnattendedPopup", "Danh sách chưa điểm danh")}
                   hint={tl(
                     "openUnattendedPopupHint",
@@ -288,7 +275,7 @@ function AttendanceListFilterMenus({
                 />
 
                 <ToolsMenuItem
-                  icon="🗑️"
+                  icon={LuEraser}
                   title={t("attendanceList.clearFilter")}
                   hint={tl("resetAllFilters", "Reset tất cả bộ lọc")}
                   disabled={!hasAnyFilters}
@@ -307,22 +294,17 @@ function AttendanceListFilterMenus({
                     />
 
                     {isAdminAccess(user, userRole) ? (
-                      <label className="w-full shrink-0 cursor-pointer border-b px-4 py-2.5 text-left flex items-center gap-3 text-gray-700 transition hover:bg-slate-50">
-                        <span className="text-lg shrink-0">📤</span>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-semibold text-sm">
-                            {isUploadingExcel
-                              ? "Đang upload..."
-                              : tl(
-                                  "uploadExcelByDate",
-                                  "Upload Excel theo ngày",
-                                )}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {tl("importDataForDate", "Import dữ liệu cho ngày")}
-                            : {selectedDate}
-                          </div>
-                        </div>
+                      <ToolsMenuItem
+                        as="label"
+                        icon={LuUpload}
+                        disabled={isUploadingExcel}
+                        title={
+                          isUploadingExcel
+                            ? tl("uploadingExcel", "Đang tải lên...")
+                            : tl("uploadExcelByDate", "Upload Excel theo ngày")
+                        }
+                        hint={`${tl("importDataForDate", "Import dữ liệu cho ngày")}: ${selectedDate}`}
+                      >
                         <input
                           type="file"
                           accept=".xlsx,.xls"
@@ -333,12 +315,12 @@ function AttendanceListFilterMenus({
                           }}
                           className="hidden"
                         />
-                      </label>
+                      </ToolsMenuItem>
                     ) : null}
 
                     {isAdminAccess(user, userRole) ? (
                       <ToolsMenuItem
-                        icon="📄"
+                        icon={LuFileText}
                         title={tl(
                           "downloadExcelTemplate",
                           "Tải mẫu Excel (đồng bộ xuất)",
@@ -351,21 +333,18 @@ function AttendanceListFilterMenus({
                     ) : null}
 
                     <ToolsMenuItem
-                      icon="📥"
+                      icon={LuDownload}
                       title={t("attendanceList.export", {
                         defaultValue: "Xuất Excel",
                       })}
                       onClick={() => {
-                        const exportButton = document.querySelector(
-                          '[title="Xuất Excel"]',
-                        );
-                        if (exportButton) exportButton.click();
+                        void handleExportExcel();
                         closeToolsMenu();
                       }}
                     />
 
                     <ToolsMenuItem
-                      icon="📅"
+                      icon={LuCalendarRange}
                       title={tl("exportExcelDateRange")}
                       onClick={() => {
                         setShowExportRangeModal(true);
@@ -375,7 +354,7 @@ function AttendanceListFilterMenus({
 
                     {showRowModalActions ? (
                       <ToolsMenuItem
-                        icon="➕"
+                        icon={LuUserPlus}
                         title={tl("addNew", "Thêm mới")}
                         onClick={() => {
                           setEmployeeModalRecord(null);
@@ -387,7 +366,7 @@ function AttendanceListFilterMenus({
 
                     {isAdminAccess(user, userRole) ? (
                       <ToolsMenuItem
-                        icon="🗑️"
+                        icon={LuTrash2}
                         title={tl("deleteAllData", "Xóa toàn bộ dữ liệu")}
                         hint={`${selectedDate}`}
                         danger
@@ -403,7 +382,7 @@ function AttendanceListFilterMenus({
                 <ToolsMenuSection label={tl("toolsSectionPrint", "In")} />
 
                 <ToolsMenuItem
-                  icon="📋"
+                  icon={LuListChecks}
                   title={tl("printOvertimeRegistration", "In đăng ký tăng ca")}
                   onClick={() => {
                     handlePrintOvertimeList();
@@ -412,7 +391,7 @@ function AttendanceListFilterMenus({
                 />
 
                 <ToolsMenuItem
-                  icon="📝"
+                  icon={LuPrinter}
                   title={tl("printAttendanceList", "In danh sách chấm công")}
                   onClick={() => {
                     handlePrintAttendanceList();
@@ -423,20 +402,6 @@ function AttendanceListFilterMenus({
             </div>,
             document.body,
           )}
-
-        <div className="hidden">
-          <AttendanceExportExcelButton
-            data={filteredEmployees}
-            selectedDate={selectedDate}
-            title="Xuất Excel"
-            onSuccess={(msg) =>
-              setAlert({ show: true, type: "success", message: msg })
-            }
-            onError={(msg) =>
-              setAlert({ show: true, type: "error", message: msg })
-            }
-          />
-        </div>
 
         {/* Filter Modal — portal + z cao: tránh nằm trong .attendance-filter-menu nên bị cắt hoặc đè bởi sibling cùng stacking */}
         {filterOpen &&
@@ -457,6 +422,7 @@ function AttendanceListFilterMenus({
                 onClick={(e) => e.stopPropagation()}
               >
                 <ModalHeader
+                  emphasis="solid"
                   title={t("attendanceList.advancedFilter")}
                   titleId="attendance-advanced-filter-title"
                   icon={LuListFilter}
@@ -491,194 +457,170 @@ function AttendanceListFilterMenus({
                   />
 
                   {/* Loại phép */}
-                  <div className="mb-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExpandedSections((prev) => ({
-                          ...prev,
-                          leaveType: !prev.leaveType,
-                        }));
-                      }}
-                      className="w-full flex items-center justify-between px-4 py-3 bg-green-50 hover:bg-green-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-green-200 dark:border-green-500/30 dark:bg-green-500/10 dark:text-slate-100 dark:hover:bg-green-500/20"
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className="text-green-500 text-base">📋</span>
-                        <span>{tl("leaveTypeFilter", "Loại phép")}</span>
-                      </span>
-                      <span className="text-green-600 font-bold">
-                        {expandedSections.leaveType ? "▼" : "▶"}
-                      </span>
-                    </button>
-                    {expandedSections.leaveType && (
-                      <div className="border-2 border-green-100 rounded-lg mt-2 bg-white shadow-inner">
-                        <div className="max-h-80 overflow-y-auto">
-                          <label className="flex items-center px-3 py-2 hover:bg-green-50 cursor-pointer text-sm border-b-2 border-green-200 bg-green-50/50 font-semibold">
-                            <input
-                              type="checkbox"
-                              checked={draftAllLeaveTypesSelectAllChecked}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setDraftLoaiPhepFilter([
-                                    ...allLeaveTypeFilterValues,
-                                  ]);
-                                } else {
-                                  const remove = allLeaveTypeFilterValues;
-                                  setDraftLoaiPhepFilter((prev) => {
-                                    if (remove.length === 0) return prev;
-                                    const rm = new Set(remove);
-                                    return prev.filter((x) => !rm.has(x));
-                                  });
-                                }
-                              }}
-                              className="mr-2 w-4 h-4 cursor-pointer"
-                            />
-                            ✓ {tl("selectAll", "Chọn tất cả")}
-                          </label>
-                          <label className="flex items-center px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm border-b border-gray-100">
-                            <input
-                              type="checkbox"
-                              checked={draftLoaiPhepFilter.includes(
+                  <AdvancedFilterSection
+                    icon={LuClipboardList}
+                    label={tl("leaveTypeFilter", "Loại phép")}
+                    count={draftLoaiPhepFilter.length}
+                    open={expandedSections.leaveType}
+                    onToggle={() =>
+                      setExpandedSections((prev) => ({
+                        ...prev,
+                        leaveType: !prev.leaveType,
+                      }))
+                    }
+                  >
+                    <div className="max-h-80 overflow-y-auto">
+                      <label className={advancedFilterSelectAllClass}>
+                        <input
+                          type="checkbox"
+                          checked={draftAllLeaveTypesSelectAllChecked}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setDraftLoaiPhepFilter([
+                                ...allLeaveTypeFilterValues,
+                              ]);
+                            } else {
+                              const remove = allLeaveTypeFilterValues;
+                              setDraftLoaiPhepFilter((prev) => {
+                                if (remove.length === 0) return prev;
+                                const rm = new Set(remove);
+                                return prev.filter((x) => !rm.has(x));
+                              });
+                            }
+                          }}
+                          className={advancedFilterCheckboxClass}
+                        />
+                        {tl("selectAll", "Chọn tất cả")}
+                      </label>
+                      <label className={advancedFilterOptionClass}>
+                        <input
+                          type="checkbox"
+                          checked={draftLoaiPhepFilter.includes(
+                            ATTENDANCE_LEAVE_FILTER_NONE,
+                          )}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setDraftLoaiPhepFilter((prev) => [
+                                ...prev,
                                 ATTENDANCE_LEAVE_FILTER_NONE,
-                              )}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setDraftLoaiPhepFilter((prev) => [
-                                    ...prev,
-                                    ATTENDANCE_LEAVE_FILTER_NONE,
-                                  ]);
-                                } else {
-                                  setDraftLoaiPhepFilter((prev) =>
-                                    prev.filter(
-                                      (x) => x !== ATTENDANCE_LEAVE_FILTER_NONE,
-                                    ),
-                                  );
-                                }
-                              }}
-                              className="mr-2 w-4 h-4 cursor-pointer"
-                            />
-                            {tl(
-                              "leaveTypeFilterNone",
-                              "Không có loại phép (chỉ giờ / trống)",
-                            )}
-                          </label>
-                          {ATTENDANCE_LOAI_PHEP_OPTIONS.map((opt) => (
-                            <label
-                              key={opt.value}
-                              className="flex items-center px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm border-b border-gray-100 last:border-b-0"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={draftLoaiPhepFilter.includes(
+                              ]);
+                            } else {
+                              setDraftLoaiPhepFilter((prev) =>
+                                prev.filter(
+                                  (x) => x !== ATTENDANCE_LEAVE_FILTER_NONE,
+                                ),
+                              );
+                            }
+                          }}
+                          className={advancedFilterCheckboxClass}
+                        />
+                        {tl(
+                          "leaveTypeFilterNone",
+                          "Không có loại phép (chỉ giờ / trống)",
+                        )}
+                      </label>
+                      {ATTENDANCE_LOAI_PHEP_OPTIONS.map((opt) => (
+                        <label
+                          key={opt.value}
+                          className={advancedFilterOptionClass}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={draftLoaiPhepFilter.includes(opt.value)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setDraftLoaiPhepFilter((prev) => [
+                                  ...prev,
                                   opt.value,
-                                )}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setDraftLoaiPhepFilter((prev) => [
-                                      ...prev,
-                                      opt.value,
-                                    ]);
-                                  } else {
-                                    setDraftLoaiPhepFilter((prev) =>
-                                      prev.filter((v) => v !== opt.value),
-                                    );
-                                  }
-                                }}
-                                className="mr-2 w-4 h-4 cursor-pointer"
-                              />
-                              <span className="tabular-nums font-semibold text-gray-700">
-                                {opt.shortLabel}
-                              </span>
-                              <span className="ml-1.5 text-gray-600">
-                                — {opt.value}
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                                ]);
+                              } else {
+                                setDraftLoaiPhepFilter((prev) =>
+                                  prev.filter((v) => v !== opt.value),
+                                );
+                              }
+                            }}
+                            className={advancedFilterCheckboxClass}
+                          />
+                          <span className="font-semibold tabular-nums">
+                            {opt.shortLabel}
+                          </span>
+                          <span className="text-slate-500 dark:text-slate-400">
+                            — {opt.value}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </AdvancedFilterSection>
 
                   {/* Ngày vào làm */}
-                  <div className="mb-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExpandedSections((prev) => ({
-                          ...prev,
-                          joinDate: !prev.joinDate,
-                        }));
-                      }}
-                      className="w-full flex items-center justify-between px-4 py-3 bg-indigo-50 hover:bg-indigo-100 rounded-lg font-semibold text-sm text-gray-800 transition-all duration-200 shadow-sm hover:shadow-md border border-indigo-200 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-slate-100 dark:hover:bg-indigo-500/20"
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className="text-indigo-500 text-base">📅</span>
-                        <span>{tl("joinDate", "Ngày vào làm")}</span>
-                      </span>
-                      <span className="text-indigo-600 font-bold">
-                        {expandedSections.joinDate ? "▼" : "▶"}
-                      </span>
-                    </button>
-
-                    {expandedSections.joinDate && (
-                      <div className="border-2 border-indigo-200 rounded-xl mt-2 bg-indigo-50/70 shadow-inner ring-1 ring-indigo-100/80">
-                        <div className="px-3 pt-2 pb-1">
-                          <p className="text-[11px] font-medium text-indigo-700/90">
-                            {tl(
-                              "joinDateFilterHint",
-                              "Chọn năm trước sau đó chọn tháng.",
-                            )}
-                          </p>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 px-3 pb-3">
-                          <div className="rounded-lg border border-indigo-200 bg-white/90 px-2 py-2 shadow-sm">
-                            <div className="text-[11px] font-bold text-indigo-800 mb-1 tracking-wide uppercase">
-                              {tl("joinDateYear", "Năm vào làm")}
-                            </div>
-                            <select
-                              value={draftJoinDateYearFilter}
-                              onChange={(e) => {
-                                setDraftJoinDateYearFilter(e.target.value);
-                              }}
-                              className={inputClass}
-                            >
-                              <option value="">
-                                {tl("joinDateAllYears", "Tất cả")}
+                  <AdvancedFilterSection
+                    icon={LuCalendarRange}
+                    label={tl("joinDate", "Ngày vào làm")}
+                    count={draftJoinDateYearFilter ? 1 : 0}
+                    open={expandedSections.joinDate}
+                    onToggle={() =>
+                      setExpandedSections((prev) => ({
+                        ...prev,
+                        joinDate: !prev.joinDate,
+                      }))
+                    }
+                  >
+                    <div className="space-y-2 p-3">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {tl(
+                          "joinDateFilterHint",
+                          "Chọn năm trước sau đó chọn tháng.",
+                        )}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            {tl("joinDateYear", "Năm vào làm")}
+                          </span>
+                          <select
+                            value={draftJoinDateYearFilter}
+                            onChange={(e) =>
+                              setDraftJoinDateYearFilter(e.target.value)
+                            }
+                            className={inputClass}
+                          >
+                            <option value="">
+                              {tl("joinDateAllYears", "Tất cả")}
+                            </option>
+                            {joinDateYearOptions.map((y) => (
+                              <option key={y} value={y}>
+                                {y}
                               </option>
-                              {joinDateYearOptions.map((y) => (
-                                <option key={y} value={y}>
-                                  {y}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div className="rounded-lg border border-sky-200 bg-white/90 px-2 py-2 shadow-sm">
-                            <div className="text-[11px] font-bold text-sky-800 mb-1 tracking-wide uppercase">
-                              {tl("joinDateMonth", "Tháng vào làm")}
-                            </div>
-                            <select
-                              value={draftJoinDateMonthFilter}
-                              onChange={(e) =>
-                                setDraftJoinDateMonthFilter(e.target.value)
-                              }
-                              disabled={!draftJoinDateYearFilter}
-                              className={inputClass}
-                            >
-                              <option value="">
-                                {tl("joinDateAllMonths", "Tất cả")}
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            {tl("joinDateMonth", "Tháng vào làm")}
+                          </span>
+                          <select
+                            value={draftJoinDateMonthFilter}
+                            onChange={(e) =>
+                              setDraftJoinDateMonthFilter(e.target.value)
+                            }
+                            disabled={!draftJoinDateYearFilter}
+                            className={inputClass}
+                          >
+                            <option value="">
+                              {tl("joinDateAllMonths", "Tất cả")}
+                            </option>
+                            {joinDateMonthOptions.map((m) => (
+                              <option key={m} value={m}>
+                                {tl("joinDateMonthOption", "Tháng {{month}}", {
+                                  month: Number(m),
+                                })}
                               </option>
-                              {joinDateMonthOptions.map((m) => (
-                                <option key={m} value={m}>
-                                  Tháng {Number(m)}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
+                            ))}
+                          </select>
+                        </label>
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  </AdvancedFilterSection>
                 </div>
 
                 {/* Footer — luôn một hàng (tránh sm:flex + w-full làm nút chồng dọc) */}

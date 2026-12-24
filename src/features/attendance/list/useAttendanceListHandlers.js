@@ -101,7 +101,7 @@ export function useAttendanceListHandlers({
         type: "success",
         message: tl(
           "exportRangeSuccess",
-          "✅ Đã xuất Excel: {{days}} ngày, {{rows}} dòng.",
+          "Đã xuất Excel: {{days}} ngày, {{rows}} dòng.",
           { days: result.days, rows: result.rows },
         ),
       });
@@ -110,7 +110,7 @@ export function useAttendanceListHandlers({
       setAlert({
         show: true,
         type: "error",
-        message: tl("exportRangeError", "❌ Xuất Excel thất bại: {{error}}", {
+        message: tl("exportRangeError", "Xuất Excel thất bại: {{error}}", {
           error: err?.message || String(err),
         }),
       });
@@ -159,7 +159,15 @@ export function useAttendanceListHandlers({
       setEmployeeModalRecord(emp);
       setShowEmployeeModal(true);
     },
-    [user, userRole, userDepartments, t, setAlert, setEmployeeModalRecord, setShowEmployeeModal],
+    [
+      user,
+      userRole,
+      userDepartments,
+      t,
+      setAlert,
+      setEmployeeModalRecord,
+      setShowEmployeeModal,
+    ],
   );
 
   const handleUploadExcelWrapper = useCallback(
@@ -289,14 +297,14 @@ export function useAttendanceListHandlers({
       setAlert({
         show: true,
         type: "success",
-        message: `✅ Xuất danh sách bù công thành công! ${count} nhân viên.`,
+        message: `Xuất danh sách bù công thành công! ${count} nhân viên.`,
       });
     } catch (error) {
       console.error("Error exporting Bu Cong Excel:", error);
       setAlert({
         show: true,
         type: "error",
-        message: `❌ Xuất danh sách bù công thất bại! ${error.message || ""}`,
+        message: `Xuất danh sách bù công thất bại! ${error.message || ""}`,
       });
     }
   }, [buCongEmployees, selectedDate, setAlert]);

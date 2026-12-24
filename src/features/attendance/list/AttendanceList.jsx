@@ -27,6 +27,8 @@ import AttendanceListToolbarSearchCluster from "./AttendanceToolbarSearchCluster
 import AttendanceListContentSection from "./AttendanceListContentSection";
 import AttendanceEmployeeFormHost from "../form/AttendanceEmployeeFormHost";
 import AttendanceHrPageShell from "../AttendanceHrPageShell";
+import { hrToolbarClass } from "../HrPageHeader";
+import { cx } from "@/components/ui/uiClasses";
 import { useAttendanceStatisticsSidebar } from "../stats/attendanceStatisticsSidebarContext";
 import "./attendanceToolbarFocus.css";
 import "../hrPageCompact.css";
@@ -133,8 +135,6 @@ const AttendanceList = memo(function AttendanceList({
     setComboDashboardGroup,
     comboChartBodyReady,
     setComboChartBodyReady,
-    comboChartCardsVisibleCount,
-    setComboChartCardsVisibleCount,
     comboStatDetailKey,
     setComboStatDetailKey,
     comboChartDeptOrder,
@@ -324,8 +324,6 @@ const AttendanceList = memo(function AttendanceList({
     showComboChartModal,
     comboChartBodyReady,
     setComboChartBodyReady,
-    comboChartCardsVisibleCount,
-    setComboChartCardsVisibleCount,
     comboStatDetailKey,
     setComboStatDetailKey,
     normalizeDepartment,
@@ -722,7 +720,6 @@ const AttendanceList = memo(function AttendanceList({
       comboChartData,
       comboChartBodyReady,
       comboChartRowsVisible,
-      comboChartCardsVisibleCount,
       comboChartDataOrdered,
       comboStatDetailKey,
       setComboStatDetailKey,
@@ -747,7 +744,6 @@ const AttendanceList = memo(function AttendanceList({
       comboChartData,
       comboChartBodyReady,
       comboChartRowsVisible,
-      comboChartCardsVisibleCount,
       comboChartDataOrdered,
       comboStatDetailKey,
       setComboStatDetailKey,
@@ -826,116 +822,115 @@ const AttendanceList = memo(function AttendanceList({
     const next = new URLSearchParams(searchParams);
     next.delete("openStatistics");
     setSearchParams(next, { replace: true });
-  }, [
-    searchParams,
-    setSearchParams,
-    handleSidebarOpenStatistics,
-  ]);
+  }, [searchParams, setSearchParams, handleSidebarOpenStatistics]);
 
   return (
     <>
       <AttendanceHrPageShell>
-      <div className="attendance-list-page hr-page-viewport hr-page-compact attendance-list-viewport w-full max-w-none">
-        <AttendanceListHeader
-          headerTitle={headerTitle}
-          headerSubtitle={headerSubtitle}
-          counterpartLinkTo={counterpartLinkTo}
-          counterpartLinkLabelKey={counterpartLinkLabelKey}
-          counterpartLinkLabelDefault={counterpartLinkLabelDefault}
-          tl={tl}
-        />
-
-        <AlertMessage
-          alert={alert}
-          onClose={() => setAlert((a) => ({ ...a, show: false }))}
-        />
-
-        {showUnattendedPopup ? (
-          <Suspense fallback={null}>
-        <AttendanceUnattendedModal
-          showUnattendedPopup
-          unattendedEmployees={unattendedEmployees}
-          closeUnattendedPopup={closeUnattendedPopup}
-          unattendedSuppressSessionCheckbox={unattendedSuppressSessionCheckbox}
-          setUnattendedSuppressSessionCheckbox={
-            setUnattendedSuppressSessionCheckbox
-          }
-          setShowOnlyUnattendedFilter={setShowOnlyUnattendedFilter}
-          selectedDate={selectedDate}
-          displayLocale={displayLocale}
-          tl={tl}
-          t={t}
-        />
-          </Suspense>
-        ) : null}
-
-        {compareEmployeesOpen ? (
-          <Suspense fallback={null}>
-          <AttendanceCompareEmployeesModal
-            isOpen
-            onClose={closeCompareEmployees}
-            compareBusy={compareEmployeesBusy}
-            result={compareEmployeesResult}
-            criteria={compareCriteria}
-            onChangeCriteria={setCompareCriteria}
-            onCompare={handleCompareEmployeesByDepartment}
+        <div className="attendance-list-page hr-page-viewport hr-page-compact attendance-list-viewport w-full max-w-none">
+          <AttendanceListHeader
+            headerTitle={headerTitle}
+            headerSubtitle={headerSubtitle}
+            counterpartLinkTo={counterpartLinkTo}
+            counterpartLinkLabelKey={counterpartLinkLabelKey}
+            counterpartLinkLabelDefault={counterpartLinkLabelDefault}
             tl={tl}
           />
-          </Suspense>
-        ) : null}
 
-        {showExportRangeModal ? (
-          <Suspense fallback={null}>
-        <AttendanceExportRangeModal
-          isOpen
-          onClose={closeExportRangeModal}
-          exportRangeBusy={exportRangeBusy}
-          exportRangeFrom={exportRangeFrom}
-          exportRangeTo={exportRangeTo}
-          onChangeFrom={setExportRangeFrom}
-          onChangeTo={setExportRangeTo}
-          onConfirmExport={handleExportAttendanceDateRange}
-          tl={tl}
-        />
-          </Suspense>
-        ) : null}
+          <AlertMessage
+            alert={alert}
+            onClose={() => setAlert((a) => ({ ...a, show: false }))}
+          />
 
+          {showUnattendedPopup ? (
+            <Suspense fallback={null}>
+              <AttendanceUnattendedModal
+                showUnattendedPopup
+                unattendedEmployees={unattendedEmployees}
+                closeUnattendedPopup={closeUnattendedPopup}
+                unattendedSuppressSessionCheckbox={
+                  unattendedSuppressSessionCheckbox
+                }
+                setUnattendedSuppressSessionCheckbox={
+                  setUnattendedSuppressSessionCheckbox
+                }
+                setShowOnlyUnattendedFilter={setShowOnlyUnattendedFilter}
+                selectedDate={selectedDate}
+                displayLocale={displayLocale}
+                tl={tl}
+                t={t}
+              />
+            </Suspense>
+          ) : null}
 
-        <div className="hr-page-body">
-        <AttendanceListSearchBranchContext.Provider value={searchBranchValue}>
-          <AttendanceListToolbarBranchContext.Provider
-            value={toolbarBranchValue}
-          >
-            <div className="attendance-toolbar-controls mb-1 flex shrink-0 flex-col gap-1 border-b border-slate-200/90 bg-white pl-1.5 pr-1.5 py-1 sm:mb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-2 md:pl-2 md:pr-2 dark:border-slate-700/90 dark:bg-slate-900">
-              <AttendanceListToolbarSection />
-              <AttendanceListFilteredDataBranchContext.Provider
-                value={filteredDataBranchValue}
-              >
-                <div className="min-w-0 sm:flex sm:shrink-0 sm:items-center sm:justify-end">
-                  <AttendanceListToolbarSearchCluster />
-                </div>
-              </AttendanceListFilteredDataBranchContext.Provider>
-            </div>
-            <AttendanceListEmployeeModalBranchContext.Provider
-              value={employeeModalBranchValue}
+          {compareEmployeesOpen ? (
+            <Suspense fallback={null}>
+              <AttendanceCompareEmployeesModal
+                isOpen
+                onClose={closeCompareEmployees}
+                compareBusy={compareEmployeesBusy}
+                result={compareEmployeesResult}
+                criteria={compareCriteria}
+                onChangeCriteria={setCompareCriteria}
+                onCompare={handleCompareEmployeesByDepartment}
+                tl={tl}
+              />
+            </Suspense>
+          ) : null}
+
+          {showExportRangeModal ? (
+            <Suspense fallback={null}>
+              <AttendanceExportRangeModal
+                isOpen
+                onClose={closeExportRangeModal}
+                exportRangeBusy={exportRangeBusy}
+                exportRangeFrom={exportRangeFrom}
+                exportRangeTo={exportRangeTo}
+                onChangeFrom={setExportRangeFrom}
+                onChangeTo={setExportRangeTo}
+                onConfirmExport={handleExportAttendanceDateRange}
+                tl={tl}
+              />
+            </Suspense>
+          ) : null}
+
+          <div className="hr-page-body">
+            <AttendanceListSearchBranchContext.Provider
+              value={searchBranchValue}
             >
-            <AttendanceListContentBranchContext.Provider
-              value={contentBranchValue}
-            >
-              <AttendanceListComboBranchContext.Provider
-                value={comboBranchValue}
+              <AttendanceListToolbarBranchContext.Provider
+                value={toolbarBranchValue}
               >
-                <div className="hr-page-main">
-                  <AttendanceListContentSection />
-                  <AttendanceEmployeeFormHost />
+                <div className={cx(hrToolbarClass, "mb-1 sm:mb-0")}>
+                  <AttendanceListToolbarSection />
+                  <AttendanceListFilteredDataBranchContext.Provider
+                    value={filteredDataBranchValue}
+                  >
+                    <div className="min-w-0 sm:flex sm:shrink-0 sm:items-center sm:justify-end">
+                      <AttendanceListToolbarSearchCluster />
+                    </div>
+                  </AttendanceListFilteredDataBranchContext.Provider>
                 </div>
-              </AttendanceListComboBranchContext.Provider>
-            </AttendanceListContentBranchContext.Provider>
-            </AttendanceListEmployeeModalBranchContext.Provider>
-          </AttendanceListToolbarBranchContext.Provider>
-        </AttendanceListSearchBranchContext.Provider>
+                <AttendanceListEmployeeModalBranchContext.Provider
+                  value={employeeModalBranchValue}
+                >
+                  <AttendanceListContentBranchContext.Provider
+                    value={contentBranchValue}
+                  >
+                    <AttendanceListComboBranchContext.Provider
+                      value={comboBranchValue}
+                    >
+                      <div className="hr-page-main">
+                        <AttendanceListContentSection />
+                        <AttendanceEmployeeFormHost />
+                      </div>
+                    </AttendanceListComboBranchContext.Provider>
+                  </AttendanceListContentBranchContext.Provider>
+                </AttendanceListEmployeeModalBranchContext.Provider>
+              </AttendanceListToolbarBranchContext.Provider>
+            </AttendanceListSearchBranchContext.Provider>
+          </div>
         </div>
-      </div>
       </AttendanceHrPageShell>
     </>
   );

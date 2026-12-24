@@ -33,9 +33,15 @@ describe("annualLeave attendance count start", () => {
   });
 
   it("skips trial dates before June 2026", () => {
-    expect(isAttendanceDateCountedForAnnualLeave("2026-05-31", 2026)).toBe(false);
-    expect(isAttendanceDateCountedForAnnualLeave("2026-06-01", 2026)).toBe(true);
-    expect(isAttendanceDateCountedForAnnualLeave("2026-06-15", 2026)).toBe(true);
+    expect(isAttendanceDateCountedForAnnualLeave("2026-05-31", 2026)).toBe(
+      false,
+    );
+    expect(isAttendanceDateCountedForAnnualLeave("2026-06-01", 2026)).toBe(
+      true,
+    );
+    expect(isAttendanceDateCountedForAnnualLeave("2026-06-15", 2026)).toBe(
+      true,
+    );
     expect(isAttendanceDateDisplayOnlyForAnnualLeave("2026-05-31", 2026)).toBe(
       true,
     );
@@ -73,18 +79,22 @@ describe("annualLeave attendance count start", () => {
   });
 
   it("detail history months: full counted period newest first", () => {
-    expect(
-      listAnnualLeaveDetailHistoryMonths(2026, "2026-08-15"),
-    ).toEqual(["2026-08", "2026-07", "2026-06"]);
+    expect(listAnnualLeaveDetailHistoryMonths(2026, "2026-08-15")).toEqual([
+      "2026-08",
+      "2026-07",
+      "2026-06",
+    ]);
     expect(listAnnualLeaveDetailHistoryMonths(2026, "2026-06-01")).toEqual([
       "2026-06",
     ]);
   });
 
   it("detail recent months: three newest by default", () => {
-    expect(
-      listAnnualLeaveDetailRecentMonths(2026, "2026-08-15"),
-    ).toEqual(["2026-08", "2026-07", "2026-06"]);
+    expect(listAnnualLeaveDetailRecentMonths(2026, "2026-08-15")).toEqual([
+      "2026-08",
+      "2026-07",
+      "2026-06",
+    ]);
     expect(listAnnualLeaveDetailRecentMonths(2027, "2027-05-01")).toEqual([
       "2027-05",
       "2027-04",
@@ -93,12 +103,17 @@ describe("annualLeave attendance count start", () => {
   });
 
   it("resolve detail through date defaults to today in current year", () => {
-    vi.spyOn(Date.prototype, "toISOString").mockReturnValue(
-      "2026-08-10T12:00:00.000Z",
-    );
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 7, 10, 12, 0, 0));
     expect(resolveAnnualLeaveDetailThroughDateKey(2026)).toBe("2026-08-10");
-    expect(
-      listAnnualLeaveDetailRecentMonths(2026, "2026-08-10"),
-    ).toEqual(["2026-08", "2026-07", "2026-06"]);
+    // 6h sáng giờ máy: trước đây lấy theo UTC nên ra ngày hôm trước ở múi giờ VN.
+    vi.setSystemTime(new Date(2026, 7, 10, 6, 0, 0));
+    expect(resolveAnnualLeaveDetailThroughDateKey(2026)).toBe("2026-08-10");
+    vi.useRealTimers();
+    expect(listAnnualLeaveDetailRecentMonths(2026, "2026-08-10")).toEqual([
+      "2026-08",
+      "2026-07",
+      "2026-06",
+    ]);
   });
 });

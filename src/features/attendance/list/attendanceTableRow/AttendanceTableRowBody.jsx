@@ -17,7 +17,10 @@ import {
   formatPayrollTableTotalNightGcCellFromEmp,
 } from "@/features/payroll/payrollTableOtCells";
 import { isPayrollMonthDayCellBeforeJoinWithoutAttendance } from "@/features/payroll/timesheet/payrollMonthlyRuleSummary";
-import { pickPayrollEmployeeDayFields, pickPayrollEmployeeJoinDate } from "@/domain/hr/payrollEmployeeFields";
+import {
+  pickPayrollEmployeeDayFields,
+  pickPayrollEmployeeJoinDate,
+} from "@/domain/hr/payrollEmployeeFields";
 import { employeeRegimeWorkingHoursFlags } from "@/domain/hr/employeeRegime";
 import { resolveTaiXeTongEffectiveIsOffDay } from "@/domain/hr/taiXeTongPayrollDay";
 import AttendanceOffHolidayCellContent from "./AttendanceOffHolidayCellContent";
@@ -43,7 +46,7 @@ import { cellClsForAttendanceTable } from "./gridLayout";
 import { propsAreEqual } from "./propsAreEqual";
 import "../attendanceRowCheckHighlight.css";
 import { iconButtonClass } from "@/components/ui/uiClasses";
-import { LuPencil, LuTrash2 } from "react-icons/lu";
+import { LuFlag, LuPencil, LuTrash2 } from "react-icons/lu";
 
 function AttendanceTableRow({
   emp,
@@ -84,10 +87,7 @@ function AttendanceTableRow({
     dateKey: attendanceDateKey,
     isOffDay,
   });
-  const payrollOffLike =
-    effectiveIsOffDay ||
-    isHolidayDay ||
-    isCompensatoryDay;
+  const payrollOffLike = effectiveIsOffDay || isHolidayDay || isCompensatoryDay;
   const payrollDayCtx = {
     isOffDay,
     isHolidayDay,
@@ -123,7 +123,7 @@ function AttendanceTableRow({
       className="pointer-events-none absolute right-0.5 top-1/2 z-[1] inline-block shrink-0 -translate-y-1/2 text-xs leading-none text-red-600"
       aria-hidden="true"
     >
-      🚩
+      <LuFlag className="h-3 w-3 fill-current" />
     </span>
   ) : null;
   const deptLabel = String(payrollDash(emp.boPhan, isPayroll) ?? "").trim();
@@ -150,7 +150,7 @@ function AttendanceTableRow({
       className={`h-9 transition-colors border-b border-slate-100 dark:border-slate-700/40 ${
         rowCheckHighlightClass
           ? rowCheckHighlightClass
-          : `${idx % 2 === 0 ? "bg-blue-100 dark:bg-slate-800" : "bg-white dark:bg-slate-900"} hover:bg-blue-200 dark:hover:bg-slate-700/80`
+          : `${idx % 2 === 0 ? "bg-[color:var(--table-row-stripe)]" : "bg-white dark:bg-slate-900"} hover:bg-[color:var(--table-row-hover-strong)]`
       }`}
     >
       {!isMinimal ? (
@@ -164,7 +164,7 @@ function AttendanceTableRow({
       ) : null}
       <td
         className={cellCls(
-          `${isMinimal ? "px-0.5" : "px-1"} md:px-1.5 py-px ${isMinimal ? "text-[10px]" : "text-[11px]"} md:text-sm text-center font-bold text-blue-600 whitespace-nowrap`,
+          `${isMinimal ? "px-0.5" : "px-1"} md:px-1.5 py-px ${isMinimal ? "text-[10px]" : "text-[11px]"} md:text-sm text-center font-bold text-brand-600 whitespace-nowrap`,
         )}
       >
         {payrollDash(emp.mnv, isPayroll)}
@@ -211,7 +211,7 @@ function AttendanceTableRow({
                     : emp.gioiTinh === "YES"
                 )
                   ? "bg-pink-100 text-pink-700"
-                  : "bg-blue-100 text-blue-700"
+                  : "bg-brand-100 text-brand-700"
               }`}
             >
               {isSeasonalAttendance
@@ -228,7 +228,7 @@ function AttendanceTableRow({
         <>
           <td
             className={cellCls(
-              "hidden md:table-cell px-1 md:px-1.5 py-px text-sm text-center font-semibold text-gray-700",
+              "hidden md:table-cell px-1 md:px-1.5 py-px text-sm text-center font-semibold tabular-nums text-gray-700 whitespace-nowrap",
             )}
           >
             {payrollDash(emp.ngayVaoLam, isPayroll)}
@@ -260,9 +260,7 @@ function AttendanceTableRow({
               : deptLabel || undefined
           }
         >
-          <span className="block min-w-0 truncate">
-            {deptLabel}
-          </span>
+          <span className="block min-w-0 truncate">{deptLabel}</span>
           {deptWrongFlagEl}
         </td>
       ) : null}
@@ -402,10 +400,10 @@ function AttendanceTableRow({
           <span
             className={
               isPayroll
-                ? `text-blue-600 font-bold ${payrollTimeShiftFont}`
+                ? `text-brand-600 font-bold ${payrollTimeShiftFont}`
                 : isMinimal
-                  ? "text-blue-600 font-bold text-[10px] md:text-base"
-                  : "text-blue-600 font-bold text-xs md:text-base"
+                  ? "text-brand-600 font-bold text-[10px] md:text-base"
+                  : "text-brand-600 font-bold text-xs md:text-base"
             }
           >
             {caLamViecTrimmed}
@@ -559,14 +557,14 @@ function AttendanceTableRow({
           </td>
           <td
             className={cellCls(
-              "hidden md:table-cell px-1 md:px-1.5 py-px text-xs md:text-sm text-center min-w-0 bg-violet-50/90 dark:bg-violet-950/25",
+              "hidden md:table-cell px-1 md:px-1.5 py-px text-xs md:text-sm text-center min-w-0 bg-brand-50/90 dark:bg-brand-800/25",
             )}
             title={tl(
               "payrollOffDayTcHint",
               "Khi «Ngày off» và ca ngày: Giờ công BT + TC chiều/giấy gộp một ô; cột Giờ TC là «-».",
             )}
           >
-            <span className="font-bold tabular-nums text-violet-900 dark:text-violet-100">
+            <span className="font-bold tabular-nums text-brand-800 dark:text-brand-100">
               {beforeJoinPayroll
                 ? " "
                 : formatPayrollTableOffDayTcCellFromEmp(emp, payrollDayCtx)}
@@ -706,8 +704,8 @@ function AttendanceTableRow({
                 type="button"
                 onClick={() => onEdit(emp)}
                 className={iconButtonClass()}
-                aria-label="Chỉnh sửa"
-                title="Chỉnh sửa"
+                aria-label={tl("editRow", "Chỉnh sửa")}
+                title={tl("editRow", "Chỉnh sửa")}
               >
                 <LuPencil aria-hidden />
               </button>
@@ -716,8 +714,8 @@ function AttendanceTableRow({
                   type="button"
                   onClick={() => onDelete(emp.id)}
                   className={iconButtonClass({ tone: "danger" })}
-                  aria-label="Xóa"
-                  title="Xóa"
+                  aria-label={tl("deleteRow", "Xóa")}
+                  title={tl("deleteRow", "Xóa")}
                 >
                   <LuTrash2 aria-hidden />
                 </button>

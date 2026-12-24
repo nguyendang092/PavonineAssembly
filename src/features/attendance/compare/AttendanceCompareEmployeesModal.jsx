@@ -99,11 +99,11 @@ function AttendanceCompareEmployeesModal({
         onClick={(e) => e.stopPropagation()}
       >
         <ModalHeader
+          emphasis="solid"
           title={tl("compareEmployeesTitle", "So sánh nhân viên theo bộ phận")}
           titleId="attendance-compare-employees-title"
           subtitle={`${result?.previousDate || "—"} → ${result?.currentDate || "—"}`}
           icon={LuGitCompareArrows}
-          tone="violet"
           onClose={onClose}
         />
 

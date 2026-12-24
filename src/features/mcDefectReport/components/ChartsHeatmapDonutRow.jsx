@@ -32,13 +32,16 @@ function MCDefectReportHeatmapDonutSection({
     [displayLocale, heatmapData.days],
   );
 
-  const pieTooltipFormatter = useCallback((value, _name, item) => {
-    const pct = item?.payload?.percent ?? 0;
-    return [
-      `${value} (${formatMcDefectPercent(pct)})`,
-      tl("errorCount", "Số lỗi"),
-    ];
-  }, [tl]);
+  const pieTooltipFormatter = useCallback(
+    (value, _name, item) => {
+      const pct = item?.payload?.percent ?? 0;
+      return [
+        `${value} (${formatMcDefectPercent(pct)})`,
+        tl("errorCount", "Số lỗi"),
+      ];
+    },
+    [tl],
+  );
 
   const pieTooltipLabelFormatter = useCallback(
     (label) => tl("errorTypeTooltip", "Loại lỗi: {{label}}", { label }),
@@ -48,7 +51,7 @@ function MCDefectReportHeatmapDonutSection({
   return (
     <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
       <div className={cx(cardClass, "min-w-0 p-4 xl:col-span-8")}>
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-black">
+        <h3 className="mb-3 text-sm font-bold text-black">
           {tl("heatmapTitle", "Lỗi theo ngày")}
         </h3>
         <div
@@ -145,7 +148,7 @@ function MCDefectReportHeatmapDonutSection({
         </div>
       </div>
       <div className={cx(cardClass, "p-4 xl:col-span-4")}>
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-black">
+        <h3 className="mb-3 text-sm font-bold text-black">
           {tl("errorTypeDistribution", "Phân bổ lỗi theo loại lỗi")}
         </h3>
         <div

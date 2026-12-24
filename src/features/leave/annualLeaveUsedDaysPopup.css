@@ -30,106 +30,6 @@
   overflow: hidden;
 }
 
-.al-used-days-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.625rem 0.875rem 0.7rem;
-  background: var(
-    --al-leave-teal-header,
-    linear-gradient(135deg, #0f766e 0%, #115e59 55%, #134e4a 100%)
-  );
-  color: #fff;
-}
-
-.al-used-days-header-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.al-used-days-kicker {
-  margin: 0;
-  font-size: 0.5625rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--al-leave-teal-kicker, rgb(204 251 241 / 0.92));
-}
-
-.al-used-days-employee {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.al-used-days-employee-name {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.al-used-days-employee-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.al-used-days-meta-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  max-width: 100%;
-  padding: 0.18rem 0.45rem 0.18rem 0.38rem;
-  border-radius: 0.375rem;
-  background: rgb(255 255 255 / 0.18);
-  border: 1px solid rgb(255 255 255 / 0.24);
-}
-
-.al-used-days-meta-label {
-  flex-shrink: 0;
-  font-size: 0.5625rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(204 251 241 / 0.9);
-}
-
-.al-used-days-meta-value {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #fff;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.al-used-days-close {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 0.5rem;
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.al-used-days-close:hover {
-  background: rgb(255 255 255 / 0.22);
-}
-
 .al-used-days-toolbar {
   display: flex;
   flex-direction: column;
@@ -173,8 +73,6 @@
 .al-used-days-metric-label {
   font-size: 0.5625rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: #94a3b8;
   line-height: 1.2;
 }
@@ -211,7 +109,7 @@
 }
 
 .al-used-days-metric-select:focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--brand-600);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
@@ -268,8 +166,6 @@
   padding: 0.5rem 0.75rem;
   font-size: 0.625rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-align: left;
   color: #000;
   border-bottom: 1px solid rgb(226 232 240);
@@ -324,8 +220,6 @@
   padding: 0.4rem 0.75rem;
   font-size: 0.6875rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: #000;
   background: rgb(240 253 250);
   border-bottom: 1px solid rgb(204 251 241);

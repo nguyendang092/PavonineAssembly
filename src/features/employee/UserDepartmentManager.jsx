@@ -18,8 +18,18 @@ import {
   startAt,
 } from "@/services/firebase";
 import { useFirebaseValue } from "@/hooks/useFirebaseValue";
-import { getDateKeyBySubtractDays, getTodayDateKeyLocal } from "@/utils/dateKey";
-import { LuEye, LuInfo, LuPencil, LuPlus, LuSave, LuTrash2 } from "react-icons/lu";
+import {
+  getDateKeyBySubtractDays,
+  getTodayDateKeyLocal,
+} from "@/utils/dateKey";
+import {
+  LuEye,
+  LuInfo,
+  LuPencil,
+  LuPlus,
+  LuSave,
+  LuTrash2,
+} from "react-icons/lu";
 import AlertMessage from "@/components/ui/AlertMessage";
 import { useUserRoleIndexSync } from "./useUserRoleIndexSync";
 import { confirmDialog } from "@/components/ui/confirmDialog";
@@ -49,7 +59,10 @@ async function loadRecentDepartments() {
       ref(db, "attendance"),
       orderByKey(),
       startAt(
-        getDateKeyBySubtractDays(getTodayDateKeyLocal(), DEPARTMENT_LOOKBACK_DAYS),
+        getDateKeyBySubtractDays(
+          getTodayDateKeyLocal(),
+          DEPARTMENT_LOOKBACK_DAYS,
+        ),
       ),
     ),
   );
@@ -220,7 +233,10 @@ function UserDepartmentManager() {
 
     if (
       !(await confirmDialog({
-        message: t("userDeptManager.deleteConfirm", "Bạn có chắc muốn xóa mapping này?"),
+        message: t(
+          "userDeptManager.deleteConfirm",
+          "Bạn có chắc muốn xóa mapping này?",
+        ),
         tone: "danger",
       }))
     )
@@ -318,7 +334,9 @@ function UserDepartmentManager() {
                     id="udm-email"
                     type="email"
                     value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, email: e.target.value })
+                    }
                     placeholder="pavo_press@gmail.com"
                     className={inputCls}
                     required
@@ -335,12 +353,18 @@ function UserDepartmentManager() {
                     onChange={(e) => setForm({ ...form, role: e.target.value })}
                     className={inputCls}
                   >
-                    <option value={ROLES.ADMIN}>{t("userDeptManager.roleAdmin")}</option>
-                    <option value={ROLES.HR}>{t("userDeptManager.roleHR")}</option>
+                    <option value={ROLES.ADMIN}>
+                      {t("userDeptManager.roleAdmin")}
+                    </option>
+                    <option value={ROLES.HR}>
+                      {t("userDeptManager.roleHR")}
+                    </option>
                     <option value={ROLES.MANAGER}>
                       {t("userDeptManager.roleManager")}
                     </option>
-                    <option value={ROLES.STAFF}>{t("userDeptManager.roleStaff")}</option>
+                    <option value={ROLES.STAFF}>
+                      {t("userDeptManager.roleStaff")}
+                    </option>
                   </select>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     {t("userDeptManager.roleHelp")}
@@ -420,11 +444,21 @@ function UserDepartmentManager() {
             <table className="w-full min-w-[720px]">
               <thead className="bg-slate-50 dark:bg-slate-800/60">
                 <tr>
-                  <th scope="col" className={thCls}>{t("userDeptManager.colEmail")}</th>
-                  <th scope="col" className={thCls}>{t("userDeptManager.colRole")}</th>
-                  <th scope="col" className={thCls}>{t("userDeptManager.colDept")}</th>
-                  <th scope="col" className={thCls}>{t("userDeptManager.colDesc")}</th>
-                  <th scope="col" className={thCls}>{t("userDeptManager.colUpdatedBy")}</th>
+                  <th scope="col" className={thCls}>
+                    {t("userDeptManager.colEmail")}
+                  </th>
+                  <th scope="col" className={thCls}>
+                    {t("userDeptManager.colRole")}
+                  </th>
+                  <th scope="col" className={thCls}>
+                    {t("userDeptManager.colDept")}
+                  </th>
+                  <th scope="col" className={thCls}>
+                    {t("userDeptManager.colDesc")}
+                  </th>
+                  <th scope="col" className={thCls}>
+                    {t("userDeptManager.colUpdatedBy")}
+                  </th>
                   {canManageMappings && (
                     <th scope="col" className={`${thCls} text-right`}>
                       {t("userDeptManager.colActions")}
@@ -517,27 +551,21 @@ function UserDepartmentManager() {
         {/* Hướng dẫn */}
         <section className="rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-900/60">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <LuInfo className="h-4 w-4 text-brand-600 dark:text-brand-200" aria-hidden />
-            Hướng dẫn sử dụng
+            <LuInfo
+              className="h-4 w-4 text-brand-600 dark:text-brand-200"
+              aria-hidden
+            />
+            {t("userDeptManager.guideTitle")}
           </h3>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-600 marker:text-slate-400 dark:text-slate-400">
-            <li>
-              <strong className="font-medium text-slate-800 dark:text-slate-200">Vai trò admin:</strong> toàn quyền (và mở trang phân
-              quyền này).
-            </li>
-            <li>
-              <strong className="font-medium text-slate-800 dark:text-slate-200">Vai trò manager:</strong> xem và sửa chấm công chỉ
-              trong các bộ phận đã chọn (arena); không xóa dòng điểm danh / hồ
-              sơ (chỉ Admin/HR).
-            </li>
-            <li>
-              <strong className="font-medium text-slate-800 dark:text-slate-200">Vai trò staff:</strong> chỉ xem, không sửa dữ liệu chấm
-              công.
-            </li>
-            <li>
-              <strong className="font-medium text-slate-800 dark:text-slate-200">Bộ phận:</strong> phải khớp cột &quot;Bộ phận&quot;
-              trong dữ liệu chấm công; manager bắt buộc chọn ít nhất một bộ phận.
-            </li>
+            {["Admin", "Manager", "Staff", "Department"].map((k) => (
+              <li key={k}>
+                <strong className="font-medium text-slate-800 dark:text-slate-200">
+                  {t(`userDeptManager.guide${k}Label`)}
+                </strong>{" "}
+                {t(`userDeptManager.guide${k}`)}
+              </li>
+            ))}
           </ul>
         </section>
       </div>

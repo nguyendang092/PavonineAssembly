@@ -4,6 +4,7 @@ import {
 } from "@/domain/hr/gioVaoTypeOptions";
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import { loadExcelJS } from "@/utils/excelLibs";
+import { formatDateKeyLocal } from "@/utils/dateKey";
 
 /**
  * Bố cục sheet điểm danh (1 ngày) — dùng chung xuất Excel / mẫu upload để đồng bộ cột.
@@ -267,9 +268,7 @@ export async function writeAttendanceDiemDanhWorksheet(worksheet, opts) {
       emp.hoVaTen || "",
       emp.gioiTinh === "YES" ? "YES" : "NO",
       emp.ngayVaoLam || "",
-      ...(omitWorkStatusColumn
-        ? []
-        : [emp.ngayHopDong || ""]),
+      ...(omitWorkStatusColumn ? [] : [emp.ngayHopDong || ""]),
       emp.maBoPhan || "",
       emp.boPhan || "",
       formatAttendanceTimeInColumnDisplay(emp.gioVao),
@@ -354,10 +353,31 @@ export async function downloadAttendanceDiemDanhTemplate(opts = {}) {
 
   const buffer = await workbook.xlsx.writeBuffer();
   const now = new Date();
-  const dateOut = selectedDate || now.toISOString().slice(0, 10);
+  const dateOut = selectedDate || formatDateKeyLocal(now);
   const timeOut = now.toTimeString().slice(0, 8).replace(/:/g, "-");
-  downloadXlsxBuffer(
-    buffer,
-    `${fileNamePrefix}_${dateOut}_${timeOut}.xlsx`,
-  );
+  downloadXlsxBuffer(buffer, `${fileNamePrefix}_${dateOut}_${timeOut}.xlsx`);
+}
+
+/**
+ * Xuất danh sách điểm danh đang lọc (1 ngày) ra file Excel và tải về.
+ * Ném lỗi khi thất bại — nơi gọi tự báo toast / alert.
+ * @param {{ data: unknown[]; selectedDate?: string; fileNamePrefix?: string; sheetName?: string }} opts
+ */
+export async function downloadAttendanceDiemDanhExcel(opts) {
+  const {
+    data = [],
+    selectedDate,
+    fileNamePrefix = "PAVONINE_diemDanh",
+    sheetName = "Attendance",
+  } = opts;
+  const ExcelJS = await loadExcelJS();
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet(sheetName);
+  await writeAttendanceDiemDanhWorksheet(worksheet, { data, selectedDate });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const now = new Date();
+  const dateOut = formatDateKeyLocal(now);
+  const timeOut = now.toTimeString().slice(0, 8).replace(/:/g, "-");
+  downloadXlsxBuffer(buffer, `${fileNamePrefix}_${dateOut}_${timeOut}.xlsx`);
 }

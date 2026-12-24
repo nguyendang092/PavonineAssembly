@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState, memo, startTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  memo,
+  startTransition,
+} from "react";
 import { useTranslation } from "react-i18next";
 import NotificationBell from "@/components/ui/NotificationBell";
 import { db, ref, get } from "@/services/firebase";
-import { getDateKeyBySubtractDays, parseLocalDateKey } from "@/utils/dateKey";
+import { getDateKeyBySubtractDays, isSundayDateKey } from "@/utils/dateKey";
 import {
   attendanceMnvStorageKey,
   sanitizeAttendanceDayNodeForUi,
@@ -49,19 +57,8 @@ async function loadDayRaw(attendanceRootPath, dateKey) {
   return raw;
 }
 
-/**
- * Chủ nhật không tham gia chuỗi KP: không đọc Firebase, không cộng ngày, không làm mất nhịp —
- * ví dụ T7 (9) + T2 (11) vẫn nối được khi đang xem T2, bỏ qua CN (10).
- */
-function isSundayDateKey(dateKey) {
-  const d = parseLocalDateKey(dateKey);
-  return Boolean(d) && d.getDay() === 0;
-}
-
 function leaveRawForStreakFromEmployee(emp) {
-  return getAttendanceLeaveTypeRaw(
-    applyLegacyGioVaoLeaveMigration(emp ?? {}),
-  );
+  return getAttendanceLeaveTypeRaw(applyLegacyGioVaoLeaveMigration(emp ?? {}));
 }
 
 function leaveRawForStreakFromDayNode(node, id) {
@@ -205,6 +202,8 @@ async function computeKhongPhepStreakRows({
     offset++
   ) {
     const dateKey = getDateKeyBySubtractDays(selectedDate, offset);
+    // Chủ nhật không tham gia chuỗi KP: không đọc Firebase, không cộng ngày, không làm mất nhịp
+    // (vd T7 (9) + T2 (11) vẫn nối được khi đang xem T2, bỏ qua CN (10)).
     if (isSundayDateKey(dateKey)) {
       continue;
     }
@@ -299,10 +298,7 @@ export default memo(function SeasonalKpStreakNotification({
     };
   }, [filteredEmployees, selectedDate, attendanceRootPath]);
 
-  const title = tl(
-    "seasonalKpStreakTitle",
-    "NHÂN VIÊN KP (≥2 NGÀY LIÊN TIẾP)",
-  );
+  const title = tl("seasonalKpStreakTitle", "NHÂN VIÊN KP (≥2 NGÀY LIÊN TIẾP)");
   const emptyText = tl(
     "seasonalKpStreakEmpty",
     "Không có nhân viên nào ghi KP từ 2 ngày trở lên (kể cả ngày đang chọn).",
@@ -311,11 +307,7 @@ export default memo(function SeasonalKpStreakNotification({
 
   return (
     <div className="hidden shrink-0 overflow-visible sm:block">
-      <NotificationBell
-        inline
-        title={title}
-        count={loading ? 0 : rows.length}
-      >
+      <NotificationBell inline title={title} count={loading ? 0 : rows.length}>
         {loading ? (
           <div
             style={{
@@ -364,9 +356,7 @@ export default memo(function SeasonalKpStreakNotification({
                   <th style={{ padding: 8 }}>
                     {tl("colDepartment", "Bộ phận")}
                   </th>
-                  <th style={{ padding: 8 }}>
-                    {tl("colTimeIn", "Giờ vào")}
-                  </th>
+                  <th style={{ padding: 8 }}>{tl("colTimeIn", "Giờ vào")}</th>
                   <th style={{ padding: 8 }}>
                     {tl("colLeaveType", "Loại phép")}
                   </th>

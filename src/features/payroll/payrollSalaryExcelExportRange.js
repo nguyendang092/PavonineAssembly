@@ -232,8 +232,7 @@ export async function executePayrollSalaryExcelExportRange({
     }
 
     const sheetTitleBaseResolved =
-      sheetTitleBase ||
-      tlPage("exportSheetTitle", "Bảng giờ công nhân viên");
+      sheetTitleBase || tlPage("exportSheetTitle", "Bảng giờ công nhân viên");
     const sheetTitle = singleDaySheetTitle
       ? `${singleDaySheetTitle}${deptSheetSuffix}`
       : `${sheetTitleBaseResolved} — ${formatPayrollExcelDateCell(dateKey, displayLocale)}${deptSheetSuffix}`;
@@ -257,7 +256,7 @@ export async function executePayrollSalaryExcelExportRange({
       ok: true,
       alert: {
         type: "success",
-        message: tlPage("exportExcelSuccess", "✅ Đã xuất Excel.", {
+        message: tlPage("exportExcelSuccess", "Đã xuất Excel.", {
           rows: filteredEmployees.length,
         }),
       },
@@ -270,10 +269,13 @@ export async function executePayrollSalaryExcelExportRange({
     currentDayEmployees.length > 0 &&
     Boolean(currentDayMeta);
   // Tải song song (giới hạn) các ngày chưa có sẵn trên màn hình; xử lý vẫn theo thứ tự ngày.
-  const dayRaws = await mapWithConcurrency(keys, DEFAULT_FETCH_CONCURRENCY, async (dateKey) =>
-    usesCurrentDay(dateKey)
-      ? null
-      : (await get(ref(db, `${attendanceRootPath}/${dateKey}`))).val(),
+  const dayRaws = await mapWithConcurrency(
+    keys,
+    DEFAULT_FETCH_CONCURRENCY,
+    async (dateKey) =>
+      usesCurrentDay(dateKey)
+        ? null
+        : (await get(ref(db, `${attendanceRootPath}/${dateKey}`))).val(),
   );
 
   const dayChunks = [];
@@ -354,7 +356,7 @@ export async function executePayrollSalaryExcelExportRange({
       type: "success",
       message: tlPage(
         "exportRangeExcelSuccess",
-        "✅ Đã xuất Excel (nhiều ngày).",
+        "Đã xuất Excel (nhiều ngày).",
         {
           days: dayChunks.length,
           rows: totalRows,

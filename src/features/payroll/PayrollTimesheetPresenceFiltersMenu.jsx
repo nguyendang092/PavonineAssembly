@@ -98,7 +98,7 @@ function PayrollTimesheetPresenceFiltersMenu({
         <span aria-hidden>⏷</span>
         {tl("monthlyTimesheetFiltersMenu", "Bộ lọc")}
         {activeCount > 0 ? (
-          <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-extrabold leading-none text-white dark:bg-indigo-500">
+          <span className="inline-flex min-w-[1.125rem] items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-extrabold leading-none text-white dark:bg-brand-500">
             {activeCount}
           </span>
         ) : null}
@@ -125,8 +125,8 @@ function PayrollTimesheetPresenceFiltersMenu({
                 maxHeight: placement.maxHeight,
               }}
             >
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-600 bg-indigo-600 px-3 py-2">
-                <span className="text-xs font-extrabold uppercase tracking-wide text-white">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brand-600 bg-brand-600 px-3 py-2">
+                <span className="text-xs font-extrabold text-white">
                   {tl("monthlyTimesheetFiltersMenuTitle", "Bộ lọc lưới tháng")}
                 </span>
                 {activeCount > 0 ? (

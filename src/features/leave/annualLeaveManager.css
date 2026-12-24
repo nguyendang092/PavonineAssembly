@@ -2,10 +2,6 @@
 
 @import "./annualLeaveManagerShell.css";
 
-.annual-leave-table--attendance-pending .annual-leave-cell--pending {
-  opacity: 0.72;
-}
-
 .annual-leave-table--filter-pending {
   opacity: 0.92;
   transition: opacity 0.15s ease;
@@ -25,20 +21,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-.annual-leave-toolbar-loading {
-  animation: annual-leave-toolbar-loading-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes annual-leave-toolbar-loading-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
   }
 }
 
@@ -86,13 +68,6 @@
 
 .annual-leave-table thead .annual-leave-sticky-col {
   z-index: 4;
-}
-
-html:has(.annual-leave-actions-btn[aria-expanded="true"]) .annual-leave-table thead th,
-html:has(.annual-leave-actions-btn[aria-expanded="true"])
-  .annual-leave-table
-  .annual-leave-sticky-col {
-  z-index: 0;
 }
 
 .annual-leave-sticky-col {
@@ -185,7 +160,7 @@ html:has(.annual-leave-actions-btn[aria-expanded="true"])
 
 .annual-leave-sticky-bg-even,
 .annual-leave-table-row-even > td {
-  background-color: #f4f8f6;
+  background-color: var(--table-row-stripe);
 }
 
 .annual-leave-sticky-bg-odd,
@@ -199,9 +174,15 @@ html:has(.annual-leave-actions-btn[aria-expanded="true"])
 }
 
 .annual-leave-table tbody tr.annual-leave-table-row:hover > td,
-.annual-leave-table tbody tr.annual-leave-table-row:hover .annual-leave-sticky-bg-even,
-.annual-leave-table tbody tr.annual-leave-table-row:hover .annual-leave-sticky-bg-odd {
-  background-color: var(--primary-soft);
+.annual-leave-table
+  tbody
+  tr.annual-leave-table-row:hover
+  .annual-leave-sticky-bg-even,
+.annual-leave-table
+  tbody
+  tr.annual-leave-table-row:hover
+  .annual-leave-sticky-bg-odd {
+  background-color: var(--table-row-hover-strong);
 }
 
 .annual-leave-cell-stt {
@@ -269,7 +250,7 @@ html:has(.annual-leave-actions-btn[aria-expanded="true"])
 
 .dark .annual-leave-sticky-bg-even,
 .dark .annual-leave-table-row-even > td {
-  background-color: var(--app-surface-2);
+  background-color: var(--table-row-stripe);
 }
 
 .dark .annual-leave-sticky-bg-odd,
@@ -278,9 +259,17 @@ html:has(.annual-leave-actions-btn[aria-expanded="true"])
 }
 
 .dark .annual-leave-table tbody tr.annual-leave-table-row:hover > td,
-.dark .annual-leave-table tbody tr.annual-leave-table-row:hover .annual-leave-sticky-bg-even,
-.dark .annual-leave-table tbody tr.annual-leave-table-row:hover .annual-leave-sticky-bg-odd {
-  background-color: rgb(47 127 208 / 0.18);
+.dark
+  .annual-leave-table
+  tbody
+  tr.annual-leave-table-row:hover
+  .annual-leave-sticky-bg-even,
+.dark
+  .annual-leave-table
+  tbody
+  tr.annual-leave-table-row:hover
+  .annual-leave-sticky-bg-odd {
+  background-color: var(--table-row-hover-strong);
 }
 
 .dark .annual-leave-sticky-col-edge::after {
@@ -408,7 +397,10 @@ col.annual-leave-col-adjust {
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .annual-leave-adjustment-btn:disabled {
@@ -472,7 +464,9 @@ col.annual-leave-col-detail {
   cursor: pointer;
   vertical-align: middle;
   line-height: 1;
-  transition: color 0.12s ease, transform 0.12s ease;
+  transition:
+    color 0.12s ease,
+    transform 0.12s ease;
 }
 
 .annual-leave-inline-detail-btn:hover {
@@ -491,7 +485,7 @@ col.annual-leave-col-detail {
 
 .dark .annual-leave-inline-detail-btn {
   background: transparent;
-  color: #38bdf8;
+  color: var(--brand-200);
 }
 
 .dark .annual-leave-inline-detail-btn:hover {
@@ -524,67 +518,6 @@ col.annual-leave-col-detail {
   overflow-y: auto;
 }
 
-.annual-leave-detail-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.125rem 1.375rem;
-  border-bottom: 1px solid rgb(14 165 233 / 0.22);
-  background: linear-gradient(
-    135deg,
-    #0c4a6e 0%,
-    #0369a1 42%,
-    #059669 100%
-  );
-  position: relative;
-  overflow: hidden;
-}
-
-.annual-leave-detail-header::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent 0%,
-    rgb(255 255 255 / 0.12) 45%,
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-.dark .annual-leave-detail-header {
-  border-bottom-color: rgb(56 189 248 / 0.25);
-}
-
-.annual-leave-detail-header-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.875rem;
-  min-width: 0;
-  z-index: 1;
-}
-
-.annual-leave-detail-header-icon {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.75rem;
-  background: rgb(255 255 255 / 0.18);
-  border: 1px solid rgb(255 255 255 / 0.28);
-  font-size: 1.375rem;
-  line-height: 1;
-  box-shadow: 0 4px 14px rgb(15 23 42 / 0.2);
-}
-
-.annual-leave-detail-header-text {
-  min-width: 0;
-}
-
 .annual-leave-detail-title {
   margin: 0;
   font-size: 1.0625rem;
@@ -595,88 +528,6 @@ col.annual-leave-col-detail {
   text-shadow: 0 1px 2px rgb(15 23 42 / 0.25);
   overflow-wrap: anywhere;
   word-break: break-word;
-}
-
-.annual-leave-detail-employee-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.35rem;
-}
-
-.annual-leave-detail-meta-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  max-width: 100%;
-  padding: 0.18rem 0.45rem 0.18rem 0.38rem;
-  border-radius: 0.375rem;
-  background: rgb(255 255 255 / 0.18);
-  border: 1px solid rgb(255 255 255 / 0.24);
-}
-
-.annual-leave-detail-meta-label {
-  flex-shrink: 0;
-  font-size: 0.5625rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(224 242 254 / 0.9);
-}
-
-.annual-leave-detail-meta-value {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #fff;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.annual-leave-detail-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
-  margin-top: 0.5rem;
-}
-
-.annual-leave-detail-emp-name {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: #f8fafc;
-  margin-right: 0.125rem;
-}
-
-.annual-leave-detail-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 0.125rem 0.5rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.3;
-  border: 1px solid transparent;
-}
-
-.annual-leave-detail-badge-code {
-  background: rgb(255 255 255 / 0.92);
-  color: #000;
-  border-color: rgb(255 255 255 / 0.5);
-}
-
-.annual-leave-detail-badge-year {
-  background: rgb(254 249 195 / 0.95);
-  color: #000;
-  border-color: rgb(253 230 138 / 0.6);
-}
-
-.annual-leave-detail-badge-dept {
-  background: rgb(255 255 255 / 0.16);
-  color: #e0f2fe;
-  border-color: rgb(186 230 253 / 0.35);
 }
 
 .annual-leave-detail-scope-bar {
@@ -718,8 +569,6 @@ col.annual-leave-col-detail {
 .annual-leave-detail-year-select-label {
   font-size: 0.6875rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: #000;
   line-height: 1;
 }
@@ -736,7 +585,7 @@ col.annual-leave-col-detail {
 }
 
 .annual-leave-detail-year-select-input:focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--brand-600);
   outline-offset: 2px;
 }
 
@@ -744,39 +593,17 @@ col.annual-leave-col-detail {
   outline-color: #5eead4;
 }
 
-.annual-leave-detail-close {
-  flex-shrink: 0;
-  z-index: 1;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 0.5rem;
-  background: rgb(255 255 255 / 0.14);
-  width: 2.25rem;
-  height: 2.25rem;
-  font-size: 0.9375rem;
-  line-height: 1;
-  color: #fff;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    transform 0.15s ease;
-}
-
-.annual-leave-detail-close:hover {
-  background: rgb(255 255 255 / 0.28);
-  transform: scale(1.05);
-}
-
 .annual-leave-detail-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   padding: 1.125rem 1.375rem;
-  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+  background: #f8fafc;
   border-bottom: 1px solid rgb(226 232 240);
 }
 
 .dark .annual-leave-detail-summary {
-  background: linear-gradient(180deg, rgb(30 41 59) 0%, rgb(15 23 42) 100%);
+  background: rgb(30 41 59);
   border-bottom-color: rgb(51 65 85);
 }
 
@@ -786,82 +613,14 @@ col.annual-leave-col-detail {
   gap: 0.75rem;
   padding: 0.875rem 1rem;
   border-radius: 0.75rem;
-  border: 1px solid transparent;
-  box-shadow: 0 4px 14px rgb(15 23 42 / 0.06);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border: 1px solid rgb(226 232 240);
+  background: #fff;
+  transition: border-color 0.15s ease;
 }
 
-.annual-leave-detail-summary-card:hover {
-  transform: translateY(-2px);
-}
-
-.annual-leave-detail-summary-card-pn {
-  background: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%);
-  border-color: rgb(56 189 248 / 0.45);
-  box-shadow: 0 6px 18px rgb(14 165 233 / 0.22);
-}
-
-.annual-leave-detail-summary-card-half {
-  background: linear-gradient(145deg, #ede9fe 0%, #ddd6fe 100%);
-  border-color: rgb(167 139 250 / 0.45);
-  box-shadow: 0 6px 18px rgb(124 58 237 / 0.18);
-}
-
-.annual-leave-detail-summary-card-total {
-  background: linear-gradient(145deg, #fef9c3 0%, #fde047 100%);
-  border-color: rgb(250 204 21 / 0.55);
-  box-shadow: 0 6px 18px rgb(202 138 4 / 0.2);
-}
-
-.dark .annual-leave-detail-summary-card-pn {
-  background: linear-gradient(145deg, rgb(12 74 110) 0%, rgb(7 89 133) 100%);
-  border-color: rgb(56 189 248 / 0.35);
-}
-
-.dark .annual-leave-detail-summary-card-half {
-  background: linear-gradient(145deg, rgb(76 29 149) 0%, rgb(91 33 182) 100%);
-  border-color: rgb(167 139 250 / 0.35);
-}
-
-.dark .annual-leave-detail-summary-card-total {
-  background: linear-gradient(145deg, rgb(120 53 15) 0%, rgb(161 98 7) 100%);
-  border-color: rgb(251 191 36 / 0.35);
-}
-
-.annual-leave-detail-summary-icon {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.625rem;
-  background: rgb(255 255 255 / 0.55);
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
-.dark .annual-leave-detail-summary-icon {
-  background: rgb(255 255 255 / 0.12);
-}
-
-.annual-leave-detail-summary-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-}
-
-.annual-leave-detail-summary-label {
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #000;
-}
-
-.dark .annual-leave-detail-summary-label {
-  color: rgb(226 232 240 / 0.85);
+.dark .annual-leave-detail-summary-card {
+  border-color: rgb(51 65 85);
+  background: rgb(15 23 42);
 }
 
 .annual-leave-detail-summary-value {
@@ -907,20 +666,6 @@ col.annual-leave-col-detail {
   color: #f1f5f9;
 }
 
-.annual-leave-detail-section-hint {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #000;
-  padding: 0.125rem 0.5rem;
-  border-radius: 999px;
-  background: rgb(241 245 249);
-}
-
-.dark .annual-leave-detail-section-hint {
-  color: #94a3b8;
-  background: rgb(30 41 59);
-}
-
 .annual-leave-detail-table-wrap {
   max-height: min(22rem, calc(100vh - 18rem));
   overflow: auto;
@@ -951,41 +696,17 @@ col.annual-leave-col-detail {
 .annual-leave-detail-table th {
   padding: 0.625rem 0.75rem;
   border-bottom: 2px solid rgb(203 213 225);
-  background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+  background: #e2e8f0;
   font-weight: 800;
   font-size: 0.75rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   text-align: center;
   color: #000;
 }
 
 .dark .annual-leave-detail-table th {
   border-bottom-color: rgb(71 85 105);
-  background: linear-gradient(180deg, rgb(51 65 85) 0%, rgb(30 41 59) 100%);
+  background: rgb(51 65 85);
   color: #e2e8f0;
-}
-
-.annual-leave-detail-th-pn {
-  color: #000 !important;
-}
-
-.annual-leave-detail-th-half {
-  color: #6d28d9 !important;
-}
-
-.annual-leave-detail-th-icon {
-  display: inline-block;
-  margin-right: 0.25rem;
-  font-size: 0.875rem;
-  line-height: 1;
-  vertical-align: middle;
-}
-
-.annual-leave-detail-day-type-icon {
-  margin-right: 0.125rem;
-  font-size: 0.6875rem;
-  line-height: 1;
 }
 
 .annual-leave-detail-table td {
@@ -1027,17 +748,17 @@ col.annual-leave-col-detail {
   display: inline-block;
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-  border: 1px solid rgb(56 189 248 / 0.4);
+  background: var(--brand-50);
+  border: 1px solid var(--brand-200);
   font-weight: 800;
   font-size: 0.8125rem;
   color: #000;
 }
 
 .dark .annual-leave-detail-month-pill {
-  background: linear-gradient(135deg, rgb(12 74 110) 0%, rgb(7 89 133) 100%);
-  border-color: rgb(56 189 248 / 0.35);
-  color: #bae6fd;
+  background: rgb(47 127 208 / 0.18);
+  border-color: rgb(47 127 208 / 0.4);
+  color: var(--brand-100);
 }
 
 .annual-leave-detail-month-tag {
@@ -1058,13 +779,13 @@ col.annual-leave-col-detail {
 }
 
 .annual-leave-detail-row-display-only .annual-leave-detail-month-pill {
-  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  background: #f1f5f9;
   border-color: rgb(148 163 184 / 0.45);
   color: #000;
 }
 
 .dark .annual-leave-detail-row-display-only .annual-leave-detail-month-pill {
-  background: linear-gradient(135deg, rgb(51 65 85) 0%, rgb(71 85 105) 100%);
+  background: rgb(51 65 85);
   border-color: rgb(100 116 139 / 0.45);
   color: #cbd5e1;
 }
@@ -1129,72 +850,6 @@ col.annual-leave-col-detail {
   color: #000;
 }
 
-.annual-leave-detail-day-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin: 0.1875rem;
-  border-radius: 0.5rem;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-  border: 1px solid transparent;
-  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
-  transition: transform 0.12s ease;
-}
-
-.annual-leave-detail-day-chip:hover {
-  transform: translateY(-1px);
-}
-
-.annual-leave-detail-day-date {
-  font-variant-numeric: tabular-nums;
-}
-
-.annual-leave-detail-day-type {
-  border-radius: 0.25rem;
-  padding: 0.0625rem 0.375rem;
-  font-size: 0.625rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.annual-leave-detail-day-chip-pn {
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-  border-color: rgb(56 189 248 / 0.45);
-  color: #000;
-}
-
-.annual-leave-detail-day-chip-pn .annual-leave-detail-day-type {
-  background: #0284c7;
-  color: #fff;
-}
-
-.annual-leave-detail-day-chip-half {
-  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
-  border-color: rgb(167 139 250 / 0.45);
-  color: #5b21b6;
-}
-
-.annual-leave-detail-day-chip-half .annual-leave-detail-day-type {
-  background: #7c3aed;
-  color: #fff;
-}
-
-.dark .annual-leave-detail-day-chip-pn {
-  background: linear-gradient(135deg, rgb(12 74 110 / 0.7) 0%, rgb(7 89 133 / 0.85) 100%);
-  border-color: rgb(56 189 248 / 0.35);
-  color: #bae6fd;
-}
-
-.dark .annual-leave-detail-day-chip-half {
-  background: linear-gradient(135deg, rgb(76 29 149 / 0.55) 0%, rgb(91 33 182 / 0.7) 100%);
-  border-color: rgb(167 139 250 / 0.35);
-  color: #ddd6fe;
-}
-
 .annual-leave-detail-empty {
   display: flex;
   flex-direction: column;
@@ -1212,14 +867,14 @@ col.annual-leave-col-detail {
   width: 4rem;
   height: 4rem;
   border-radius: 1rem;
-  background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+  background: #f1f5f9;
   font-size: 2rem;
   line-height: 1;
   box-shadow: 0 4px 14px rgb(15 23 42 / 0.08);
 }
 
 .dark .annual-leave-detail-empty-icon {
-  background: linear-gradient(145deg, rgb(51 65 85) 0%, rgb(30 41 59) 100%);
+  background: rgb(51 65 85);
 }
 
 .annual-leave-detail-empty-text {
@@ -1245,10 +900,6 @@ col.annual-leave-col-detail {
     grid-template-columns: 1fr;
   }
 
-  .annual-leave-detail-header {
-    padding: 1rem;
-  }
-
   .annual-leave-detail-section {
     padding: 0 1rem 1rem;
   }
@@ -1259,12 +910,16 @@ col.annual-leave-col-detail {
 :not(.dark) .annual-leave-viewport .hr-table-pagination__summary-range,
 :not(.dark) .annual-leave-viewport .hr-table-pagination__summary-total,
 :not(.dark) .annual-leave-viewport .hr-table-pagination__nav-btn,
-:not(.dark) .annual-leave-viewport .hr-table-pagination__page-btn:not(.hr-table-pagination__page-btn--active),
+:not(.dark)
+  .annual-leave-viewport
+  .hr-table-pagination__page-btn:not(.hr-table-pagination__page-btn--active),
 :not(.dark) .annual-leave-viewport .hr-table-pagination__ellipsis,
 :not(.dark) .annual-leave-viewport .hr-table-pagination__page-size-select {
   color: var(--ink);
 }
 
-:not(.dark) .annual-leave-viewport .hr-table-pagination__page-size-select-wrap::after {
+:not(.dark)
+  .annual-leave-viewport
+  .hr-table-pagination__page-size-select-wrap::after {
   color: var(--ink-soft);
 }

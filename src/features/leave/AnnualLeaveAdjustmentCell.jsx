@@ -5,6 +5,7 @@ import {
   formatAnnualLeaveDecimal,
   parseAnnualLeaveAdjustment,
 } from "./annualLeaveCalculated";
+import { LuCheck, LuX } from "react-icons/lu";
 
 function formatAdjustmentDraft(value) {
   const n = parseAnnualLeaveAdjustment(value);
@@ -12,12 +13,7 @@ function formatAdjustmentDraft(value) {
   return formatAnnualLeaveDecimal(n);
 }
 
-function AnnualLeaveAdjustmentCell({
-  row,
-  raw,
-  saving = false,
-  onSave,
-}) {
+function AnnualLeaveAdjustmentCell({ row, raw, saving = false, onSave }) {
   const { t } = useTranslation();
   const stored = row?.[ANNUAL_LEAVE_EMP.ANNUAL_LEAVE_ADJUSTMENT];
   const [draft, setDraft] = useState(() => formatAdjustmentDraft(stored));
@@ -59,10 +55,9 @@ function AnnualLeaveAdjustmentCell({
             handleCancel();
           }
         }}
-        className="annual-leave-adjustment-input rounded border border-violet-300/80 bg-white text-center font-semibold tabular-nums text-black outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-400 disabled:opacity-60 dark:border-violet-700 dark:bg-slate-900 dark:text-slate-100"
+        className="annual-leave-adjustment-input rounded border border-slate-300 bg-white text-center font-semibold tabular-nums text-slate-900 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
         title={t("annualLeave.adjustmentHint", {
-          defaultValue:
-            "Nhập +1 hoặc -1 để cộng/trừ phép năm hiện tại.",
+          defaultValue: "Nhập +1 hoặc -1 để cộng/trừ phép năm hiện tại.",
         })}
         aria-label={t("annualLeave.adjustmentColumn", {
           defaultValue: "Điều chỉnh phép năm",
@@ -76,9 +71,11 @@ function AnnualLeaveAdjustmentCell({
             onClick={() => void handleSave()}
             className="annual-leave-adjustment-btn annual-leave-adjustment-btn-save"
             title={t("annualLeave.adjustmentSave", { defaultValue: "Lưu" })}
-            aria-label={t("annualLeave.adjustmentSave", { defaultValue: "Lưu" })}
+            aria-label={t("annualLeave.adjustmentSave", {
+              defaultValue: "Lưu",
+            })}
           >
-            ✓
+            <LuCheck aria-hidden className="h-4 w-4" />
           </button>
           <button
             type="button"
@@ -92,7 +89,7 @@ function AnnualLeaveAdjustmentCell({
               defaultValue: "Hủy",
             })}
           >
-            ✕
+            <LuX aria-hidden className="h-4 w-4" />
           </button>
         </div>
       ) : null}

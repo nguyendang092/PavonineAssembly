@@ -2,9 +2,8 @@ import { memo } from "react";
 import { createPortal } from "react-dom";
 import { canManageAttendanceOffHolidayDays } from "@/config/authRoles";
 import Button from "@/components/ui/Button";
-import {
-  fieldClass,
-} from "@/components/ui/uiClasses";
+import { fieldClass } from "@/components/ui/uiClasses";
+import { LuStar } from "react-icons/lu";
 
 function AttendanceListDateOffToolbar({
   user,
@@ -61,10 +60,7 @@ function AttendanceListDateOffToolbar({
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1.5 px-0.5 sm:gap-1 sm:px-0">
       {user ? (
-        <div
-          className="relative shrink-0"
-          ref={offHolidayDropdownRef}
-        >
+        <div className="relative shrink-0" ref={offHolidayDropdownRef}>
           <button
             ref={offHolidayDropdownAnchorRef}
             type="button"
@@ -112,7 +108,7 @@ function AttendanceListDateOffToolbar({
                 }}
               >
                 <div className="shrink-0 border-b border-brand-200/80 bg-brand-600 px-4 py-3 dark:border-brand-500/40 dark:bg-brand-700 ">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-white/90">
+                  <p className="text-[11px] font-bold text-white/90">
                     {tl("dayOffDropdownSelectedLabel", "Ngày đang xem")}
                   </p>
                   <p className="mt-2 flex flex-wrap items-center gap-2 text-sm leading-snug text-white">
@@ -121,15 +117,15 @@ function AttendanceListDateOffToolbar({
                     </span>
                     <span className="text-white/70">—</span>
                     {isHolidayDay ? (
-                      <span className="rounded-lg border border-amber-300/60 bg-amber-500/95 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-white shadow-inner">
+                      <span className="rounded-lg border border-amber-300/60 bg-amber-500/95 px-2.5 py-1 text-xs font-black text-white shadow-inner">
                         HOLIDAY
                       </span>
                     ) : isCompensatoryDay ? (
-                      <span className="rounded-lg border border-teal-300/60 bg-teal-600 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-white shadow-inner">
+                      <span className="rounded-lg border border-teal-300/60 bg-teal-600 px-2.5 py-1 text-xs font-black text-white shadow-inner">
                         NB
                       </span>
                     ) : isOffDay ? (
-                      <span className="rounded-lg border border-rose-300/60 bg-rose-600 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-white shadow-inner">
+                      <span className="rounded-lg border border-rose-300/60 bg-rose-600 px-2.5 py-1 text-xs font-black text-white shadow-inner">
                         OFF
                       </span>
                     ) : (
@@ -150,7 +146,7 @@ function AttendanceListDateOffToolbar({
                   ) : (
                     <div className="space-y-4 text-xs">
                       <div className="rounded-xl border border-rose-200/90 bg-white p-3 shadow-sm dark:border-rose-900/60 dark:bg-slate-900">
-                        <p className="flex items-center gap-2 border-l-4 border-rose-500 pl-2 text-[13px] font-extrabold uppercase tracking-wide text-rose-800 dark:border-rose-400 dark:text-rose-100">
+                        <p className="flex items-center gap-2 border-l-4 border-rose-500 pl-2 text-[13px] font-extrabold text-rose-800 dark:border-rose-400 dark:text-rose-100">
                           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-[11px] font-black text-rose-700 dark:bg-rose-950 dark:text-rose-200">
                             O
                           </span>
@@ -176,9 +172,9 @@ function AttendanceListDateOffToolbar({
                         )}
                       </div>
                       <div className="rounded-xl border border-amber-200/90 bg-white p-3 shadow-sm dark:border-amber-900/60 dark:bg-slate-900">
-                        <p className="flex items-center gap-2 border-l-4 border-amber-500 pl-2 text-[13px] font-extrabold uppercase tracking-wide text-amber-950 dark:border-amber-400 dark:text-amber-50">
+                        <p className="flex items-center gap-2 border-l-4 border-amber-500 pl-2 text-[13px] font-extrabold text-amber-950 dark:border-amber-400 dark:text-amber-50">
                           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-[11px] dark:bg-amber-950">
-                            ★
+                            <LuStar aria-hidden className="h-3.5 w-3.5" />
                           </span>
                           {tl("dayOffDropdownSectionHoliday", "Ngày lễ")}
                         </p>
@@ -202,7 +198,7 @@ function AttendanceListDateOffToolbar({
                         )}
                       </div>
                       <div className="rounded-xl border border-teal-200/90 bg-white p-3 shadow-sm dark:border-teal-900/60 dark:bg-slate-900">
-                        <p className="flex items-center gap-2 border-l-4 border-teal-500 pl-2 text-[13px] font-extrabold uppercase tracking-wide text-teal-900 dark:border-teal-400 dark:text-teal-50">
+                        <p className="flex items-center gap-2 border-l-4 border-teal-500 pl-2 text-[13px] font-extrabold text-teal-900 dark:border-teal-400 dark:text-teal-50">
                           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-100 text-[10px] font-black text-teal-800 dark:bg-teal-950 dark:text-teal-100">
                             B
                           </span>
@@ -265,7 +261,11 @@ function AttendanceListDateOffToolbar({
           type="date"
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
-          className={fieldClass({ size: "sm", inline: true, className: "w-full min-w-0 shrink" })}
+          className={fieldClass({
+            size: "sm",
+            inline: true,
+            className: "w-full min-w-0 shrink sm:w-40 sm:flex-none",
+          })}
         />
       ) : null}
     </div>
