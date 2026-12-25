@@ -101,31 +101,6 @@
   color: var(--app-text);
 }
 
-.app-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.app-btn--primary {
-  background: var(--app-primary);
-  color: #fff;
-}
-
-.app-btn--primary:hover {
-  background: var(--app-primary-hover);
-}
-
 /* Ô tìm trang */
 
 .app-search {

@@ -14,18 +14,15 @@ import { useTranslation } from "react-i18next";
 import { useUser } from "@/contexts/UserContext";
 import {
   canConfirmOtPaperwork,
-  canConfirmOtPaperworkForEmployee,
   canEditAttendanceForEmployee,
-  isAdminAccess,
 } from "@/config/authRoles";
-import { db, ref, update, get } from "@/services/firebase";
+import { db, ref, get } from "@/services/firebase";
 import { useFirebaseValue } from "@/hooks/useFirebaseValue";
 import {
   parsePayrollDayFromAttendanceRaw,
   reconcilePayrollEmployeesFromBase,
   shallowStringRecordEqual,
 } from "@/domain/hr/buildPayrollDayFromRaw";
-import { pickPayrollEmployeeDayFields } from "@/domain/hr/payrollEmployeeFields";
 import { payrollTableWrapperMinWidthClass } from "@/features/payroll/payrollTableLayout";
 import HrDebouncedSearchField from "@/components/ui/HrDebouncedSearchField";
 import { useDebouncedSearchQuery } from "@/hooks/useDebouncedSearchQuery";
@@ -34,15 +31,6 @@ import PayrollSalaryTableRow, {
   PayrollSalaryTableThead,
 } from "@/features/payroll/payrollSalaryTableUi";
 import { useAttendanceColumnPlan } from "@/features/attendance/list/useAttendanceBirthDeptColumns";
-import {
-  ATTENDANCE_DAY_META_KEY,
-  ATTENDANCE_DAY_META_EARLY_OT_KEY,
-  ATTENDANCE_DAY_META_LATE_OT_KEY,
-  ATTENDANCE_DAY_META_NIGHT_OT_KEY,
-  normalizeEarlyOtPaperworkMap,
-  normalizeLateOtPaperworkMap,
-  normalizeNightOtPaperworkMap,
-} from "@/domain/hr/dayMeta";
 import AlertMessage from "@/components/ui/AlertMessage";
 import HrTablePagination from "@/components/ui/HrTablePagination";
 import { useHrTablePagination } from "@/hooks/useHrTablePagination";
@@ -55,17 +43,7 @@ import {
 } from "@/features/payroll/timesheet/payrollMonthCache";
 import { useSelectedDateWithTodayRollover } from "@/hooks/useSelectedDateWithTodayRollover";
 import { executePayrollSalaryExcelExportRange } from "@/features/payroll/payrollSalaryExcelExportRange";
-import {
-  getOvertimeHoursFromGioRa,
-  isEarlyArrivalForPaperworkOvertime,
-  isNightOtPaperworkEligible,
-  isNightShiftCaLamViec,
-} from "@/domain/hr/workingHours";
 import { filterPayrollEmployeesForTimesheetExport } from "@/features/payroll/payrollTimesheetExportFilters";
-import {
-  readEarlyOtSessionSuppressed,
-  writeEarlyOtSessionSuppressed,
-} from "@/features/payroll/payrollEarlyOtSession";
 import {
   PAYROLL_TIMESHEET_PRESENCE_FILTER,
   PAYROLL_SHORT_HOURS_FILTER,
@@ -81,6 +59,10 @@ import "./payrollTableCompact.css";
 import "./payrollSalaryPage.css";
 import { fieldClass, cx } from "@/components/ui/uiClasses";
 import { normalizeDepartmentKey } from "@/domain/hr/departmentKey";
+import {
+  sortEmployeesAscForPopup,
+  usePayrollOtPaperwork,
+} from "@/features/payroll/usePayrollOtPaperwork";
 
 const AttendanceEmployeeFormModal = lazy(
   () => import("@/features/attendance/form/AttendanceEmployeeFormModal"),
@@ -100,16 +82,6 @@ const PayrollMonthlyTimeInOutModal = lazy(
 
 const noop = () => {};
 
-function sortEmployeesAscForPopup(rows) {
-  return [...rows].sort((a, b) => {
-    const aStt = Number(a?.sttThoiVu ?? a?.stt);
-    const bStt = Number(b?.sttThoiVu ?? b?.stt);
-    const aSttNorm = Number.isFinite(aStt) ? aStt : Number.POSITIVE_INFINITY;
-    const bSttNorm = Number.isFinite(bStt) ? bStt : Number.POSITIVE_INFINITY;
-    return aSttNorm - bSttNorm;
-  });
-}
-
 /**
  * Trang lương: đọc `{attendanceRootPath}/{ngày}` (chỉ xem). Ngày off + ca ngày: giờ quy đổi ở cột TC off.
  * Điểm danh NV: chỉnh sửa chấm công — không hiển thị cột TC off.
@@ -121,17 +93,6 @@ export default function PayrollSalaryCalculator({
   const displayLocale = i18n.language?.startsWith("ko") ? "ko-KR" : "vi-VN";
   const { user, userRole, userDepartments } = useUser();
   const canConfirmOt = canConfirmOtPaperwork(user, userRole);
-
-  const canConfirmOtForEmployee = useCallback(
-    (employee) =>
-      canConfirmOtPaperworkForEmployee({
-        user,
-        userRole,
-        userDepartments,
-        employee,
-      }),
-    [user, userRole, userDepartments],
-  );
 
   const [alert, setAlert] = useState({ show: false, type: "", message: "" });
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
@@ -185,18 +146,6 @@ export default function PayrollSalaryCalculator({
   const [earlyOtMap, setEarlyOtMap] = useState({});
   const [lateOtExcludedMap, setLateOtExcludedMap] = useState({});
   const [nightOtMap, setNightOtMap] = useState({});
-  const [earlyOtModalOpen, setEarlyOtModalOpen] = useState(false);
-  const [earlyOtSuppressed, setEarlyOtSuppressed] = useState(false);
-  const [earlyOtSessionSuppressed, setEarlyOtSessionSuppressed] =
-    useState(false);
-  /** `"pending"` — chỉ NV chưa chọn; `"all"` — tất cả NV đủ điều kiện (mở từ nút toolbar). */
-  const [earlyOtModalMode, setEarlyOtModalMode] = useState("pending");
-  const [earlyOtSaving, setEarlyOtSaving] = useState(false);
-  const [lateOtModalOpen, setLateOtModalOpen] = useState(false);
-  const [nightOtModalOpen, setNightOtModalOpen] = useState(false);
-  const [nightOtSaving, setNightOtSaving] = useState(false);
-  const [lateOtModalMode, setLateOtModalMode] = useState("pending");
-  const [lateOtSaving, setLateOtSaving] = useState(false);
   const [rangeExportModalOpen, setRangeExportModalOpen] = useState(false);
   const [exportModalMode, setExportModalMode] = useState("range");
   const [rangeExportBusy, setRangeExportBusy] = useState(false);
@@ -327,65 +276,6 @@ export default function PayrollSalaryCalculator({
     });
   }, [attendanceDayRaw, attendanceRootPath, isDayLoading, selectedDate]);
 
-  useEffect(() => {
-    setEarlyOtSuppressed(false);
-    setEarlyOtModalMode("pending");
-    setEarlyOtModalOpen(false);
-    setLateOtModalMode("pending");
-    setLateOtModalOpen(false);
-    setNightOtModalOpen(false);
-  }, [selectedDate]);
-
-  useEffect(() => {
-    setEarlyOtSessionSuppressed(readEarlyOtSessionSuppressed(user?.uid));
-  }, [user?.uid]);
-
-  const mergeOtPaperworkMeta = useCallback(
-    async (metaFieldKey, normalizeMap, updates, localMap) => {
-      const metaRef = ref(
-        db,
-        `${attendanceRootPath}/${selectedDate}/${ATTENDANCE_DAY_META_KEY}`,
-      );
-      const cur = normalizeMap(localMap ?? {});
-      const next = { ...cur, ...updates };
-      await update(metaRef, { [metaFieldKey]: next });
-    },
-    [attendanceRootPath, selectedDate],
-  );
-
-  const mergeEarlyOt = useCallback(
-    (updates) =>
-      mergeOtPaperworkMeta(
-        ATTENDANCE_DAY_META_EARLY_OT_KEY,
-        normalizeEarlyOtPaperworkMap,
-        updates,
-        earlyOtMap,
-      ),
-    [mergeOtPaperworkMeta, earlyOtMap],
-  );
-
-  const mergeLateOt = useCallback(
-    (updates) =>
-      mergeOtPaperworkMeta(
-        ATTENDANCE_DAY_META_LATE_OT_KEY,
-        normalizeLateOtPaperworkMap,
-        updates,
-        lateOtExcludedMap,
-      ),
-    [mergeOtPaperworkMeta, lateOtExcludedMap],
-  );
-
-  const mergeNightOt = useCallback(
-    (updates) =>
-      mergeOtPaperworkMeta(
-        ATTENDANCE_DAY_META_NIGHT_OT_KEY,
-        normalizeNightOtPaperworkMap,
-        updates,
-        nightOtMap,
-      ),
-    [mergeOtPaperworkMeta, nightOtMap],
-  );
-
   const employeesForPayroll = useMemo(
     () =>
       reconcilePayrollEmployeesFromBase(
@@ -402,273 +292,47 @@ export default function PayrollSalaryCalculator({
     payrollEmployeesRef.current = employeesForPayroll;
   }, [employeesForPayroll]);
 
-  /** Manager chỉ xác nhận TC trong bộ phận; Admin/HR toàn công ty. */
-  const otPaperworkScopeEmployees = useMemo(() => {
-    if (isAdminAccess(user, userRole)) return employees;
-    return employees.filter((e) => canConfirmOtForEmployee(e));
-  }, [employees, user, userRole, canConfirmOtForEmployee]);
-
-  const filterOtPaperworkUpdates = useCallback(
-    (updates) => {
-      if (isAdminAccess(user, userRole)) return updates;
-      const out = {};
-      for (const [id, val] of Object.entries(updates)) {
-        const emp = employees.find((e) => e.id === id);
-        if (emp && canConfirmOtForEmployee(emp)) out[id] = val;
-      }
-      return out;
-    },
-    [user, userRole, employees, canConfirmOtForEmployee],
-  );
-
-  /** Vào sớm (ca ngày ≤ 06:40 / ca đêm 15:00–18:40) — hiện nút «Xác nhận tăng ca». */
-  const earlyOtEligibleEmployees = useMemo(
-    () =>
-      sortEmployeesAscForPopup(
-        otPaperworkScopeEmployees.filter((e) => {
-          const { timeIn, shiftCode } = pickPayrollEmployeeDayFields(e);
-          return isEarlyArrivalForPaperworkOvertime(timeIn, shiftCode);
-        }),
-      ),
-    [otPaperworkScopeEmployees],
-  );
-
-  const pendingEarlyOtEmployees = useMemo(
-    () => earlyOtEligibleEmployees.filter((e) => !(e.id in earlyOtMap)),
-    [earlyOtEligibleEmployees, earlyOtMap],
-  );
-
-  /** Ra sau 17:30 (ca ngày) — mặc định vẫn tính TC; popup dùng để đánh dấu KHÔNG tăng ca. */
-  const lateOtEligibleEmployees = useMemo(
-    () =>
-      sortEmployeesAscForPopup(
-        otPaperworkScopeEmployees.filter((e) => {
-          const { shiftCode, timeOut } = pickPayrollEmployeeDayFields(e);
-          if (isNightShiftCaLamViec(shiftCode)) return false;
-          const ot = getOvertimeHoursFromGioRa(timeOut);
-          return Number.isFinite(ot) && ot > 0;
-        }),
-      ),
-    [otPaperworkScopeEmployees],
-  );
-
-  const pendingLateOtEmployees = useMemo(
-    () => lateOtEligibleEmployees.filter((e) => !(e.id in lateOtExcludedMap)),
-    [lateOtEligibleEmployees, lateOtExcludedMap],
-  );
-
-  /** Giờ vào 22:00–05:00 — xác nhận hệ số ×2.7. */
-  const nightOtEligibleEmployees = useMemo(
-    () =>
-      sortEmployeesAscForPopup(
-        otPaperworkScopeEmployees.filter((e) => {
-          const { timeIn } = pickPayrollEmployeeDayFields(e);
-          return isNightOtPaperworkEligible(timeIn);
-        }),
-      ),
-    [otPaperworkScopeEmployees],
-  );
-
-  const nightOtInitialChecked = useCallback(
-    (id) => !!nightOtMap[id],
-    [nightOtMap],
-  );
-
-  const lateOtModalRows = useMemo(() => {
-    if (lateOtModalMode === "all") return lateOtEligibleEmployees;
-    return pendingLateOtEmployees;
-  }, [lateOtModalMode, lateOtEligibleEmployees, pendingLateOtEmployees]);
-
-  const lateOtInitialChecked = useCallback(
-    (id) => {
-      if (lateOtModalMode === "pending") return false;
-      return !!lateOtExcludedMap[id];
-    },
-    [lateOtModalMode, lateOtExcludedMap],
-  );
-
-  const earlyOtModalRows = useMemo(() => {
-    if (earlyOtModalMode === "all") return earlyOtEligibleEmployees;
-    return pendingEarlyOtEmployees;
-  }, [earlyOtModalMode, earlyOtEligibleEmployees, pendingEarlyOtEmployees]);
-
-  const earlyOtInitialChecked = useCallback(
-    (id) => {
-      if (earlyOtModalMode === "pending") return false;
-      return !!earlyOtMap[id];
-    },
-    [earlyOtModalMode, earlyOtMap],
-  );
-
-  useEffect(() => {
-    if (earlyOtModalMode === "all") return;
-    if (earlyOtSuppressed || earlyOtSessionSuppressed) {
-      if (earlyOtModalOpen) setEarlyOtModalOpen(false);
-      return;
-    }
-    if (isOffDay || isHolidayDay || isCompensatoryDay) {
-      if (earlyOtModalOpen && earlyOtModalMode === "pending") {
-        setEarlyOtModalOpen(false);
-      }
-      return;
-    }
-    if (pendingEarlyOtEmployees.length > 0) {
-      setEarlyOtModalMode("pending");
-      setEarlyOtModalOpen(true);
-    } else if (earlyOtModalOpen) {
-      setEarlyOtModalOpen(false);
-    }
-  }, [
+  const {
+    earlyOtModalOpen,
+    earlyOtSaving,
+    lateOtModalOpen,
+    nightOtModalOpen,
+    setNightOtModalOpen,
+    nightOtSaving,
+    lateOtSaving,
+    earlyOtEligibleEmployees,
+    lateOtEligibleEmployees,
+    nightOtEligibleEmployees,
+    nightOtInitialChecked,
+    lateOtModalRows,
+    lateOtInitialChecked,
+    earlyOtModalRows,
+    earlyOtInitialChecked,
+    openEarlyOtModal,
+    openLateOtModal,
+    openNightOtModal,
+    handleNightOtSave,
+    handleEarlyOtSave,
+    handleEarlyOtDismiss,
+    handleLateOtSave,
+    handleLateOtDismiss,
+  } = usePayrollOtPaperwork({
+    attendanceRootPath,
+    selectedDate,
+    user,
+    userRole,
+    userDepartments,
+    canConfirmOt,
+    employees,
+    earlyOtMap,
+    lateOtExcludedMap,
+    nightOtMap,
     isOffDay,
     isHolidayDay,
     isCompensatoryDay,
-    earlyOtSuppressed,
-    earlyOtSessionSuppressed,
-    pendingEarlyOtEmployees,
-    earlyOtModalOpen,
-    earlyOtModalMode,
-  ]);
-
-  const openEarlyOtModal = useCallback((mode = "all") => {
-    setEarlyOtModalMode(mode);
-    setEarlyOtModalOpen(true);
-  }, []);
-
-  const openLateOtModal = useCallback((mode = "all") => {
-    setLateOtModalMode(mode);
-    setLateOtModalOpen(true);
-  }, []);
-
-  const openNightOtModal = useCallback(() => {
-    setNightOtModalOpen(true);
-  }, []);
-
-  const handleNightOtSave = useCallback(
-    async (updates) => {
-      if (!canConfirmOt) {
-        setAlert({
-          show: true,
-          type: "error",
-          message: tlPage(
-            "otPaperworkSaveForbidden",
-            "Chỉ Admin / HR / quản lý bộ phận được xác nhận tăng ca.",
-          ),
-        });
-        return;
-      }
-      setNightOtSaving(true);
-      try {
-        await mergeNightOt(filterOtPaperworkUpdates(updates));
-        setNightOtModalOpen(false);
-      } catch (err) {
-        setAlert({
-          show: true,
-          type: "error",
-          message: tlPage(
-            "nightOtSaveError",
-            "Không lưu được xác nhận tăng ca đêm. Kiểm tra kết nối hoặc quyền ghi.",
-            { error: err?.message || String(err) },
-          ),
-        });
-      } finally {
-        setNightOtSaving(false);
-      }
-    },
-    [canConfirmOt, filterOtPaperworkUpdates, mergeNightOt, tlPage],
-  );
-
-  const handleEarlyOtSave = useCallback(
-    async (updates, { suppressSession } = {}) => {
-      if (!canConfirmOt) {
-        setAlert({
-          show: true,
-          type: "error",
-          message: tlPage(
-            "otPaperworkSaveForbidden",
-            "Chỉ Admin / HR / quản lý bộ phận được xác nhận tăng ca.",
-          ),
-        });
-        return;
-      }
-      setEarlyOtSaving(true);
-      try {
-        await mergeEarlyOt(filterOtPaperworkUpdates(updates));
-        setEarlyOtModalOpen(false);
-        setEarlyOtModalMode("pending");
-        setEarlyOtSuppressed(false);
-        if (suppressSession) {
-          setEarlyOtSessionSuppressed(true);
-          writeEarlyOtSessionSuppressed(user?.uid, true);
-        }
-      } catch (err) {
-        setAlert({
-          show: true,
-          type: "error",
-          message: tlPage(
-            "earlyOtSaveError",
-            "Không lưu được giấy tăng ca lên Firebase. Kiểm tra kết nối hoặc quyền ghi.",
-            { error: err?.message || String(err) },
-          ),
-        });
-      } finally {
-        setEarlyOtSaving(false);
-      }
-    },
-    [canConfirmOt, filterOtPaperworkUpdates, mergeEarlyOt, tlPage, user?.uid],
-  );
-
-  const handleEarlyOtDismiss = useCallback(
-    ({ suppressSession } = {}) => {
-      setEarlyOtModalOpen(false);
-      setEarlyOtSuppressed(true);
-      setEarlyOtModalMode("pending");
-      if (suppressSession) {
-        setEarlyOtSessionSuppressed(true);
-        writeEarlyOtSessionSuppressed(user?.uid, true);
-      }
-    },
-    [user?.uid],
-  );
-
-  const handleLateOtSave = useCallback(
-    async (updates) => {
-      if (!canConfirmOt) {
-        setAlert({
-          show: true,
-          type: "error",
-          message: tlPage(
-            "otPaperworkSaveForbidden",
-            "Chỉ Admin / HR / quản lý bộ phận được xác nhận tăng ca.",
-          ),
-        });
-        return;
-      }
-      setLateOtSaving(true);
-      try {
-        await mergeLateOt(filterOtPaperworkUpdates(updates));
-        setLateOtModalOpen(false);
-        setLateOtModalMode("pending");
-      } catch (err) {
-        setAlert({
-          show: true,
-          type: "error",
-          message: tlPage(
-            "lateOtSaveError",
-            "Không lưu được giấy tăng ca (sau 17:30). Kiểm tra kết nối hoặc quyền ghi.",
-            { error: err?.message || String(err) },
-          ),
-        });
-      } finally {
-        setLateOtSaving(false);
-      }
-    },
-    [canConfirmOt, filterOtPaperworkUpdates, mergeLateOt, tlPage],
-  );
-
-  const handleLateOtDismiss = useCallback(() => {
-    setLateOtModalOpen(false);
-    setLateOtModalMode("pending");
-  }, []);
+    tlPage,
+    setAlert,
+  });
 
   const filterRows = useCallback(
     (list, term) =>

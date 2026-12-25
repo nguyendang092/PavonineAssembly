@@ -10,6 +10,7 @@ import {
 import {
   formatMoldNumber,
   fallbackToFullImage,
+  getImageLargePath,
   getImagePath,
   getImageThumbPath,
   retryImageSrcOnce,
@@ -70,7 +71,12 @@ function MediaCard({ label, imagePath, alt, onZoom, emptyLabel }) {
             alt={alt}
             loading="lazy"
             onError={(ev) => {
-              if (!fallbackToFullImage(ev, imagePath)) {
+              if (
+                !fallbackToFullImage(ev, [
+                  getImageLargePath(imagePath),
+                  imagePath,
+                ])
+              ) {
                 retryImageSrcOnce(ev, imagePath);
               }
             }}
@@ -301,7 +307,12 @@ export default function MoldDetailModal({
                     src={getImageThumbPath(namePlatePath)}
                     alt={t("moldManager.columns.namePlate")}
                     loading="lazy"
-                    onError={(ev) => fallbackToFullImage(ev, namePlatePath)}
+                    onError={(ev) =>
+                      fallbackToFullImage(ev, [
+                        getImageLargePath(namePlatePath),
+                        namePlatePath,
+                      ])
+                    }
                   />
                 </button>
               ) : (

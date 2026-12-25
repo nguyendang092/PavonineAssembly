@@ -1,7 +1,7 @@
 import { loadExcelJS } from "@/utils/excelLibs";
 import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import { MOLD_COLUMNS, MOLD_IMAGE_COLUMNS } from "./moldConstants";
-import { getImagePath } from "./moldUtils";
+import { getImageLargePath, getImagePath } from "./moldUtils";
 import { getTodayDateKeyLocal } from "@/utils/dateKey";
 
 const IMAGE_COL_WIDTH = 18;
@@ -104,7 +104,7 @@ async function convertBufferToPngDataUrl(buffer, mime) {
   }
 }
 
-async function loadMoldImageForExcel(src) {
+async function loadOneImageForExcel(src) {
   if (!src) return null;
   try {
     if (String(src).startsWith("data:image/")) {
@@ -122,6 +122,8 @@ async function loadMoldImageForExcel(src) {
 
     const res = await fetchImageResponse(src);
     if (!res?.ok) return null;
+    // File thiếu: server tĩnh / SPA trả index.html (200) thay vì 404.
+    if (/text\/html/i.test(res.headers.get("content-type") || "")) return null;
     const buffer = await res.arrayBuffer();
     if (!buffer.byteLength) return null;
     let extension = excelImageExtension(
@@ -144,6 +146,20 @@ async function loadMoldImageForExcel(src) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Ảnh khuôn trong `/picture/molds`: dùng bản lớn JPEG 1920px (nhẹ hơn ảnh gốc 10–20 lần,
+ * vẫn nét khi phóng to trong Excel); chưa có bản lớn thì dùng ảnh gốc.
+ */
+async function loadMoldImageForExcel(src) {
+  if (!src) return null;
+  const large = getImageLargePath(src);
+  if (large && large !== src) {
+    const payload = await loadOneImageForExcel(large);
+    if (payload) return payload;
+  }
+  return loadOneImageForExcel(src);
 }
 
 async function mapPool(items, limit, mapper) {

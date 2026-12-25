@@ -45,6 +45,29 @@ import {
   pendingWriteCount,
 } from "./manualEntriesPendingQueue";
 import { scheduleManualStorePersist } from "./manualEntriesStorage";
+import { buildHomeSummaryMonth, homeSummaryRoot } from "./homeSummary";
+
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Chạy lúc trình duyệt rảnh (không làm chậm thao tác lưu); môi trường không có window thì bỏ. */
+function runWhenIdle(task) {
+  if (typeof window === "undefined") return;
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(() => task(), { timeout: 3000 });
+  } else {
+    window.setTimeout(task, 200);
+  }
+}
+
+/** `{ "_meta/months/yyyy-MM/checksum": c }` → `{ "yyyy-MM": c }`. */
+function monthChecksumsFromMetaPatch(metaPatch) {
+  const out = {};
+  for (const [path, value] of Object.entries(metaPatch ?? {})) {
+    const m = /^_meta\/months\/([^/]+)\/checksum$/.exec(path);
+    if (m) out[m[1]] = value;
+  }
+  return out;
+}
 
 function loadLocalStoreRaw(storageKey) {
   try {
@@ -80,6 +103,62 @@ export function createManualEntriesRepository({
   /** @type {Record<string, number>} */
   const dayRevisionCache = {};
   const subscribeGenerationRef = { current: 0 };
+  const summaryRoot = homeSummaryRoot(firebaseRoot);
+
+  /**
+   * Ghi bản tóm tắt cho trang chủ (xem `homeSummary.js`) của các tháng vừa lưu, gắn đúng
+   * checksum tháng vừa ghi vào `_meta`. Lỗi thì bỏ qua: trang chủ thấy checksum lệch sẽ tự
+   * đọc dữ liệu đầy đủ.
+   */
+  function scheduleHomeSummaryWrite(store, monthChecksums) {
+    const entries = Object.entries(monthChecksums ?? {});
+    if (!entries.length) return;
+    runWhenIdle(async () => {
+      try {
+        const patch = {};
+        for (const [monthKey, checksum] of entries) {
+          patch[monthKey] = buildHomeSummaryMonth({
+            store,
+            monthKey,
+            manualEntryConfig,
+            checksum,
+          });
+        }
+        await update(ref(db, summaryRoot), patch);
+      } catch (err) {
+        console.warn(
+          `[manualEntries] không ghi được tóm tắt trang chủ: ${summaryRoot}`,
+          err,
+        );
+      }
+    });
+  }
+
+  /**
+   * Sau khi ghi đè cả gốc (`set`): `_meta` chỉ còn `updatedAt` → ghi lại checksum các tháng
+   * (giống lần lưu thường) và tóm tắt trang chủ tương ứng.
+   */
+  async function refreshMetaAfterFullWrite(store) {
+    const monthKeys = [
+      ...new Set(
+        Object.keys(store ?? {})
+          .filter((key) => DATE_KEY_RE.test(key))
+          .map((key) => key.slice(0, 7)),
+      ),
+    ];
+    if (!monthKeys.length) return;
+    const metaPatch = buildMonthMetaOnlyPatch(store, monthKeys);
+    try {
+      await update(ref(db, firebaseRoot), metaPatch);
+    } catch (err) {
+      console.warn(
+        `[manualEntries] không ghi được _meta tháng: ${firebaseRoot}`,
+        err,
+      );
+      return;
+    }
+    scheduleHomeSummaryWrite(store, monthChecksumsFromMetaPatch(metaPatch));
+  }
 
   function loadLocalStore() {
     return normalizeManualStore(
@@ -235,6 +314,7 @@ export function createManualEntriesRepository({
       await set(ref(db, firebaseRoot), {
         ...serializeManualEntriesForFirebase(localStore),
       });
+      await refreshMetaAfterFullWrite(localStore);
     } finally {
       setSkipRemote(false);
     }
@@ -252,6 +332,7 @@ export function createManualEntriesRepository({
           ...serializeManualEntriesForFirebase(store),
         });
         rememberDayRevisions(store, touchedDateKeys);
+        await refreshMetaAfterFullWrite(store);
         return;
       }
 
@@ -270,10 +351,12 @@ export function createManualEntriesRepository({
       const monthKeys = [
         ...new Set(touchedDateKeys.map((dateKey) => dateKey.slice(0, 7))),
       ];
-      Object.assign(patch, buildMonthMetaOnlyPatch(store, monthKeys));
+      const metaPatch = buildMonthMetaOnlyPatch(store, monthKeys);
+      Object.assign(patch, metaPatch);
       await update(ref(db, firebaseRoot), patch);
 
       rememberDayRevisions(store, touchedDateKeys);
+      scheduleHomeSummaryWrite(store, monthChecksumsFromMetaPatch(metaPatch));
     } finally {
       setSkipRemote(false);
     }

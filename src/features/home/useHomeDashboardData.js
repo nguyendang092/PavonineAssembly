@@ -6,6 +6,7 @@ import {
   orderByKey,
   query,
   ref,
+  set,
   startAt,
 } from "@/services/firebase";
 import {
@@ -18,6 +19,12 @@ import { normalizeManualStore } from "@/features/productionReport/core/lib/s90dM
 import { buildMonthDailySummariesFromManual } from "@/features/productionReport/core/lib/buildS90dFromManual";
 import { parseManualEntriesSnapshot } from "@/features/productionReport/manualEntriesFirebase";
 import { monthKeyToDateRange } from "@/features/productionReport/manualEntriesMonthUtils";
+import {
+  buildHomeSummaryNode,
+  expandHomeSummaryDays,
+  homeSummaryRoot,
+  isHomeSummaryFresh,
+} from "@/features/productionReport/homeSummary";
 import {
   buildRangeDateKeys,
   mergeProductSummaries,
@@ -55,48 +62,174 @@ export const HOME_DASHBOARD_PRODUCTS = Object.freeze(
   })),
 );
 
-/* Cache theo phiên: mỗi (báo cáo, tháng) chỉ đọc Firebase một lần, bấm Tải lại thì đọc lại. */
-const monthSliceCache = new Map();
+/** Báo cáo tải lỗi / chưa tải: không có ngày nào. */
+const EMPTY_DAILIES = [];
 
-/**
- * Đọc phần của tháng nằm trong cửa sổ `[fromKey, toKey]` (không đọc trọn tháng — tháng
- * xa nhất của cửa sổ 61 ngày thường chỉ cần vài ngày cuối).
- */
-function fetchMonthSlice(firebaseRoot, monthKey, fromKey, toKey) {
-  const range = monthKeyToDateRange(monthKey);
-  const start = fromKey && fromKey > range.start ? fromKey : range.start;
-  const end = toKey && toKey < range.end ? toKey : range.end;
-  const cacheKey = `${firebaseRoot}|${start}|${end}`;
-  let pending = monthSliceCache.get(cacheKey);
-  if (!pending) {
-    pending = get(
-      query(ref(db, firebaseRoot), orderByKey(), startAt(start), endAt(end)),
-    ).then((snapshot) => parseManualEntriesSnapshot(snapshot.val()));
-    pending.catch(() => monthSliceCache.delete(cacheKey));
-    monthSliceCache.set(cacheKey, pending);
+/** Số ngày xử lý trong một lượt trước khi nhường luồng chính (giữ mỗi tác vụ ngắn). */
+const DAYS_PER_SLICE = 6;
+
+/** Nhường luồng chính một nhịp để trình duyệt vẽ / nhận thao tác giữa các lượt tính. */
+function yieldToMain() {
+  if (typeof globalThis.scheduler?.yield === "function") {
+    return globalThis.scheduler.yield();
   }
-  return pending;
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-async function fetchProductStore(product, monthKeys, dateKeys) {
-  const slices = await Promise.all(
-    monthKeys.map((monthKey) =>
-      fetchMonthSlice(
-        product.reportConfig.firebaseRoot,
-        monthKey,
-        dateKeys[0],
-        dateKeys[dateKeys.length - 1],
-      ),
-    ),
-  );
-  // Chỉ chuẩn hoá các ngày trong cửa sổ trang chủ (tóm tắt chỉ đọc đúng các ngày đó),
-  // không chuẩn hoá trọn 3 tháng.
-  const merged = Object.assign({}, ...slices);
-  const raw = {};
-  for (const dateKey of dateKeys) {
-    if (merged[dateKey] !== undefined) raw[dateKey] = merged[dateKey];
+/** `{firebaseRoot}/_meta/months` → `{ "yyyy-MM": checksum }`; lỗi đọc thì rỗng. */
+async function readMonthChecksums(firebaseRoot) {
+  try {
+    const snap = await get(ref(db, `${firebaseRoot}/_meta/months`));
+    const out = {};
+    for (const [monthKey, payload] of Object.entries(snap.val() ?? {})) {
+      if (payload?.checksum) out[monthKey] = payload.checksum;
+    }
+    return out;
+  } catch {
+    return {};
   }
-  return normalizeManualStore(raw, product.manualEntryConfig);
+}
+
+/** Bản tóm tắt các tháng `[firstMonth, lastMonth]` (xem `homeSummary.js`); lỗi đọc thì rỗng. */
+async function readSummaryMonths(firebaseRoot, firstMonth, lastMonth) {
+  try {
+    const snap = await get(
+      query(
+        ref(db, homeSummaryRoot(firebaseRoot)),
+        orderByKey(),
+        startAt(firstMonth),
+        endAt(lastMonth),
+      ),
+    );
+    return snap.val() ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Đọc dữ liệu nhập tay đầy đủ của `[start, end]` (bỏ `_meta`). */
+async function readRawRange(firebaseRoot, start, end) {
+  const snapshot = await get(
+    query(ref(db, firebaseRoot), orderByKey(), startAt(start), endAt(end)),
+  );
+  return parseManualEntriesSnapshot(snapshot.val());
+}
+
+/**
+ * Chuẩn hoá + tóm tắt từng ngày của `dateKeys`. Mỗi ngày độc lập nên chia lượt
+ * `DAYS_PER_SLICE` ngày, nhường luồng giữa các lượt — kết quả giống tính một lần, nhưng
+ * trang không bị đứng hình khi tính.
+ */
+async function summarizeRawDays(raw, dateKeys, manualEntryConfig) {
+  const store = {};
+  for (let i = 0; i < dateKeys.length; i += DAYS_PER_SLICE) {
+    const part = {};
+    for (const dateKey of dateKeys.slice(i, i + DAYS_PER_SLICE)) {
+      if (raw[dateKey] !== undefined) part[dateKey] = raw[dateKey];
+    }
+    Object.assign(store, normalizeManualStore(part, manualEntryConfig));
+    await yieldToMain();
+  }
+  const dailies = [];
+  for (let i = 0; i < dateKeys.length; i += DAYS_PER_SLICE) {
+    dailies.push(
+      ...buildMonthDailySummariesFromManual({
+        store,
+        dateKeys: dateKeys.slice(i, i + DAYS_PER_SLICE),
+        manualEntryConfig,
+      }),
+    );
+    await yieldToMain();
+  }
+  return dailies;
+}
+
+/**
+ * Tháng chưa có tóm tắt dùng được → đọc dữ liệu đầy đủ.
+ * - Có checksum tháng: đọc trọn tháng, tính, rồi ghi bù tóm tắt (chỉ khi checksum không đổi
+ *   trong lúc đọc — tức không ai lưu chen giữa) để lần sau chỉ đọc bản nhỏ.
+ * - Không có checksum (vừa ghi đè cả gốc…): chỉ đọc phần tháng nằm trong cửa sổ, như cũ.
+ */
+async function summarizeMonthFromRaw(product, monthKey, checksum, window) {
+  const { firebaseRoot } = product.reportConfig;
+  const range = monthKeyToDateRange(monthKey);
+  if (!checksum) {
+    const start = window.start > range.start ? window.start : range.start;
+    const end = window.end < range.end ? window.end : range.end;
+    const raw = await readRawRange(firebaseRoot, start, end);
+    const keys = window.keys.filter((key) => key >= start && key <= end);
+    return summarizeRawDays(raw, keys, product.manualEntryConfig);
+  }
+
+  const raw = await readRawRange(firebaseRoot, range.start, range.end);
+  const monthKeysInData = Object.keys(raw)
+    .filter((key) => key.startsWith(`${monthKey}-`))
+    .sort();
+  const dailies = await summarizeRawDays(
+    raw,
+    monthKeysInData,
+    product.manualEntryConfig,
+  );
+
+  readMonthChecksums(firebaseRoot)
+    .then((latest) => {
+      if (latest[monthKey] !== checksum) return null;
+      return set(
+        ref(db, `${homeSummaryRoot(firebaseRoot)}/${monthKey}`),
+        buildHomeSummaryNode(dailies, checksum),
+      );
+    })
+    .catch(() => {});
+  return dailies;
+}
+
+/**
+ * Tóm tắt từng ngày của một báo cáo trong cửa sổ `dateKeys`.
+ * Tháng có bản tóm tắt khớp checksum → dùng luôn (vài chục KB); tháng khác → tính từ dữ
+ * liệu đầy đủ (`summarizeMonthFromRaw`).
+ */
+async function fetchProductDailies(product, monthKeys, dateKeys) {
+  const { firebaseRoot } = product.reportConfig;
+  const [checksums, summaries] = await Promise.all([
+    readMonthChecksums(firebaseRoot),
+    readSummaryMonths(
+      firebaseRoot,
+      monthKeys[0],
+      monthKeys[monthKeys.length - 1],
+    ),
+  ]);
+  const window = {
+    start: dateKeys[0],
+    end: dateKeys[dateKeys.length - 1],
+    keys: dateKeys,
+  };
+  const perMonth = await Promise.all(
+    monthKeys.map((monthKey) => {
+      const node = summaries[monthKey];
+      const checksum = checksums[monthKey];
+      if (isHomeSummaryFresh(node, checksum)) {
+        return expandHomeSummaryDays(node.days);
+      }
+      return summarizeMonthFromRaw(product, monthKey, checksum, window);
+    }),
+  );
+  return perMonth.flat();
+}
+
+/* Cache theo phiên: mỗi (báo cáo, cửa sổ ngày) chỉ đọc Firebase một lần, bấm Tải lại thì đọc lại. */
+const productDailiesCache = new Map();
+
+function fetchProductDailiesCached(product, monthKeys, dateKeys) {
+  const cacheKey = `${product.reportConfig.firebaseRoot}|${dateKeys[0]}|${
+    dateKeys[dateKeys.length - 1]
+  }`;
+  let pending = productDailiesCache.get(cacheKey);
+  if (!pending) {
+    pending = fetchProductDailies(product, monthKeys, dateKeys);
+    pending.catch(() => productDailiesCache.delete(cacheKey));
+    productDailiesCache.set(cacheKey, pending);
+  }
+  return pending;
 }
 
 /** Khoảng dài nhất trên trang (30 ngày) + kỳ liền trước để so sánh + 1 ngày cho tab "Hôm qua". */
@@ -127,7 +260,7 @@ export function useHomeDashboardData({
   const [reloadToken, setReloadToken] = useState(0);
   const [state, setState] = useState({
     loading: true,
-    stores: {},
+    dailiesByProduct: {},
     failedCodes: [],
     loadedAt: null,
   });
@@ -137,18 +270,26 @@ export function useHomeDashboardData({
     setState((prev) => ({ ...prev, loading: true }));
     Promise.allSettled(
       HOME_DASHBOARD_PRODUCTS.map((product) =>
-        fetchProductStore(product, monthKeys, loadKeys),
+        fetchProductDailiesCached(product, monthKeys, loadKeys),
       ),
     ).then((results) => {
       if (cancelled) return;
-      const stores = {};
+      const dailiesByProduct = {};
       const failedCodes = [];
       results.forEach((result, index) => {
         const product = HOME_DASHBOARD_PRODUCTS[index];
-        if (result.status === "fulfilled") stores[product.id] = result.value;
-        else failedCodes.push(product.code);
+        if (result.status === "fulfilled") {
+          dailiesByProduct[product.id] = result.value;
+        } else {
+          failedCodes.push(product.code);
+        }
       });
-      setState({ loading: false, stores, failedCodes, loadedAt: new Date() });
+      setState({
+        loading: false,
+        dailiesByProduct,
+        failedCodes,
+        loadedAt: new Date(),
+      });
     });
     return () => {
       cancelled = true;
@@ -156,25 +297,12 @@ export function useHomeDashboardData({
   }, [monthKeys, loadKeys, reloadToken]);
 
   const reload = useCallback(() => {
-    monthSliceCache.clear();
+    productDailiesCache.clear();
     setReloadToken((n) => n + 1);
   }, []);
 
-  // Phần nặng: tóm tắt từng ngày của cả cửa sổ — chỉ chạy khi dữ liệu / ngày neo đổi.
-  const dailiesByProduct = useMemo(() => {
-    const result = {};
-    for (const product of HOME_DASHBOARD_PRODUCTS) {
-      const store = state.stores[product.id];
-      result[product.id] = store
-        ? buildMonthDailySummariesFromManual({
-            store,
-            dateKeys: loadKeys,
-            manualEntryConfig: product.manualEntryConfig,
-          })
-        : [];
-    }
-    return result;
-  }, [state.stores, loadKeys]);
+  // Phần nặng (tóm tắt từng ngày) đã có sẵn lúc tải — xem `fetchProductDailies`.
+  const { dailiesByProduct } = state;
 
   // Phần nhẹ: cắt kỳ theo tab đang chọn.
   const data = useMemo(() => {
@@ -190,7 +318,7 @@ export function useHomeDashboardData({
     const trendKeys = loadKeys.slice(Math.max(0, end - trendDays), end);
 
     const products = HOME_DASHBOARD_PRODUCTS.map((product) => {
-      const dailies = dailiesByProduct[product.id];
+      const dailies = dailiesByProduct[product.id] ?? EMPTY_DAILIES;
       return {
         product,
         current: summarizeProductRange(dailies, rangeKeys),

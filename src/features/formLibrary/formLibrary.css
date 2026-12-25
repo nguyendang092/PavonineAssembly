@@ -43,29 +43,6 @@
   margin-bottom: 0.9rem;
 }
 
-.form-library-kicker {
-  margin: 0 0 0.28rem;
-  color: var(--fl-accent);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-.form-library-title {
-  margin: 0;
-  font-size: 1.55rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-
-.form-library-sub {
-  margin: 0.35rem 0 0;
-  max-width: 40rem;
-  color: var(--fl-muted);
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
 .form-library-kpis {
   display: flex;
   gap: 0.55rem;
@@ -152,27 +129,6 @@
   border-color: var(--fl-accent);
   background: var(--fl-accent-soft);
   color: var(--fl-accent);
-}
-
-.form-library-empty {
-  display: grid;
-  justify-items: center;
-  gap: 0.55rem;
-  padding: 3rem 1.25rem;
-  color: var(--fl-muted);
-  text-align: center;
-}
-
-.form-library-empty svg {
-  width: 2rem;
-  height: 2rem;
-}
-
-.form-library-empty p {
-  margin: 0;
-  max-width: 28rem;
-  font-size: 0.92rem;
-  line-height: 1.5;
 }
 
 .form-library-table-wrap {
@@ -364,20 +320,6 @@
   color: var(--fl-accent);
 }
 
-.form-library-btn--solid {
-  width: 100%;
-  height: 2.45rem;
-  border: 0;
-  background: var(--fl-accent);
-  color: #fff;
-}
-
-.form-library-btn--danger {
-  border: 1px solid #f2c9c9;
-  background: #fdf2f2;
-  color: #9b2c2c;
-}
-
 .form-library-aside {
   position: sticky;
   top: 0.5rem;
@@ -458,12 +400,6 @@
   color: #cbd5e1;
 }
 
-.dark .form-library-btn--danger {
-  background: rgba(155, 44, 44, 0.18);
-  border-color: rgba(155, 44, 44, 0.4);
-  color: #fda4af;
-}
-
 .dark .form-library-field input {
   background: #0f172a;
 }
@@ -481,10 +417,6 @@
 @media (max-width: 760px) {
   .form-library-page {
     padding: 0.65rem 0.65rem 1.1rem;
-  }
-
-  .form-library-title {
-    font-size: 1.2rem;
   }
 
   .form-library-kpis {
@@ -510,7 +442,6 @@
 }
 
 /* ── Căn theo Design System (12/2026): nhãn chữ thường câu, thẻ KPI phẳng, không viền màu trang trí ── */
-.form-library-kicker,
 .form-library-kpi dt,
 .form-library-table th,
 .form-library-field span {

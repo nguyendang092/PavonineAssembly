@@ -976,7 +976,8 @@ const ko = {
     kpiMaintenanceAlert: "▲ {{count}}개 SHOT 기준 초과",
     kpiInUseMeta: "{{pct}}% 가동 중",
     invalidImageType: "이미지 파일만 허용됩니다!",
-    imageCopyHint: "파일 복사 위치: public/picture/molds/{{name}}",
+    imageCopyHint:
+      "파일 복사 위치: public/picture/molds/{{name}} — 이후 실행: python scripts/build-mold-thumbs.py",
     filterStatus: "상태",
     detailSizeLabel: "크기 (W×D×H)",
     detailShotThreshold: "유지보수 기준의 {{pct}}% ({{threshold}} shot)",

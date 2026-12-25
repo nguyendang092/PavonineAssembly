@@ -9,6 +9,11 @@ import {
   modalScrimClass,
   modalSurfaceClass,
 } from "@/components/ui/uiClasses";
+import {
+  fallbackToFullImage,
+  getImageLargePath,
+  retryImageSrcOnce,
+} from "../lib/moldUtils";
 
 export default function MoldImageLightbox({ src, alt, onClose }) {
   const { t } = useTranslation();
@@ -58,7 +63,17 @@ export default function MoldImageLightbox({ src, alt, onClose }) {
           }
         />
         <div className="mold-image-lightbox-body">
-          <img src={src} alt={alt || ""} className="mold-image-lightbox-img" />
+          {/* Ảnh lớn 1920px; chưa có (ảnh mới, chưa chạy script) thì dùng ảnh gốc. */}
+          <img
+            key={src}
+            src={getImageLargePath(src)}
+            alt={alt || ""}
+            className="mold-image-lightbox-img"
+            decoding="async"
+            onError={(ev) => {
+              if (!fallbackToFullImage(ev, src)) retryImageSrcOnce(ev, src);
+            }}
+          />
         </div>
       </div>
     </div>,

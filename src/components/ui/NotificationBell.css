@@ -134,8 +134,7 @@
   letter-spacing: 0.2px;
 }
 
-.noti-bell-header-actions,
-.noti-bell-actions {
+.noti-bell-header-actions {
   display: flex;
   align-items: center;
   gap: 8px;

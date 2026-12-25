@@ -1049,7 +1049,8 @@ const vi = {
     formChooseFile: "Chọn tệp",
     formWeightKg: "Trọng lượng (kg)",
     invalidImageType: "Chỉ chấp nhận file hình ảnh!",
-    imageCopyHint: "Copy file vào: public/picture/molds/{{name}}",
+    imageCopyHint:
+      "Copy file vào: public/picture/molds/{{name}}, rồi chạy: python scripts/build-mold-thumbs.py",
     allSubsidiaries: "Tất cả chi nhánh",
     allTypes: "Tất cả loại",
     allLocations: "Tất cả vị trí",

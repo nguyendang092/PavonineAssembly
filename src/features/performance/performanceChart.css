@@ -146,72 +146,11 @@ html.dark {
   min-width: 0;
 }
 
-.perf-board__eyebrow {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--perf-accent);
-}
-
-.perf-board__title {
-  margin: 4px 0 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--perf-text);
-}
-
-.perf-board__lead {
-  margin: 8px 0 0;
-  max-width: 48rem;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--perf-muted);
-}
-
 .perf-board__topbar-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-
-.perf-board__btn {
-  border: 1px solid var(--perf-border);
-  border-radius: 4px;
-  padding: 8px 12px;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    opacity 0.15s;
-}
-
-.perf-board__btn--accent {
-  color: var(--perf-bg);
-  background: var(--perf-accent);
-  border-color: var(--perf-accent);
-}
-
-.perf-board__btn--accent:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-
-.perf-board__btn--ghost {
-  color: var(--perf-text);
-  background: var(--perf-panel-2);
-}
-
-.perf-board__btn--ghost:hover:not(:disabled) {
-  border-color: var(--perf-accent);
-}
-
-.perf-board__btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .perf-board__kpi-grid {
@@ -473,7 +412,6 @@ html.dark {
 /* ── Căn theo Design System (12/2026): chữ thường câu, số tabular sans, card phẳng ── */
 .perf-board__sidebar-title,
 .perf-board__year-badge,
-.perf-board__eyebrow,
 .perf-board__kpi-label,
 .perf-board__panel-title,
 .perf-board__table th,
@@ -484,11 +422,6 @@ html.dark {
 
 .perf-board__sidebar-title {
   color: var(--perf-text);
-}
-
-.perf-board__eyebrow {
-  color: var(--perf-muted);
-  font-weight: 500;
 }
 
 .perf-board__kpi-label,

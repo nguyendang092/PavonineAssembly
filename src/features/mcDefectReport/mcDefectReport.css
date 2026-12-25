@@ -209,17 +209,6 @@
   box-shadow: 0 0 0 3px rgb(14 165 233 / 0.18);
 }
 
-.mc-defect-a3-manual-modal-remove {
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
-}
-
-.mc-defect-a3-manual-modal-remove:hover:not(:disabled) {
-  transform: scale(1.04);
-}
-
 @keyframes mc-defect-a3-modal-fade-in {
   from {
     opacity: 0;

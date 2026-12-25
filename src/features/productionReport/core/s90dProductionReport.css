@@ -14,7 +14,7 @@
 
 @media (min-width: 1024px) {
   .production-with-sidebar__main .s90d-report-sticky {
-    left: var(--att-sb-width, 17rem);
+    left: calc(var(--att-sb-width, 17rem) + var(--att-sb-gutter, 0px) * 2);
   }
 }
 

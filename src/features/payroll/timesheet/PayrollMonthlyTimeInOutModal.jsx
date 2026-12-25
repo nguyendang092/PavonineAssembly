@@ -2,22 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
-  buildPayrollMonthDayCellFormRecord,
-  buildBaseEmployeesForDay,
-} from "@/domain/hr/buildPayrollDayFromRaw";
-import {
-  formatPayrollMonthWeekday3,
   matchesPayrollMonthRowFilter,
   parsePayrollMonthSortableStt,
-  resolvePayrollMonthDayEmployee,
 } from "@/features/payroll/timesheet/payrollMonthlyGridData";
-import {
-  isPayrollMonthlyTimesheetSundayLikeDay,
-  payrollMonthlyTimesheetDayBodyBgClass,
-  payrollMonthlyTimesheetDayHeaderBgClass,
-} from "@/features/payroll/timesheet/payrollMonthlyTimesheetGridStyle";
 import AttendanceEmployeeFormModal from "@/features/attendance/form/AttendanceEmployeeFormModal";
-import { canEditPayrollMonthTimesheetGridCell } from "@/config/featurePermissions";
 import PayrollMonthGridLoadingOverlay from "@/features/payroll/timesheet/PayrollMonthGridLoadingOverlay";
 import PayrollDepartmentMultiSelect from "@/features/payroll/PayrollDepartmentMultiSelect";
 import PayrollMonthNavigator from "@/features/payroll/timesheet/PayrollMonthNavigator";
@@ -32,12 +20,6 @@ import {
 } from "@/features/payroll/timesheet/payrollMonthModalUi";
 import { usePayrollMonthDayChunks } from "@/features/payroll/timesheet/usePayrollMonthDayChunks";
 import { usePayrollMonthEmployeeIndex } from "@/features/payroll/timesheet/usePayrollMonthEmployeeIndex";
-import {
-  enumerateDateKeysInclusive,
-  getFirstDayOfMonthKey,
-  getLastDayOfMonthKey,
-  parseLocalDateKey,
-} from "@/utils/dateKey";
 import "./payrollMonthlyTimeInOutModal.css";
 import { useToastWhen } from "@/hooks/useToastWhen";
 import Button from "@/components/ui/Button";
@@ -66,6 +48,12 @@ import {
   buildTimeInOutDayCells,
   TimeInOutEmployeeRow,
 } from "@/features/payroll/timesheet/PayrollMonthlyTimeInOutRows";
+import {
+  buildPayrollMonthDayMeta,
+  usePayrollMonthDayCellEditor,
+  usePayrollMonthView,
+  usePersistedZoom,
+} from "@/features/payroll/timesheet/usePayrollMonthModalShared";
 
 /**
  * Lưới giờ vào / giờ ra cả tháng — layout tương tự bảng chấm công tháng (một ô/ngày: vào trên, ra dưới).
@@ -90,53 +78,22 @@ export default function PayrollMonthlyTimeInOutModal({
 }) {
   const [localNameFilter, setLocalNameFilter] = useState("");
   const [selectedDepartments, setSelectedDepartments] = useState([]);
-  const [zoomIdx, setZoomIdx] = useState(readStoredZoomIdx);
   const tableBodyScrollRef = useRef(null);
-  const [dayCellFormOpen, setDayCellFormOpen] = useState(false);
-  const [dayCellFormDate, setDayCellFormDate] = useState("");
-  const [dayCellFormRowId, setDayCellFormRowId] = useState("");
-  const [dayCellFormInitial, setDayCellFormInitial] = useState(null);
-  const [dayCellFormEmployees, setDayCellFormEmployees] = useState([]);
-  const [viewMonthFirstKey, setViewMonthFirstKey] = useState(() =>
-    getFirstDayOfMonthKey(anchorDateKey),
-  );
+  const { viewMonthFirstKey, setViewMonthFirstKey, monthRange, monthTitle } =
+    usePayrollMonthView({ open, anchorDateKey, displayLocale });
+  const { zoomIdx, zoom, bumpZoom, resetZoom } = usePersistedZoom({
+    levels: ZOOM_LEVELS,
+    defaultIdx: ZOOM_DEFAULT_IDX,
+    storageKey: ZOOM_STORAGE_KEY,
+    readStored: readStoredZoomIdx,
+  });
   const [nightShiftFilter, setNightShiftFilter] = useState(
     PAYROLL_TIMESHEET_PRESENCE_FILTER.ALL,
   );
 
-  const monthRange = useMemo(() => {
-    const first = getFirstDayOfMonthKey(viewMonthFirstKey);
-    const last = getLastDayOfMonthKey(viewMonthFirstKey);
-    const keys = enumerateDateKeysInclusive(first, last);
-    return { first, last, keys };
-  }, [viewMonthFirstKey]);
-
-  const monthTitle = useMemo(() => {
-    const d = parseLocalDateKey(monthRange.first);
-    if (!d) return viewMonthFirstKey;
-    return d.toLocaleDateString(displayLocale, {
-      month: "long",
-      year: "numeric",
-    });
-  }, [monthRange.first, viewMonthFirstKey, displayLocale]);
-
-  useEffect(() => {
-    if (!open) return;
-    setViewMonthFirstKey(getFirstDayOfMonthKey(anchorDateKey));
-  }, [open, anchorDateKey]);
-
   useEffect(() => {
     if (!open) return;
     setNightShiftFilter(PAYROLL_TIMESHEET_PRESENCE_FILTER.ALL);
-  }, [open, viewMonthFirstKey]);
-
-  useEffect(() => {
-    if (!open) return;
-    setDayCellFormOpen(false);
-    setDayCellFormDate("");
-    setDayCellFormRowId("");
-    setDayCellFormInitial(null);
-    setDayCellFormEmployees([]);
   }, [open, viewMonthFirstKey]);
 
   useEffect(() => {
@@ -149,29 +106,6 @@ export default function PayrollMonthlyTimeInOutModal({
     const initial = String(departmentFilter ?? "").trim();
     setSelectedDepartments(initial ? [initial] : []);
   }, [open, departmentFilter]);
-
-  const zoom = ZOOM_LEVELS[zoomIdx];
-
-  const bumpZoom = useCallback((delta) => {
-    setZoomIdx((i) => {
-      const n = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, i + delta));
-      try {
-        window.localStorage.setItem(ZOOM_STORAGE_KEY, String(n));
-      } catch {
-        /* ignore */
-      }
-      return n;
-    });
-  }, []);
-
-  const resetZoom = useCallback(() => {
-    setZoomIdx(ZOOM_DEFAULT_IDX);
-    try {
-      window.localStorage.setItem(ZOOM_STORAGE_KEY, String(ZOOM_DEFAULT_IDX));
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   const {
     displayDayChunks,
@@ -204,17 +138,28 @@ export default function PayrollMonthlyTimeInOutModal({
 
   usePayrollMonthModalScrollLock(open);
 
-  useEffect(() => {
-    if (open) return;
-    setDayCellFormOpen(false);
-    setDayCellFormDate("");
-    setDayCellFormRowId("");
-    setDayCellFormInitial(null);
-    setDayCellFormEmployees([]);
-  }, [open]);
-
   const { sortedIds, repById, chunkByDate } =
     usePayrollMonthEmployeeIndex(displayDayChunks);
+
+  const {
+    dayCellFormOpen,
+    dayCellFormDate,
+    dayCellFormRowId,
+    dayCellFormInitial,
+    dayCellFormEmployees,
+    setDayCellFormOpen,
+    openDayCellEditor,
+  } = usePayrollMonthDayCellEditor({
+    open,
+    viewMonthFirstKey,
+    user,
+    userRole,
+    userDepartments,
+    onAlert,
+    tlPage,
+    chunkByDate,
+    repById,
+  });
 
   const gridOverlayCopy = useMemo(
     () =>
@@ -283,24 +228,7 @@ export default function PayrollMonthlyTimeInOutModal({
   ]);
 
   const monthDayMeta = useMemo(
-    () =>
-      monthRange.keys.map((dateKey) => {
-        const parsedDate = parseLocalDateKey(dateKey);
-        const chunk = chunkByDate.get(dateKey);
-        return {
-          dateKey,
-          parsedDate,
-          dayOfMonth: parsedDate ? parsedDate.getDate() : "",
-          weekdayLabel: formatPayrollMonthWeekday3(parsedDate),
-          isSundayLike: isPayrollMonthlyTimesheetSundayLikeDay(
-            parsedDate,
-            chunk,
-          ),
-          chunk,
-          headerBg: payrollMonthlyTimesheetDayHeaderBgClass(parsedDate, chunk),
-          bodyBg: payrollMonthlyTimesheetDayBodyBgClass(parsedDate, chunk),
-        };
-      }),
+    () => buildPayrollMonthDayMeta(monthRange.keys, chunkByDate),
     [monthRange.keys, chunkByDate],
   );
 
@@ -318,17 +246,6 @@ export default function PayrollMonthlyTimeInOutModal({
     }
     return m;
   }, [filteredIds, monthDayMeta, repById]);
-
-  const openDayCellForm = useCallback(
-    (dateKey, rowId, dayEmps, formInitial) => {
-      setDayCellFormEmployees(dayEmps);
-      setDayCellFormDate(dateKey);
-      setDayCellFormRowId(rowId ?? "");
-      setDayCellFormInitial(formInitial);
-      setDayCellFormOpen(true);
-    },
-    [],
-  );
 
   const handleDayCellSaved = useCallback(
     async (payload) => {
@@ -350,75 +267,12 @@ export default function PayrollMonthlyTimeInOutModal({
         affectedRowIds: dayCellFormRowId ? [dayCellFormRowId] : [],
       });
     },
-    [patchDay, loadMonth, dayCellFormDate, dayCellFormRowId],
-  );
-
-  const openDayCellEditor = useCallback(
-    (dateKey, rowId) => {
-      if (!user) {
-        onAlert?.({
-          show: true,
-          type: "error",
-          message: tlPage(
-            "monthlyTimesheetLoginToEdit",
-            "Đăng nhập để chỉnh sửa điểm danh.",
-          ),
-        });
-        return;
-      }
-      const ch = chunkByDate.get(dateKey);
-      if (!ch) return;
-      const rep = repById.get(rowId);
-      if (!rep) return;
-      const dayEmp = resolvePayrollMonthDayEmployee(ch, rowId, rep);
-      const baseEmps = buildBaseEmployeesForDay(ch);
-      const dayEmps =
-        baseEmps.length > 0
-          ? baseEmps
-          : Array.isArray(ch.employees)
-            ? ch.employees
-            : [];
-      const formInitial = buildPayrollMonthDayCellFormRecord({
-        chunk: ch,
-        rowId,
-        rep,
-        dayEmp,
-      });
-      const canEditCell = canEditPayrollMonthTimesheetGridCell({
-        loading: false,
-        user,
-        rep,
-        rowDayEmp: dayEmp,
-        userRole,
-        userDepartments,
-      });
-      if (!canEditCell) {
-        onAlert?.({
-          show: true,
-          type: "error",
-          message: dayEmp
-            ? tlPage(
-                "monthlyTimesheetNoEditPermission",
-                "Bạn không có quyền sửa nhân viên này.",
-              )
-            : tlPage(
-                "monthlyTimesheetNoAddPermission",
-                "Bạn không có quyền thêm điểm danh cho bộ phận này.",
-              ),
-        });
-        return;
-      }
-      openDayCellForm(dateKey, rowId, dayEmps, formInitial);
-    },
     [
-      user,
-      chunkByDate,
-      repById,
-      userRole,
-      userDepartments,
-      onAlert,
-      tlPage,
-      openDayCellForm,
+      patchDay,
+      loadMonth,
+      dayCellFormDate,
+      dayCellFormRowId,
+      setDayCellFormOpen,
     ],
   );
 

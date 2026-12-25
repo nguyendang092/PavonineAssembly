@@ -18,6 +18,7 @@ import {
 import {
   formatMoldNumber,
   fallbackToFullImage,
+  getImageLargePath,
   getImagePath,
   getImageThumbPath,
   retryImageSrcOnce,
@@ -290,7 +291,13 @@ export default function MoldDataTable({
                 })
               }
               onError={(ev) => {
-                if (fallbackToFullImage(ev, imagePath)) return;
+                if (
+                  fallbackToFullImage(ev, [
+                    getImageLargePath(imagePath),
+                    imagePath,
+                  ])
+                )
+                  return;
                 if (!retryImageSrcOnce(ev, imagePath)) onImageError(imageKey);
               }}
             />

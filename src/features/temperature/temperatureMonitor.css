@@ -273,42 +273,6 @@
   padding: 8px 14px 12px;
 }
 
-.tm-nav__item-actions .tm-nav__footer-btn {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-.tm-nav__footer-btn {
-  flex: 1 1 auto;
-  min-height: 32px;
-  border: 1px solid var(--tm-border-strong);
-  border-radius: var(--tm-radius);
-  background: #fff;
-  color: var(--tm-accent-dark);
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.tm-nav__footer-btn--danger {
-  color: var(--tm-danger);
-}
-
-.tm-nav__footer-btn--danger:hover:not(:disabled) {
-  background: var(--tm-danger-bg);
-  border-color: var(--tm-danger);
-}
-
-.tm-nav__footer-btn:hover:not(:disabled) {
-  background: var(--tm-accent-light);
-  border-color: var(--tm-accent);
-}
-
-.tm-nav__footer-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .tm-nav__edit-row {
   display: flex;
   gap: 6px;
@@ -659,28 +623,6 @@
   border-radius: 999px;
 }
 
-.tm-save-btn {
-  min-height: 38px;
-  padding: 0 18px;
-  border: none;
-  border-radius: 8px;
-  background: var(--tm-accent);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(14, 110, 140, 0.35);
-}
-
-.tm-save-btn:hover:not(:disabled) {
-  background: var(--tm-accent-dark);
-}
-
-.tm-save-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .tm-dirty {
   font-size: 11.5px;
   font-weight: 600;
@@ -833,19 +775,6 @@
   color: var(--tm-warn);
 }
 
-.tm-empty-state {
-  padding: 48px 24px;
-  text-align: center;
-  color: var(--tm-text-2);
-  font-size: 14px;
-}
-
-.tm-empty-state--card {
-  border-radius: 12px;
-  background: var(--tm-card);
-  border: 1px solid var(--tm-border);
-}
-
 /* ── Responsive ── */
 @media (max-width: 1180px) {
   .tm-layout {
@@ -931,20 +860,7 @@ html.dark .tm-thresholds {
   background: var(--tm-warn-bg);
 }
 
-.tm-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* ── Căn theo Design System (12/2026): nhãn chữ thường câu, thẻ KPI phẳng, không viền màu trang trí ── */
-.tm-topbar__control-label,
 .tm-area-card__head,
 .tm-nav__head,
 .tm-table thead th,

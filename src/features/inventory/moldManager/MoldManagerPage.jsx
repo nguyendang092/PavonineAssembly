@@ -226,7 +226,7 @@ export default function MoldManagerPage() {
       type: "success",
       message: t(
         "moldManager.imageCopyHint",
-        "Copy file vào: public/picture/molds/{{name}}",
+        "Copy file vào: public/picture/molds/{{name}}, rồi chạy: python scripts/build-mold-thumbs.py",
         {
           name: newFileName,
         },

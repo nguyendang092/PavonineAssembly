@@ -365,12 +365,6 @@ export function openAttendanceListPrintWindow({
       align-items: flex-start;
       flex: 1;
     }
-    .company-logo { 
-      width: 70px; 
-      height: auto; 
-      margin-right: 12px;
-      flex-shrink: 0;
-    }
     .company-info { 
       flex: 1; 
       text-align: left;
@@ -458,7 +452,6 @@ export function openAttendanceListPrintWindow({
     
     <div class="top-section">
       <div class="company-header">
-        <img src="/picture/logo/logo.png" alt="Pavonine Logo" class="company-logo" onerror="this.style.display='none'">
         <div class="company-info">
           <div class="company-name">CÔNG TY TNHH PAVONINE VINA</div>
           <div class="company-address">Lots VII-1, VII-2, and part of Lot VII-3, My Xuan B1 – Tien Hung</div>

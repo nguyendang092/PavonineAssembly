@@ -9,14 +9,8 @@ import {
 import { createPortal } from "react-dom";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
-  buildPayrollMonthDayCellFormRecord,
-  buildBaseEmployeesForDay,
-} from "@/domain/hr/buildPayrollDayFromRaw";
-import {
   enrichPayrollMonthRepByIdWithMasterEmployees,
-  formatPayrollMonthWeekday3,
   isPayrollMonthChunkFetchError,
-  resolvePayrollMonthDayEmployee,
 } from "@/features/payroll/timesheet/payrollMonthlyGridData";
 import {
   buildPayrollMonthTimesheetFlagsById,
@@ -26,44 +20,12 @@ import {
   PAYROLL_SHORT_HOURS_FILTER,
 } from "@/features/payroll/timesheet/payrollMonthTimesheetFilters";
 import { PAYROLL_MONTHLY_SUBROWS } from "@/features/payroll/timesheet/payrollMonthlyCoefficientBuckets";
-import { writePayrollMonthlyTimesheetWorkbook } from "@/features/payroll/timesheet/payrollMonthlyTimesheetExcelGrid";
-import { downloadXlsxBuffer } from "@/utils/downloadXlsxBuffer";
 import {
   buildPayrollMonthlyTimesheetDetailHeadersByGroup,
-  DETAIL_GROUP_KEYS,
-  MONTH_DETAIL_ANNUAL_LEAVE_COL_COUNT,
-  MONTH_DETAIL_OT_COL_COUNT,
-  MONTH_DETAIL_PHASE_COLS_PER_BLOCK,
-  MONTH_DETAIL_PHASE_WORKDAY_COL_COUNT,
-  MONTH_DETAIL_SATS_COL_COUNT,
-  MONTH_DETAIL_WORKDAY_COL_COUNT,
   monthlyDetailTotalColsPerBlock,
   payrollMonthlyTimesheetTotalColCount,
 } from "@/features/payroll/timesheet/payrollMonthlyTimesheetLayout";
-import {
-  buildPayrollMonthlyTimesheetAnnualLeaveColsByRowId,
-  EMPTY_PAYROLL_MONTHLY_ANNUAL_LEAVE_COLS,
-  resolvePayrollMonthlyTimesheetMonthIndex,
-  resolvePayrollMonthlyTimesheetYear,
-} from "@/features/payroll/timesheet/payrollMonthlyTimesheetAnnualLeaveCols";
-import {
-  useAnnualLeaveYearExternal,
-  useLeaveAggYearExternal,
-} from "@/features/leave/annualLeaveLiveExternalHooks";
-import { indexAnnualLeaveYearByEmpKey } from "@/features/leave/annualLeaveEmpKey";
-import {
-  isPayrollMonthlyTimesheetSundayLikeDay,
-  payrollMonthlyTimesheetDayBodyBgClass,
-  payrollMonthlyTimesheetDayHeaderBgClass,
-  payrollMonthlyTimesheetDetailGroupHeaderClass,
-} from "@/features/payroll/timesheet/payrollMonthlyTimesheetGridStyle";
-import {
-  enumerateDateKeysInclusive,
-  getFirstDayOfMonthKey,
-  getLastDayOfMonthKey,
-  parseLocalDateKey,
-} from "@/utils/dateKey";
-import { useFirebaseValue } from "@/hooks/useFirebaseValue";
+import { EMPTY_PAYROLL_MONTHLY_ANNUAL_LEAVE_COLS } from "@/features/payroll/timesheet/payrollMonthlyTimesheetAnnualLeaveCols";
 import Button from "@/components/ui/Button";
 import ModalHeader from "@/components/ui/ModalHeader";
 import {
@@ -73,10 +35,9 @@ import {
   fieldClass,
   modalSurfaceClass,
 } from "@/components/ui/uiClasses";
-import { LuCalendarRange, LuRefreshCw, LuTriangleAlert } from "react-icons/lu";
+import { LuCalendarRange, LuRefreshCw } from "react-icons/lu";
 import AttendanceEmployeeFormModal from "@/features/attendance/form/AttendanceEmployeeFormModal";
 import AttendanceOffHolidayDaysControl from "@/features/attendance/AttendanceOffHolidayDaysControl";
-import { canEditPayrollMonthTimesheetGridCell } from "@/config/featurePermissions";
 import PayrollMonthGridLoadingOverlay from "@/features/payroll/timesheet/PayrollMonthGridLoadingOverlay";
 import {
   buildPayrollMonthGridOverlayCopy,
@@ -84,17 +45,14 @@ import {
 } from "@/features/payroll/timesheet/payrollMonthModalUi";
 import { isSeasonalAttendanceRoot } from "@/domain/hr/seasonalStt";
 import { usePayrollMonthDayChunks } from "@/features/payroll/timesheet/usePayrollMonthDayChunks";
-import { invalidatePayrollMonthCache } from "@/features/payroll/timesheet/payrollMonthCache";
 import { invalidateAnnualLeaveMonthWorkSummaryPersistCache } from "@/features/leave/annualLeaveMonthWorkSummaryPersistCache";
 import { annualLeaveYearFromDateKey } from "@/features/leave/annualLeaveBalanceLookup";
 import { usePayrollMonthEmployeeIndex } from "@/features/payroll/timesheet/usePayrollMonthEmployeeIndex";
 import { usePayrollMonthSummaries } from "@/features/payroll/timesheet/usePayrollMonthSummaries";
-import { computePayrollMonthSummariesForIds } from "@/features/payroll/timesheet/payrollMonthSummaryCompute";
 import PayrollDepartmentMultiSelect from "@/features/payroll/PayrollDepartmentMultiSelect";
 import PayrollMonthNavigator from "@/features/payroll/timesheet/PayrollMonthNavigator";
 import PayrollRangeExcelExportModal from "@/features/payroll/PayrollRangeExcelExportModal";
 import PayrollTimesheetPresenceFiltersMenu from "@/features/payroll/PayrollTimesheetPresenceFiltersMenu";
-import { payrollExportDepartmentFilenameSuffix } from "@/features/payroll/payrollExportDepartmentFilter";
 import { normalizeDepartmentKey } from "@/domain/hr/departmentKey";
 import { useToastWhen } from "@/hooks/useToastWhen";
 import "./payrollMonthlyTimesheetModal.css";
@@ -102,27 +60,38 @@ import {
   MONTHLY_TIMESHEET_VIRTUAL_OVERSCAN,
   MONTHLY_TIMESHEET_VIRTUAL_THRESHOLD,
   MONTH_DAY_COL_WIDTH,
-  MONTH_HEADER_ROW_TOPS_DEFAULT,
-  NO_TOP_BORDER_CLASS,
   PayrollMonthlyTimesheetEmployeeBlock,
   STICKY_COL_WIDTHS,
-  STICKY_TH_BASE_CLASS,
   STRONG_BORDER_CLASS,
-  STRONG_BORDER_LEFT_CLASS,
-  THIN_HEAD_BORDER_CLASS,
   TIMESHEET_ZOOM_CSS_OK,
   TIMESHEET_ZOOM_DEFAULT_IDX,
   TIMESHEET_ZOOM_LEVELS,
   TIMESHEET_ZOOM_STORAGE_KEY,
   buildPayrollMonthEmployeeDayCells,
-  monthDayCellStyle,
-  monthDetailCellStyle,
-  monthHeaderStickyStyle,
   payrollMonthlyEmpBlockScrollHeight,
   readStoredTimesheetZoomIdx,
-  stickyColClass,
-  stickyColStyle,
 } from "./PayrollMonthlyTimesheetRows";
+import PayrollMonthlyTimesheetZoomControl from "./PayrollMonthlyTimesheetZoomControl";
+import {
+  PayrollMonthlyTimesheetHead,
+  PayrollMonthlyTimesheetPadBody,
+} from "./PayrollMonthlyTimesheetHead";
+import {
+  buildPayrollMonthDayMeta,
+  usePayrollMonthDayCellEditor,
+  usePayrollMonthView,
+  usePersistedZoom,
+} from "./usePayrollMonthModalShared";
+import {
+  usePayrollMonthHeaderRowTops,
+  usePayrollMonthRemoteUpdate,
+  usePayrollMonthlyAnnualLeaveCols,
+  usePayrollMonthlyTimesheetExport,
+} from "./usePayrollMonthlyTimesheetParts";
+
+/** Ngày tải lỗi không mở form sửa. */
+const isPayrollMonthChunkEditable = (chunk) =>
+  !isPayrollMonthChunkFetchError(chunk);
 
 /**
  * Modal: lưới theo dõi cả tháng — dữ liệu mỗi ngày qua `buildPayrollMonthDayChunkFromRaw`
@@ -184,54 +153,11 @@ export default function PayrollMonthlyTimesheetModal({
   const setOvertimeFilter = onOvertimeFilterChange ?? setInternalOvertimeFilter;
   const setShortHoursFilter =
     onShortHoursFilterChange ?? setInternalShortHoursFilter;
-  const [exportModalOpen, setExportModalOpen] = useState(false);
-  const [exportBusy, setExportBusy] = useState(false);
-  const [headerRowTops, setHeaderRowTops] = useState(
-    MONTH_HEADER_ROW_TOPS_DEFAULT,
-  );
-  const [timesheetZoomIdx, setTimesheetZoomIdx] = useState(
-    readStoredTimesheetZoomIdx,
-  );
   const tableWrapRef = useRef(null);
   const tableBodyScrollRef = useRef(null);
-  const [dayCellFormOpen, setDayCellFormOpen] = useState(false);
-  const [dayCellFormDate, setDayCellFormDate] = useState("");
-  const [dayCellFormRowId, setDayCellFormRowId] = useState("");
-  const [dayCellFormInitial, setDayCellFormInitial] = useState(null);
-  const [dayCellFormEmployees, setDayCellFormEmployees] = useState([]);
   const [summaryDirtyPatch, setSummaryDirtyPatch] = useState(null);
-  const [viewMonthFirstKey, setViewMonthFirstKey] = useState(() =>
-    getFirstDayOfMonthKey(anchorDateKey),
-  );
-
-  const monthRange = useMemo(() => {
-    const first = getFirstDayOfMonthKey(viewMonthFirstKey);
-    const last = getLastDayOfMonthKey(viewMonthFirstKey);
-    const keys = enumerateDateKeysInclusive(first, last);
-    return { first, last, keys };
-  }, [viewMonthFirstKey]);
-
-  const monthTitle = useMemo(() => {
-    const d = parseLocalDateKey(monthRange.first);
-    if (!d) return viewMonthFirstKey;
-    return d.toLocaleDateString(displayLocale, {
-      month: "long",
-      year: "numeric",
-    });
-  }, [monthRange.first, viewMonthFirstKey, displayLocale]);
-
-  useEffect(() => {
-    if (!open) return;
-    setViewMonthFirstKey(getFirstDayOfMonthKey(anchorDateKey));
-  }, [open, anchorDateKey]);
-
-  useEffect(() => {
-    if (!open) return;
-    setDayCellFormOpen(false);
-    setDayCellFormDate("");
-    setDayCellFormInitial(null);
-    setDayCellFormEmployees([]);
-  }, [open, viewMonthFirstKey]);
+  const { viewMonthFirstKey, setViewMonthFirstKey, monthRange, monthTitle } =
+    usePayrollMonthView({ open, anchorDateKey, displayLocale });
 
   useEffect(() => {
     if (!open) return;
@@ -255,34 +181,17 @@ export default function PayrollMonthlyTimesheetModal({
     ? "Bảng chấm công tháng — nhân viên thời vụ"
     : "Bảng chấm công tháng";
 
-  const timesheetZoom = TIMESHEET_ZOOM_LEVELS[timesheetZoomIdx];
-
-  const bumpTimesheetZoom = useCallback((delta) => {
-    setTimesheetZoomIdx((i) => {
-      const n = Math.max(
-        0,
-        Math.min(TIMESHEET_ZOOM_LEVELS.length - 1, i + delta),
-      );
-      try {
-        window.localStorage.setItem(TIMESHEET_ZOOM_STORAGE_KEY, String(n));
-      } catch {
-        /* ignore */
-      }
-      return n;
-    });
-  }, []);
-
-  const resetTimesheetZoom = useCallback(() => {
-    setTimesheetZoomIdx(TIMESHEET_ZOOM_DEFAULT_IDX);
-    try {
-      window.localStorage.setItem(
-        TIMESHEET_ZOOM_STORAGE_KEY,
-        String(TIMESHEET_ZOOM_DEFAULT_IDX),
-      );
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  const {
+    zoomIdx: timesheetZoomIdx,
+    zoom: timesheetZoom,
+    bumpZoom: bumpTimesheetZoom,
+    resetZoom: resetTimesheetZoom,
+  } = usePersistedZoom({
+    levels: TIMESHEET_ZOOM_LEVELS,
+    defaultIdx: TIMESHEET_ZOOM_DEFAULT_IDX,
+    storageKey: TIMESHEET_ZOOM_STORAGE_KEY,
+    readStored: readStoredTimesheetZoomIdx,
+  });
 
   const {
     displayDayChunks,
@@ -324,11 +233,6 @@ export default function PayrollMonthlyTimesheetModal({
 
   useEffect(() => {
     if (open) return;
-    setDayCellFormOpen(false);
-    setDayCellFormDate("");
-    setDayCellFormRowId("");
-    setDayCellFormInitial(null);
-    setDayCellFormEmployees([]);
     setSummaryDirtyPatch(null);
   }, [open]);
 
@@ -356,28 +260,35 @@ export default function PayrollMonthlyTimesheetModal({
     [tlPage],
   );
 
-  const [hasRemoteUpdate, setHasRemoteUpdate] = useState(false);
-  const localLastLoadedAtRef = useRef(0);
-  const attendanceMetaPath = useMemo(() => {
-    if (!open) return null;
-    const monthKey = monthRange.first.slice(0, 7);
-    return `attendanceMeta/lastModified/${monthKey}`;
-  }, [open, monthRange.first]);
-  const { data: remoteModifiedRaw } = useFirebaseValue(attendanceMetaPath, {
-    enabled: open,
+  const { hasRemoteUpdate, setHasRemoteUpdate } = usePayrollMonthRemoteUpdate({
+    open,
+    monthFirstKey: monthRange.first,
+    cacheKey,
+    loading,
+    loadingMore,
+    displayDayChunks,
   });
 
-  useEffect(() => {
-    const remoteTs = Number(remoteModifiedRaw ?? 0);
-    if (remoteTs > localLastLoadedAtRef.current) {
-      setHasRemoteUpdate(true);
-    }
-  }, [remoteModifiedRaw]);
-
-  useEffect(() => {
-    if (!hasRemoteUpdate || !open) return;
-    invalidatePayrollMonthCache(cacheKey);
-  }, [hasRemoteUpdate, open, cacheKey]);
+  const {
+    dayCellFormOpen,
+    dayCellFormDate,
+    dayCellFormRowId,
+    dayCellFormInitial,
+    dayCellFormEmployees,
+    closeDayCellForm,
+    openDayCellEditor,
+  } = usePayrollMonthDayCellEditor({
+    open,
+    viewMonthFirstKey,
+    user,
+    userRole,
+    userDepartments,
+    onAlert,
+    tlPage,
+    chunkByDate,
+    repById,
+    isChunkEditable: isPayrollMonthChunkEditable,
+  });
 
   useToastWhen(
     error &&
@@ -413,13 +324,6 @@ export default function PayrollMonthlyTimesheetModal({
       : "",
     "warning",
   );
-
-  useEffect(() => {
-    if (!loading && !loadingMore && displayDayChunks.length) {
-      localLastLoadedAtRef.current = Date.now();
-      setHasRemoteUpdate(false);
-    }
-  }, [loading, loadingMore, displayDayChunks]);
 
   const handleDayCellSaved = useCallback(
     async (payload) => {
@@ -462,89 +366,6 @@ export default function PayrollMonthlyTimesheetModal({
       dayCellFormDate,
       dayCellFormRowId,
       attendanceRootPath,
-    ],
-  );
-
-  const openDayCellForm = useCallback(
-    (dateKey, rowId, dayEmps, formInitial) => {
-      setDayCellFormEmployees(dayEmps);
-      setDayCellFormDate(dateKey);
-      setDayCellFormRowId(rowId ?? "");
-      setDayCellFormInitial(formInitial);
-      setDayCellFormOpen(true);
-    },
-    [],
-  );
-
-  const openDayCellEditor = useCallback(
-    (dateKey, rowId) => {
-      if (!user) {
-        onAlert?.({
-          show: true,
-          type: "error",
-          message: tlPage(
-            "monthlyTimesheetLoginToEdit",
-            "Đăng nhập để chỉnh sửa điểm danh.",
-          ),
-        });
-        return;
-      }
-      const ch = chunkByDate.get(dateKey);
-      if (!ch || isPayrollMonthChunkFetchError(ch)) return;
-      const rep = repById.get(rowId);
-      if (!rep) return;
-      const dayEmp = resolvePayrollMonthDayEmployee(ch, rowId, rep);
-      const baseEmps = buildBaseEmployeesForDay(ch);
-      const dayEmps =
-        baseEmps.length > 0
-          ? baseEmps
-          : Array.isArray(ch.employees)
-            ? ch.employees
-            : [];
-      const formInitial = buildPayrollMonthDayCellFormRecord({
-        chunk: ch,
-        rowId,
-        rep,
-        dayEmp,
-      });
-
-      const canEditCell = canEditPayrollMonthTimesheetGridCell({
-        loading: false,
-        user,
-        rep,
-        rowDayEmp: dayEmp,
-        userRole,
-        userDepartments,
-      });
-
-      if (!canEditCell) {
-        onAlert?.({
-          show: true,
-          type: "error",
-          message: dayEmp
-            ? tlPage(
-                "monthlyTimesheetNoEditPermission",
-                "Bạn không có quyền sửa nhân viên này.",
-              )
-            : tlPage(
-                "monthlyTimesheetNoAddPermission",
-                "Bạn không có quyền thêm điểm danh cho bộ phận này.",
-              ),
-        });
-        return;
-      }
-
-      openDayCellForm(dateKey, rowId, dayEmps, formInitial);
-    },
-    [
-      user,
-      chunkByDate,
-      repById,
-      userRole,
-      userDepartments,
-      onAlert,
-      tlPage,
-      openDayCellForm,
     ],
   );
 
@@ -662,52 +483,20 @@ export default function PayrollMonthlyTimesheetModal({
     dirtyPatch: summaryDirtyPatch,
   });
 
-  const timesheetYear = resolvePayrollMonthlyTimesheetYear(monthRange.first);
-  const timesheetMonthIndex = resolvePayrollMonthlyTimesheetMonthIndex(
-    monthRange.first,
-  );
-  const { data: annualLeaveYearData } = useAnnualLeaveYearExternal(
-    timesheetYear,
-    open && includeAnnualLeaveCols,
-  );
-  const { data: leaveAggYearData } = useLeaveAggYearExternal(
-    timesheetYear,
-    open && includeAnnualLeaveCols,
-  );
-
-  const annualLeaveByEmpKey = useMemo(() => {
-    if (!includeAnnualLeaveCols) return null;
-    return indexAnnualLeaveYearByEmpKey(annualLeaveYearData);
-  }, [includeAnnualLeaveCols, annualLeaveYearData]);
-
-  const annualLeaveColsPrevRef = useRef(null);
-  const annualLeaveColsByRowId = useMemo(() => {
-    if (!includeAnnualLeaveCols) {
-      annualLeaveColsPrevRef.current = null;
-      return null;
-    }
-    const map = buildPayrollMonthlyTimesheetAnnualLeaveColsByRowId({
-      year: timesheetYear,
-      monthIndex: timesheetMonthIndex,
-      ids: filteredIds,
-      repById,
-      summaryById: monthlySummaryById,
-      annualLeaveByEmpKey,
-      leaveAggYearData,
-      previousByRowId: annualLeaveColsPrevRef.current,
-    });
-    annualLeaveColsPrevRef.current = map;
-    return map;
-  }, [
-    includeAnnualLeaveCols,
+  const {
     timesheetYear,
     timesheetMonthIndex,
+    annualLeaveByEmpKey,
+    leaveAggYearData,
+    annualLeaveColsByRowId,
+  } = usePayrollMonthlyAnnualLeaveCols({
+    open,
+    includeAnnualLeaveCols,
+    monthFirstKey: monthRange.first,
     filteredIds,
     repById,
     monthlySummaryById,
-    annualLeaveByEmpKey,
-    leaveAggYearData,
-  ]);
+  });
 
   const isGridFullyBusy = isGridBusy || isSummariesBusy;
 
@@ -724,24 +513,7 @@ export default function PayrollMonthlyTimesheetModal({
   );
 
   const monthDayMeta = useMemo(
-    () =>
-      monthRange.keys.map((dateKey) => {
-        const parsedDate = parseLocalDateKey(dateKey);
-        const chunk = chunkByDate.get(dateKey);
-        return {
-          dateKey,
-          parsedDate,
-          dayOfMonth: parsedDate ? parsedDate.getDate() : "",
-          weekdayLabel: formatPayrollMonthWeekday3(parsedDate),
-          isSundayLike: isPayrollMonthlyTimesheetSundayLikeDay(
-            parsedDate,
-            chunk,
-          ),
-          chunk,
-          headerBg: payrollMonthlyTimesheetDayHeaderBgClass(parsedDate, chunk),
-          bodyBg: payrollMonthlyTimesheetDayBodyBgClass(parsedDate, chunk),
-        };
-      }),
+    () => buildPayrollMonthDayMeta(monthRange.keys, chunkByDate),
     [monthRange.keys, chunkByDate],
   );
 
@@ -825,35 +597,7 @@ export default function PayrollMonthlyTimesheetModal({
   const modalMonthViewportWidth = stickyColsTotalWidth + monthDaysWidth + 320;
   const tableViewportHeight = 184 + PAYROLL_MONTHLY_SUBROWS.length * 24 * 4;
 
-  useEffect(() => {
-    if (!open) return;
-    const computeHeaderTops = () => {
-      const root = tableWrapRef.current;
-      if (!root) return;
-      const rows = root.querySelectorAll("thead tr");
-      if (!rows || rows.length < 3) return;
-      const h1 = rows[0].getBoundingClientRect().height || 0;
-      const h2 = rows[1].getBoundingClientRect().height || 0;
-      const nextTops = {
-        row1: 0,
-        row2: Math.round(h1),
-        row3: Math.round(h1 + h2),
-      };
-      setHeaderRowTops((prev) =>
-        prev.row2 === nextTops.row2 && prev.row3 === nextTops.row3
-          ? prev
-          : nextTops,
-      );
-    };
-    computeHeaderTops();
-    const rafId = window.requestAnimationFrame(computeHeaderTops);
-    window.addEventListener("resize", computeHeaderTops);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", computeHeaderTops);
-    };
-  }, [
-    open,
+  const headerRowTops = usePayrollMonthHeaderRowTops(tableWrapRef, open, [
     monthRange.keys.length,
     filteredIds.length,
     loading,
@@ -869,137 +613,33 @@ export default function PayrollMonthlyTimesheetModal({
     [tlPage, includeAnnualLeaveCols],
   );
 
-  const buildExportIds = useCallback(
-    (exportDepartments) =>
-      filterPayrollMonthTimesheetRowIds({
-        sortedIds,
-        repById,
-        searchTerm: effectiveSearchTerm,
-        departmentFilters: exportDepartments,
-        normalizeDepartment,
-        needsPresenceFlags,
-        presenceFlagsById,
-        presenceFilters: presenceFilterState,
-      }),
-    [
-      sortedIds,
-      repById,
-      effectiveSearchTerm,
-      normalizeDepartment,
-      needsPresenceFlags,
-      presenceFlagsById,
-      presenceFilterState,
-    ],
-  );
-
-  const handleExportExcel = useCallback(
-    async (exportDepartments) => {
-      const exportIds = buildExportIds(exportDepartments);
-      if (!exportIds.length) {
-        setError(
-          tlPage(
-            "exportDepartmentFilteredEmpty",
-            "Không có nhân viên thuộc bộ phận đã chọn trong khoảng đã chọn.",
-          ),
-        );
-        return;
-      }
-      try {
-        const missingSummaryIds = exportIds.filter(
-          (id) => !monthlySummaryById.has(id),
-        );
-        let exportSummaryById = monthlySummaryById;
-        if (missingSummaryIds.length > 0) {
-          const extraSummaries = await computePayrollMonthSummariesForIds({
-            monthKeys: monthRange.keys,
-            chunkByDate,
-            ids: missingSummaryIds,
-            repById: summaryRepById,
-            cache: summaryCacheRef.current,
-          });
-          if (extraSummaries?.size) {
-            exportSummaryById = new Map(monthlySummaryById);
-            for (const [id, summary] of extraSummaries) {
-              exportSummaryById.set(id, summary);
-            }
-          }
-        }
-
-        const exportAnnualLeaveColsByRowId = includeAnnualLeaveCols
-          ? buildPayrollMonthlyTimesheetAnnualLeaveColsByRowId({
-              year: timesheetYear,
-              monthIndex: timesheetMonthIndex,
-              ids: exportIds,
-              repById,
-              summaryById: exportSummaryById,
-              annualLeaveByEmpKey,
-              leaveAggYearData,
-            })
-          : null;
-        const buf = await writePayrollMonthlyTimesheetWorkbook({
-          tlPage,
-          monthKeys: monthRange.keys,
-          chunkByDate,
-          filteredIds: exportIds,
-          repById,
-          summaryById: exportSummaryById,
-          detailHeaders: detailHeadersByGroup,
-          includeAnnualLeaveCols,
-          annualLeaveColsByRowId: exportAnnualLeaveColsByRowId,
-        });
-        const d = new Date();
-        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(
-          2,
-          "0",
-        )}${String(d.getDate()).padStart(2, "0")}_${String(
-          d.getHours(),
-        ).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
-        const deptSuffix =
-          payrollExportDepartmentFilenameSuffix(exportDepartments);
-        downloadXlsxBuffer(buf, `BangChamCongThang_${stamp}${deptSuffix}.xlsx`);
-        setExportModalOpen(false);
-      } catch (e) {
-        setError(
-          tlPage(
-            "monthlyTimesheetExportError",
-            "Không xuất được Excel: {{error}}",
-            {
-              error: e?.message || String(e),
-            },
-          ),
-        );
-      }
-    },
-    [
-      buildExportIds,
-      chunkByDate,
-      detailHeadersByGroup,
-      monthlySummaryById,
-      monthRange.keys,
-      summaryRepById,
-      summaryCacheRef,
-      tlPage,
-      includeAnnualLeaveCols,
-      timesheetYear,
-      timesheetMonthIndex,
-      annualLeaveByEmpKey,
-      leaveAggYearData,
-      repById,
-      setError,
-    ],
-  );
-
-  const handleExportFromModal = useCallback(
-    async (_from, _to, exportDepartments) => {
-      setExportBusy(true);
-      try {
-        await handleExportExcel(exportDepartments);
-      } finally {
-        setExportBusy(false);
-      }
-    },
-    [handleExportExcel],
-  );
+  const {
+    exportModalOpen,
+    setExportModalOpen,
+    exportBusy,
+    handleExportFromModal,
+  } = usePayrollMonthlyTimesheetExport({
+    tlPage,
+    setError,
+    sortedIds,
+    repById,
+    summaryRepById,
+    effectiveSearchTerm,
+    normalizeDepartment,
+    needsPresenceFlags,
+    presenceFlagsById,
+    presenceFilterState,
+    monthKeys: monthRange.keys,
+    chunkByDate,
+    monthlySummaryById,
+    summaryCacheRef,
+    detailHeadersByGroup,
+    includeAnnualLeaveCols,
+    timesheetYear,
+    timesheetMonthIndex,
+    annualLeaveByEmpKey,
+    leaveAggYearData,
+  });
 
   const virtualEmpItems = shouldVirtualizeTimesheetBody
     ? empBlockVirtualizer.getVirtualItems()
@@ -1163,57 +803,13 @@ export default function PayrollMonthlyTimesheetModal({
                   "Không chọn = xuất tất cả bộ phận",
                 )}
               />
-              {TIMESHEET_ZOOM_CSS_OK ? (
-                <div
-                  className="flex flex-wrap items-center gap-0.5 rounded-md border border-slate-300 bg-white/90 px-1 py-0.5 shadow-sm dark:border-slate-600 dark:bg-slate-800/80"
-                  title={tlPage(
-                    "monthlyTimesheetZoomHint",
-                    "Thu nhỏ để xem tổng quan, phóng to để đọc rõ ô từng ngày. Cỡ chữ được lưu trên trình duyệt.",
-                  )}
-                >
-                  <span className="hidden pl-0.5 pr-0.5 text-[10px] font-bold text-slate-500 sm:inline dark:text-slate-400">
-                    {tlPage("monthlyTimesheetZoomLabel", "Cỡ lưới")}
-                  </span>
-                  <button
-                    type="button"
-                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-sm font-bold leading-none text-slate-700 shadow-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
-                    onClick={() => bumpTimesheetZoom(-1)}
-                    disabled={timesheetZoomIdx <= 0}
-                    aria-label={tlPage(
-                      "monthlyTimesheetZoomOut",
-                      "Thu nhỏ lưới",
-                    )}
-                  >
-                    −
-                  </button>
-                  <span className="min-w-[2.75rem] select-none text-center text-[11px] font-extrabold tabular-nums text-slate-800 dark:text-slate-100">
-                    {Math.round(timesheetZoom * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-sm font-bold leading-none text-slate-700 shadow-sm hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
-                    onClick={() => bumpTimesheetZoom(1)}
-                    disabled={
-                      timesheetZoomIdx >= TIMESHEET_ZOOM_LEVELS.length - 1
-                    }
-                    aria-label={tlPage(
-                      "monthlyTimesheetZoomIn",
-                      "Phóng to lưới",
-                    )}
-                  >
-                    +
-                  </button>
-                  {timesheetZoomIdx !== TIMESHEET_ZOOM_DEFAULT_IDX ? (
-                    <button
-                      type="button"
-                      className="ml-0.5 rounded border border-brand-200 bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-800 hover:bg-brand-100 dark:border-brand-500/50 dark:bg-brand-800/50 dark:text-brand-200 dark:hover:bg-brand-800/60"
-                      onClick={resetTimesheetZoom}
-                    >
-                      {tlPage("monthlyTimesheetZoomReset", "Mặc định")}
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
+              <PayrollMonthlyTimesheetZoomControl
+                tlPage={tlPage}
+                zoomIdx={timesheetZoomIdx}
+                zoom={timesheetZoom}
+                onBump={bumpTimesheetZoom}
+                onReset={resetTimesheetZoom}
+              />
               <button
                 type="button"
                 onClick={() => setExportModalOpen(true)}
@@ -1267,234 +863,20 @@ export default function PayrollMonthlyTimesheetModal({
                   <table
                     className={`pm-ts-table w-max min-w-full border-collapse text-left text-slate-900 dark:text-slate-100 ${STRONG_BORDER_CLASS}`}
                   >
-                    <thead className="pm-ts-thead">
-                      <tr className="bg-slate-100 dark:bg-slate-800">
-                        {[0, 1, 2, 3, 4, 5].map((ci) => (
-                          <th
-                            key={`h1-${ci}`}
-                            rowSpan={3}
-                            style={{
-                              ...stickyColStyle(ci),
-                              ...monthHeaderStickyStyle(
-                                headerRowTops.row1,
-                                180 - ci,
-                              ),
-                            }}
-                            className={`${STICKY_TH_BASE_CLASS} ${stickyColClass(ci)} text-center align-middle`}
-                          >
-                            {ci === 0
-                              ? tlPage("monthlyTimesheetColStt", "STT")
-                              : ci === 1
-                                ? tlPage("monthlyTimesheetColName", "Họ và tên")
-                                : ci === 2
-                                  ? tlPage("monthlyTimesheetColMnv", "MNV")
-                                  : ci === 3
-                                    ? tlPage(
-                                        "monthlyTimesheetColDeptCode",
-                                        "Mã BP",
-                                      )
-                                    : ci === 4
-                                      ? tlPage("monthlyTimesheetColDept", "BP")
-                                      : tlPage(
-                                          "monthlyTimesheetColCoeff",
-                                          "Hệ số TC",
-                                        )}
-                          </th>
-                        ))}
-                        <th
-                          colSpan={monthRange.keys.length}
-                          style={monthHeaderStickyStyle(headerRowTops.row1, 90)}
-                          className={`${THIN_HEAD_BORDER_CLASS} pm-ts-banner-head bg-slate-200 px-1 py-1.5 text-center font-extrabold text-slate-900 dark:bg-slate-700 dark:text-slate-100`}
-                        >
-                          {tlPage(
-                            "monthlyTimesheetDaysInMonth",
-                            "Ngày trong tháng",
-                          )}
-                        </th>
-                        <th
-                          colSpan={totalDetailColCount}
-                          style={monthHeaderStickyStyle(headerRowTops.row1, 90)}
-                          className={`${THIN_HEAD_BORDER_CLASS} ${STRONG_BORDER_LEFT_CLASS} pm-ts-banner-head bg-slate-200 px-1 py-1.5 text-center font-extrabold text-slate-900 dark:bg-slate-700 dark:text-slate-100`}
-                        >
-                          {tlPage(
-                            "monthlyRuleTotalTitle",
-                            "THỜI GIAN LÀM VIỆC",
-                          )}
-                        </th>
-                        <th
-                          colSpan={MONTH_DETAIL_PHASE_COLS_PER_BLOCK}
-                          style={monthHeaderStickyStyle(headerRowTops.row1, 90)}
-                          className={`${THIN_HEAD_BORDER_CLASS} ${STRONG_BORDER_LEFT_CLASS} pm-ts-banner-head bg-slate-200 px-1 py-1.5 text-center font-extrabold text-slate-900 dark:bg-slate-700 dark:text-slate-100`}
-                        >
-                          {tlPage(
-                            "monthlyRuleTrialTitle",
-                            "THỜI GIAN THỬ VIỆC",
-                          )}
-                        </th>
-                        <th
-                          colSpan={MONTH_DETAIL_PHASE_COLS_PER_BLOCK}
-                          style={monthHeaderStickyStyle(headerRowTops.row1, 90)}
-                          className={`${THIN_HEAD_BORDER_CLASS} ${STRONG_BORDER_LEFT_CLASS} pm-ts-banner-head bg-slate-200 px-1 py-1.5 text-center font-extrabold text-slate-900 dark:bg-slate-700 dark:text-slate-100`}
-                        >
-                          {tlPage(
-                            "monthlyRuleOfficialTitle",
-                            "THỜI GIAN HỢP ĐỒNG",
-                          )}
-                        </th>
-                      </tr>
-                      <tr>
-                        {monthDayMeta.map((dayMeta) => {
-                          const isErrorDay = isPayrollMonthChunkFetchError(
-                            dayMeta.chunk,
-                          );
-                          return (
-                            <th
-                              key={dayMeta.dateKey}
-                              rowSpan={2}
-                              style={{
-                                ...monthDayCellStyle(),
-                                ...monthHeaderStickyStyle(
-                                  headerRowTops.row2,
-                                  85,
-                                ),
-                              }}
-                              title={
-                                isErrorDay
-                                  ? (dayMeta.chunk?.errorMessage ?? "")
-                                  : undefined
-                              }
-                              className={`${THIN_HEAD_BORDER_CLASS} ${NO_TOP_BORDER_CLASS} pm-ts-day-header px-1 py-1.5 text-center ${dayMeta.headerBg} ${isErrorDay ? "text-rose-700" : ""}`}
-                            >
-                              <div className="pm-ts-header-day">
-                                {isErrorDay ? (
-                                  <LuTriangleAlert
-                                    aria-hidden
-                                    className="mr-0.5 inline h-3 w-3 align-[-2px]"
-                                  />
-                                ) : null}
-                                {String(dayMeta.dayOfMonth).padStart(2, "0")}
-                              </div>
-                              <div
-                                className={`pm-ts-header-wd ${dayMeta.isSundayLike ? "pm-ts-header-wd--sun" : ""}`}
-                              >
-                                {dayMeta.weekdayLabel}
-                              </div>
-                            </th>
-                          );
-                        })}
-                        {DETAIL_GROUP_KEYS.flatMap((groupKey) => {
-                          const groupBg =
-                            payrollMonthlyTimesheetDetailGroupHeaderClass(
-                              groupKey,
-                            );
-                          const isTotal = groupKey === "total";
-                          const workdayColSpan = isTotal
-                            ? MONTH_DETAIL_WORKDAY_COL_COUNT
-                            : MONTH_DETAIL_PHASE_WORKDAY_COL_COUNT;
-                          return [
-                            <th
-                              key={`${groupKey}-workday`}
-                              colSpan={workdayColSpan}
-                              style={monthHeaderStickyStyle(
-                                headerRowTops.row2,
-                                85,
-                              )}
-                              className={`${THIN_HEAD_BORDER_CLASS} ${NO_TOP_BORDER_CLASS} pm-ts-detail-group-head ${groupBg} ${STRONG_BORDER_LEFT_CLASS} px-1 py-1 text-center font-extrabold text-slate-900 dark:text-slate-100`}
-                            >
-                              {tlPage(
-                                "monthlyRuleGroupWorkday",
-                                "NGÀY LÀM VIỆC",
-                              )}
-                            </th>,
-                            <th
-                              key={`${groupKey}-ot`}
-                              colSpan={MONTH_DETAIL_OT_COL_COUNT}
-                              style={monthHeaderStickyStyle(
-                                headerRowTops.row2,
-                                85,
-                              )}
-                              className={`${THIN_HEAD_BORDER_CLASS} ${NO_TOP_BORDER_CLASS} pm-ts-detail-group-head ${groupBg} px-1 py-1 text-center font-extrabold text-slate-900 dark:text-slate-100`}
-                            >
-                              {tlPage("monthlyRuleGroupOt", "TĂNG CA (Hrs)")}
-                            </th>,
-                            ...(isTotal && includeAnnualLeaveCols
-                              ? [
-                                  <th
-                                    key={`${groupKey}-annual-leave`}
-                                    colSpan={
-                                      MONTH_DETAIL_ANNUAL_LEAVE_COL_COUNT
-                                    }
-                                    style={monthHeaderStickyStyle(
-                                      headerRowTops.row2,
-                                      85,
-                                    )}
-                                    className={`${THIN_HEAD_BORDER_CLASS} ${NO_TOP_BORDER_CLASS} pm-ts-detail-group-head ${groupBg} px-1 py-1 text-center font-extrabold text-slate-900 dark:text-slate-100`}
-                                  >
-                                    {tlPage(
-                                      "monthlyRuleGroupAnnualLeave",
-                                      "PHÉP NĂM",
-                                    )}
-                                  </th>,
-                                ]
-                              : []),
-                            ...(MONTH_DETAIL_SATS_COL_COUNT > 0
-                              ? [
-                                  <th
-                                    key={`${groupKey}-sats`}
-                                    colSpan={MONTH_DETAIL_SATS_COL_COUNT}
-                                    style={monthHeaderStickyStyle(
-                                      headerRowTops.row2,
-                                      85,
-                                    )}
-                                    className={`${THIN_HEAD_BORDER_CLASS} ${NO_TOP_BORDER_CLASS} pm-ts-detail-group-head ${groupBg} px-1 py-1 text-center font-extrabold text-slate-900 dark:text-slate-100`}
-                                  >
-                                    SAT.S
-                                  </th>,
-                                ]
-                              : []),
-                          ];
-                        })}
-                      </tr>
-                      <tr>
-                        {DETAIL_GROUP_KEYS.map((groupKey) => {
-                          const headers =
-                            detailHeadersByGroup[groupKey] ??
-                            detailHeadersByGroup.total;
-                          return headers.map((h, idx) => (
-                            <th
-                              key={`${groupKey}-${h}`}
-                              style={{
-                                ...monthDetailCellStyle(),
-                                ...monthHeaderStickyStyle(
-                                  headerRowTops.row3,
-                                  80,
-                                ),
-                              }}
-                              className={`${THIN_HEAD_BORDER_CLASS} ${NO_TOP_BORDER_CLASS} pm-ts-detail-col-head ${payrollMonthlyTimesheetDetailGroupHeaderClass(groupKey)} ${idx === 0 ? STRONG_BORDER_LEFT_CLASS : ""} px-1 py-1 text-center font-bold text-slate-900 dark:text-slate-100`}
-                            >
-                              {h}
-                            </th>
-                          ));
-                        })}
-                      </tr>
-                    </thead>
+                    <PayrollMonthlyTimesheetHead
+                      tlPage={tlPage}
+                      headerRowTops={headerRowTops}
+                      monthDayMeta={monthDayMeta}
+                      totalDetailColCount={totalDetailColCount}
+                      includeAnnualLeaveCols={includeAnnualLeaveCols}
+                      detailHeadersByGroup={detailHeadersByGroup}
+                    />
                     {shouldVirtualizeTimesheetBody ? (
                       <>
-                        {tbodyPadTop > 0 ? (
-                          <tbody aria-hidden className="pointer-events-none">
-                            <tr>
-                              <td
-                                colSpan={timesheetTotalColCount}
-                                style={{
-                                  height: tbodyPadTop,
-                                  padding: 0,
-                                  border: "none",
-                                  lineHeight: 0,
-                                }}
-                              />
-                            </tr>
-                          </tbody>
-                        ) : null}
+                        <PayrollMonthlyTimesheetPadBody
+                          height={tbodyPadTop}
+                          colSpan={timesheetTotalColCount}
+                        />
                         {virtualEmpItems.map((vi) => {
                           const rowId = filteredIds[vi.index];
                           return (
@@ -1527,21 +909,10 @@ export default function PayrollMonthlyTimesheetModal({
                             </tbody>
                           );
                         })}
-                        {tbodyPadBottom > 0 ? (
-                          <tbody aria-hidden className="pointer-events-none">
-                            <tr>
-                              <td
-                                colSpan={timesheetTotalColCount}
-                                style={{
-                                  height: tbodyPadBottom,
-                                  padding: 0,
-                                  border: "none",
-                                  lineHeight: 0,
-                                }}
-                              />
-                            </tr>
-                          </tbody>
-                        ) : null}
+                        <PayrollMonthlyTimesheetPadBody
+                          height={tbodyPadBottom}
+                          colSpan={timesheetTotalColCount}
+                        />
                       </>
                     ) : (
                       <tbody>
@@ -1629,10 +1000,7 @@ export default function PayrollMonthlyTimesheetModal({
       {dayCellFormOpen ? (
         <AttendanceEmployeeFormModal
           open
-          onClose={() => {
-            setDayCellFormOpen(false);
-            setDayCellFormInitial(null);
-          }}
+          onClose={closeDayCellForm}
           initialRecord={dayCellFormInitial}
           selectedDate={dayCellFormDate}
           employees={

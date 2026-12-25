@@ -18,26 +18,52 @@ export const getImagePath = (cellValue) => {
   return `/picture/molds/${raw}`;
 };
 
+const MOLD_LOCAL_IMAGE_RE =
+  /^((?:https?:\/\/[^/]+)?\/picture\/molds\/)([^/?#]+)\.[a-z0-9]+$/i;
+
+/** Đổi ảnh gốc `/picture/molds/<tên>.<đuôi>` (cả URL tuyệt đối) sang một bản tối ưu. */
+function moldVariantPath(full, folder, ext) {
+  const m = full && MOLD_LOCAL_IMAGE_RE.exec(full);
+  return m ? `${m[1]}${folder}/${m[2]}.${ext}` : full;
+}
+
 /**
- * Ảnh thu nhỏ WebP (tạo bằng `python scripts/build-mold-thumbs.py`) cho ảnh nằm trong
- * `/picture/molds`. Ảnh gốc là ảnh chụp 5–10 MB — chỉ dùng khi phóng to / xuất Excel.
+ * Ảnh thu nhỏ WebP 800px (tạo bằng `python scripts/build-mold-thumbs.py`) cho ảnh nằm
+ * trong `/picture/molds` — dùng ở bảng và popup chi tiết khuôn.
  * Ảnh ngoài thư mục đó (URL, blob…) trả lại nguyên đường dẫn.
  */
-export const getImageThumbPath = (cellValue) => {
-  const full = getImagePath(cellValue);
-  const m = full && /^\/picture\/molds\/([^/?#]+)\.[a-z0-9]+$/i.exec(full);
-  return m ? `/picture/molds/thumbs/${m[1]}.webp` : full;
-};
+export const getImageThumbPath = (cellValue) =>
+  moldVariantPath(getImagePath(cellValue), "thumbs", "webp");
 
-/** Ảnh thu nhỏ chưa có (ảnh mới chép vào) → đổi sang ảnh gốc, một lần. */
-export function fallbackToFullImage(event, fullSrc) {
+/**
+ * Ảnh lớn JPEG 1920px (cùng script) — dùng khi phóng to và xuất Excel. Ảnh gốc 4–10 MB
+ * đã được script chuyển ra `assets-src/molds`, không còn phục vụ trên web.
+ */
+export const getImageLargePath = (cellValue) =>
+  moldVariantPath(getImagePath(cellValue), "large", "jpg");
+
+/**
+ * Bản tối ưu chưa có (ảnh mới chép vào, chưa chạy script) → thử lần lượt các đường dẫn
+ * dự phòng (vd ảnh lớn rồi ảnh gốc), mỗi đường dẫn một lần. Trả `true` khi đã đổi `src`.
+ */
+export function fallbackToFullImage(event, fallbacks) {
   const el = event?.currentTarget;
-  const src = String(fullSrc ?? "").trim();
-  if (!el || !src || el.dataset.thumbFallback === "1") return false;
-  if (el.getAttribute("src") === src) return false;
-  el.dataset.thumbFallback = "1";
-  el.src = src;
-  return true;
+  if (!el) return false;
+  const list = (Array.isArray(fallbacks) ? fallbacks : [fallbacks])
+    .map((v) => String(v ?? "").trim())
+    .filter(Boolean);
+  const current = el.getAttribute("src");
+  let step = Number(el.dataset.thumbFallback || 0);
+  while (step < list.length) {
+    const next = list[step];
+    step += 1;
+    if (next === current) continue;
+    el.dataset.thumbFallback = String(step);
+    el.src = next;
+    return true;
+  }
+  el.dataset.thumbFallback = String(step);
+  return false;
 }
 
 /** Chrome/OneDrive đôi khi lỗi ERR_CACHE_READ_FAILURE — thử lại 1 lần, bỏ cache. */

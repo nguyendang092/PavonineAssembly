@@ -40,6 +40,12 @@ skill `pavonine-ui` (`.claude/skills/pavonine-ui/`).
   (mọi mục trong một nhóm cùng một màu, 19/12/2026 — không đặt màu riêng cho từng mục),
   đồng hồ, thu gọn còn cột icon và tự mở rộng khi rê chuột (desktop), thanh ngang dưới header
   trên màn < 1024px. CSS ở `components/layout/sidebar/sidebar.css` + `appSidebar.css`.
+- Sidebar **dạng kính** theo yêu cầu người dùng (25/12/2026) — ngoại lệ phong cách glass, chỉ cho
+  sidebar: nền navy trong mờ (`--att-sb-glass-alpha`) + `backdrop-filter: blur(18px)`, viền sáng mảnh,
+  vệt sáng tĩnh phía trên; desktop là khung nổi cách mép 0.5rem (`--att-sb-gutter`), bo 16px. Máy không
+  hỗ trợ blur → navy đặc. Chuyển động: chỉ animate `width` (`--att-sb-dur` 240ms, `--att-sb-ease`),
+  trễ 70ms khi mở, chữ hiện dần sau; link chỉ tải trước code trang khi chuột dừng 400ms (tải trước chèn
+  CSS → tính lại style toàn trang, không để rơi giữa lúc mở). Không thêm transition cho `box-shadow`.
 - Header 64px (`components/layout/appShell/Navbar.jsx`): ô tìm trang (Ctrl K), VI/KO, sáng/tối,
   avatar + menu tài khoản. Không còn menu thả xuống ngang.
 - Header chạy toàn chiều ngang phía trên sidebar; CSS ở `components/layout/appShell/appShell.css`.

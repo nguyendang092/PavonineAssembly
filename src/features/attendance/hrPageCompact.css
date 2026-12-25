@@ -139,8 +139,7 @@
   background: transparent !important;
 }
 
-.mold-table-wrap.hr-table-virtual-scroll,
-.wah-inv-table-scroll.hr-table-virtual-scroll {
+.mold-table-wrap.hr-table-virtual-scroll {
   display: block;
   max-height: min(70vh, 720px);
   overflow-y: auto;
