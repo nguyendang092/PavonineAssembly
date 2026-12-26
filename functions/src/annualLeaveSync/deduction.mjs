@@ -1,8 +1,3 @@
-import {
-  isAttendanceDateCountedForAnnualLeave,
-  isAttendanceDateDisplayOnlyForAnnualLeave,
-} from "./fields.mjs";
-
 const LOAI_PHEP_PN = "Phép năm";
 const LOAI_PHEP_HALF = "1/2 Phép năm";
 
@@ -48,26 +43,4 @@ export function roundAnnualLeaveHours(n) {
   const x = Number(n);
   if (!Number.isFinite(x)) return 0;
   return Math.round(x * 100 + 1e-9) / 100;
-}
-
-export function computeLoaiPhepDeductionDelta(beforeRecord, afterRecord) {
-  const oldDed = attendanceAnnualLeaveDeductionForLoaiPhep(
-    beforeRecord ? attendanceEffectiveLoaiPhepFromRaw(beforeRecord) : "",
-  );
-  const newDed = attendanceAnnualLeaveDeductionForLoaiPhep(
-    afterRecord ? attendanceEffectiveLoaiPhepFromRaw(afterRecord) : "",
-  );
-  return roundAnnualLeaveHours(newDed - oldDed);
-}
-
-export function monthKeyFromDateKey(dateKey) {
-  if (!dateKey || typeof dateKey !== "string" || dateKey.length < 7) return null;
-  return dateKey.slice(5, 7);
-}
-
-export function shouldProcessAttendanceDateForLeave(dateKey, year) {
-  return (
-    isAttendanceDateCountedForAnnualLeave(dateKey, year) ||
-    isAttendanceDateDisplayOnlyForAnnualLeave(dateKey, year)
-  );
 }

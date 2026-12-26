@@ -42,9 +42,9 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Npm package lock
-package-lock.json
-
 # Optional: nếu bạn build ra file html/js/css riêng (vite, react,...)
 *.map
 *.gz
+
+# Bản sao lưu database (npm run backup:db) — chứa dữ liệu nhân sự, không commit
+backups/

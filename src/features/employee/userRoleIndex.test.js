@@ -25,7 +25,7 @@ describe("userRoleIndexKey", () => {
 describe("buildUserRoleIndex / diffUserRoleIndex", () => {
   const data = {
     "1": { email: "boss@x.com", role: "admin" },
-    "2": { email: "lead@x.com", departments: ["MC"] },
+    "2": { email: "lead@x.com", departments: ["MC", " Assy.Komsa "] },
     "3": { email: "staff@x.com" },
     "4": { email: "LEAD@x.com", role: "staff" },
     "5": { email: "" },
@@ -34,7 +34,7 @@ describe("buildUserRoleIndex / diffUserRoleIndex", () => {
   it("suy vai trò như app (role rõ / có bộ phận → manager / còn lại staff), trùng email lấy cái đầu", () => {
     expect(buildUserRoleIndex(data)).toEqual({
       "boss@x,com": { role: "admin" },
-      "lead@x,com": { role: "manager" },
+      "lead@x,com": { role: "manager", departments: { mc: true, "assy,komsa": true } },
       "staff@x,com": { role: "staff" },
     });
     expect(buildUserRoleIndex(null)).toEqual({});
@@ -48,11 +48,14 @@ describe("buildUserRoleIndex / diffUserRoleIndex", () => {
       "gone@x,com": { role: "manager" },
     };
     expect(diffUserRoleIndex(current, expected)).toEqual({
-      "userRoleIndex/lead@x,com": { role: "manager" },
+      "userRoleIndex/lead@x,com": { role: "manager", departments: { mc: true, "assy,komsa": true } },
       "userRoleIndex/staff@x,com": { role: "staff" },
       "userRoleIndex/gone@x,com": null,
     });
     expect(diffUserRoleIndex(expected, expected)).toEqual({});
+    // Đổi bộ phận (cùng vai trò) cũng phải ghi lại.
+    const moved = { ...expected, "lead@x,com": { role: "manager", departments: { qc: true } } };
+    expect(Object.keys(diffUserRoleIndex(moved, expected))).toEqual(["userRoleIndex/lead@x,com"]);
   });
 });
 
@@ -82,7 +85,7 @@ function evalRule(expr, { email, index = {} } = {}) {
 }
 
 describe("firebase/database.rules.json", () => {
-  const editorWrite = RULES.attendance[".write"];
+  const editorWrite = RULES.annualLeaveDailySync[".write"];
   const adminWrite = RULES.userDepartments[".write"];
 
   it("email Admin/HR cứng khớp ADMIN_OR_HR_EMAILS trong app", () => {
@@ -101,7 +104,7 @@ describe("firebase/database.rules.json", () => {
     }
   });
 
-  it("ghi dữ liệu nhân sự: Admin/HR/Manager được, Staff / chưa gán thì không", () => {
+  it("ghi khoá đồng bộ phép năm: Admin/HR/Manager được, Staff / chưa gán thì không", () => {
     const index = {
       "boss@pavonine,net": { role: "admin" },
       "nguyen,van,a@pavonine,net": { role: "manager" },

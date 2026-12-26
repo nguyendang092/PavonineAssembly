@@ -2,11 +2,13 @@
  * Quy tắc vai trò dùng chung (Admin / HR / Manager / Staff).
  * Ma trận theo **màn hình & chức năng** (route, file, mô tả tiếng Việt): `featurePermissions.js`.
  */
-/** Emails with full access (admin / HR) — single source of truth */
-export const ADMIN_OR_HR_EMAILS = [
-  "admin@gmail.com",
-  "hr@pavonine.net",
-];
+import ADMIN_EMAILS from "./adminEmails.json";
+
+/**
+ * Email có toàn quyền (Admin / HR). Nguồn duy nhất: `adminEmails.json` — Security Rules
+ * (`firebase/databaseRules.mjs`) đọc cùng file, nên đổi ở đó rồi chạy `npm run rules:build`.
+ */
+export const ADMIN_OR_HR_EMAILS = ADMIN_EMAILS;
 
 export const ROLES = {
   ADMIN: "admin",

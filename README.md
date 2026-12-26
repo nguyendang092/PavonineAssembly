@@ -8,7 +8,7 @@ React 18 + Vite 6 + Tailwind 3, dữ liệu trên Firebase Realtime Database. B�
 
 | Lệnh | Việc |
 |---|---|
-| `npm run dev` | Chạy dev server (kèm API upload ảnh `/api/images/upload`) |
+| `npm run dev` | Chạy dev server |
 | `npm run dev:reset` | Xoá cache Vite rồi chạy lại (khi gặp lỗi "Outdated Optimize Dep") |
 | `npm test` | Chạy toàn bộ test (Vitest) |
 | `npm run lint` | Kiểm tra code bằng ESLint (`npm run lint:fix` để tự sửa phần sửa được) |
@@ -16,10 +16,12 @@ React 18 + Vite 6 + Tailwind 3, dữ liệu trên Firebase Realtime Database. B�
 | `npm run check` | Lint + typecheck + test — chạy trước khi commit |
 | `npm run check:circular` | Tìm vòng phụ thuộc giữa các module (madge) |
 | `npm run build` | Build production vào `dist/` |
-| `npm run server` | Chạy riêng server upload ảnh |
+| `npm run rules:build` | Sinh `firebase/database.rules.json` từ `firebase/databaseRules.mjs` |
+| `npm run deploy:rules` | Sinh rules rồi deploy Database + Storage rules lên Firebase |
+| `npm run backup:db` | Sao lưu toàn bộ Realtime Database ra `backups/` (cần `firebase login`) |
 | `npm run build:all` | Build web rồi đồng bộ sang Android / iOS |
 
-Biến môi trường đặt trong `.env` (không commit): `IMGBB_API_KEY`, `FIREBASE_API_KEY`, `IMAGE_UPLOAD_SKIP_AUTH=1` (chỉ dev).
+Biến môi trường (tuỳ chọn) đặt trong `.env`, xem `.env.example`.
 
 ## Cấu trúc thư mục
 
@@ -59,9 +61,9 @@ src/
    ├─ leave/                Phép năm
    ├─ employee/             Phân quyền user – bộ phận
    └─ admin/                Tra cứu danh mục quyền
-server/                     API upload ảnh (dùng chung cho Vite dev và `npm run server`)
 functions/                  Firebase Cloud Functions (đồng bộ phép năm)
-firebase/                   Rules của Realtime Database và Storage
+firebase/                   Rules: databaseRules.mjs (nguồn) → database.rules.json (sinh ra), storage.rules
+scripts/                    Script: sinh rules, sao lưu database, ảnh khuôn
 docs/                       Tài liệu luồng dữ liệu, cách tính giờ công, cấu trúc Firebase
 ```
 

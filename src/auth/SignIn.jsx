@@ -7,8 +7,6 @@ import {
 } from "react";
 import {
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  updateProfile,
   sendPasswordResetEmail,
 } from "firebase/auth";
 import { auth } from "@/services/firebase";
@@ -39,12 +37,6 @@ function AuthFieldIcon({ variant }) {
         strokeLinejoin="round"
         aria-hidden={true}
       >
-        {variant === "user" && (
-          <>
-            <circle cx="12" cy="8" r="3.5" />
-            <path d="M5 20.5v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1" />
-          </>
-        )}
         {variant === "mail" && (
           <>
             <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -69,15 +61,11 @@ export default function SignIn({ onSignIn, onClose }) {
   const [formState, setFormState] = useState({
     signInEmail: "",
     signInPassword: "",
-    signUpName: "",
-    signUpEmail: "",
-    signUpPassword: "",
     resetEmail: "",
   });
 
   // Consolidated UI state - reduces from 3 setters to 1
   const [uiState, setUiState] = useState({
-    isActive: false,
     showReset: false,
     loading: false,
   });
@@ -136,7 +124,7 @@ export default function SignIn({ onSignIn, onClose }) {
       ro.disconnect();
       window.removeEventListener("resize", schedule);
     };
-  }, [updateAuthScale, uiState.isActive]);
+  }, [updateAuthScale]);
 
   // Helper to update form fields efficiently
   const updateForm = (field, value) => {
@@ -154,9 +142,6 @@ export default function SignIn({ onSignIn, onClose }) {
       ...prev,
       signInEmail: "",
       signInPassword: "",
-      signUpName: "",
-      signUpEmail: "",
-      signUpPassword: "",
       resetEmail: "",
     }));
   };
@@ -259,54 +244,6 @@ export default function SignIn({ onSignIn, onClose }) {
     }
   };
 
-  // Sign Up Handler
-  const handleSignUp = async (e) => {
-    e.preventDefault();
-    updateUI("loading", true);
-
-    if (
-      !formState.signUpEmail ||
-      !formState.signUpPassword ||
-      !formState.signUpName
-    ) {
-      toast.warning(t("signIn.requireAllFields"));
-      updateUI("loading", false);
-      return;
-    }
-
-    try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        formState.signUpEmail,
-        formState.signUpPassword,
-      );
-      await updateProfile(userCredential.user, {
-        displayName: formState.signUpName,
-      });
-      logUserAction("sign_up", { email: formState.signUpEmail });
-
-      localStorage.setItem(
-        "userLogin",
-        JSON.stringify({
-          email: userCredential.user.email,
-          name: formState.signUpName,
-          expire: Date.now() + SESSION_TTL_MS,
-        }),
-      );
-      clearForm();
-      if (onSignIn)
-        onSignIn({
-          email: userCredential.user.email,
-          name: formState.signUpName,
-        });
-      if (onClose) onClose();
-    } catch (err) {
-      toast.error(t("signIn.signupFail"));
-    } finally {
-      updateUI("loading", false);
-    }
-  };
-
   return (
     <div className="auth-container">
       <div
@@ -330,7 +267,7 @@ export default function SignIn({ onSignIn, onClose }) {
       >
         <div
           ref={authWrapperRef}
-          className={`auth-wrapper ${uiState.isActive ? "active" : ""}`}
+          className="auth-wrapper"
           style={
             isMobileLayout
               ? undefined
@@ -341,7 +278,6 @@ export default function SignIn({ onSignIn, onClose }) {
           }
         >
           <div className="curved-shape"></div>
-          <div className="curved-shape2"></div>
 
           {/* Login Form */}
           <div className="form-box Login">
@@ -411,17 +347,7 @@ export default function SignIn({ onSignIn, onClose }) {
                   </a>
                   <br />
                   <br />
-                  {t("signIn.noAccount")} <br />
-                  <a
-                    href="#"
-                    className="SignUpLink"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      updateUI("isActive", true);
-                    }}
-                  >
-                    {t("signIn.signup")}
-                  </a>
+                  {t("signIn.noAccountContact")}
                 </p>
               </div>
             </form>
@@ -440,104 +366,6 @@ export default function SignIn({ onSignIn, onClose }) {
               style={{ "--D": 1, "--S": 21 }}
             >
               {t("signIn.overlayDescBack")}
-            </p>
-          </div>
-
-          {/* Register Form */}
-          <div className="form-box Register">
-            <h2 className="animation" style={{ "--li": 17, "--S": 0 }}>
-              {t("signIn.signup")}
-            </h2>
-            <form onSubmit={handleSignUp}>
-              <div
-                className="input-box animation"
-                style={{ "--li": 18, "--S": 1 }}
-              >
-                <input
-                  type="text"
-                  required
-                  autoComplete="name"
-                  placeholder={FLOAT_LABEL_PLACEHOLDER}
-                  value={formState.signUpName}
-                  onChange={(e) => updateForm("signUpName", e.target.value)}
-                />
-                <label>{t("signIn.displayName")}</label>
-                <AuthFieldIcon variant="user" />
-              </div>
-
-              <div
-                className="input-box animation"
-                style={{ "--li": 19, "--S": 2 }}
-              >
-                <input
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder={FLOAT_LABEL_PLACEHOLDER}
-                  value={formState.signUpEmail}
-                  onChange={(e) => updateForm("signUpEmail", e.target.value)}
-                />
-                <label>{t("signIn.email")}</label>
-                <AuthFieldIcon variant="mail" />
-              </div>
-
-              <div
-                className="input-box animation"
-                style={{ "--li": 19, "--S": 3 }}
-              >
-                <input
-                  type="password"
-                  required
-                  autoComplete="new-password"
-                  placeholder={FLOAT_LABEL_PLACEHOLDER}
-                  value={formState.signUpPassword}
-                  onChange={(e) => updateForm("signUpPassword", e.target.value)}
-                />
-                <label>{t("signIn.password")}</label>
-                <AuthFieldIcon variant="lock" />
-              </div>
-
-              <div
-                className="input-box animation"
-                style={{ "--li": 20, "--S": 4 }}
-              >
-                <button
-                  className="btn"
-                  type="submit"
-                  disabled={uiState.loading}
-                >
-                  {uiState.loading ? t("signIn.signingUp") : t("signIn.signup")}
-                </button>
-              </div>
-
-              <div
-                className="regi-link animation"
-                style={{ "--li": 21, "--S": 5 }}
-              >
-                <p>
-                  {t("signIn.haveAccount")} <br />
-                  <a
-                    href="#"
-                    className="SignInLink"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      updateUI("isActive", false);
-                    }}
-                  >
-                    {t("signIn.login")}
-                  </a>
-                </p>
-              </div>
-            </form>
-          </div>
-
-          {/* Info Content for Register */}
-          <div className="info-content Register">
-            <h2 className="animation" style={{ "--li": 17, "--S": 0 }}>
-              {t("signIn.overlayHelloNew")}
-            </h2>
-            <p className="animation" style={{ "--li": 18, "--S": 1 }}>
-              {t("signIn.overlayDescNew")}
             </p>
           </div>
         </div>

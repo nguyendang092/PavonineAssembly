@@ -1,51 +1,15 @@
 import { initializeApp } from "firebase-admin/app";
 import { getDatabase } from "firebase-admin/database";
-import { onValueWritten } from "firebase-functions/v2/database";
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { handleAttendanceEmpAnnualLeaveSync } from "./src/annualLeaveSync/handler.mjs";
 import { runScheduledAnnualLeaveRecalculate } from "./src/annualLeaveSync/scheduledRecalculate.mjs";
 
 initializeApp();
 
-const RTDB_INSTANCE = "pavoassembly-default-rtdb";
-
-/**
- * Khi ghi `attendance/{date}/{empKey}` — server tính delta loại phép và sync phép năm.
- * Client không cần gọi persistAnnualLeave* cho sửa/xóa 1 NV.
+/*
+ * Trừ phép năm khi sửa điểm danh do TRÌNH DUYỆT làm (src/features/leave/annualLeaveClientSync.js).
+ * Ở đây chỉ còn lần tính lại toàn bộ lúc 0h để sửa mọi sai lệch — không có trigger onWrite
+ * nên phép năm không bao giờ bị trừ 2 lần.
  */
-export const syncAnnualLeaveOnAttendanceEmpWrite = onValueWritten(
-  {
-    ref: "/attendance/{dateKey}/{empKey}",
-    instance: RTDB_INSTANCE,
-    region: "asia-southeast1",
-    timeoutSeconds: 60,
-    memory: "256MiB",
-  },
-  async (event) => {
-    const db = getDatabase();
-    const { dateKey, empKey } = event.params;
-    const before = event.data.before.val();
-    const after = event.data.after.val();
-
-    try {
-      const result = await handleAttendanceEmpAnnualLeaveSync(db, {
-        dateKey,
-        empKey,
-        before,
-        after,
-      });
-      if (result.skipped) {
-        console.log("annualLeave sync skipped", { dateKey, empKey, ...result });
-        return null;
-      }
-      console.log("annualLeave sync applied", { dateKey, empKey, ...result });
-      return null;
-    } catch (error) {
-      console.error("annualLeave sync failed", { dateKey, empKey, error });
-      throw error;
-    }
-  },
-);
 
 /**
  * 00:00 mỗi ngày (giờ VN) — rebuild aggregate + sync phép năm cả năm hiện tại.

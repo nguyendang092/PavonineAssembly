@@ -796,41 +796,24 @@ File: src/features/leave/annualLeavePersistQueue.js
         src/features/leave/attendanceLeaveAggFields.js
 
 ================================================================================
-17. CLOUD FUNCTION — sync phép năm server-side (2026-08-26)
+17. CLOUD FUNCTION — chỉ tính lại lúc 0h (cập nhật 2026-12-26)
 ================================================================================
 
-  Trigger RTDB:
-    syncAnnualLeaveOnAttendanceEmpWrite
-    Path: attendance/{dateKey}/{empKey}  (bỏ qua _meta)
+  Trigger onWrite `syncAnnualLeaveOnAttendanceEmpWrite` ĐÃ GỠ: nó trừ phép song song với
+  trình duyệt → có thể trừ 2 lần. Trình duyệt là nơi duy nhất trừ phép theo từng lần ghi
+  (mục 18). Cloud Function chỉ còn:
 
-  Luồng server (functions/src/annualLeaveSync/):
-    1. computeLoaiPhepDeductionDelta(before, after)
-    2. applyLeaveAggDeductionDelta → attendanceLeaveAgg/{year}/{empKey}
-    3. persistAnnualLeaveEmployeeFromAgg → annualLeave/{year}/{empKey} (transaction)
+    scheduledAnnualLeaveRecalculate — 00:00 mỗi ngày (Asia/Ho_Chi_Minh)
+      rebuild attendanceLeaveAgg/{năm} + sync annualLeave/{năm} cho mọi NV
 
-  Client KHÔNG gọi persist/sync khi:
-    • Lưu form điểm danh (AttendanceEmployeeFormModal)
-    • Xóa NV / xóa cả ngày (useAttendanceListMutations)
-    • Upload Excel điểm danh (AttendanceUploadHandler) — CF fire theo từng empKey
-
-  Client VẪN gọi persistAnnualLeaveYearFromAttendance khi:
-    • Nút «Tính lại» phép năm (rebuildLeaveAgg: true)
-    • Upload Excel phép năm HR
-    • Migration / backfill aggregate lần đầu
-
-  Deploy:
-    cd functions && npm install
-    firebase deploy --only functions:syncAnnualLeaveOnAttendanceEmpWrite,database
-
+  Deploy: firebase deploy --only functions   (chọn Yes khi CLI hỏi xoá function cũ)
   Chi tiết: functions/README.md
 
 ================================================================================
-18. CLIENT FALLBACK — phạm vi đọc theo ngày / tháng (2026-08-26)
+18. TRÌNH DUYỆT TRỪ PHÉP — phạm vi đọc theo ngày / tháng
 ================================================================================
 
-  Khi chưa deploy Cloud Function (hoặc song song CF):
-    VITE_CLIENT_ANNUAL_LEAVE_SYNC !== "false"  (mặc định bật)
-    Set VITE_CLIENT_ANNUAL_LEAVE_SYNC=false sau khi CF ổn định.
+  Luôn bật cho root `attendance` (không còn biến môi trường bật/tắt):
 
   Sửa 1 NV (form):
     applyAnnualLeaveDeductionDelta

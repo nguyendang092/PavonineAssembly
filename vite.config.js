@@ -4,15 +4,12 @@
  * - "Failed to fetch dynamically imported module": thường do tab cũ / server restart — F5 hoặc để App dùng lazyImport tự reload 1 lần.
  * - Project trên OneDrive: nếu watcher lỗi, chạy `set VITE_USE_POLLING=1&& npm run dev` (Windows CMD) hoặc `VITE_USE_POLLING=1 npm run dev` (bash).
  * - `ERR_CACHE_READ_FAILURE` (Chrome + OneDrive): DevTools → Network → Disable cache, Ctrl+Shift+R. Không unshift middleware (làm hỏng module/HMR).
- * - Upload ảnh: API `/api/images/upload` (Vite dev / `npm run server`) + Firebase Storage fallback.
- *   `.env`: IMGBB_API_KEY, FIREBASE_API_KEY (xác thực token), IMAGE_UPLOAD_SKIP_AUTH=1 (dev).
  */
 import path from "path";
 import { fileURLToPath } from "url";
 /// <reference types="vitest/config" />
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { createImageUploadMiddleware } from "./server/imageUpload/createImageUploadMiddleware.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -31,29 +28,7 @@ function disableBrowserHttpCache() {
 }
 
 export default defineConfig(async ({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
-  if (env.IMGBB_API_KEY) process.env.IMGBB_API_KEY = env.IMGBB_API_KEY;
-  if (env.IMGBB_UPLOAD_URL) process.env.IMGBB_UPLOAD_URL = env.IMGBB_UPLOAD_URL;
-  if (env.FIREBASE_API_KEY) process.env.FIREBASE_API_KEY = env.FIREBASE_API_KEY;
-  if (env.IMAGE_UPLOAD_SKIP_AUTH) {
-    process.env.IMAGE_UPLOAD_SKIP_AUTH = env.IMAGE_UPLOAD_SKIP_AUTH;
-  }
-
-  const imageUploadMiddleware = createImageUploadMiddleware();
-
-  const plugins = [
-    disableBrowserHttpCache(),
-    react(),
-    {
-      name: "image-upload-api",
-      configureServer(server) {
-        server.middlewares.use(imageUploadMiddleware);
-      },
-      configurePreviewServer(server) {
-        server.middlewares.use(imageUploadMiddleware);
-      },
-    },
-  ];
+  const plugins = [disableBrowserHttpCache(), react()];
 
   if (mode === "analyze") {
     const { visualizer } = await import("rollup-plugin-visualizer");
@@ -95,7 +70,7 @@ export default defineConfig(async ({ mode }) => {
       environment: "node",
       include: [
         "src/**/*.test.js",
-        "server/**/*.test.mjs",
+        "firebase/**/*.test.mjs",
         "functions/**/*.test.mjs",
       ],
     },

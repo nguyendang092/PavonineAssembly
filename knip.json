@@ -10,11 +10,13 @@
       },
       "entry": [
         "src/**/*.test.js",
-        "server/**/*.test.mjs"
+        "firebase/**/*.test.mjs",
+        "scripts/**/*.mjs"
       ],
       "project": [
         "src/**/*.{js,jsx}",
-        "server/**/*.mjs"
+        "firebase/**/*.mjs",
+        "scripts/**/*.mjs"
       ]
     },
     "functions": {

@@ -1,28 +1,19 @@
 {
   "rules": {
+    ".read": false,
+    ".write": false,
     "annualLeave": {
       ".read": "auth != null",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager')"
+      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
+      "$year": {
+        "$empKey": {
+          ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && data.exists() && newData.exists() && newData.child('mnvPrefix').val() == data.child('mnvPrefix').val() && newData.child('mnvSuffix').val() == data.child('mnvSuffix').val() && newData.child('fullName').val() == data.child('fullName').val() && newData.child('dateOfBirth').val() == data.child('dateOfBirth').val() && newData.child('subDepartment').val() == data.child('subDepartment').val() && newData.child('startWorkingDate').val() == data.child('startWorkingDate').val() && newData.child('annualLeaveAdjustment').val() == data.child('annualLeaveAdjustment').val() && newData.child('bonusAnnualLeaveEnv').val() == data.child('bonusAnnualLeaveEnv').val() && newData.child('compensatoryDayOff').val() == data.child('compensatoryDayOff').val() && newData.child('hrAnnualLeaveUsed').val() == data.child('hrAnnualLeaveUsed').val()"
+        }
+      }
     },
     "annualLeaveDailySync": {
       ".read": "auth != null",
       ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager')"
-    },
-    "ap5": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
-    },
-    "ap5ff": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
-    },
-    "ap5fl": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
-    },
-    "ap5fz": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
     },
     "areas": {
       ".read": "auth != null",
@@ -30,22 +21,41 @@
     },
     "attendance": {
       ".read": "auth != null",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager')"
-    },
-    "attendanceHeadcountRequired": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
+      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
+      "$dateKey": {
+        "_meta": {
+          "earlyOtPaperwork": {
+            "$empId": {
+              ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(root.child('attendance').child($dateKey).child($empId).child('boPhan').val().toLowerCase().replace('.', ',')).exists()"
+            }
+          },
+          "lateOtPaperwork": {
+            "$empId": {
+              ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(root.child('attendance').child($dateKey).child($empId).child('boPhan').val().toLowerCase().replace('.', ',')).exists()"
+            }
+          },
+          "nightOtPaperwork": {
+            "$empId": {
+              ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(root.child('attendance').child($dateKey).child($empId).child('boPhan').val().toLowerCase().replace('.', ',')).exists()"
+            }
+          }
+        },
+        "$empKey": {
+          ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && newData.exists() && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(newData.child('boPhan').val().toLowerCase().replace('.', ',')).exists() && (!data.exists() || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(data.child('boPhan').val().toLowerCase().replace('.', ',')).exists())"
+        }
+      }
     },
     "attendanceLeaveAgg": {
       ".read": "auth != null",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager')"
+      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
+      "$year": {
+        "$empKey": {
+          ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager'"
+        }
+      }
     },
     "attendanceMonthly": {
       ".read": "auth != null",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager')"
-    },
-    "attendanceUnannouncedResignations": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
       ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
     },
     "bar": {
@@ -58,18 +68,6 @@
     },
     "formLibrary": {
       ".read": "auth != null",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
-    },
-    "internalAnnouncements": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
-    },
-    "inventoryAudit": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
-    },
-    "koreanAttendance": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
       ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
     },
     "logs": {
@@ -94,14 +92,6 @@
       ".read": "auth != null",
       ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
     },
-    "r95d": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
-    },
-    "r95h": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
-    },
     "r9j": {
       ".read": "auth != null",
       ".write": "auth != null"
@@ -116,27 +106,43 @@
     },
     "seasonalAttendance": {
       ".read": "auth != null",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager')"
-    },
-    "seasonalEmployees": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
+      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
+      "$dateKey": {
+        "_meta": {
+          "earlyOtPaperwork": {
+            "$empId": {
+              ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(root.child('seasonalAttendance').child($dateKey).child($empId).child('boPhan').val().toLowerCase().replace('.', ',')).exists()"
+            }
+          },
+          "lateOtPaperwork": {
+            "$empId": {
+              ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(root.child('seasonalAttendance').child($dateKey).child($empId).child('boPhan').val().toLowerCase().replace('.', ',')).exists()"
+            }
+          },
+          "nightOtPaperwork": {
+            "$empId": {
+              ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(root.child('seasonalAttendance').child($dateKey).child($empId).child('boPhan').val().toLowerCase().replace('.', ',')).exists()"
+            }
+          }
+        },
+        "$empKey": {
+          ".write": "auth != null && auth.token.email != null && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'manager' && newData.exists() && root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(newData.child('boPhan').val().toLowerCase().replace('.', ',')).exists() && (!data.exists() || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('departments').child(data.child('boPhan').val().toLowerCase().replace('.', ',')).exists())"
+        }
+      }
     },
     "temperature_monitor": {
       ".read": "auth != null",
       ".write": "auth != null"
-    },
-    "usageGuides": {
-      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')",
-      ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
     },
     "userDepartments": {
       ".read": "auth != null",
       ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() == 'admin@gmail.com' || auth.token.email.toLowerCase() == 'hr@pavonine.net' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'admin' || root.child('userRoleIndex').child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'hr')"
     },
     "userPreferences": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      "$userKey": {
+        ".read": "auth != null && auth.token.email != null && $userKey === auth.token.email.toLowerCase().replace('.', '_')",
+        ".write": "auth != null && auth.token.email != null && $userKey === auth.token.email.toLowerCase().replace('.', '_')"
+      }
     },
     "userRoleIndex": {
       ".read": "auth != null",

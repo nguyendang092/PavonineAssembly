@@ -109,24 +109,17 @@ const vi = {
   signIn: {
     cancel: "Hủy",
     login: "Đăng nhập",
-    signup: "Đăng ký",
     signingIn: "Đang đăng nhập...",
-    signingUp: "Đang đăng ký...",
     email: "Email",
     password: "Mật khẩu",
-    displayName: "Tên hiển thị",
     orLoginWithEmail: "hoặc đăng nhập bằng email",
     orSignupWithEmail: "hoặc đăng ký bằng email",
     forgotPassword: "Quên mật khẩu?",
-    haveAccount: "Đã có tài khoản? Đăng nhập",
-    noAccount: "Chưa có tài khoản? Đăng ký",
     requireEmailPassword: "Vui lòng nhập email và mật khẩu.",
-    requireAllFields: "Vui lòng nhập đầy đủ tên, email và mật khẩu.",
     requireEmailReset: "Vui lòng nhập email để đặt lại mật khẩu.",
     loginSuccess: "Đăng nhập thành công",
     loginFail: "Đăng nhập thất bại. Vui lòng thử lại.",
     signupSuccess: "Đăng ký thành công",
-    signupFail: "Đăng ký thất bại. Vui lòng thử lại.",
     resetSent: "Đã gửi email đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.",
     resetFail:
       "Không gửi được email đặt lại mật khẩu. Vui lòng kiểm tra lại email.",
@@ -134,12 +127,10 @@ const vi = {
     sending: "Đang gửi...",
     backToLogin: "Quay lại đăng nhập",
     enterEmailReset: "Nhập email để đặt lại mật khẩu",
+    noAccountContact: "Chưa có tài khoản? Liên hệ phòng Nhân sự để được cấp.",
     overlayWelcomeBack: "Pavonine Vina",
     overlayDescBack:
       "Hệ thống quản lý nội bộ — đăng nhập bằng tài khoản công ty.",
-    overlayHelloNew: "Xin chào, bạn mới!",
-    overlayDescNew:
-      "Nhập thông tin cá nhân và bắt đầu hành trình cùng chúng tôi.",
   },
   navbar: {
     internalSystem: "Hệ thống nội bộ",

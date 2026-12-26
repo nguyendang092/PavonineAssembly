@@ -307,8 +307,6 @@ export const handleUploadExcel = async ({
       });
     }
 
-    // Cloud Function syncAnnualLeaveOnAttendanceEmpWrite (when client sync disabled)
-
     // Show result message
     let message = `Upload thành công ${uploadedCount} nhân viên mới`;
     if (duplicateCount > 0) {

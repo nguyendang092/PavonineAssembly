@@ -119,10 +119,11 @@ export default [
     },
   },
 
-  // Server upload ảnh, Cloud Functions, file cấu hình chạy bằng Node.
+  // Cloud Functions, script, rules và file cấu hình chạy bằng Node.
   {
     files: [
-      "server/**/*.mjs",
+      "scripts/**/*.mjs",
+      "firebase/**/*.mjs",
       "functions/**/*.{js,mjs}",
       "*.config.{js,mjs}",
     ],

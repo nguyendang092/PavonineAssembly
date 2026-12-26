@@ -1,15 +1,8 @@
 /**
- * Client-side phép năm sync (fallback khi chưa deploy Cloud Function).
- * Set `VITE_CLIENT_ANNUAL_LEAVE_SYNC=false` sau khi CF `syncAnnualLeaveOnAttendanceEmpWrite` đã chạy ổn định.
+ * Trừ phép năm trên trình duyệt khi sửa điểm danh — nơi DUY NHẤT trừ phép theo từng lần ghi.
+ * Cloud Function chỉ tính lại toàn bộ lúc 0h (functions/README.md), nên không bị trừ 2 lần.
+ * Chỉ áp dụng cho root điểm danh chính (không thời vụ).
  */
-function isClientAnnualLeaveSyncEnabled() {
-  return import.meta.env.VITE_CLIENT_ANNUAL_LEAVE_SYNC !== "false";
-}
-
-/** Chỉ sync client cho root điểm danh chính (không thời vụ / Hàn). */
 export function shouldClientSyncAnnualLeaveForAttendanceRoot(attendanceRootPath) {
-  return (
-    isClientAnnualLeaveSyncEnabled() &&
-    attendanceRootPath === "attendance"
-  );
+  return attendanceRootPath === "attendance";
 }

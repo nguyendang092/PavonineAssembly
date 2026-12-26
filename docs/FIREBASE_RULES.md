@@ -1,52 +1,75 @@
-# Firebase Realtime Database — luật phân quyền
+# Firebase — luật phân quyền
 
-File luật: `firebase/database.rules.json`. Test logic luật (không cần emulator): `src/features/employee/userRoleIndex.test.js`.
+- **Nguồn rules Database:** `firebase/databaseRules.mjs`. Không sửa tay `firebase/database.rules.json` — sửa nguồn rồi
+  chạy `npm run rules:build`. Test `firebase/databaseRules.test.mjs` báo lỗi nếu file JSON lệch nguồn.
+- **Email Admin/HR cứng:** `src/config/adminEmails.json` — app (`authRoles.js`) và rules đọc chung file này.
+- **Storage:** `firebase/storage.rules` — chỉ còn `formLibrary/` (Thư viện biểu mẫu).
+- Test logic rules (không cần emulator): `firebase/databaseRules.test.mjs`, `src/features/employee/userRoleIndex.test.js`.
 
 ## Bảng quyền
 
 | Nhánh | Đọc | Ghi |
 | --- | --- | --- |
-| `attendance`, `seasonalAttendance`, `attendanceMonthly`, `annualLeave`, `attendanceLeaveAgg`, `annualLeaveDailySync` | Đã đăng nhập | Admin / HR / Manager |
-| `userDepartments`, `userRoleIndex`, `performanceData`, `formLibrary` | Đã đăng nhập | Admin / HR |
-| `s90d`, `s95h`, `r9j`, `bar`, `ng`, `details`, `areas`, `temperature_monitor`, `molds`, `warehouseInventoryDashboard`, `mcDefectReport`, `userPreferences` | Đã đăng nhập | Đã đăng nhập |
+| `attendance`, `seasonalAttendance` | Đã đăng nhập | Admin / HR: toàn bộ. Manager: chỉ từng dòng `{ngày}/{nhânViên}` có `boPhan` thuộc bộ phận mình (xem dưới) |
+| `attendance/{ngày}/_meta` — xác nhận giấy tờ OT (`earlyOtPaperwork`, `lateOtPaperwork`, `nightOtPaperwork`) | Đã đăng nhập | Admin / HR: toàn bộ. Manager: chỉ ô của nhân viên bộ phận mình |
+| `annualLeave/{năm}/{nhânViên}` | Đã đăng nhập | Admin / HR: toàn bộ. Manager: chỉ sửa bản ghi đã có, không đổi các trường HR (MNV, họ tên, ngày sinh, ngày vào làm, điều chỉnh / thưởng / nghỉ bù, phép HR đã dùng) |
+| `attendanceLeaveAgg/{năm}/{nhânViên}`, `annualLeaveDailySync` | Đã đăng nhập | Admin / HR / Manager |
+| `attendanceMonthly`, `userDepartments`, `userRoleIndex`, `performanceData`, `formLibrary` | Đã đăng nhập | Admin / HR |
+| `s90d`, `s95h`, `r9j`, `bar`, `ng`, `details`, `areas`, `temperature_monitor`, `molds`, `warehouseInventoryDashboard`, `mcDefectReport` | Đã đăng nhập | Đã đăng nhập |
+| `userPreferences/{emailKey}` | Chỉ chủ tài khoản | Chỉ chủ tài khoản |
 | `logs` | Admin / HR | Chỉ thêm mới (không sửa, không xoá) |
-| Dữ liệu cũ app không dùng (`ap5*`, `inventoryAudit`, `koreanAttendance`, `seasonalEmployees`, `usageGuides`, `r95d`, `r95h`, …) | Admin / HR | Admin / HR |
-| Nhánh không có trong file | Chặn | Chặn |
+| Mọi nhánh khác, gồm dữ liệu cũ app không còn dùng (`koreanAttendance`, `ap5*`, `inventoryAudit`, `seasonalEmployees`, `usageGuides`, `r95d`, `r95h`, …) | Chặn | Chặn |
 
-Đọc: giữ đúng hành vi app hiện tại (mọi tài khoản đã đăng nhập đều xem được mọi trang). Ghi: khớp các hàm
-`can…` trong `src/config/authRoles.js`.
+**Admin / HR** = email trong `adminEmails.json` hoặc `role` = `admin` / `hr` trong `userRoleIndex`.
+**Manager** = `role` = `manager`; bộ phận lấy từ `userRoleIndex/{emailKey}/departments`.
 
-**Admin / HR** = email trong `ADMIN_OR_HR_EMAILS` (`authRoles.js`, chép cứng trong rules — test báo lỗi nếu hai
-nơi lệch nhau) hoặc `role` = `admin` / `hr` trong `userRoleIndex`. **Manager** = `role` = `manager`.
+### Manager chỉ sửa bộ phận mình
+
+Một lần ghi của Manager vào `attendance/{ngày}/{nhânViên}` chỉ được nhận khi:
+
+- dữ liệu **sau khi ghi** có `boPhan` thuộc bộ phận của Manager, và
+- nếu dòng đã tồn tại, `boPhan` **trước khi ghi** cũng thuộc bộ phận đó: không chuyển được nhân viên bộ phận
+  khác về mình, cũng không đẩy nhân viên của mình sang bộ phận khác;
+- không được xoá dòng. Xoá nhân viên, xoá tất cả, upload Excel, đánh dấu ngày nghỉ / lễ (`_meta`) là việc của Admin / HR.
+
+So bộ phận không phân biệt hoa thường; `.` trong tên bộ phận được đổi thành `,` (RTDB không cho `.` trong khoá).
+`boPhan` có khoảng trắng thừa ở đầu / cuối sẽ không khớp → rules chặn; sửa lại tên bộ phận của nhân viên đó.
+
+Dữ liệu cũ bị chặn vẫn nằm trên Firebase; muốn xem/xuất thì dùng Firebase Console (quyền chủ project) hoặc
+`npm run backup:db`. Muốn xoá hẳn: Console → Realtime Database → chọn nhánh → Delete (sao lưu trước).
 
 ## `userRoleIndex` — vì sao cần
 
-`userDepartments` khoá theo id `Date.now()`, rules không tìm được theo email. `userRoleIndex/{emailKey} = { role }`
-là bản sao khoá theo email (chữ thường, `.` → `,`). Trang **Phân quyền User** (`/user-department`) tự giữ bản sao
+`userDepartments` khoá theo id `Date.now()`, rules không tìm được theo email.
+`userRoleIndex/{emailKey} = { role, departments: { "mc": true, "assy,komsa": true } }` là bản sao khoá theo email
+(chữ thường, `.` → `,`); `departments` chỉ có ở Manager, khoá là tên bộ phận chữ thường, `.` → `,`. Trang **Phân quyền User** (`/user-department`) tự giữ bản sao
 này khớp `userDepartments` mỗi khi Admin mở trang hoặc thêm / sửa / xoá mapping (`useUserRoleIndexSync`).
 
 ## Thứ tự triển khai (bắt buộc đúng thứ tự)
 
-1. **Deploy bản app mới** (có `useUserRoleIndexSync`) như mọi lần.
-2. **Đăng nhập `admin@gmail.com` hoặc `hr@pavonine.net`, mở `/user-department` một lần.** Kiểm trong Firebase
-   Console → Realtime Database: có nhánh `userRoleIndex`, số khoá bằng số email trong bảng mapping.
-   Bỏ bước này thì sau bước 3 mọi Manager mất quyền sửa điểm danh.
-3. Deploy luật:
+1. **Tắt tự đăng ký:** Firebase Console → Authentication → Settings → User actions → bỏ chọn
+   **Enable create (sign-up)**. App đã bỏ nút Đăng ký; bước này chặn cả việc gọi API tạo tài khoản trực tiếp.
+   Từ nay tạo tài khoản ở Console → Authentication → Users → Add user.
+2. **Deploy bản app mới** như mọi lần.
+3. **Đăng nhập `admin@gmail.com` hoặc `hr@pavonine.net`, mở `/user-department` một lần.** Kiểm trong Firebase
+   Console → Realtime Database: có nhánh `userRoleIndex`, số khoá bằng số email trong bảng mapping, mỗi Manager
+   có `departments`. Bỏ bước này thì sau bước 4 mọi Manager / HR được gán qua bảng mất quyền sửa điểm danh.
+   Bản app cũ đã ghi `userRoleIndex` chưa có `departments` thì mở lại trang này: trang tự ghi bổ sung.
+4. Deploy rules:
    ```bash
    npx firebase-tools login
-   npx firebase-tools deploy --only database --project pavoassembly
+   npm run deploy:rules        # = rules:build + firebase deploy --only database,storage
    ```
-4. Kiểm: `curl "https://pavoassembly-default-rtdb.firebaseio.com/.json?shallow=true"` phải trả
+5. Kiểm: `curl "https://pavoassembly-default-rtdb.firebaseio.com/.json?shallow=true"` phải trả
    `"Permission denied"`. Đăng nhập tài khoản Manager, sửa thử một dòng điểm danh trong bộ phận của mình.
 
 **Hoàn tác:** Firebase Console → Realtime Database → Rules → lịch sử phiên bản → khôi phục bản trước.
 
-## Rủi ro còn lại (cần quyết định riêng)
+## Rủi ro còn lại
 
-- **Đăng ký công khai + email chưa xác minh:** ai tự tạo tài khoản cũng **đọc** được mọi dữ liệu (như app hiện tại).
-  Và nếu một email có trong bảng mapping chưa từng đăng ký, người khác có thể đăng ký trước bằng email đó để nhận
-  vai trò. Cách chặn: bắt xác minh email (`auth.token.email_verified`) hoặc chỉ cho đọc dữ liệu nhân sự khi có
-  trong `userRoleIndex`.
-- **Manager theo bộ phận:** rules chặn theo vai trò, chưa chặn theo bộ phận (app chặn ở giao diện). Manager gọi API
-  trực tiếp vẫn sửa được nhân viên bộ phận khác.
-- `userPreferences` (thứ tự biểu đồ) cho mọi user đăng nhập ghi — dữ liệu không nhạy cảm.
+- **Tổng phép theo tháng (`attendanceLeaveAgg`) và `annualLeave` chưa chặn theo bộ phận:** hai nhánh này không lưu
+  bộ phận nên rules chỉ chặn theo vai trò. Manager gọi API trực tiếp có thể sửa số phép đã dùng (do máy tính lại)
+  của nhân viên bộ phận khác, nhưng không đổi được trường HR. Số liệu sai sửa được bằng nút **Tính lại** hoặc job
+  0h của Cloud Function.
+- **Email cứng không xác minh:** sau khi tắt tự đăng ký, không ai tạo được tài khoản mang email Admin/HR nữa.
+  Nếu sau này bật lại đăng ký thì phải thêm điều kiện `auth.token.email_verified == true`.

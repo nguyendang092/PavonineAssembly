@@ -94,15 +94,26 @@ export function usePayrollOtPaperwork({
     setEarlyOtSessionSuppressed(readEarlyOtSessionSuppressed(user?.uid));
   }, [user?.uid]);
 
+  /**
+   * Ghi từng NV một đường dẫn `_meta/{field}/{empId}` (không ghi đè cả map): Security Rules
+   * kiểm bộ phận của chính NV đó, nên Manager chỉ xác nhận được NV bộ phận mình.
+   */
   const mergeOtPaperworkMeta = useCallback(
-    async (metaFieldKey, normalizeMap, updates, localMap) => {
+    async (metaFieldKey, normalizeMap, updates) => {
       const metaRef = ref(
         db,
         `${attendanceRootPath}/${selectedDate}/${ATTENDANCE_DAY_META_KEY}`,
       );
-      const cur = normalizeMap(localMap ?? {});
-      const next = { ...cur, ...updates };
-      await update(metaRef, { [metaFieldKey]: next });
+      const raw = updates ?? {};
+      const normalized = normalizeMap(raw);
+      const patch = {};
+      for (const empId of Object.keys(raw)) {
+        // null = bỏ đánh dấu (xoá khoá); còn lại chuẩn hoá về boolean như khi đọc.
+        const value = raw[empId] === null ? null : normalized[empId];
+        if (value !== undefined) patch[`${metaFieldKey}/${empId}`] = value;
+      }
+      if (Object.keys(patch).length === 0) return;
+      await update(metaRef, patch);
     },
     [attendanceRootPath, selectedDate],
   );
@@ -113,9 +124,8 @@ export function usePayrollOtPaperwork({
         ATTENDANCE_DAY_META_EARLY_OT_KEY,
         normalizeEarlyOtPaperworkMap,
         updates,
-        earlyOtMap,
       ),
-    [mergeOtPaperworkMeta, earlyOtMap],
+    [mergeOtPaperworkMeta],
   );
 
   const mergeLateOt = useCallback(
@@ -124,9 +134,8 @@ export function usePayrollOtPaperwork({
         ATTENDANCE_DAY_META_LATE_OT_KEY,
         normalizeLateOtPaperworkMap,
         updates,
-        lateOtExcludedMap,
       ),
-    [mergeOtPaperworkMeta, lateOtExcludedMap],
+    [mergeOtPaperworkMeta],
   );
 
   const mergeNightOt = useCallback(
@@ -135,9 +144,8 @@ export function usePayrollOtPaperwork({
         ATTENDANCE_DAY_META_NIGHT_OT_KEY,
         normalizeNightOtPaperworkMap,
         updates,
-        nightOtMap,
       ),
-    [mergeOtPaperworkMeta, nightOtMap],
+    [mergeOtPaperworkMeta],
   );
 
   /** Manager chỉ xác nhận TC trong bộ phận; Admin/HR toàn công ty. */

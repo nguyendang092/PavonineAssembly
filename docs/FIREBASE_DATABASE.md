@@ -1,16 +1,9 @@
 # Firebase Realtime Database — cấu trúc & security rules
 
-## So sánh rules tối thiểu vs đủ nhánh
+## Security rules
 
-| Bạn chỉ có | Thiếu (app sẽ lỗi PERMISSION_DENIED) |
-|------------|--------------------------------------|
-| `internalAnnouncements` | `attendance`, `seasonalAttendance`, `performanceData`, `bar`, `ng`, `mcDefectReport`, `areas`, `temperature_monitor`, `details`, `molds`, `warehouseInventoryDashboard`, `logs`, `userPreferences` |
-
-File đầy đủ: `firebase/database.rules.json` — mọi nhánh `.read` / `.write`: `auth != null`.
-
-| Rules cũ (root `.read/.write: true`) | Rủi ro |
-|--------------------------------------|--------|
-| Mở toàn DB | Chưa đăng nhập vẫn đọc/ghi được |
+Bảng quyền, nguồn rules và thứ tự deploy: xem `docs/FIREBASE_RULES.md`.
+Nguồn: `firebase/databaseRules.mjs` → sinh `firebase/database.rules.json` bằng `npm run rules:build`.
 
 ## Cây dữ liệu (theo code app)
 
@@ -62,35 +55,23 @@ Email hệ thống full quyền (không cần dòng mapping): `admin@gmail.com`,
 
 ## Quyền trên rules (tóm tắt)
 
-| Nhánh | Đọc | Ghi |
-|-------|-----|-----|
-| attendance, seasonalAttendance | Đã đăng nhập | Đã đăng nhập |
-| userDepartments | Đã đăng nhập | Admin/HR email hệ thống |
-| internalAnnouncements | Đã đăng nhập | Tạo = đúng authorEmail; sửa/xóa = tác giả hoặc Admin/HR |
-| performanceData | Đã đăng nhập | Admin/HR |
-| bar, ng, molds, areas, temperature_monitor, details, warehouse… | Đã đăng nhập | Đã đăng nhập |
-| logs | Admin/HR | Mọi user đăng nhập — **chỉ thêm** (không sửa/xóa) |
-| userPreferences | Chính user (hoặc Admin/HR đọc) | Chỉ path `safeEmail` của mình |
+Bảng quyền đầy đủ (nguồn duy nhất): `docs/FIREBASE_RULES.md`.
 
-**Lọc theo bộ phận (manager chỉ sửa BP mình)** vẫn do app (`canEditAttendanceForEmployee`). RTDB rules **chưa** ép theo `boPhan` vì cần index phụ (xem bên dưới).
+**Manager chỉ sửa bộ phận mình:** app chặn ở giao diện (`canEditAttendanceForEmployee`), rules chặn ở server theo
+`boPhan` của từng dòng và `userRoleIndex/{emailKey}/departments`. Chi tiết và bảng quyền đầy đủ: `docs/FIREBASE_RULES.md`.
 
 ## Triển khai rules
 
 ```bash
 # Cần Firebase CLI + đăng nhập
-firebase deploy --only database
+npm run deploy:rules
 ```
-
-File: `firebase/database.rules.json` (kèm `firebase.json`).
 
 Trước khi bật production: dùng **Rules Playground** trên Firebase Console — test path `attendance/2026-05-19`, `userDepartments`, user chưa auth (phải bị từ chối).
 
 ## Hạn chế & bước tiếp theo (khuyến nghị)
 
-1. **Phân quyền theo BP trên attendance**  
-   Thêm nhánh mirror khi lưu mapping, ví dụ:
-   `accessByEmail/{safeEmail}` → `{ role, departments }`  
-   Rules có thể đọc `root.child('accessByEmail').child(authEmailSafeKey())` và so `newData.child('boPhan')`.
+1. **Phân quyền theo BP trên attendance** — đã làm qua `userRoleIndex/{emailKey}/departments`.
 
 2. **Custom claims**  
    Cloud Function sau login set `admin` / `hr` / `manager` → rules gọn, không hard-code email.
@@ -102,15 +83,15 @@ Trước khi bật production: dùng **Rules Playground** trên Firebase Console
    App đã gọi `signInWithEmailAndPassword`; mọi request RTDB phải có `auth` (SDK tự gắn). User giả trong `localStorage` không qua được rules mới.
 
 5. **Đồng bộ email Admin/HR**  
-   Nếu đổi `ADMIN_OR_HR_EMAILS` trong `authRoles.js`, cập nhật luôn hàm `isAdminOrHr` trong `database.rules.json`.
+   Đã gộp về một file `src/config/adminEmails.json` (app và rules dùng chung).
 
 6. **`userPreferences` safe key**  
-   Rules dùng `replace` cho `. # $ [ ]`. Email có ký tự lạ (sau `replace(/[^a-z0-9@._-]/g,'_')` trong JS) có thể lệch — nên chuẩn hóa email công ty hoặc dùng `auth.uid` làm key.
+   Rules chỉ cho chủ tài khoản đọc/ghi, so khoá với email (`.` → `_`). Email có ký tự lạ (sau `replace(/[^a-z0-9@._-]/g,'_')` trong JS) có thể lệch — nên chuẩn hóa email công ty hoặc dùng `auth.uid` làm key.
 
 ## Kiểm tra sau deploy
 
 - [ ] Đăng nhập → mở điểm danh / lương (đọc `attendance`)
-- [ ] Manager sửa NV đúng BP (app; rules cho phép nếu đã login)
+- [ ] Manager sửa được NV đúng BP, sửa NV bộ phận khác bị `PERMISSION_DENIED`
 - [ ] User thường không vào `/user-department` ghi mapping (rules chặn)
 - [ ] Chưa login: không đọc được `attendance` (Postman / REST)
 - [ ] Xuất Excel / upload Excel vẫn OK (cùng path `attendance`)
