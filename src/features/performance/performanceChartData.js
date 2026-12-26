@@ -100,7 +100,10 @@ export function deriveRowsForYear(year, yearData) {
 
   if (yearData[0]?.weeks) {
     const byTeam = new Map(yearData.map((r) => [r.team, r]));
-    const names = orderedTeamNames(year, yearData.map((r) => r.team));
+    const names = orderedTeamNames(
+      year,
+      yearData.map((r) => r.team),
+    );
     return names.map((name) => {
       const row = byTeam.get(name);
       if (row) return { ...row, team: name };

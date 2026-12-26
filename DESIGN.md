@@ -41,10 +41,10 @@ skill `pavonine-ui` (`.claude/skills/pavonine-ui/`).
   đồng hồ, thu gọn còn cột icon và tự mở rộng khi rê chuột (desktop), thanh ngang dưới header
   trên màn < 1024px. CSS ở `components/layout/sidebar/sidebar.css` + `appSidebar.css`.
 - Sidebar **dạng kính** theo yêu cầu người dùng (25/12/2026) — ngoại lệ phong cách glass, chỉ cho
-  sidebar: nền navy trong mờ (`--att-sb-glass-alpha`) + `backdrop-filter: blur(18px)`, viền sáng mảnh,
+  sidebar: nền navy trong mờ (`--att-sb-glass-alpha`) + `backdrop-filter: blur(10px)` (không saturate, bóng ngoài gọn — 12/2026 giảm cho đỡ giật), viền sáng mảnh,
   vệt sáng tĩnh phía trên; desktop là khung nổi cách mép 0.5rem (`--att-sb-gutter`), bo 16px. Máy không
-  hỗ trợ blur → navy đặc. Chuyển động: chỉ animate `width` (`--att-sb-dur` 240ms, `--att-sb-ease`),
-  trễ 70ms khi mở, chữ hiện dần sau; link chỉ tải trước code trang khi chuột dừng 400ms (tải trước chèn
+  hỗ trợ blur → navy đặc. Chuyển động: chỉ animate `width` (`--att-sb-dur` 180ms, `--att-sb-ease`),
+  trễ 40ms khi mở, chữ hiện sau ~40–60ms; link chỉ tải trước code trang khi chuột dừng 400ms (chỉ bản build, server dev thì không) (tải trước chèn
   CSS → tính lại style toàn trang, không để rơi giữa lúc mở). Không thêm transition cho `box-shadow`.
 - Header 64px (`components/layout/appShell/Navbar.jsx`): ô tìm trang (Ctrl K), VI/KO, sáng/tối,
   avatar + menu tài khoản. Không còn menu thả xuống ngang.
@@ -119,6 +119,12 @@ skill `pavonine-ui` (`.claude/skills/pavonine-ui/`).
   ngày / tải lại vẫn giữ nội dung cũ.
 - **`/performance`:** bảng màu `--perf-*` khai báo trong `performanceChart.css` (sáng ở `:root`,
   tối ở `html.dark`); `PERF_THEME` trong JS trỏ tới các biến này — không hard-code hex.
+  **Sắc Tinted (người dùng yêu cầu "màu rõ ràng, đúng kiểu báo cáo", 25/12/2026):** dải tóm tắt báo cáo
+  nền `brand-50`, ô số liệu có dải màu mép trên + ô icon nhuộm, đầu bảng nhuộm thương hiệu, cột tuần
+  đang nhập nền `brand-600`, vạch tình trạng mép trái ô team. Màu team `--perf-team-1..6` (xanh dương,
+  tím, xanh ngọc, hồng, nâu, xám; team thứ 7 trở đi `--perf-team-other`) theo thứ tự team, tránh
+  xanh lá / cam / đỏ vì đó là màu tình trạng. `.perf-table` được loại khỏi luật bảng tối chung
+  trong `styles/index.css` vì tự lo màu sáng / tối. Không làm phẳng lại khi chưa được hỏi.
 
 ## Đang tải (toàn app)
 

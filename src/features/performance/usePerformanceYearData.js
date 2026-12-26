@@ -63,6 +63,7 @@ export function usePerformanceYearData(selectedYear) {
   }, []);
 
   return {
+    yearDataStore,
     setYearDataStore,
     data,
     setData,

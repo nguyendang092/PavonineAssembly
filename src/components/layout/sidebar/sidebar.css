@@ -26,7 +26,7 @@
   --att-sb-gutter: 0px;
   --att-sb-panel-radius: 16px;
   --att-sb-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
-  --att-sb-dur: 240ms;
+  --att-sb-dur: 180ms;
 
   position: relative;
   width: 100%;
@@ -423,7 +423,7 @@ html.hr-page-active .attendance-with-sidebar {
     width: var(--att-sb-width-expanded);
     z-index: 50;
     /* Trễ nhẹ khi mở: lướt chuột ngang qua cột icon không làm menu bung ra. */
-    transition-delay: 70ms;
+    transition-delay: 40ms;
   }
 
   /* Brand: icon rail cố định, chữ/đồng hồ overlay bên phải khi hover */
@@ -595,9 +595,9 @@ html.hr-page-active .attendance-with-sidebar {
     ) {
     transform: translate(0, -50%);
     transition:
-      opacity 180ms ease 130ms,
-      transform 220ms var(--att-sb-ease) 110ms,
-      visibility 0s linear 110ms;
+      opacity 120ms ease 60ms,
+      transform 160ms var(--att-sb-ease) 40ms,
+      visibility 0s linear 40ms;
   }
 }
 
@@ -661,7 +661,7 @@ html.hr-page-active .attendance-with-sidebar {
  * ========================================================================== */
 .attendance-with-sidebar {
   --att-sb-nav: #0f2f57;
-  --att-sb-glass-alpha: 80%;
+  --att-sb-glass-alpha: 88%;
   --att-sb-glass-edge: rgba(255, 255, 255, 0.12);
   --att-sb-text: #d5deea;
   --att-sb-text-muted: #93a7c2;
@@ -673,8 +673,9 @@ html.hr-page-active .attendance-with-sidebar {
 .attendance-with-sidebar__nav {
   background: var(--att-sb-nav);
   border: 1px solid var(--att-sb-glass-edge);
+  /* Bóng gọn: khung đổi bề rộng khi mở nên bóng bị vẽ lại mỗi khung hình — bóng to là tốn. */
   box-shadow:
-    0 18px 40px -18px rgba(2, 6, 23, 0.55),
+    0 10px 24px -14px rgba(2, 6, 23, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: var(--att-sb-text);
   scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
@@ -703,8 +704,9 @@ html.hr-page-active .attendance-with-sidebar {
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .attendance-with-sidebar__nav {
     background: color-mix(in srgb, var(--att-sb-nav) var(--att-sb-glass-alpha), transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    backdrop-filter: blur(18px) saturate(160%);
+    /* Bán kính nhỏ, không saturate: chi phí làm mờ tăng theo bán kính và số lượt lọc. */
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
 }
 
@@ -729,9 +731,9 @@ html.hr-page-active .attendance-with-sidebar {
 
 .attendance-with-sidebar .attendance-with-sidebar__item {
   transition:
-    background-color 120ms ease,
-    color 120ms ease,
-    border-color 120ms ease;
+    background-color 80ms ease,
+    color 80ms ease,
+    border-color 80ms ease;
 }
 
 .attendance-with-sidebar .attendance-with-sidebar__item:hover {

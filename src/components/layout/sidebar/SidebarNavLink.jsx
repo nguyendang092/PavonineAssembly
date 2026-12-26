@@ -38,6 +38,8 @@ function SidebarNavLink({ to, className, children, onPrefetch, ...rest }) {
 
   const handlePointerEnter = useCallback(() => {
     cancelPending();
+    // Server dev: tải trước = nạp hàng trăm module lẻ + chèn CSS → giật khi rê. Chỉ bật ở bản build.
+    if (import.meta.env.DEV) return;
     let cancelIdle = null;
     const timer = window.setTimeout(() => {
       cancelIdle = runWhenIdle(() => {

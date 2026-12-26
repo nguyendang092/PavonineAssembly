@@ -106,3 +106,15 @@ export function buildPerformanceKpiSummary(data, currentWeekNumber) {
     avgStatus: resolveAchievementStatus(avgPct),
   };
 }
+
+/**
+ * Màu nhận diện team (theo thứ tự team trong năm, không theo xếp hạng). Tránh xanh lá / cam / đỏ
+ * vì ba màu đó dành cho tình trạng. Team thứ 7 trở đi dùng chung màu xám "khác".
+ */
+const TEAM_COLOR_COUNT = 6;
+
+export function teamColor(index) {
+  return index >= 0 && index < TEAM_COLOR_COUNT
+    ? `var(--perf-team-${index + 1})`
+    : "var(--perf-team-other)";
+}

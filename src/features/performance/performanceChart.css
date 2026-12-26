@@ -1,451 +1,170 @@
-/* Bảng màu theo theme: sáng mặc định, tối dưới html.dark (trước đây luôn tối).
-   Khai báo ở :root để tooltip / khối nổi render ngoài .perf-board vẫn đọc được. */
+/* Báo cáo cải tiến — phần còn lại sau khi chuyển sang component chung (PageHeader, Card,
+   Button…): biến màu cho biểu đồ / xuất PNG và bảng nhập tuần.
+   Khai báo ở :root để tooltip / khối nổi render ngoài trang vẫn đọc được. */
 :root {
   --perf-bg: var(--app-page-bg, #f4f6f9);
   --perf-panel: var(--app-surface, #ffffff);
-  --perf-panel-2: #f1f5f9;
+  --perf-panel-2: var(--app-surface-2, #f1f5f9);
   --perf-border: var(--app-border, #e2e8f0);
   --perf-text: var(--app-text, #0f172a);
   --perf-muted: var(--app-text-muted, #64748b);
   --perf-accent: var(--brand-600, #1d64b5);
-  --perf-good: #15803d;
-  --perf-good-dim: #dcfce7;
-  --perf-warn: #b45309;
+  /* Màu trạng thái chuẩn: đạt / cần đẩy mạnh / nguy cấp (emerald / amber / red). */
+  --perf-good: #059669;
+  --perf-good-dim: #d1fae5;
+  --perf-warn: #d97706;
   --perf-warn-dim: #fef3c7;
-  --perf-bad: #c2410c;
-  --perf-bad-dim: #ffedd5;
+  --perf-bad: #dc2626;
+  --perf-bad-dim: #fee2e2;
+  --perf-bar-muted: #c7d6ea;
+  --perf-week-col: color-mix(
+    in srgb,
+    var(--brand-500, #2f7fd6) 9%,
+    transparent
+  );
+  /* Màu nhận diện team (dữ liệu, không trang trí) — tránh xanh lá / cam / đỏ của tình trạng. */
+  --perf-team-1: #2563eb;
+  --perf-team-2: #8b5cf6;
+  --perf-team-3: #0891b2;
+  --perf-team-4: #db2777;
+  --perf-team-5: #a16207;
+  --perf-team-6: #475569;
+  --perf-team-other: #94a3b8;
+  /* Đầu bảng báo cáo nhuộm sắc thương hiệu. */
+  --perf-head-bg: var(--brand-50, #eef5fc);
+  --perf-head-text: var(--brand-800, #133f72);
+  --perf-head-week-bg: var(--brand-600, #1d64b5);
 }
 
 html.dark {
-  --perf-bg: #0f1720;
-  --perf-panel: #16212c;
-  --perf-panel-2: #1c2a37;
-  --perf-border: #2a3947;
-  --perf-text: #e9eef2;
-  --perf-muted: #8ca0b0;
-  --perf-accent: #3fa9e0;
-  --perf-good: #3fbf7f;
-  --perf-good-dim: #1e3d32;
-  --perf-warn: #e0a83f;
-  --perf-warn-dim: #3d3420;
-  --perf-bad: #e0623f;
-  --perf-bad-dim: #4a241e;
+  --perf-accent: #4aa3f0;
+  --perf-good: #34d399;
+  --perf-good-dim: rgb(16 185 129 / 0.16);
+  --perf-warn: #fbbf24;
+  --perf-warn-dim: rgb(245 158 11 / 0.16);
+  --perf-bad: #f87171;
+  --perf-bad-dim: rgb(239 68 68 / 0.16);
+  --perf-bar-muted: #34465e;
+  --perf-week-col: color-mix(in srgb, #4b93dc 13%, transparent);
+  --perf-team-1: #60a5fa;
+  --perf-team-2: #a78bfa;
+  --perf-team-3: #22d3ee;
+  --perf-team-4: #f472b6;
+  --perf-team-5: #d4a056;
+  --perf-team-6: #94a3b8;
+  --perf-team-other: #64748b;
+  --perf-head-bg: #172a45;
+  --perf-head-text: #cfe2f7;
+  --perf-head-week-bg: #2f6fb5;
 }
 
-.perf-board {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  min-height: calc(100dvh - var(--app-navbar-height, 4rem));
-  background: var(--perf-bg);
-  color: var(--perf-text);
-  font-family: var(--font-sans);
-}
-
-.perf-board__sidebar {
-  border-right: 1px solid var(--perf-border);
-  background: var(--perf-panel);
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.perf-board__sidebar-head {
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid var(--perf-border);
-}
-
-.perf-board__sidebar-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--perf-accent);
-}
-
-.perf-board__sidebar-sub {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--perf-muted);
-}
-
-.perf-board__year-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.perf-board__year-btn {
+.perf-page {
+  padding: 1.25rem 1rem 2rem;
+  max-width: 1600px;
   width: 100%;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  padding: 8px 12px;
-  text-align: left;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--perf-muted);
-  background: transparent;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
-.perf-board__year-btn:hover {
-  background: var(--perf-panel-2);
-  color: var(--perf-text);
+@media (min-width: 640px) {
+  .perf-page {
+    padding: 1.5rem 1.5rem 2.5rem;
+  }
 }
 
-.perf-board__year-btn--active {
-  border-color: var(--perf-accent);
-  background: var(--perf-panel-2);
-  color: var(--perf-text);
-  box-shadow: inset 3px 0 0 var(--perf-accent);
+/* —— Bảng nhập tuần —— */
+.perf-table {
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
-.perf-board__year-badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--perf-accent);
-  background: rgb(63 169 224 / 0.12);
-}
-
-.perf-board__main {
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-}
-
-.perf-board__topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--perf-border);
-  border-radius: 4px;
-  background: var(--perf-panel);
-}
-
-.perf-board__topbar-copy {
-  min-width: 0;
-}
-
-.perf-board__topbar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.perf-board__kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.perf-board__kpi-card {
-  border: 1px solid var(--perf-border);
-  border-radius: 4px;
-  background: var(--perf-panel);
-  padding: 12px 12px 12px 16px;
-  border-left: 3px solid var(--kpi-accent, var(--perf-accent));
-}
-
-.perf-board__kpi-label {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--perf-muted);
-}
-
-.perf-board__kpi-value {
-  margin: 8px 0 0;
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--perf-text);
-}
-
-.perf-board__kpi-meta {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--perf-muted);
-}
-
-.perf-board__panel {
-  border: 1px solid var(--perf-border);
-  border-radius: 4px;
-  background: var(--perf-panel);
-  overflow: hidden;
-}
-
-.perf-board__panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--perf-border);
-  background: var(--perf-panel-2);
-}
-
-.perf-board__panel-title {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--perf-text);
-}
-
-.perf-board__panel-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.perf-board__input {
-  min-width: 8rem;
-  font-family: var(--font-sans);
-}
-
-.perf-board__input:focus {
-}
-
-.perf-board__input--mono {
-  font-family: var(--font-mono);
-  text-align: center;
-  width: 4.5rem;
-}
-
-.perf-board__table-wrap {
-  overflow-x: auto;
-}
-
-.perf-board__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-.perf-board__table th {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--perf-border);
-  text-align: center;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--perf-muted);
-  background: var(--perf-bg);
-}
-
-.perf-board__table th:first-child {
-  text-align: left;
-}
-
-.perf-board__table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--perf-border);
+.perf-table th,
+.perf-table td {
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--table-border);
+  white-space: nowrap;
   vertical-align: middle;
 }
 
-.perf-board__table tbody tr:hover {
-  background: rgb(63 169 224 / 0.04);
-}
-
-.perf-board__team {
-  display: inline-flex;
-  max-width: 14rem;
-  align-items: center;
-  gap: 4px;
+.perf-table thead th {
+  background: var(--perf-head-bg);
+  color: var(--perf-head-text);
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--perf-text);
+  border-top: 1px solid var(--table-border);
 }
 
-.perf-board__num {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--perf-text);
+.perf-table tbody tr:hover > * {
+  background-color: var(--table-row-hover);
 }
 
-.perf-board__pct-cell {
-  min-width: 6rem;
+.perf-table tbody th {
+  color: var(--app-text);
 }
 
-.perf-board__pct-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.perf-board__pct-value {
-  min-width: 3rem;
-  font-family: var(--font-mono);
+.perf-table tfoot th,
+.perf-table tfoot td {
+  background: var(--perf-head-bg);
   font-weight: 700;
-  font-size: 12px;
+  color: var(--app-text);
+  border-top: 2px solid var(--app-border-strong, #cbd5e1);
 }
 
-.perf-board__progress {
-  flex: 1;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--perf-bg);
-  overflow: hidden;
+.perf-table tfoot .perf-table__add td {
+  background: transparent;
+  border-bottom: 0;
 }
 
-.perf-board__progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.2s ease;
+/* Cột tuần đang báo cáo — chỗ nhập số, nhuộm nhẹ để mắt tìm ngay. */
+.perf-table .perf-table__week {
+  box-shadow: inset 0 0 0 100vmax var(--perf-week-col);
 }
 
-.perf-board__badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 10px;
+.perf-table thead .perf-table__week {
+  background: var(--perf-head-week-bg);
+  box-shadow: none;
+  color: #fff;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
-.perf-board__chart-body {
-  padding: 12px 16px 16px;
-  background: var(--perf-bg);
+/* Vạch tình trạng ở mép trái ô team: nhìn dọc cột là biết team nào đang chậm. */
+.perf-table tbody tr[data-level="good"] .perf-table__team {
+  box-shadow: inset 4px 0 0 var(--perf-good);
+}
+.perf-table tbody tr[data-level="warn"] .perf-table__team {
+  box-shadow: inset 4px 0 0 var(--perf-warn);
+}
+.perf-table tbody tr[data-level="bad"] .perf-table__team {
+  box-shadow: inset 4px 0 0 var(--perf-bad);
 }
 
-.perf-board__chart-canvas {
-  height: 22rem;
+/* Cột team giữ nguyên khi cuộn ngang (màn hẹp). */
+.perf-table .perf-table__sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--app-surface);
 }
 
-.perf-board__mobile-toggle {
-  display: none;
+.perf-table thead .perf-table__sticky,
+.perf-table tfoot .perf-table__sticky {
+  background-color: var(--perf-head-bg);
+  z-index: 2;
 }
 
-@media (max-width: 1023px) {
-  .perf-board {
-    grid-template-columns: 1fr;
-  }
-
-  .perf-board__sidebar {
-    position: fixed;
-    inset: var(--app-navbar-height, 4rem) auto 0 0;
-    z-index: 40;
-    width: 220px;
-    transform: translateX(-100%);
-    transition: transform 0.2s ease;
-  }
-
-  .perf-board__sidebar--open {
-    transform: translateX(0);
-  }
-
-  .perf-board__mobile-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    left: 12px;
-    top: calc(var(--app-navbar-height, 4rem) + 8px);
-    z-index: 50;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--perf-border);
-    border-radius: 4px;
-    background: var(--perf-panel);
-    color: var(--perf-text);
-    cursor: pointer;
-  }
-
-  .perf-board__main {
-    padding-top: 56px;
-  }
-
-  .perf-board__kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* Ô số: bỏ nút tăng giảm của trình duyệt, số căn phải. */
+.perf-num-input {
+  -moz-appearance: textfield;
 }
 
-@media (max-width: 639px) {
-  .perf-board__kpi-grid {
-    grid-template-columns: 1fr;
-  }
+.perf-num-input::-webkit-outer-spin-button,
+.perf-num-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
-@media print {
-  .perf-board__mobile-toggle,
-  .perf-board__topbar-actions,
-  .perf-board__panel-tools,
-  .dashboard-no-print {
-    display: none !important;
-  }
-
-  .perf-board {
-    grid-template-columns: 1fr;
-    background: #fff;
-    color: #0f1720;
-  }
-
-  .perf-board__sidebar {
-    display: none;
-  }
-}
-
-/* ── Căn theo Design System (12/2026): chữ thường câu, số tabular sans, card phẳng ── */
-.perf-board__sidebar-title,
-.perf-board__year-badge,
-.perf-board__kpi-label,
-.perf-board__panel-title,
-.perf-board__table th,
-.perf-board__badge {
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.perf-board__sidebar-title {
-  color: var(--perf-text);
-}
-
-.perf-board__kpi-label,
-.perf-board__table th {
-  color: var(--perf-muted);
-  font-weight: 500;
-}
-
-.perf-board__year-btn,
-.perf-board__kpi-value,
-.perf-board__input--mono,
-.perf-board__num,
-.perf-board__pct-value {
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-}
-
-.perf-board__kpi-card {
-  border-left-width: 1px;
-  border-left-color: var(--perf-border);
-  border-radius: var(--radius-lg, 12px);
-}
-
-.perf-board__kpi-value {
-  font-weight: 650;
-  letter-spacing: -0.01em;
+/* Bảng này tự lo màu sáng / tối (đã loại khỏi luật bảng tối chung trong styles/index.css). */
+.perf-table {
+  background: transparent;
+  color: var(--app-text);
 }
